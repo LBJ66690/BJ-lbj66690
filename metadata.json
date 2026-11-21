@@ -1,0 +1,6 @@
+{
+  "name": "黔游手绘志 · 贵州九城逛吃互动地图",
+  "description": "将贵州九地州手绘逛吃地图转化为可交互的网页探索组件，支持点击景点、老店与本地风味查看详情、路线导览与逛吃清单管理。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
