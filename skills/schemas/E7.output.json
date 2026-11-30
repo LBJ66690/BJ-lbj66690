@@ -1,0 +1,41 @@
+{
+  "title": "E7 打开行程复查输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "trip_ref", "checked_at", "station_changes", "suggested_switch", "needs_user_choice", "unchanged_station_ids", "unresolved"],
+  "properties": {
+    "status": {"type": "string", "enum": ["unchanged", "changes_found", "partial", "unavailable"]},
+    "trip_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trip_id", "revision"],
+      "properties": {
+        "trip_id": {"type": "string"},
+        "revision": {"type": "integer", "minimum": 1}
+      }
+    },
+    "checked_at": {"type": "string", "format": "date-time"},
+    "station_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["station_id", "field", "previous", "latest", "source", "previous_checked_at", "latest_checked_at", "evidence_ids"],
+        "properties": {
+          "station_id": {"type": "string"},
+          "field": {"type": "string"},
+          "previous": {},
+          "latest": {},
+          "source": {"type": ["string", "null"]},
+          "previous_checked_at": {"type": ["string", "null"], "format": "date-time"},
+          "latest_checked_at": {"type": ["string", "null"], "format": "date-time"},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "suggested_switch": {"type": ["object", "null"], "additionalProperties": false, "required": ["change_id", "summary", "station_ids"], "properties": {"change_id": {"type": "string"}, "summary": {"type": "string"}, "station_ids": {"type": "array", "items": {"type": "string"}}}},
+    "needs_user_choice": {"type": "boolean"},
+    "unchanged_station_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "unresolved": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["station_id", "reason"], "properties": {"station_id": {"type": "string"}, "reason": {"type": "string"}}}}
+  }
+}

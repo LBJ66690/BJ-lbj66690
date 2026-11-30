@@ -1,0 +1,15 @@
+{
+  "title": "S4 行程预算输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["travelers", "rooms", "room_nights", "currency", "lines"],
+  "properties": {
+    "travelers": {"type": "object", "additionalProperties": false, "required": ["adults", "children", "seniors"], "properties": {"adults": {"type": "integer", "minimum": 0, "maximum": 6}, "children": {"type": "integer", "minimum": 0, "maximum": 6}, "seniors": {"type": "integer", "minimum": 0, "maximum": 6}}},
+    "rooms": {"type": "integer", "minimum": 0, "maximum": 6},
+    "room_nights": {"type": "integer", "minimum": 0, "maximum": 7},
+    "currency": {"type": "string", "const": "CNY"},
+    "budget_fen": {"type": ["integer", "null"], "minimum": 0},
+    "budget_scope": {"type": "string", "enum": ["group", "per_person"]},
+    "lines": {"type": "array", "maxItems": 100, "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "unit", "quantity", "lower_unit_fen", "upper_unit_fen", "mandatory", "evidence_ids"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "unit": {"type": "string", "enum": ["person", "room_night", "vehicle", "group"]}, "quantity": {"type": "number", "minimum": 0}, "lower_unit_fen": {"type": ["integer", "null"], "minimum": 0}, "upper_unit_fen": {"type": ["integer", "null"], "minimum": 0}, "mandatory": {"type": "boolean"}, "evidence_ids": {"type": "array", "items": {"type": "string"}}}}}
+  }
+}

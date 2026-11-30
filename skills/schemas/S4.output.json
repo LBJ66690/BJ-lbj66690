@@ -1,0 +1,14 @@
+{
+  "title": "S4 行程预算输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["currency", "lines", "known_lower_fen", "upper_fen", "budget_status", "missing_costs"],
+  "properties": {
+    "currency": {"type": "string", "const": "CNY"},
+    "lines": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "unit", "quantity", "lower_subtotal_fen", "upper_subtotal_fen", "mandatory", "evidence_ids"], "properties": {"id": {"type": "string"}, "unit": {"type": "string", "enum": ["person", "room_night", "vehicle", "group"]}, "quantity": {"type": "number", "minimum": 0}, "lower_subtotal_fen": {"type": ["integer", "null"], "minimum": 0}, "upper_subtotal_fen": {"type": ["integer", "null"], "minimum": 0}, "mandatory": {"type": "boolean"}, "evidence_ids": {"type": "array", "items": {"type": "string"}}}}},
+    "known_lower_fen": {"type": "integer", "minimum": 0},
+    "upper_fen": {"type": ["integer", "null"], "minimum": 0},
+    "budget_status": {"type": "string", "enum": ["within", "over", "unknown"]},
+    "missing_costs": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["line_id", "field", "reason"], "properties": {"line_id": {"type": "string"}, "field": {"type": "string", "enum": ["lower_unit_fen", "upper_unit_fen", "quantity", "currency"]}, "reason": {"type": "string"}}}}
+  }
+}

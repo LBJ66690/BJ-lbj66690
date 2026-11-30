@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>贵州旅行助手</title>
+<link rel="stylesheet" href="/static/chat.css">
+<script defer src="/static/shared/travel_result.js"></script>
+<script defer src="/static/chat.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#input">跳到输入框</a>
+
+<section id="auth" class="auth" aria-labelledby="auth-title" hidden>
+  <form id="auth-form" class="auth-card">
+    <h1 id="auth-title">贵州旅行助手</h1>
+    <p class="hint">使用本机账号登录。账号只保存在本机数据库。</p>
+    <label>账号
+      <input id="auth-username" name="username" required minlength="3" maxlength="64"
+             autocomplete="username" pattern="[a-zA-Z0-9_.\-]{3,64}">
+    </label>
+    <label>密码
+      <input id="auth-password" name="password" type="password" required minlength="12" maxlength="256"
+             autocomplete="current-password">
+    </label>
+    <div class="auth-actions">
+      <button id="auth-login" type="submit" class="primary">登录</button>
+      <button id="auth-register" type="button">注册新账号</button>
+    </div>
+    <p id="auth-status" class="status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<div id="app" class="app" hidden>
+  <aside id="sidebar" class="sidebar" aria-label="会话侧栏">
+    <div class="brand">
+      <h1>贵州旅行助手</h1>
+      <p id="account" class="hint"></p>
+    </div>
+    <button id="new-chat" type="button" class="primary wide">新建聊天</button>
+    <h2 class="side-title">历史会话</h2>
+    <ul id="conversations" class="conversations" aria-label="历史会话"></ul>
+    <h2 class="side-title">我的行程</h2>
+    <ul id="trips" class="trips" aria-label="已保存行程"></ul>
+    <p id="side-status" class="status" role="status" aria-live="polite"></p>
+    <button id="logout" type="button" class="link wide">退出登录</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="toggle-sidebar" type="button" class="icon" aria-expanded="true" aria-controls="sidebar">会话</button>
+      <div class="title-wrap">
+        <h2 id="conversation-title">新会话</h2>
+        <p id="conversation-meta" class="hint"></p>
+        <form id="rename-form" class="rename-form" hidden>
+          <label class="visually-hidden" for="rename-input">会话名称</label>
+          <input id="rename-input" maxlength="200" required>
+          <button type="submit" class="primary">保存</button>
+          <button id="rename-cancel" type="button">取消</button>
+        </form>
+      </div>
+      <div class="top-actions">
+        <button id="rename-chat" type="button" hidden>重命名</button>
+        <button id="delete-chat" type="button" class="danger" hidden>删除</button>
+      </div>
+    </header>
+
+    <section id="empty" class="empty" hidden>
+      <h2>开始一段新的旅行对话</h2>
+      <p>可以问天气、交通、住宿、餐饮、门票，也可以让我按天安排行程。所有查询结果都会标明来源与待核实项。</p>
+      <ul class="tips">
+        <li>贵阳两天怎么安排？包含黄果树和返程高铁。</li>
+        <li>明天黄果树天气如何，适合户外吗？</li>
+        <li>从贵阳北站到青岩古镇怎么走？</li>
+      </ul>
+    </section>
+
+    <section id="log" class="log" role="log" aria-live="polite" aria-label="聊天记录"></section>
+
+    <section id="trip-view" class="trip-view" aria-label="已保存行程" aria-live="polite" hidden></section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="retry-slot" class="retry-slot"></p>
+
+    <form id="composer" class="composer">
+      <details id="trip-conditions" class="trip-conditions">
+        <summary>行程条件</summary>
+        <fieldset id="trip-conditions-fields" disabled>
+          <legend class="visually-hidden">随下一条消息提交行程条件</legend>
+          <label>目的地<input name="destination" maxlength="120" placeholder="如贵阳"></label>
+          <label>开始日期<input name="start_date" type="date"></label>
+          <label>天数<input name="days" type="number" min="1" max="7" step="1"></label>
+          <label>成人<input name="adults" type="number" min="1" max="6" step="1"></label>
+          <label>儿童<input name="children" type="number" min="0" max="5" step="1"></label>
+          <label>儿童年龄<input name="child_ages" inputmode="numeric" placeholder="如 8、10"
+                 pattern="(?:[0-9]{1,2})(?:[、，, ]+[0-9]{1,2})*"></label>
+          <label>预算（元）<input name="budget_yuan" type="number" min="1" max="10000000" step="1"></label>
+          <label>预算口径<select name="budget_scope">
+            <option value="">请选择</option>
+            <option value="group">全团</option>
+            <option value="person">人均</option>
+          </select></label>
+          <label>必去点<input name="must_visit" maxlength="120" placeholder="如甲秀楼"></label>
+          <label>节奏<select name="pace">
+            <option value="">请选择</option>
+            <option value="慢节奏">慢节奏</option>
+            <option value="常规节奏">常规节奏</option>
+          </select></label>
+          <label class="return-condition">返程约束<input name="return_constraint" maxlength="120"
+                 placeholder="如最后一天18:00前必须到贵阳北站"></label>
+        </fieldset>
+        <p id="trip-conditions-status" class="hint" role="status"></p>
+      </details>
+      <div class="capability-controls">
+        <label for="manual-skill">Skill</label>
+        <select id="manual-skill">
+          <option value="">自动选择</option>
+          <option value="weather">查天气 · Open-Meteo</option>
+          <option value="itinerary">规划行程 · 贵州路线规划</option>
+          <option value="export">导出已保存行程 · PDF / HTML</option>
+        </select>
+        <details id="skill-inventory" class="mcp-list">
+          <summary>Skill 清单</summary>
+          <p class="hint">下拉框里的三项可以手动调用。</p>
+          <ul id="skill-inventory-items"></ul>
+        </details>
+        <label for="reasoning-effort">思考程度</label>
+        <select id="reasoning-effort" title="用于调用模型的消息">
+          <option value="">跟随本机默认</option>
+          <option value="low">低 · low</option>
+          <option value="medium">中 · medium</option>
+          <option value="high">高 · high</option>
+          <option value="xhigh">很高 · xhigh</option>
+          <option value="max">最高 · max</option>
+        </select>
+        <details id="mcp-inventory" class="mcp-list">
+          <summary>MCP 服务</summary>
+          <p id="mcp-services" class="hint">展开查看本次启动的配置。</p>
+        </details>
+      </div>
+      <label class="visually-hidden" for="input">输入旅行问题</label>
+      <textarea id="input" rows="3" maxlength="4000" placeholder="例如：帮我安排贵阳两天，含黄果树和返程高铁"
+                autocomplete="off" aria-describedby="composer-hint"></textarea>
+      <div class="composer-actions">
+        <span id="composer-hint" class="hint">Enter 发送 · Shift+Enter 换行</span>
+        <button id="stop" type="button" class="danger" hidden>停止</button>
+        <button id="send" type="submit" class="primary">发送</button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<p id="fatal" class="fatal" role="alert" hidden></p>
+</body>
+</html>

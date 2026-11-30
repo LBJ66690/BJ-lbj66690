@@ -1,0 +1,499 @@
+{
+  "version": "m18c.4",
+  "entities": [
+    {
+      "id": "guiyang-east",
+      "kind": "station",
+      "label": "贵阳东站",
+      "aliases": ["贵阳东"],
+      "region": "贵阳",
+      "coordinates": {
+        "latitude": 26.66763,
+        "longitude": 106.74073,
+        "system": "WGS84",
+        "precision": "station_reference_point",
+        "source_url": "https://www.openstreetmap.org/node/3059393382"
+      }
+    },
+    {
+      "id": "qingyan-north-gate",
+      "kind": "entrance",
+      "label": "青岩古镇北门",
+      "aliases": ["青岩北门", "青岩古镇北入口"],
+      "region": "贵阳",
+      "parent_id": "qingyan",
+      "source_url": "https://www.guizhou.gov.cn/ztzl/gzsswgh/szsswgh/gys/202209/P020250515376387075756.pdf",
+      "collected_at": "2026-11-30"
+    },
+    {
+      "id": "jiaxiulou",
+      "kind": "poi",
+      "label": "甲秀楼",
+      "aliases": [],
+      "region": "贵阳",
+      "core": true,
+      "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "qingyan",
+      "kind": "poi",
+      "label": "青岩古镇",
+      "aliases": [
+        "青岩古镇景区"
+      ],
+      "region": "贵阳",
+      "core": true,
+      "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+      "collected_at": "2026-11-29",
+      "authority_hosts": [
+        "sjfw.mct.gov.cn",
+        "lyfw.mct.gov.cn",
+        "www.guiyang.gov.cn",
+        "www.huaxi.gov.cn",
+        "fgw.guizhou.gov.cn"
+      ]
+    },
+    {
+      "id": "qianling-park",
+      "kind": "poi",
+      "label": "黔灵山公园",
+      "aliases": [
+        "黔灵山"
+      ],
+      "region": "贵阳",
+      "core": true,
+      "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "guiyang-wenchang",
+      "kind": "poi",
+      "label": "文昌阁",
+      "aliases": [
+        "贵阳文昌阁"
+      ],
+      "region": "贵阳",
+      "core": true,
+      "source_url": "https://www.yp.gov.cn/contents/2026/09/21/receive-8306cdd9-b5a3-4ebc-bc76-57003668d510.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "huangguoshu",
+      "kind": "poi",
+      "label": "黄果树风景名胜区",
+      "aliases": [
+        "黄果树瀑布"
+      ],
+      "region": "安顺",
+      "core": true,
+      "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+      "collected_at": "2026-11-29",
+      "authority_hosts": [
+        "fgw.guizhou.gov.cn",
+        "movement.gzstv.com",
+        "www.gzstv.com",
+        "hgs.anshun.gov.cn",
+        "www.hgscn.com",
+        "wgl.anshun.gov.cn"
+      ],
+      "discovery_index": "https://www.hgscn.com/hgs/jqgg/"
+    },
+    {
+      "id": "longgong",
+      "kind": "poi",
+      "label": "龙宫景区",
+      "aliases": [
+        "安顺龙宫"
+      ],
+      "region": "安顺",
+      "core": true,
+      "source_url": "https://www.guizhoulonggong.cn/",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "anshun-confucian-temple",
+      "kind": "poi",
+      "label": "安顺文庙",
+      "aliases": [
+        "安顺府文庙"
+      ],
+      "region": "安顺",
+      "core": true,
+      "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "wang-ruofei",
+      "kind": "poi",
+      "label": "王若飞故居",
+      "aliases": [
+        "王若飞故居陈列馆"
+      ],
+      "region": "安顺",
+      "core": true,
+      "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "xijiang-miao-village",
+      "kind": "poi",
+      "label": "西江千户苗寨",
+      "aliases": [
+        "西江苗寨"
+      ],
+      "region": "黔东南",
+      "core": true,
+      "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+      "collected_at": "2026-11-29",
+      "authority_hosts": [
+        "www.xjqhmz.com",
+        "movement.gzstv.com",
+        "www.leishan.gov.cn"
+      ]
+    },
+    {
+      "id": "zhenyuan",
+      "kind": "poi",
+      "label": "镇远古城",
+      "aliases": [
+        "镇远古镇"
+      ],
+      "region": "黔东南",
+      "core": true,
+      "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "zhaoxing-dong-village",
+      "kind": "poi",
+      "label": "肇兴侗寨",
+      "aliases": [
+        "肇兴千户侗寨"
+      ],
+      "region": "黔东南",
+      "core": true,
+      "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "xiasi",
+      "kind": "poi",
+      "label": "下司古镇",
+      "aliases": [
+        "下司古镇景区"
+      ],
+      "region": "黔东南",
+      "core": true,
+      "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "xiaoqikong",
+      "kind": "poi",
+      "label": "小七孔景区",
+      "aliases": [
+        "荔波小七孔",
+        "小七孔"
+      ],
+      "region": "黔南",
+      "core": true,
+      "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+      "collected_at": "2026-11-29",
+      "authority_hosts": [
+        "movement.gzstv.com",
+        "www.gzstv.com",
+        "fgw.guizhou.gov.cn",
+        "www.libo.gov.cn",
+        "www.qiannan.gov.cn"
+      ]
+    },
+    {
+      "id": "pingtang-fast",
+      "kind": "poi",
+      "label": "平塘天眼景区",
+      "aliases": [
+        "中国天眼",
+        "天眼景区"
+      ],
+      "region": "黔南",
+      "core": true,
+      "source_url": "https://jt.guizhou.gov.cn/zwgk/zdlyxxgk_5948535/kjgl_5948556/202307/P020230724592261304013.pdf",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "yaoshan-village",
+      "kind": "poi",
+      "label": "瑶山古寨",
+      "aliases": [
+        "荔波瑶山古寨"
+      ],
+      "region": "黔南",
+      "core": true,
+      "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "deng-enming",
+      "kind": "poi",
+      "label": "邓恩铭故居",
+      "aliases": [
+        "荔波邓恩铭故居"
+      ],
+      "region": "黔南",
+      "core": true,
+      "source_url": "https://www.tongren.gov.cn/2022/1130/291021.shtml",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "fanjingshan",
+      "kind": "poi",
+      "label": "梵净山",
+      "aliases": [
+        "梵净山景区"
+      ],
+      "region": "铜仁",
+      "core": true,
+      "source_url": "https://www.fanjingshan.cn/",
+      "collected_at": "2026-11-29",
+      "directions": {
+        "east": "东线",
+        "west": "西线"
+      }
+    },
+    {
+      "id": "zhongnanmen",
+      "kind": "poi",
+      "label": "中南门历史文化旅游区",
+      "aliases": [
+        "中南门古城"
+      ],
+      "region": "铜仁",
+      "core": true,
+      "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "zhusha-ancient-town",
+      "kind": "poi",
+      "label": "朱砂古镇",
+      "aliases": [
+        "万山朱砂古镇"
+      ],
+      "region": "铜仁",
+      "core": true,
+      "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "jiulong-cave",
+      "kind": "poi",
+      "label": "九龙洞景区",
+      "aliases": [
+        "九龙洞"
+      ],
+      "region": "铜仁",
+      "core": true,
+      "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "zhijin-cave",
+      "kind": "poi",
+      "label": "织金洞",
+      "aliases": [
+        "织金洞景区"
+      ],
+      "region": "毕节",
+      "core": true,
+      "source_url": "https://jt.guizhou.gov.cn/zwgk/zdlyxxgk_5948535/kjgl_5948556/202307/P020230724592261304013.pdf",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "baili-azalea",
+      "kind": "poi",
+      "label": "百里杜鹃",
+      "aliases": [
+        "百里杜鹃风景区"
+      ],
+      "region": "毕节",
+      "core": true,
+      "source_url": "https://nyj.guizhou.gov.cn/nyxgc/201704/t20170427_27677758.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "pingyuan-town",
+      "kind": "poi",
+      "label": "平远古镇",
+      "aliases": [
+        "织金平远古镇"
+      ],
+      "region": "毕节",
+      "core": true,
+      "source_url": "https://amr.guizhou.gov.cn/zwgk/xxgkml/zdlyxx/zlfz/202401/P020240112378553335290.pdf",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "jiudongtian",
+      "kind": "poi",
+      "label": "九洞天风景名胜区",
+      "aliases": [
+        "九洞天"
+      ],
+      "region": "毕节",
+      "core": true,
+      "source_url": "https://fgw.guizhou.gov.cn/zwgk/xxgkml/zdlyxx/jfcx/jyfwxsfml/202402/P020240227397902770619.pdf",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "fuyu-north-foot",
+      "region": "贵阳",
+      "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "jiaxiu-entry",
+      "region": "贵阳",
+      "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "fanjing-east",
+      "region": "铜仁",
+      "source_url": "https://www.fanjingshan.cn/",
+      "collected_at": "2026-11-29",
+      "county": "江口县",
+      "aliases": [
+        "江口东门"
+      ]
+    },
+    {
+      "id": "fanjing-west",
+      "region": "铜仁",
+      "source_url": "https://www.fanjingshan.cn/",
+      "collected_at": "2026-11-29",
+      "county": "印江县",
+      "aliases": [
+        "印江西门"
+      ]
+    },
+    {
+      "id": "xiaoqikong-east-gate",
+      "region": "黔南",
+      "source_url": "https://www.gzstv.com/a/cbc69cc80ebb4790933401cd70189909",
+      "collected_at": "2026-11-29",
+      "station_id": "libo-station"
+    },
+    {
+      "id": "tongren",
+      "region": "铜仁",
+      "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "tongren-south",
+      "region": "铜仁",
+      "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "xiaoqikong-west-gate",
+      "kind": "entrance",
+      "label": "小七孔西门",
+      "aliases": [
+        "荔波小七孔西门"
+      ],
+      "parent_id": "xiaoqikong",
+      "region": "黔南",
+      "source_url": "https://www.gzstv.com/a/cbc69cc80ebb4790933401cd70189909",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "yinjiang-wenchang",
+      "kind": "poi",
+      "label": "文昌阁",
+      "aliases": [
+        "印江文昌阁"
+      ],
+      "region": "铜仁",
+      "source_url": "https://www.trjw.gov.cn/html/2020/dangfenglianzhengyaowen_1221/18646.html",
+      "collected_at": "2026-11-29"
+    },
+    {
+      "id": "guiyang-north",
+      "authority_hosts": [
+        "csair.com",
+        "www.gzstv.com",
+        "movement.gzstv.com",
+        "www.guiyang.gov.cn",
+        "www.gyurt.com"
+      ],
+      "directions": {
+        "outbound": "贵阳北站往延安西路",
+        "inbound": "延安西路往贵阳北站"
+      }
+    },
+    {
+      "id": "libo-station",
+      "authority_hosts": [
+        "www.libo.gov.cn",
+        "www.qiannan.gov.cn",
+        "jt.guizhou.gov.cn",
+        "movement.gzstv.com"
+      ],
+      "links": [
+        {
+          "kind": "transfer",
+          "url": "https://movement.gzstv.com/news/detail/HJv8b5/"
+        }
+      ]
+    },
+    {
+      "id": "guizhou-geology-museum",
+      "kind": "poi",
+      "label": "贵州省地质博物馆",
+      "aliases": [
+        "贵州地质博物馆",
+        "省地质博物馆"
+      ],
+      "region": "贵阳",
+      "source_url": "https://zrzy.guizhou.gov.cn/wzgb/zwgk/zdlyxxgk/kczybhjd/dzzl/202408/P020240819643731569955.pdf",
+      "collected_at": "2026-11-30",
+      "authority_hosts": ["zrzy.guizhou.gov.cn"]
+    },
+    {
+      "id": "guizhou-museum",
+      "kind": "poi",
+      "label": "贵州省博物馆",
+      "aliases": [
+        "贵博"
+      ],
+      "region": "贵阳",
+      "authority_hosts": [
+        "www.gzmuseum.com",
+        "zg.gzmuseum.com",
+        "ww.gzmuseum.com",
+        "front-jiangjie.gzmuseum.com"
+      ]
+    },
+    {
+      "id": "zunyi-meeting",
+      "kind": "poi",
+      "label": "遵义会议会址",
+      "aliases": [
+        "遵义会议纪念馆"
+      ],
+      "region": "遵义",
+      "authority_hosts": [
+        "www.zunyi.gov.cn",
+        "www.gzastv.cn",
+        "www.zyhy.com.cn",
+        "www.museumschina.cn",
+        "ent.people.com.cn",
+        "www.gzstv.com",
+        "www.zunyihy.cn"
+      ],
+      "discovery_index": "https://www.zunyihy.cn/"
+    }
+  ]
+}

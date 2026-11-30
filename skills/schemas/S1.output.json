@@ -1,0 +1,15 @@
+{
+  "title": "S1 贵州路线规划输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "days", "legs", "optional_stops", "rule_checks", "unresolved", "evidence_ids"],
+  "properties": {
+    "status": {"type": "string", "enum": ["draft", "needs_verification", "conflict"]},
+    "days": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["date", "stops"], "properties": {"date": {"type": "string", "format": "date"}, "stops": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "plan_role", "evidence_ids"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "plan_role": {"type": "string", "enum": ["fixed", "planned", "alternative"]}, "arrival_local": {"type": ["string", "null"]}, "departure_local": {"type": ["string", "null"]}, "evidence_ids": {"type": "array", "items": {"type": "string"}}}}}}}},
+    "legs": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["from_stop_id", "to_stop_id", "mode", "distance_m", "duration_s", "evidence_ids"], "properties": {"from_stop_id": {"type": "string"}, "to_stop_id": {"type": "string"}, "mode": {"type": "string"}, "distance_m": {"type": ["number", "null"], "minimum": 0}, "duration_s": {"type": ["number", "null"], "minimum": 0}, "evidence_ids": {"type": "array", "items": {"type": "string"}}}}},
+    "optional_stops": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "reason"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "reason": {"type": "string"}}}},
+    "rule_checks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["code", "status", "message"], "properties": {"code": {"type": "string"}, "status": {"type": "string", "enum": ["pass", "fail", "needs_verification"]}, "message": {"type": "string"}}}},
+    "unresolved": {"type": "array", "items": {"type": "string"}},
+    "evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "E2 打车估价输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["origin", "destination", "origin_city", "destination_city"],
+  "properties": {
+    "origin": {"type": "string", "minLength": 1, "maxLength": 300},
+    "destination": {"type": "string", "minLength": 1, "maxLength": 300},
+    "origin_city": {"type": "string", "minLength": 1, "maxLength": 100},
+    "destination_city": {"type": "string", "minLength": 1, "maxLength": 100},
+    "departure_time": {"type": ["string", "null"], "format": "date-time"},
+    "vehicle_types": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"type": "string"}},
+    "selected_point_id": {"type": ["string", "null"]},
+    "candidate_context_ref": {"type": ["string", "null"]}
+  }
+}

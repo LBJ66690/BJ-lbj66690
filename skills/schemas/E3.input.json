@@ -1,0 +1,17 @@
+{
+  "title": "E3 住宿比较输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place", "check_in", "nights", "adults", "rooms"],
+  "properties": {
+    "place": {"type": "string", "minLength": 1, "maxLength": 200},
+    "check_in": {"type": "string", "format": "date"},
+    "nights": {"type": "integer", "minimum": 1, "maximum": 7},
+    "adults": {"type": "integer", "minimum": 1, "maximum": 6},
+    "rooms": {"type": "integer", "minimum": 1, "maximum": 6},
+    "hotel_id": {"type": ["string", "null"]},
+    "next_stop": {"type": ["string", "null"], "maxLength": 300},
+    "currency": {"type": "string", "const": "CNY"},
+    "max_results": {"type": "integer", "minimum": 1, "maximum": 10}
+  }
+}

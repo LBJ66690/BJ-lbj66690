@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "park_id": "huangguoshu",
+  "park_label": "黄果树风景名胜区",
+  "collected_at": "2026-11-29T21:40:00+08:00",
+  "sources": [
+    {
+      "evidence_id": "gz-2026-ticket-policy",
+      "url": "https://whhly.guizhou.gov.cn/zwgk/xxgkml/jcxxgk/hygq/202603/t20260305_89604911.html",
+      "publisher": "贵州省文化和旅游厅",
+      "title": "2026年贵州文旅优惠活动具体内容",
+      "published_at": "2026-03-05",
+      "excerpt": "优惠时间：2026年1月1日至12月31日。全国（含港澳台）6周岁以下儿童、65周岁以上老年人凭有效身份证明享受贵州全省国有A级旅游景区门票免费优惠（不含特许经营项目）。全国（含港澳台）在校大、中、小学生凭有效学生证明、学生证件享受贵州省内国有A级旅游景区门票免费优惠（不含特许经营项目）。",
+      "content_sha256": "25c8d0ae655e4e3047fb9a67d5f246b4b7272281d89f99172bf65323fef081d3"
+    },
+    {
+      "evidence_id": "gz-fgw-price-catalog",
+      "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+      "publisher": "贵州省发展和改革委员会",
+      "title": "贵州省经营服务性收费目录（景区门票及景区内交通运输服务价格）",
+      "published_at": "2026-01",
+      "excerpt": "黄果树风景名胜区 安顺市 黄果树旅游区 5A 省级 160 150 全程50元/人次 三日有效",
+      "content_sha256": "cca5a3f6f6a96ad00503afac702f8dc6b5ac718feaa4f2a8258b70f42c441990"
+    },
+    {
+      "evidence_id": "hgscn-season-hours",
+      "url": "https://www.hgscn.com/hgs/qwjq/aqylxz/",
+      "publisher": "黄果树景区官方网站",
+      "title": "安全游览须知（开闭园时间与咨询电话）",
+      "published_at": null,
+      "excerpt": "淡季(12月1日-次年2月28日)开园时间：旺季(3月1日-11月30日)开园时间：",
+      "content_sha256": "5447ecfff49aa196c9b2bb62e3d5ecd127a9621347864ef7597aec9a7c1c4996"
+    }
+  ],
+  "seasons": [
+    {
+      "id": "peak",
+      "label": "旺季",
+      "from": "03-01",
+      "to": "11-30",
+      "adult_fen": 16000
+    },
+    {
+      "id": "offpeak",
+      "label": "淡季",
+      "from": "12-01",
+      "to": "02-28",
+      "adult_fen": 15000
+    }
+  ],
+  "policy": {
+    "policy_id": "guizhou-state-a-level-2026",
+    "data_mode": "snapshot",
+    "currency": "CNY",
+    "effective_from": "2026-01-01",
+    "effective_to": "2026-12-31",
+    "adult_fen": 15000,
+    "child_bands": [
+      {
+        "op": "<",
+        "age_years": 6,
+        "unit_fen": 0
+      },
+      {
+        "op": "otherwise",
+        "unit_fen": null
+      }
+    ],
+    "older_bands": [
+      {
+        "op": ">=",
+        "age_years": 65,
+        "unit_fen": 0
+      },
+      {
+        "op": "otherwise",
+        "unit_fen": null
+      }
+    ],
+    "evidence_ids": [
+      "gz-2026-ticket-policy",
+      "gz-fgw-price-catalog",
+      "hgscn-season-hours"
+    ]
+  },
+  "extras": {
+    "shuttle": {
+      "label": "景区观光车（全程，三日有效）",
+      "unit_fen": 5000,
+      "mandatory": true,
+      "evidence_ids": [
+        "gz-fgw-price-catalog"
+      ],
+      "note": "观光车属特许经营项目，2026 年门票免费政策不覆盖，符合免票条件者仍需购买。"
+    },
+    "funicular": {
+      "label": "大扶梯",
+      "one_way_fen": 3000,
+      "round_trip_fen": 5000,
+      "mandatory": false,
+      "evidence_ids": [
+        "gz-fgw-price-catalog"
+      ]
+    }
+  }
+}

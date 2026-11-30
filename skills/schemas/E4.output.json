@@ -1,0 +1,28 @@
+{
+  "title": "E4 餐馆与广告辨别输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["primary", "alternative", "visit_time", "verified_facts", "independent_reviews", "sponsored_claims", "uncertainties", "evidence_ids"],
+  "properties": {
+    "primary": {"$ref": "#/definitions/restaurant_or_null"},
+    "alternative": {"$ref": "#/definitions/restaurant_or_null"},
+    "visit_time": {"type": "string", "format": "date-time"},
+    "verified_facts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["restaurant_id", "fact", "evidence_id"], "properties": {"restaurant_id": {"type": "string"}, "fact": {"type": "string"}, "evidence_id": {"type": "string"}}}},
+    "independent_reviews": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["restaurant_id", "author", "visited_at", "excerpt", "evidence_id"], "properties": {"restaurant_id": {"type": "string"}, "author": {"type": ["string", "null"]}, "visited_at": {"type": ["string", "null"]}, "excerpt": {"type": "string"}, "evidence_id": {"type": "string"}}}},
+    "sponsored_claims": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["restaurant_id", "claim", "evidence_id"], "properties": {"restaurant_id": {"type": "string"}, "claim": {"type": "string"}, "evidence_id": {"type": "string"}}}},
+    "uncertainties": {"type": "array", "items": {"type": "string"}},
+    "evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+  },
+  "definitions": {
+    "restaurant_or_null": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["id", "name", "reason"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "reason": {"type": "string"}
+      }
+    }
+  }
+}

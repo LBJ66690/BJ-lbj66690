@@ -1,0 +1,17 @@
+{
+  "title": "S6 攻略与事实核验输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claim", "status", "sources", "evidence_ids", "applicable_date", "checked_at", "recommendation", "conflicts", "unresolved"],
+  "properties": {
+    "claim": {"type": "string"},
+    "status": {"type": "string", "enum": ["official_confirmed", "supported", "contradicted", "unconfirmed", "unavailable"]},
+    "sources": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["url", "title", "source_type", "published_at", "read_status", "evidence_id"], "properties": {"url": {"type": "string", "format": "uri"}, "title": {"type": "string"}, "source_type": {"type": "string", "enum": ["official", "independent", "sponsored", "aggregator", "unknown"]}, "published_at": {"type": ["string", "null"]}, "read_status": {"type": "string", "enum": ["full_text", "excerpt_only", "unreadable"]}, "evidence_id": {"type": ["string", "null"]}}}},
+    "evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "applicable_date": {"type": ["string", "null"], "format": "date"},
+    "checked_at": {"type": "string", "format": "date-time"},
+    "recommendation": {"type": "string"},
+    "conflicts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["claim", "evidence_ids"], "properties": {"claim": {"type": "string"}, "evidence_ids": {"type": "array", "items": {"type": "string"}}}}},
+    "unresolved": {"type": "array", "items": {"type": "string"}}
+  }
+}

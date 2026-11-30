@@ -1,0 +1,45 @@
+{
+  "title": "E3 住宿比较输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "hotels", "currency", "next_stop_leg", "missing_costs", "checked_at", "evidence_ids"],
+  "properties": {
+    "status": {"type": "string", "enum": ["candidates", "partial", "empty", "unavailable"]},
+    "hotels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hotel_id", "name", "nightly_reference_fen", "stay_total_fen", "total_price_status", "rate_plans", "evidence_ids"],
+        "properties": {
+          "hotel_id": {"type": "string"},
+          "name": {"type": "string"},
+          "nightly_reference_fen": {"type": ["integer", "null"], "minimum": 0},
+          "stay_total_fen": {"type": ["integer", "null"], "minimum": 0},
+          "total_price_status": {"type": "string", "enum": ["supplier_total", "estimated", "unknown"]},
+          "rate_plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["room_name", "rate_plan_name", "average_price_fen", "total_price_fen", "cancellation"],
+              "properties": {
+                "room_name": {"type": ["string", "null"]},
+                "rate_plan_name": {"type": ["string", "null"]},
+                "average_price_fen": {"type": ["integer", "null"], "minimum": 0},
+                "total_price_fen": {"type": ["integer", "null"], "minimum": 0},
+                "cancellation": {"type": ["string", "null"]}
+              }
+            }
+          },
+          "evidence_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "currency": {"type": "string", "const": "CNY"},
+    "next_stop_leg": {"type": ["object", "null"], "additionalProperties": false, "required": ["hotel_id", "next_stop", "distance_m", "duration_s"], "properties": {"hotel_id": {"type": "string"}, "next_stop": {"type": "string"}, "distance_m": {"type": ["number", "null"], "minimum": 0}, "duration_s": {"type": ["number", "null"], "minimum": 0}}},
+    "missing_costs": {"type": "array", "items": {"type": "string"}},
+    "checked_at": {"type": "string", "format": "date-time"},
+    "evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+  }
+}

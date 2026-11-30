@@ -1,0 +1,25 @@
+{
+  "title": "E6 景区费用明细输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place_id", "visit_date", "adults", "children", "include_shuttle"],
+  "properties": {
+    "place_id": {"type": "string", "minLength": 1},
+    "visit_date": {"type": "string", "format": "date"},
+    "adults": {"type": "integer", "minimum": 0, "maximum": 6},
+    "children": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "age": {"type": ["integer", "null"], "minimum": 0, "maximum": 17},
+          "height_cm": {"type": ["number", "null"], "minimum": 0, "maximum": 250}
+        }
+      }
+    },
+    "include_shuttle": {"type": ["boolean", "null"]},
+    "selected_ticket_type": {"type": ["string", "null"]}
+  }
+}

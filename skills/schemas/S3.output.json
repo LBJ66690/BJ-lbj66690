@@ -1,0 +1,16 @@
+{
+  "title": "S3 跨城交通比较输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "origin", "destination", "depart_date", "connections", "missing_costs", "queried_at", "evidence_ids"],
+  "properties": {
+    "status": {"type": "string", "enum": ["candidates", "empty", "partial", "unavailable"]},
+    "origin": {"type": "string"},
+    "destination": {"type": "string"},
+    "depart_date": {"type": "string", "format": "date"},
+    "connections": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "mode", "legs", "currency", "price_fen", "inventory_status", "evidence_ids"], "properties": {"id": {"type": "string"}, "mode": {"type": "string", "enum": ["rail", "flight", "mixed"]}, "legs": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["kind", "from", "to", "depart_local", "arrive_local", "duration_s"], "properties": {"kind": {"type": "string", "enum": ["access", "rail", "flight", "egress"]}, "from": {"type": "string"}, "to": {"type": "string"}, "depart_local": {"type": ["string", "null"]}, "arrive_local": {"type": ["string", "null"]}, "duration_s": {"type": ["integer", "null"], "minimum": 0}, "service_code": {"type": ["string", "null"]}}}}, "currency": {"type": ["string", "null"]}, "price_fen": {"type": ["integer", "null"], "minimum": 0}, "inventory_status": {"type": "string", "enum": ["available", "limited", "unavailable", "unknown"]}, "evidence_ids": {"type": "array", "items": {"type": "string"}}}}},
+    "missing_costs": {"type": "array", "items": {"type": "string"}},
+    "queried_at": {"type": "string", "format": "date-time"},
+    "evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+  }
+}

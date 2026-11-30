@@ -1,0 +1,17 @@
+{
+  "title": "S8 地图周边与路段输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["operation", "status", "result", "candidates", "source", "as_of", "data_mode", "evidence_ids", "unresolved"],
+  "properties": {
+    "operation": {"type": "string", "enum": ["route", "nearby", "geocode", "poi_details"]},
+    "status": {"type": "string", "enum": ["ok", "candidates", "empty", "no_route", "unavailable"]},
+    "result": {"type": ["object", "null"], "additionalProperties": false, "properties": {"profile": {"type": ["string", "null"]}, "distance_m": {"type": ["number", "null"], "minimum": 0}, "duration_s": {"type": ["number", "null"], "minimum": 0}, "poi": {"type": ["object", "null"]}}},
+    "candidates": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "coordinate_system", "longitude", "latitude"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "coordinate_system": {"type": "string", "enum": ["WGS84", "GCJ-02"]}, "longitude": {"type": ["number", "null"]}, "latitude": {"type": ["number", "null"]}, "distance_m": {"type": ["number", "null"], "minimum": 0}, "kind": {"type": ["string", "null"]}}}},
+    "source": {"type": ["string", "null"]},
+    "as_of": {"type": ["string", "null"], "format": "date-time"},
+    "data_mode": {"type": "string", "enum": ["live", "cache", "snapshot", "unavailable"]},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "unresolved": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "title": "S9 旅行路书输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "trip_ref", "format", "html", "file_name", "mime_type", "size_bytes", "download_ref", "evidence_ids", "error"],
+  "properties": {
+    "status": {"type": "string", "enum": ["ready", "partial", "failed"]},
+    "trip_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trip_id", "revision"],
+      "properties": {
+        "trip_id": {"type": "string"},
+        "revision": {"type": "integer", "minimum": 1}
+      }
+    },
+    "format": {"type": "string", "enum": ["preview", "html", "pdf"]},
+    "html": {"type": ["string", "null"]},
+    "file_name": {"type": ["string", "null"]},
+    "mime_type": {"type": ["string", "null"], "enum": ["text/html", "application/pdf", null]},
+    "size_bytes": {"type": ["integer", "null"], "minimum": 1},
+    "download_ref": {"type": ["string", "null"]},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "error": {"type": ["object", "null"], "additionalProperties": false, "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}}}
+  }
+}

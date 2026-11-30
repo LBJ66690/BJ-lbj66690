@@ -1,0 +1,43 @@
+{
+  "title": "E2 打车估价输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "pickup_choices", "vehicle_quotes", "distance_m", "duration_s", "endpoints", "checked_at", "source", "currency", "unresolved"],
+  "properties": {
+    "status": {"type": "string", "enum": ["needs_point_selection", "quoted", "unconfirmed", "unavailable"]},
+    "pickup_choices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["point_id", "name", "endpoint", "candidate_context_ref"],
+        "properties": {
+          "point_id": {"type": "string"},
+          "name": {"type": "string"},
+          "endpoint": {"type": "string", "enum": ["origin", "destination"]},
+          "candidate_context_ref": {"type": "string"}
+        }
+      }
+    },
+    "vehicle_quotes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["vehicle_type", "min_price_fen", "max_price_fen"],
+        "properties": {
+          "vehicle_type": {"type": "string"},
+          "min_price_fen": {"type": ["integer", "null"], "minimum": 0},
+          "max_price_fen": {"type": ["integer", "null"], "minimum": 0}
+        }
+      }
+    },
+    "distance_m": {"type": ["number", "null"], "minimum": 0},
+    "duration_s": {"type": ["number", "null"], "minimum": 0},
+    "endpoints": {"type": "object", "additionalProperties": false, "required": ["origin", "destination"], "properties": {"origin": {"type": "string"}, "destination": {"type": "string"}}},
+    "checked_at": {"type": ["string", "null"], "format": "date-time"},
+    "source": {"type": ["string", "null"]},
+    "currency": {"type": "string", "const": "CNY"},
+    "unresolved": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "S9 旅行路书输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["trip_ref", "format"],
+  "properties": {
+    "trip_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trip_id", "revision"],
+      "properties": {
+        "trip_id": {"type": "string", "minLength": 1},
+        "revision": {"type": "integer", "minimum": 1}
+      }
+    },
+    "format": {"type": "string", "enum": ["preview", "html", "pdf"]},
+    "title": {"type": ["string", "null"], "maxLength": 200},
+    "include_sources": {"type": "boolean"}
+  }
+}

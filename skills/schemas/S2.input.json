@@ -1,0 +1,17 @@
+{
+  "title": "S2 行程草案输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["origin", "start_date", "end_date", "travelers", "poi_ids"],
+  "properties": {
+    "request": {"type": "string", "maxLength": 4000},
+    "origin": {"type": "string", "minLength": 1, "maxLength": 200},
+    "start_date": {"type": "string", "format": "date"},
+    "end_date": {"type": "string", "format": "date"},
+    "travelers": {"type": "object", "additionalProperties": false, "required": ["adults", "children", "seniors"], "properties": {"adults": {"type": "integer", "minimum": 1, "maximum": 6}, "children": {"type": "integer", "minimum": 0, "maximum": 5}, "seniors": {"type": "integer", "minimum": 0, "maximum": 5}}},
+    "poi_ids": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string"}},
+    "budget_fen": {"type": ["integer", "null"], "minimum": 0},
+    "budget_scope": {"type": "string", "enum": ["group", "per_person"]},
+    "pace": {"type": "string", "enum": ["relaxed", "balanced", "full"]}
+  }
+}

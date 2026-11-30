@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:guizhou-travel:reply:v2",
+  "type": "object",
+  "required": ["schema_version", "run_id", "assistant_text", "result", "uncertainties", "evidence_ids"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "state": {"enum": ["completed", "needs_input", "partial", "failed"]},
+    "assistant_text": {"type": "string", "minLength": 1, "maxLength": 6000},
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {"kind": {"const": "answer"}}
+        },
+        {
+          "type": "object",
+          "required": ["kind", "question"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "clarification"},
+            "question": {"type": "string", "minLength": 1, "maxLength": 6000}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "failure"},
+            "code": {"type": "string", "minLength": 1, "maxLength": 80}
+          }
+        }
+      ]
+    },
+    "uncertainties": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {"type": "string", "minLength": 1, "maxLength": 400}
+    },
+    "evidence_ids": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {"type": "string", "minLength": 1, "maxLength": 400}
+    },
+    "trace": {"type": "object"}
+  }
+}

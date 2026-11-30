@@ -1,0 +1,20 @@
+{
+  "title": "S5 天气与改排输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "status", "location", "target_date", "timezone", "days", "units", "as_of", "impacts", "patch_preview", "evidence_ids", "unresolved"],
+  "properties": {
+    "kind": {"type": "string", "enum": ["weather", "patch_preview"]},
+    "status": {"type": "string", "enum": ["ok", "partial", "needs_verification", "unavailable"]},
+    "location": {"type": "object", "additionalProperties": false, "required": ["id", "name", "coverage"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "coverage": {"type": "string"}}},
+    "target_date": {"type": "string", "format": "date"},
+    "timezone": {"type": "string", "const": "Asia/Shanghai"},
+    "days": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["date", "metrics", "hours"], "properties": {"date": {"type": "string", "format": "date"}, "metrics": {"type": "object"}, "hours": {"type": "array", "items": {"type": "object"}}}}},
+    "units": {"type": "object"},
+    "as_of": {"type": ["string", "null"], "format": "date-time"},
+    "impacts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["station_id", "impact", "basis"], "properties": {"station_id": {"type": "string"}, "impact": {"type": "string"}, "basis": {"type": "string"}}}},
+    "patch_preview": {"type": ["object", "null"], "additionalProperties": false, "required": ["change_id", "summary", "requires_confirmation"], "properties": {"change_id": {"type": "string"}, "summary": {"type": "string"}, "requires_confirmation": {"type": "boolean", "const": true}}},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "unresolved": {"type": "array", "items": {"type": "string"}}
+  }
+}

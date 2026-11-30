@@ -1,0 +1,39 @@
+{
+  "title": "E1 信息补全输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["known_fields", "missing_fields", "next_question", "choices", "needs_confirmation", "context_version"],
+  "properties": {
+    "known_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "value", "source", "message_id"],
+        "properties": {
+          "field": {"type": "string"},
+          "value": {},
+          "source": {"type": "string"},
+          "message_id": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "reason", "blocking"],
+        "properties": {
+          "field": {"type": "string"},
+          "reason": {"type": "string"},
+          "blocking": {"type": "boolean"}
+        }
+      }
+    },
+    "next_question": {"type": ["string", "null"]},
+    "choices": {"type": "array", "maxItems": 10, "items": {"type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": {"id": {"type": "string"}, "label": {"type": "string"}}}},
+    "needs_confirmation": {"type": "boolean"},
+    "context_version": {"type": "integer", "minimum": 1}
+  }
+}

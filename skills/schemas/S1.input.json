@@ -1,0 +1,27 @@
+{
+  "title": "S1 贵州路线规划输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["start_date", "end_date", "origin", "destination", "travelers"],
+  "properties": {
+    "start_date": {"type": "string", "format": "date"},
+    "end_date": {"type": "string", "format": "date"},
+    "origin": {"type": "string", "minLength": 1, "maxLength": 200},
+    "destination": {"type": "string", "minLength": 1, "maxLength": 200},
+    "travelers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adults", "children", "seniors"],
+      "properties": {
+        "adults": {"type": "integer", "minimum": 1, "maximum": 6},
+        "children": {"type": "integer", "minimum": 0, "maximum": 5},
+        "seniors": {"type": "integer", "minimum": 0, "maximum": 5}
+      }
+    },
+    "poi_ids": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "hard_constraints": {"type": "array", "maxItems": 30, "items": {"type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": {"kind": {"type": "string", "minLength": 1}, "value": {"type": "string", "minLength": 1}}}},
+    "locked_item_ids": {"type": "array", "maxItems": 50, "uniqueItems": true, "items": {"type": "string"}},
+    "pace": {"type": "string", "enum": ["relaxed", "balanced", "full"]},
+    "trip_ref": {"type": ["object", "null"], "additionalProperties": false, "required": ["trip_id", "revision"], "properties": {"trip_id": {"type": "string"}, "revision": {"type": "integer", "minimum": 1}}}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "S6 攻略与事实核验输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claim", "subject"],
+  "properties": {
+    "claim": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "subject": {"type": "string", "minLength": 1, "maxLength": 200},
+    "target_date": {"type": ["string", "null"], "format": "date"},
+    "source_url": {"type": ["string", "null"], "format": "uri"},
+    "required_terms": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "source_domains": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "rejected_urls": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "format": "uri"}},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 5}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "S2 行程草案输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "title", "days", "poi_ids", "budget", "pending", "sources"],
+  "properties": {
+    "status": {"type": "string", "enum": ["draft", "needs_verification", "conflict"]},
+    "title": {"type": "string", "minLength": 1},
+    "days": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["date", "poi_ids", "notes"], "properties": {"date": {"type": "string", "format": "date"}, "poi_ids": {"type": "array", "items": {"type": "string"}}, "notes": {"type": "array", "items": {"type": "string"}}}}},
+    "poi_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "budget": {"type": "object", "additionalProperties": false, "required": ["currency", "known_lower_fen", "upper_fen", "budget_status", "missing_costs"], "properties": {"currency": {"type": "string", "const": "CNY"}, "known_lower_fen": {"type": "integer", "minimum": 0}, "upper_fen": {"type": ["integer", "null"], "minimum": 0}, "budget_status": {"type": "string", "enum": ["within", "over", "unknown"]}, "missing_costs": {"type": "array", "items": {"type": "string"}}}},
+    "pending": {"type": "array", "items": {"type": "string"}},
+    "sources": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["evidence_id", "kind"], "properties": {"evidence_id": {"type": "string"}, "kind": {"type": "string"}, "url": {"type": ["string", "null"]}}}}
+  }
+}

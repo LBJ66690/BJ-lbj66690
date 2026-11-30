@@ -1,0 +1,20 @@
+{
+  "title": "S8 地图周边与路段输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["operation"],
+  "properties": {
+    "operation": {"type": "string", "enum": ["route", "nearby", "geocode", "poi_details"]},
+    "origin": {"type": ["string", "null"], "maxLength": 300},
+    "destination": {"type": ["string", "null"], "maxLength": 300},
+    "waypoints": {"type": "array", "maxItems": 10, "items": {"type": "string", "minLength": 3}},
+    "near": {"type": ["string", "null"], "maxLength": 300},
+    "query": {"type": ["string", "null"], "maxLength": 300},
+    "poi_id": {"type": ["string", "null"]},
+    "category": {"type": ["string", "null"], "maxLength": 100},
+    "radius_m": {"type": "integer", "minimum": 50, "maximum": 20000},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 20},
+    "profile": {"type": "string", "enum": ["foot", "bike", "car", "driving"]},
+    "coordinate_system": {"type": "string", "enum": ["WGS84", "GCJ-02"]}
+  }
+}

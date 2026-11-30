@@ -1,0 +1,16 @@
+{
+  "title": "E5 开放演出与末班车输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subject", "kind", "target_date"],
+  "properties": {
+    "subject": {"type": "string", "minLength": 1, "maxLength": 300},
+    "kind": {"type": "string", "enum": ["opening", "event", "last_bus"]},
+    "target_date": {"type": "string", "format": "date"},
+    "direction": {"type": ["string", "null"], "maxLength": 200},
+    "origin_stop": {"type": ["string", "null"], "maxLength": 200},
+    "destination_stop": {"type": ["string", "null"], "maxLength": 200},
+    "time_window": {"type": ["object", "null"], "additionalProperties": false, "required": ["start_local", "end_local"], "properties": {"start_local": {"type": "string"}, "end_local": {"type": "string"}}},
+    "source_url": {"type": ["string", "null"], "format": "uri"}
+  }
+}

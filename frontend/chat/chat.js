@@ -1,0 +1,1127 @@
+"use strict";
+
+const API = "/api/v2";
+const TERMINAL = new Set(["run.completed", "run.partial", "run.needs_input", "run.failed",
+  "run.cancelled", "run.interrupted"]);
+const EVENT_TYPES = ["run.started", "tool.started", "tool.finished", ...TERMINAL];
+const STATE_LABEL = {
+  running: "查询中", completed: "已完成", partial: "部分待核实", needs_input: "待你补充",
+  failed: "查询失败", cancelled: "已停止", interrupted: "已中断",
+};
+
+const state = {
+  me: null, csrf: null, conversations: [], conversation: null,
+  running: false, activeRun: null, lastSeq: 0, source: null, streamDone: false,
+  placeholder: null, renaming: null, schema: null, trips: [], openTrip: null,
+  formVersion: null, formSlots: {}, formDirty: new Set(),
+};
+
+const $ = (id) => document.getElementById(id);
+const log = $("log");
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  if (className) node.className = className;
+  return node;
+}
+
+function button(label, action, className) {
+  const item = el("button", label, className);
+  item.type = "button";
+  item.addEventListener("click", action);
+  return item;
+}
+
+function timeLabel(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "时间待查";
+  return date.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+async function api(path, options = {}) {
+  const headers = {};
+  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (state.csrf && options.method && options.method !== "GET") {
+    headers["X-CSRF-Token"] = state.csrf;
+  }
+  const response = await fetch(API + path, {
+    method: options.method || "GET",
+    headers,
+    credentials: "same-origin",
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
+  const text = await response.text();
+  let data = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = null; }
+  }
+  if (!response.ok) {
+    const error = new Error((data && data.error && data.error.message) || `请求失败（HTTP ${response.status}）`);
+    error.status = response.status;
+    error.code = data && data.error ? data.error.code : null;
+    throw error;
+  }
+  return data;
+}
+
+function setStatus(message) { $("status").textContent = message || ""; }
+function setSideStatus(message) { $("side-status").textContent = message || ""; }
+
+function showAuth(message) {
+  closeStream();
+  state.running = false;
+  state.conversation = null;
+  $("app").hidden = true;
+  $("auth").hidden = false;
+  $("fatal").hidden = true;
+  $("auth-status").textContent = message || "";
+  $("auth-username").focus();
+}
+
+function showFatal(message) {
+  $("fatal").hidden = false;
+  $("fatal").textContent = message;
+}
+
+function reportError(error) {
+  if (error && error.status === 401) {
+    showAuth("登录已过期，请重新登录。");
+    return;
+  }
+  setStatus(error && error.message ? error.message : "操作失败，请重试。");
+}
+
+function nearBottom() {
+  return log.scrollHeight - log.scrollTop - log.clientHeight < 96;
+}
+
+function scrollToBottom(force) {
+  if (force || nearBottom()) log.scrollTop = log.scrollHeight;
+}
+
+function appendNode(node, force) {
+  const stick = force || nearBottom();
+  log.append(node);
+  if (stick) log.scrollTop = log.scrollHeight;
+  $("empty").hidden = true;
+  if (state.conversation) {
+    $("rename-chat").hidden = false;
+    $("delete-chat").hidden = false;
+  }
+}
+
+function stateBadge(runState, label) {
+  const badge = el("span", label || STATE_LABEL[runState] || "状态待查", "badge");
+  badge.dataset.state = runState;
+  badge.className = "badge state-" + runState;
+  return badge;
+}
+
+function appendParagraphs(parent, text) {
+  const chunks = String(text || "").split(/\n{2,}/).filter((chunk) => chunk.trim());
+  if (!chunks.length) {
+    parent.append(el("p", "本轮没有可显示的文本。", "hint"));
+    return;
+  }
+  for (const chunk of chunks) parent.append(el("p", chunk));
+}
+
+function section(title, items) {
+  const wrap = el("div", null, "msg-section");
+  wrap.append(el("h3", title));
+  const list = el("ul");
+  for (const item of items) list.append(el("li", item));
+  wrap.append(list);
+  return wrap;
+}
+
+function userNode(text) {
+  const item = el("article", null, "msg user");
+  item.append(el("p", text));
+  return item;
+}
+
+function assistantNode({ text, run, runState }) {
+  const article = el("article", null, "msg assistant");
+  if (run && run.run_id) article.dataset.runId = run.run_id;
+  const head = el("div", null, "msg-head");
+  head.append(stateBadge(runState), el("span", "助手", "hint"));
+  const body = el("div", null, "msg-body");
+  const typed = run && run.result && run.result.result;
+  if (typed?.kind === "candidate_choices") {
+    body.classList.add("candidate-card");
+    const taxi = typed.task === "taxi_quote";
+    if (typed.reference) body.append(el("p", typed.reference));
+    body.append(el("p", taxi ? "打车候选点" : "地点候选"));
+    const list = el("ol");
+    for (const option of typed.options) {
+      const detail = option.role === "pickup" ? "（上车点）" :
+        option.role === "dropoff" ? "（下车点）" : option.region ? "（" + option.region + "）" : "";
+      const item = el("li", option.label + detail);
+      item.dataset.candidateId = option.id;
+      list.append(item);
+    }
+    body.append(list, el("p", "请回复候选序号。", "candidate-prompt"));
+  } else {
+    appendParagraphs(body, text);
+  }
+  article.append(head, body);
+  if (typed?.kind === "trip_exports") {
+    for (const item of typed.exports || []) {
+      article.append(el("p", `${item.format.toUpperCase()} · ${item.action}`, "hint"));
+      article.append(...exportLinksFor(item.artifact_id));
+    }
+  }
+  if (typed && typed.kind === "itinerary" && typed.timeline) {
+    article.append(itineraryBlock(typed, { saved: false }));
+  }
+  if (typed && ["patch_preview", "recheck"].includes(typed.kind)) {
+    const card = safeRenderCard(typed.card);
+    if (card) article.append(card);
+    if (card && typed.kind === "patch_preview" && typed.rule_status !== "conflict") {
+      article.append(patchControls(typed));
+    }
+  }
+  const uncertainties = ((run && run.result && run.result.uncertainties) || []).filter(Boolean);
+  if (uncertainties.length) article.append(section("待核实", uncertainties));
+  const actions = el("div", null, "msg-actions");
+  actions.append(button("复制", () => copyText(text, actions.firstChild)));
+  if (run && run.run_id && runState !== "running") {
+    actions.append(button("重新生成", () => regenerate(run.run_id)));
+  }
+  article.append(actions);
+  return article;
+}
+
+function assistantPlaceholder(label) {
+  const article = el("article", null, "msg assistant");
+  article.dataset.placeholder = "true";
+  const head = el("div", null, "msg-head");
+  head.append(stateBadge("running", label || "查询中"));
+  article.append(head, el("p", "正在查询，结果会显示在这里。", "hint"));
+  return article;
+}
+
+const localTime = (value) => value ? String(value).slice(11, 16) : "";
+
+function safeRenderCard(packet, actions) {
+  if (!state.schema || typeof renderResult !== "function" || !packet) return null;
+  try {
+    const card = renderResult(packet, state.schema, actions || {});
+    return card && card.dataset && card.dataset.error === "true" ? null : card;
+  } catch (error) {
+    return null;
+  }
+}
+
+function patchControls(typed) {
+  const controls = el("div", null, "msg-actions");
+  controls.dataset.proposalId = typed.proposal_id;
+  const status = el("span", null, "hint");
+  status.setAttribute("role", "status");
+  const key = crypto.randomUUID();
+  const apply = async (action) => {
+    if (state.running) { status.textContent = "请等当前聊天结束。"; return; }
+    for (const item of controls.querySelectorAll("button")) item.disabled = true;
+    const path = `/trips/${encodeURIComponent(typed.trip_id)}/patch`;
+    const body = { proposal_id: typed.proposal_id, base_revision: typed.base_revision };
+    if (action === "commit") Object.assign(body, { confirmed: true, idempotency_key: key });
+    try {
+      const receipt = await api(path + "/" + action, { method: "POST", body });
+      finishPatchControls(typed.proposal_id, receipt.save_status);
+      if (receipt.save_status === "saved") await refreshPatchedTrip(typed.trip_id);
+    } catch (error) {
+      status.textContent = error.message;
+      if (error.status !== 409 && error.status !== 410) {
+        for (const item of controls.querySelectorAll("button")) item.disabled = false;
+      }
+    }
+  };
+  controls.append(button("确认这次修改", () => apply("commit")),
+    button("取消这次修改", () => apply("discard")), status);
+  return controls;
+}
+
+function finishPatchControls(proposalId, saveStatus) {
+  for (const controls of log.querySelectorAll("[data-proposal-id]")) {
+    if (controls.dataset.proposalId !== proposalId) continue;
+    controls.replaceChildren(el("span", saveStatus === "saved" ? "修改已保存" : "修改已取消", "hint"));
+  }
+}
+
+async function refreshPatchedTrip(tripId) {
+  if (state.openTrip?.trip_id === tripId) await openSavedTrip(tripId);
+  await loadTrips();
+}
+
+function exportLinksFor(artifactId) {
+  if (!/^[0-9a-f]{32}$/.test(String(artifactId || ""))) return [];
+  const base = `/api/v2/exports/${artifactId}`;
+  const wrap = el("div", null, "result-actions");
+  const view = el("a", "打开预览");
+  view.href = base;
+  view.target = "_blank";
+  view.rel = "noopener noreferrer";
+  const download = el("a", "下载文件");
+  download.href = base + "?download=1";
+  download.setAttribute("download", "");
+  wrap.append(view, download);
+  return [wrap];
+}
+
+function coordinateList(result) {
+  const points = result && Array.isArray(result.map_points) ? result.map_points : [];
+  const usable = points.filter((point) => typeof point.latitude === "number"
+    && typeof point.longitude === "number");
+  if (!usable.length) return null;
+  const details = el("details", null, "coordinate-list");
+  details.append(el("summary", "站点坐标与地图链接"));
+  const list = el("ul");
+  for (const point of usable) {
+    const item = el("li", `${point.label || point.id} · WGS84 `
+      + `${point.latitude.toFixed(6)}, ${point.longitude.toFixed(6)} `);
+    const link = el("a", "在 OpenStreetMap 查看");
+    link.href = `https://www.openstreetmap.org/?mlat=${point.latitude}&mlon=${point.longitude}`
+      + `#map=17/${point.latitude}/${point.longitude}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    item.append(link);
+    list.append(item);
+  }
+  details.append(list);
+  return details;
+}
+
+function itineraryBlock(typed, { saved = false, trip = null, withExports = true } = {}) {
+  const wrap = el("div", null, "itinerary-block");
+  if (typed.draft_id) wrap.dataset.draftId = typed.draft_id;
+  if (trip && trip.trip_id) wrap.dataset.tripId = trip.trip_id;
+  const card = safeRenderCard(typed.timeline, { saved, export: (result) => exportLinksFor(result.artifact_id) });
+  if (card) {
+    wrap.append(card);
+  } else {
+    const fallback = el("article", null, "result");
+    fallback.append(el("p", "结构化行程暂无法展示，文字说明仍保留。", "hint"));
+    wrap.append(fallback);
+  }
+  const coordinates = coordinateList(typed.timeline && typed.timeline.result);
+  if (coordinates) wrap.append(coordinates);
+  if (saved && trip) {
+    if (withExports) wrap.append(exportBar(trip.trip_id, trip.revision));
+  } else {
+    wrap.append(draftControls(typed, wrap));
+  }
+  return wrap;
+}
+
+function draftControls(typed, wrap) {
+  const result = (typed.timeline && typed.timeline.result) || {};
+  const tools = el("div", null, "draft-tools");
+  const conflict = result.feasibility === "conflict";
+  tools.append(el("p", conflict
+    ? "这份草稿有冲突，暂不能保存。"
+    : "草稿状态：待核实。确认保存后会生成正式行程版本。", conflict ? "status warn" : "hint"));
+  if (conflict) {
+    const failures = ((result.validation_report && result.validation_report.rule_results) || [])
+      .filter((row) => row.status === "fail")
+      .map((row) => row.message || row.code || "存在冲突");
+    if (failures.length) tools.append(section("冲突项", failures));
+  }
+  const actions = el("div", null, "trip-actions");
+  const save = button("确认并保存行程", () => saveDraft(typed, wrap, save), "primary");
+  save.disabled = conflict;
+  actions.append(save);
+  tools.append(actions);
+
+  const stops = (result.days || []).flatMap((day) => (day.stops || [])
+    .filter((stop) => !stop.completed && !stop.locked
+      && ((stop.arrival_local && stop.departure_local) || (stop.suggested_start_local && stop.suggested_end_local)))
+    .map((stop) => ({ day, stop })));
+  if (stops.length) {
+    const editor = el("details", null, "draft-editor");
+    editor.append(el("summary", "修改站点时间（保存前重新校验）"));
+    for (const row of stops) {
+      const form = el("form", null, "stop-edit");
+      form.append(el("span", `${row.day.date} · ${row.stop.label}`, "stop-label"));
+      const arrival = document.createElement("input");
+      arrival.type = "time";
+      arrival.required = true;
+      arrival.value = localTime(row.stop.arrival_local || row.stop.suggested_start_local);
+      arrival.setAttribute("aria-label", `${row.stop.label} ${row.stop.arrival_local ? "到达时间" : "建议开始时间"}`);
+      const departure = document.createElement("input");
+      departure.type = "time";
+      departure.required = true;
+      departure.value = localTime(row.stop.departure_local || row.stop.suggested_end_local);
+      departure.setAttribute("aria-label", `${row.stop.label} ${row.stop.departure_local ? "离开时间" : "建议结束时间"}`);
+      const submit = el("button", "保存时间");
+      submit.type = "submit";
+      form.append(arrival, departure, submit);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        editStop(typed.draft_id, row.stop.stop_id, arrival.value, departure.value, wrap)
+          .catch(reportError)
+          .finally(() => { submit.disabled = false; });
+      });
+      editor.append(form);
+    }
+    tools.append(editor);
+  }
+  return tools;
+}
+
+async function editStop(draftId, stopId, arrival, departure, wrap) {
+  const draft = await api(`/drafts/${encodeURIComponent(draftId)}/edit`, {
+    method: "POST",
+    body: { stop_id: stopId, arrival, departure },
+  });
+  if (!draft.timeline) throw new Error("修改后的草稿缺少时间轴。");
+  const next = itineraryBlock({ kind: "itinerary", draft_id: draft.draft_id, timeline: draft.timeline });
+  wrap.replaceWith(next);
+  setStatus("草稿已重新校验，请确认保存。");
+}
+
+async function saveDraft(typed, wrap, control) {
+  control.disabled = true;
+  try {
+    const draft = await api(`/drafts/${encodeURIComponent(typed.draft_id)}`);
+    if (!draft.timeline) throw new Error("草稿已失效，请重新生成行程。");
+    if (draft.timeline.result.feasibility === "conflict") {
+      setStatus("行程有冲突，请先调整时间再保存。");
+      return;
+    }
+    const version = await api("/trips", {
+      method: "POST",
+      body: {
+        confirmed: true,
+        draft_id: draft.draft_id,
+        draft_version: draft.draft_version,
+        confirmation_token: draft.confirmation_token,
+        accepted_unknowns: draft.unknowns || [],
+        idempotency_key: crypto.randomUUID(),
+      },
+    });
+    const note = el("div", null, "saved-note");
+    note.append(stateBadge("completed", `已保存 r${version.revision}`),
+      el("span", "行程已在下方打开，可在行程页导出。", "hint"));
+    wrap.replaceWith(note);
+    await loadTrips();
+    await openSavedTrip(version.trip_id);
+    setStatus(`已保存行程 r${version.revision}。`);
+  } catch (error) {
+    if (error.status === 409) setStatus("保存被拒绝：" + error.message);
+    else setStatus("保存失败：" + error.message);
+    if (error.status === 401) showAuth("登录已过期，请重新登录。");
+  } finally {
+    control.disabled = false;
+  }
+}
+
+function tripLabel(trip) {
+  const destination = trip.destination || "贵州";
+  return trip.start_date ? `${destination} · ${trip.start_date}` : destination;
+}
+
+function renderTrips() {
+  const list = $("trips");
+  list.replaceChildren();
+  if (!state.trips.length) {
+    list.append(el("li", "暂无已保存行程", "hint"));
+    return;
+  }
+  for (const trip of state.trips) {
+    const row = el("li");
+    const select = el("button", null, "trip-select");
+    select.type = "button";
+    select.append(el("span", tripLabel(trip), "trip-title"),
+      el("span", `r${trip.revision} · ${trip.days} 天 · ${trip.pending_count} 项待核实`, "trip-meta"));
+    select.addEventListener("click", () => openSavedTrip(trip.trip_id).catch(reportError));
+    row.append(select);
+    list.append(row);
+  }
+}
+
+async function loadTrips() {
+  const data = await api("/trips?limit=50");
+  state.trips = data.items || [];
+  renderTrips();
+}
+
+async function openSavedTrip(tripId) {
+  const version = await api(`/trips/${encodeURIComponent(tripId)}`);
+  state.openTrip = version;
+  renderTripView(version);
+  $("app").classList.remove("sidebar-open");
+  $("toggle-sidebar").setAttribute("aria-expanded", "false");
+}
+
+function renderTripView(version) {
+  const view = $("trip-view");
+  view.hidden = false;
+  view.replaceChildren();
+  const head = el("div", null, "trip-view-head");
+  head.append(el("h2", `已保存行程 r${version.revision}`));
+  head.append(button("收起", () => {
+    view.hidden = true;
+    view.replaceChildren();
+    state.openTrip = null;
+  }));
+  view.append(head);
+  view.append(exportBar(version.trip_id, version.revision));
+  view.append(itineraryBlock({ kind: "itinerary", timeline: version.timeline },
+    { saved: true, trip: version, withExports: false }));
+}
+
+function exportBar(tripId, revision) {
+  const wrap = el("div", null, "trip-export");
+  const actions = el("div", null, "trip-actions");
+  const panel = el("div", null, "export-panel");
+  actions.append(
+    button("导出 HTML", () => exportTrip(tripId, revision, "html", panel)),
+    button("导出 PDF", () => exportTrip(tripId, revision, "pdf", panel)),
+  );
+  wrap.append(actions, panel);
+  return wrap;
+}
+
+async function exportTrip(tripId, revision, format, panel) {
+  setStatus("正在生成路书…");
+  try {
+    const data = await api(`/trips/${encodeURIComponent(tripId)}/exports`, {
+      method: "POST",
+      body: { revision, format },
+    });
+    panel.replaceChildren();
+    const card = safeRenderCard({ result: data.result, evidence: [] },
+      { export: (result) => exportLinksFor(result.artifact_id) });
+    if (card) {
+      panel.append(card);
+    } else {
+      const fallback = el("article", null, "result");
+      fallback.append(el("p", data.result.action));
+      fallback.append(...exportLinksFor(data.result.artifact_id));
+      panel.append(fallback);
+    }
+    setStatus(data.result.status === "fallback_available"
+      ? "PDF 生成失败，已提供同版本 HTML。" : "路书已生成。");
+  } catch (error) {
+    setStatus("导出失败：" + error.message);
+    if (error.status === 401) showAuth("登录已过期，请重新登录。");
+  }
+}
+
+
+function renderConversations() {
+  const list = $("conversations");
+  list.replaceChildren();
+  for (const item of state.conversations) {
+    const row = el("li");
+    row.dataset.conversationId = item.id;
+    row.dataset.current = String(state.conversation && state.conversation.id === item.id);
+    const select = el("button", null, "conv-select");
+    select.type = "button";
+    select.setAttribute("aria-current", state.conversation && state.conversation.id === item.id ? "true" : "false");
+    select.append(el("span", item.title, "conv-title"), el("span", "创建于 " + timeLabel(item.created_at), "conv-time"));
+    select.addEventListener("click", () => selectConversation(item.id).catch(reportError));
+    const actions = el("span", null, "conv-actions");
+    const rename = button("改名", () => startRename(item));
+    rename.setAttribute("aria-label", "重命名会话 " + item.title);
+    const remove = button("删除", () => deleteConversation(item), "danger");
+    remove.setAttribute("aria-label", "删除会话 " + item.title);
+    actions.append(rename, remove);
+    row.append(select, actions);
+    list.append(row);
+  }
+}
+
+async function loadConversations() {
+  const data = await api("/conversations?limit=50");
+  state.conversations = data.items || [];
+  renderConversations();
+}
+
+async function enterApp() {
+  $("auth").hidden = true;
+  $("app").hidden = false;
+  $("fatal").hidden = true;
+  $("account").textContent = "账号：" + (state.me.username || "");
+  state.schema = await api("/ui/reply-schema").catch(() => null);
+  await loadConversations();
+  await loadTrips().catch(() => { state.trips = []; renderTrips(); });
+  const remembered = localStorage.getItem("travel.conversation");
+  const target = state.conversations.find((item) => item.id === remembered) || state.conversations[0];
+  if (target) await selectConversation(target.id);
+  else showEmpty();
+  $("input").focus();
+}
+
+function showEmpty() {
+  $("empty").hidden = false;
+  $("conversation-title").textContent = "新会话";
+  $("conversation-meta").textContent = "";
+  $("rename-chat").hidden = true;
+  $("delete-chat").hidden = true;
+  updateComposer();
+}
+
+async function selectConversation(id) {
+  const conversation = state.conversations.find((item) => item.id === id);
+  if (!conversation) { showEmpty(); return; }
+  closeStream();
+  state.running = false;
+  state.activeRun = null;
+  updateComposer();
+  state.conversation = conversation;
+  localStorage.setItem("travel.conversation", id);
+  $("conversation-title").textContent = conversation.title;
+  $("conversation-meta").textContent = "创建于 " + timeLabel(conversation.created_at);
+  $("rename-chat").hidden = false;
+  $("delete-chat").hidden = false;
+  $("app").classList.remove("sidebar-open");
+  $("toggle-sidebar").setAttribute("aria-expanded", "false");
+  renderConversations();
+  log.replaceChildren();
+  setStatus("");
+  $("retry-slot").replaceChildren();
+  state.formVersion = null;
+  state.formDirty.clear();
+  state.formSlots = {};
+  $("trip-conditions-fields").disabled = true;
+  for (const field of $("trip-conditions-fields").elements) field.value = "";
+  $("trip-conditions-status").textContent = "";
+  const [messages, runs] = await Promise.all([
+    api(`/conversations/${id}/messages?limit=100`),
+    api(`/conversations/${id}/runs?limit=50`),
+    refreshConditions(id),
+  ]);
+  if (state.conversation?.id !== id) return;
+  renderHistory(messages.items || [], runs.items || []);
+  refreshChoicePrompts();
+  if (!log.children.length) showEmpty();
+  scrollToBottom(true);
+  $("input").focus();
+}
+
+function renderHistory(messages, runs) {
+  const answered = runs.slice().reverse().filter((run) => run.result && run.result.assistant_text);
+  let index = 0;
+  for (const message of messages) {
+    if (message.role === "user") {
+      log.append(userNode(message.content));
+      continue;
+    }
+    const run = answered[index++] || null;
+    log.append(assistantNode({
+      text: run && run.result ? run.result.assistant_text : message.content,
+      run,
+      runState: run ? run.state : "completed",
+    }));
+  }
+  // A run may finish between the parallel messages and runs requests; render
+  // any answered run that has no message row in the fetched page yet.
+  for (; index < answered.length; index++) {
+    const run = answered[index];
+    log.append(assistantNode({
+      text: run.result.assistant_text,
+      run,
+      runState: run.state,
+    }));
+  }
+  const latest = runs[0];
+  if (latest && latest.state === "running") {
+    const placeholder = assistantPlaceholder();
+    placeholder.dataset.runId = latest.run_id;
+    log.append(placeholder);
+    state.running = true;
+    updateComposer();
+    setStatus("正在恢复上一轮查询…");
+    connect(latest.run_id, 0, placeholder);
+  } else if (latest && latest.state === "interrupted") {
+    log.append(assistantNode({
+      text: "上一轮查询因本地服务重启而中断。可以重新生成，或直接继续提问。",
+      run: latest,
+      runState: "interrupted",
+    }));
+  }
+}
+
+function refreshChoicePrompts() {
+  for (const hint of log.querySelectorAll(".candidate-prompt")) {
+    const available = hint.closest("[data-run-id]").dataset.runId === state.waitingChoice?.run_id;
+    hint.textContent = available ? "请回复候选序号。" : "这组候选已结束。";
+  }
+}
+
+async function refreshConditions(id) {
+  const snapshot = await api("/conversations/" + encodeURIComponent(id) + "/state");
+  if (state.conversation?.id !== id) return;
+  const waiting = snapshot.waiting_choice;
+  state.waitingChoice = waiting?.status === "waiting" && Date.parse(waiting.expires_at) > Date.now() ? waiting : null;
+  refreshChoicePrompts();
+  if (!state.formDirty.size) {
+    state.formVersion = snapshot.version;
+    state.formSlots = snapshot.slots;
+    for (const field of $("trip-conditions-fields").elements) {
+      const value = state.formSlots[field.name]?.value;
+      field.value = Array.isArray(value) ? value.join("、") : value ?? "";
+    }
+  }
+  $("trip-conditions-status").textContent = snapshot.discarded_form_version != null
+    ? "表单版本已过期，请核对已确认的条件后重新填写。" : "";
+  updateComposer();
+}
+
+$("trip-conditions-fields").addEventListener("input", (event) => {
+  const field = event.target;
+  if (!field.name) return;
+  const current = state.formSlots[field.name]?.value;
+  if (field.value === (Array.isArray(current) ? current.join("、") : String(current ?? ""))) state.formDirty.delete(field.name);
+  else state.formDirty.add(field.name);
+});
+
+function updateComposer() {
+  $("trip-conditions-fields").disabled = state.running || state.formVersion === null;
+  $("send").disabled = state.running;
+  $("stop").hidden = !state.running;
+}
+
+function closeStream() {
+  state.streamDone = false;
+  if (state.source) {
+    state.source.close();
+    state.source = null;
+  }
+}
+
+function connect(runId, after, placeholder) {
+  closeStream();
+  state.activeRun = runId;
+  state.lastSeq = after || 0;
+  state.streamDone = false;
+  state.placeholder = placeholder || null;
+  const source = new EventSource(`${API}/runs/${encodeURIComponent(runId)}/events?after_seq=${state.lastSeq}`);
+  state.source = source;
+  for (const type of EVENT_TYPES) {
+    source.addEventListener(type, (event) => onEvent(runId, type, event));
+  }
+  source.onerror = () => {
+    if (state.activeRun !== runId || state.streamDone) return;
+    setStatus("连接中断，正在自动重连；已收到的内容不会重复。");
+  };
+}
+
+function onEvent(runId, type, event) {
+  let payload;
+  try { payload = JSON.parse(event.data); } catch { return; }
+  if (typeof payload.seq === "number") {
+    if (payload.seq <= state.lastSeq) return;
+    state.lastSeq = payload.seq;
+  }
+  const data = payload.payload || {};
+  if (type === "run.started") {
+    setStatus("查询中，可停止。");
+  } else if (type === "tool.started") {
+    setStatus("正在查询：" + (data.tool || "外部信息"));
+  } else if (type === "tool.finished") {
+    setStatus("查询中，可停止。");
+  }
+  if (!TERMINAL.has(type)) return;
+  state.streamDone = true;
+  closeStream();
+  finishRun(runId, type.slice(4), data.result);
+}
+
+function fallbackText(runState) {
+  return {
+    completed: "本轮已完成。",
+    partial: "本轮部分完成，仍有信息待核实。",
+    needs_input: "还需要你补充一项信息。",
+    failed: "本轮查询未完成，可以重新生成。",
+    cancelled: "已停止本轮查询，可以继续提问或重新生成。",
+    interrupted: "本轮查询因服务重启而中断，可以重新生成。",
+  }[runState] || "本轮状态待查。";
+}
+
+function finishRun(runId, runState, result) {
+  const text = (result && result.assistant_text) || fallbackText(runState);
+  const node = assistantNode({ text, run: { run_id: runId, state: runState, result }, runState });
+  const stick = nearBottom();
+  const placeholder = state.placeholder;
+  state.placeholder = null;
+  if (placeholder && placeholder.isConnected) placeholder.replaceWith(node);
+  else log.append(node);
+  if (stick) scrollToBottom(true);
+  setStatus({
+    completed: "已完成。",
+    partial: "已完成，部分信息待核实。",
+    needs_input: "待你补充一项信息。",
+    failed: "查询失败，可重新生成。",
+    cancelled: "已停止。",
+    interrupted: "已中断。",
+  }[runState] || "");
+  state.running = false;
+  state.activeRun = null;
+  updateComposer();
+  if (state.conversation) refreshConditions(state.conversation.id).catch(reportError);
+  const receipt = result?.result;
+  if (receipt?.kind === "patch_receipt" && receipt.proposal_id) {
+    if (receipt.save_status === "saved" || receipt.save_status === "discarded") {
+      finishPatchControls(receipt.proposal_id, receipt.save_status);
+    }
+    if (receipt.save_status === "saved") refreshPatchedTrip(receipt.trip_id).catch(reportError);
+  }
+}
+
+async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, tripRef = state.openTrip && {
+  trip_id: state.openTrip.trip_id,
+  revision: state.openTrip.revision,
+} }) {
+  clearRetry();
+  if (append) {
+    appendNode(userNode(text), true);
+    $("empty").hidden = true;
+  }
+  state.running = true;
+  updateComposer();
+  setStatus("查询中，可停止。");
+  const placeholder = assistantPlaceholder();
+  appendNode(placeholder);
+  try {
+    const response = await api(`/conversations/${state.conversation.id}/messages`, {
+      method: "POST",
+      body: {
+        client_request_id: clientId,
+        text,
+        ...(formPatch ? { form_patch: formPatch } : {}),
+        ...(tripRef ? { trip_ref: tripRef } : {}),
+        ...(skill ? { skill } : {}),
+        ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
+      },
+    });
+    if (formPatch) state.formDirty.clear();
+    state.activeRun = response.run_id;
+    placeholder.dataset.runId = response.run_id;
+    connect(response.run_id, 0, placeholder);
+  } catch (error) {
+    placeholder.remove();
+    state.running = false;
+    updateComposer();
+    if (error.status === 401) { showAuth("登录已过期，请重新登录。"); return; }
+    if (error.status === 409) {
+      setStatus("已有查询在进行，正在恢复进度…");
+      await selectConversation(state.conversation.id).catch(reportError);
+      return;
+    }
+    setStatus("发送失败：" + error.message);
+    showRetry(text, clientId, { tripRef, skill, reasoningEffort, formPatch });
+  }
+}
+
+async function send() {
+  if (state.running) { setStatus("请先停止当前查询。"); return; }
+  const input = $("input");
+  const text = input.value.trim();
+  if (!text) return;
+  const skill = $("manual-skill").value;
+  const reasoningEffort = $("reasoning-effort").value;
+  if (!state.conversation) {
+    const created = await newConversation(false);
+    if (!created) return;
+  }
+  const changes = {};
+  for (const field of $("trip-conditions-fields").elements) {
+    if (state.formDirty.has(field.name) && field.value.trim()) {
+      if (!field.reportValidity()) return;
+      if (field.name === "child_ages") {
+        const ages = field.value.trim().split(/[、，, ]+/).map(Number);
+        if (ages.some((age) => age > 17)) {
+          $("trip-conditions-status").textContent = "请填写 0 到 17 周岁的儿童年龄。";
+          return;
+        }
+        changes[field.name] = ages;
+      } else {
+        changes[field.name] = field.type === "number" ? field.valueAsNumber : field.value.trim();
+      }
+    }
+  }
+  const formPatch = Object.keys(changes).length ? { form_version: state.formVersion, changes } : null;
+  input.value = "";
+  $("manual-skill").value = "";
+  $("manual-skill").dispatchEvent(new Event("change"));
+  await submit(text, crypto.randomUUID(), { append: true, skill, reasoningEffort, formPatch });
+}
+
+function clearRetry() {
+  $("retry-slot").replaceChildren();
+}
+
+function showRetry(text, clientId, options) {
+  const slot = $("retry-slot");
+  slot.replaceChildren();
+  if (!text) return;
+  const retry = button("重试发送", () => submit(text, clientId, { ...options, append: false }));
+  slot.append(retry);
+  retry.focus();
+}
+
+async function regenerate(runId) {
+  if (state.running) { setStatus("请先停止当前查询。"); return; }
+  clearRetry();
+  state.running = true;
+  updateComposer();
+  setStatus("查询中，可停止。");
+  const placeholder = assistantPlaceholder("正在重新生成…");
+  appendNode(placeholder);
+  try {
+    const response = await api(`/runs/${encodeURIComponent(runId)}/regenerate`, {
+      method: "POST",
+      body: { client_request_id: crypto.randomUUID() },
+    });
+    state.activeRun = response.run_id;
+    placeholder.dataset.runId = response.run_id;
+    connect(response.run_id, 0, placeholder);
+  } catch (error) {
+    placeholder.remove();
+    state.running = false;
+    updateComposer();
+    setStatus("重新生成失败：" + error.message);
+    if (error.status === 401) showAuth("登录已过期，请重新登录。");
+  }
+}
+
+async function stop() {
+  if (!state.activeRun) return;
+  $("stop").disabled = true;
+  try {
+    await api(`/runs/${encodeURIComponent(state.activeRun)}/cancel`, { method: "POST" });
+    setStatus("正在停止…");
+  } catch (error) {
+    setStatus("停止失败：" + error.message);
+  } finally {
+    $("stop").disabled = false;
+  }
+}
+
+async function copyText(text, control) {
+  try {
+    await navigator.clipboard.writeText(text);
+    flash(control);
+    return;
+  } catch { /* fall back below */ }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  document.body.append(area);
+  area.select();
+  try {
+    document.execCommand("copy");
+    flash(control);
+  } catch {
+    setStatus("复制失败，请手动选择文本。");
+  } finally {
+    area.remove();
+  }
+}
+
+function flash(control) {
+  if (!control) return;
+  const previous = control.textContent;
+  control.textContent = "已复制";
+  setTimeout(() => { control.textContent = previous; }, 1400);
+}
+
+async function newConversation(focus) {
+  try {
+    const created = await api("/conversations", { method: "POST", body: { title: "新会话" } });
+    state.conversations.unshift({ id: created.id, title: created.title, created_at: created.created_at });
+    await selectConversation(created.id);
+    if (focus) $("input").focus();
+    return created;
+  } catch (error) {
+    reportError(error);
+    return null;
+  }
+}
+
+function startRename(conversation) {
+  if (!conversation) return;
+  state.renaming = conversation;
+  $("rename-input").value = conversation.title;
+  $("rename-form").hidden = false;
+  $("rename-chat").hidden = true;
+  $("rename-input").focus();
+  $("rename-input").select();
+}
+
+function endRename() {
+  state.renaming = null;
+  $("rename-form").hidden = true;
+  $("rename-chat").hidden = false;
+  $("rename-chat").focus();
+}
+
+async function saveRename() {
+  const title = $("rename-input").value.trim();
+  if (!title || !state.renaming) return;
+  const conversation = state.renaming;
+  try {
+    const updated = await api(`/conversations/${encodeURIComponent(conversation.id)}`, {
+      method: "PATCH",
+      body: { title },
+    });
+    conversation.title = updated.title;
+    if (state.conversation && state.conversation.id === conversation.id) {
+      $("conversation-title").textContent = updated.title;
+    }
+    renderConversations();
+    endRename();
+    setSideStatus("已重命名。");
+  } catch (error) {
+    setSideStatus("重命名失败：" + error.message);
+  }
+}
+
+async function deleteConversation(conversation) {
+  if (!confirm(`删除会话“${conversation.title}”？聊天记录会从本机数据库移除。`)) return;
+  try {
+    await api(`/conversations/${encodeURIComponent(conversation.id)}`, { method: "DELETE" });
+    state.conversations = state.conversations.filter((item) => item.id !== conversation.id);
+    if (state.conversation && state.conversation.id === conversation.id) {
+      closeStream();
+      state.conversation = null;
+      state.running = false;
+      state.activeRun = null;
+      log.replaceChildren();
+      localStorage.removeItem("travel.conversation");
+      updateComposer();
+      showEmpty();
+      if (state.conversations[0]) await selectConversation(state.conversations[0].id);
+    }
+    renderConversations();
+    setSideStatus("已删除。");
+  } catch (error) {
+    setSideStatus("删除失败：" + error.message);
+  }
+}
+
+async function authenticate(kind) {
+  const username = $("auth-username").value.trim();
+  const password = $("auth-password").value;
+  if (!username || !password) {
+    $("auth-status").textContent = "请输入账号和密码。";
+    return;
+  }
+  $("auth-status").textContent = kind === "login" ? "正在登录…" : "正在注册…";
+  try {
+    const me = await api("/auth/" + kind, { method: "POST", body: { username, password } });
+    state.me = me;
+    state.csrf = me.csrf_token;
+    $("auth-password").value = "";
+    await enterApp();
+  } catch (error) {
+    $("auth-status").textContent = kind === "register"
+      ? "注册失败：" + error.message + "（账号 3–64 位字母数字，密码至少 12 位）"
+      : "登录失败：" + error.message;
+  }
+}
+
+let composing = false;
+
+function bindEvents() {
+  $("auth-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    authenticate("login");
+  });
+  $("auth-register").addEventListener("click", () => authenticate("register"));
+
+  $("new-chat").addEventListener("click", () => newConversation(true).catch(reportError));
+  $("logout").addEventListener("click", async () => {
+    try { await api("/auth/logout", { method: "POST", body: {} }); } catch { /* session already gone */ }
+    state.me = null;
+    state.csrf = null;
+    showAuth("已退出登录。");
+  });
+
+  $("composer").addEventListener("submit", (event) => {
+    event.preventDefault();
+    send().catch(reportError);
+  });
+  $("stop").addEventListener("click", () => stop().catch(reportError));
+
+  const input = $("input");
+  input.addEventListener("compositionstart", () => { composing = true; });
+  input.addEventListener("compositionend", () => { composing = false; });
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey) return;
+    if (composing || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!state.running) $("composer").requestSubmit();
+  });
+
+  $("rename-chat").addEventListener("click", () => startRename(state.conversation));
+  $("rename-cancel").addEventListener("click", endRename);
+  $("rename-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveRename().catch(reportError);
+  });
+  $("rename-input").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") { event.preventDefault(); endRename(); }
+  });
+  $("delete-chat").addEventListener("click", () => {
+    if (state.conversation) deleteConversation(state.conversation).catch(reportError);
+  });
+
+  $("toggle-sidebar").addEventListener("click", () => {
+    const open = $("app").classList.toggle("sidebar-open");
+    $("toggle-sidebar").setAttribute("aria-expanded", String(open));
+  });
+
+  window.addEventListener("online", () => {
+    if (state.activeRun && !state.streamDone) {
+      setStatus("网络已恢复，正在续传进度…");
+      connect(state.activeRun, state.lastSeq, state.placeholder);
+    }
+  });
+}
+
+async function boot() {
+  const skillGuide = {
+    weather: "例如：明天贵阳天气怎么样？",
+    itinerary: "例如：12月5日起两位成人在贵阳玩两天，预算1500元。",
+    export: "先打开已保存行程，再输入：导出 PDF。",
+  };
+  const input = $("input");
+  const originalPlaceholder = input.placeholder;
+  $("manual-skill").addEventListener("change", event => {
+    input.placeholder = skillGuide[event.target.value] || originalPlaceholder;
+  });
+  const skillItems = $("skill-inventory-items");
+  async function loadCapabilities(event) {
+    if (!event.target.open) return;
+    try {
+      const { services, skills } = await api("/chat/capabilities");
+      $("mcp-services").textContent = services.length ? "已配置 · " + services.join("、") : "本次启动没有配置 MCP 服务。";
+      skillItems.replaceChildren(...(skills
+        ? skills.map(row => el("li", row.name + (row.binding_status === "unbound" ? " · 清单未绑定" : " · 清单已绑定")))
+        : [el("li", "当前服务版本未返回 Skill 清单，请重启后刷新。")]));
+    } catch {
+      $("mcp-services").textContent = "本次未能读取 MCP 配置。";
+      skillItems.replaceChildren(el("li", "本次未能读取 Skill 清单。"));
+    }
+  }
+  $("mcp-inventory").addEventListener("toggle", loadCapabilities);
+  $("skill-inventory").addEventListener("toggle", loadCapabilities);
+  bindEvents();
+  try {
+    const me = await api("/auth/me");
+    state.me = me;
+    state.csrf = me.csrf_token;
+    await enterApp();
+  } catch (error) {
+    if (error.status === 401) showAuth();
+    else showFatal("本地服务暂不可用：" + error.message);
+  }
+}
+
+boot();

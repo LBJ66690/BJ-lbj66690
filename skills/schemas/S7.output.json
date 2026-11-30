@@ -1,0 +1,70 @@
+{
+  "title": "S7 周末吃喝玩乐输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "as_of", "groups", "events", "evidence_ids", "unresolved"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["candidates", "empty", "partial", "unavailable"]
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "places"],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["food", "drink", "activity"]
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "distance_m", "hours_status", "source", "collected_at"],
+              "properties": {
+                "id": {"type": "string"},
+                "name": {"type": "string"},
+                "distance_m": {"type": ["number", "null"], "minimum": 0},
+                "hours_status": {"type": "string", "enum": ["confirmed", "regular_hours_only", "unknown"]},
+                "source": {"type": "string"},
+                "collected_at": {"type": "string", "format": "date-time"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "target_date", "status", "evidence_ids"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "target_date": {"type": "string", "format": "date"},
+          "status": {"type": "string", "enum": ["confirmed", "unconfirmed", "expired"]},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string"}
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  }
+}

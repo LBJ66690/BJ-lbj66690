@@ -1,0 +1,16 @@
+{
+  "title": "S5 天气与改排输入",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["target_date", "timezone"],
+  "anyOf": [{"required": ["place_id"]}, {"required": ["place_query"]}],
+  "properties": {
+    "place_id": {"type": "string", "minLength": 1},
+    "place_query": {"type": "string", "minLength": 1, "maxLength": 200},
+    "target_date": {"type": "string", "format": "date"},
+    "timezone": {"type": "string", "const": "Asia/Shanghai"},
+    "trip_ref": {"type": ["object", "null"], "additionalProperties": false, "required": ["trip_id", "revision"], "properties": {"trip_id": {"type": "string"}, "revision": {"type": "integer", "minimum": 1}}},
+    "scope": {"type": "object", "additionalProperties": false, "properties": {"dates": {"type": "array", "maxItems": 7, "items": {"type": "string", "format": "date"}}, "station_ids": {"type": "array", "maxItems": 30, "items": {"type": "string"}}}},
+    "include_hourly": {"type": "boolean"}
+  }
+}

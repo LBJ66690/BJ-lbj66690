@@ -1,0 +1,33 @@
+{
+  "title": "E5 开放演出与末班车输出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claim", "kind", "target_date", "status", "regular_hours", "evidence", "checked_at", "alternative", "unresolved"],
+  "properties": {
+    "claim": {"type": "string"},
+    "kind": {"type": "string", "enum": ["opening", "event", "last_bus"]},
+    "target_date": {"type": "string", "format": "date"},
+    "status": {"type": "string", "enum": ["confirmed", "contradicted", "unconfirmed", "conflict", "unavailable"]},
+    "regular_hours": {"type": ["string", "null"]},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "url", "source_type", "published_at", "valid_from", "valid_to", "supports"],
+        "properties": {
+          "evidence_id": {"type": "string"},
+          "url": {"type": ["string", "null"], "format": "uri"},
+          "source_type": {"type": "string", "enum": ["official", "operator", "independent", "unknown"]},
+          "published_at": {"type": ["string", "null"]},
+          "valid_from": {"type": ["string", "null"], "format": "date"},
+          "valid_to": {"type": ["string", "null"], "format": "date"},
+          "supports": {"type": "boolean"}
+        }
+      }
+    },
+    "checked_at": {"type": "string", "format": "date-time"},
+    "alternative": {"type": ["string", "null"]},
+    "unresolved": {"type": "array", "items": {"type": "string"}}
+  }
+}
