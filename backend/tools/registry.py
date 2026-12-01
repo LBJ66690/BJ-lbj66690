@@ -74,15 +74,14 @@ def _classified_error(error, fallback=None):
 
 
 def _flight_failure_reason(result):
-    known = {"no_results", "unpriced", "unknown_place", "ambiguous_place", "timeout", "upstream"}
+    known = {"no_results", "unpriced", "unknown_place", "ambiguous_place", "timeout", "upstream",
+             "credential_missing", "auth_failed", "business_failed"}
     prefix = "Error executing tool "
     for part in result.content:
         value = getattr(part, "text", None)
-        if not isinstance(value, str) or not value.startswith(prefix):
+        if not isinstance(value, str):
             continue
-        _, separator, payload = value.partition(": ")
-        if not separator:
-            continue
+        payload = value.partition(": ")[2] if value.startswith(prefix) else value
         try:
             data = json.loads(payload)
         except (TypeError, ValueError):
@@ -386,7 +385,7 @@ class MCPRegistry:
                 if not isinstance(schema, dict) or (
                     output_schema is not None and not isinstance(output_schema, dict)
                 ):
-                    raise MCPRegistryError("protocol")
+                    raise MCPRegistryError("schema_invalid")
                 description = item.description or ""
                 if not isinstance(description, str):
                     raise MCPRegistryError("protocol")
@@ -422,6 +421,8 @@ class MCPRegistry:
             self._by_service = {**self._by_service, service_id: discovered}
             self._by_alias = all_aliases
             return [tool.public() for tool in discovered.values()]
+        except jsonschema.SchemaError:
+            raise MCPRegistryError("schema_invalid") from None
         except DispatchLimit as error:
             raise MCPRegistryError(error.code) from None
         except TimeoutError:
@@ -496,6 +497,8 @@ class MCPRegistry:
                 result = await self._operate(tool.service_id, invoke, retry_row=row)
             if result.is_error:
                 reason = _flight_failure_reason(result) if tool.service_id == "flights" else None
+                if reason in {"credential_missing", "auth_failed", "upstream", "timeout", "unpriced", "no_results"}:
+                    raise MCPRegistryError(reason)
                 raise MCPRegistryError("business", reason=reason)
             structured = result.structured_content
             if structured is not None:

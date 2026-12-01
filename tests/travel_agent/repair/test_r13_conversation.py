@@ -86,6 +86,11 @@ class Conversation(unittest.TestCase):
         state = {"candidate_context_refs":displayed_offers(packet, stamp.isoformat())}
         ask = lambda q: candidate_opinion(q, state, None, stamp.isoformat())
         self.assertIn("9C8885", ask("最晚那班怎么样？").text)
+        from backend.agent.context import text_only_intent
+        opinion = "如果坐飞机，这几班哪个比较适合我们？"
+        self.assertEqual(text_only_intent(opinion), "advice")
+        self.assertIsNone(ask(opinion))
+        self.assertIn("重新查询", candidate_opinion(opinion, state, None, (stamp+timedelta(hours=1)).isoformat()).text)
         review = ask("晚一点那班怎么样？")
         question, ids = review.text, review.options
         self.assertNotIn("HO1209", ask("便宜一点那班怎么样？").text)

@@ -253,6 +253,8 @@ class TransportCalls:
                 if (isinstance(error, MCPRegistryError)
                         and (error.code == "timeout" or (error.code == "business" and error.reason == "timeout"))):
                     raise TimeoutError() from None
+                if isinstance(error, MCPRegistryError) and error.code == "business" and error.reason in {"no_results", "unpriced"}:
+                    raise MCPRegistryError(error.reason) from None
                 raise
             raw = data.get("result", data)
             provider_calls.append({"tool": "search_flights", "parameters": params, "transport_status": "returned",

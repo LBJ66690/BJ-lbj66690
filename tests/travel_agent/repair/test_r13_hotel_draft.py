@@ -32,7 +32,11 @@ class HotelDraftTests(unittest.TestCase):
         self.assertEqual(packet["result"]["kind"], "hotel_candidates")
         self.assertEqual([row["stay_total_fen"] for row in packet["result"]["candidates"]], [None, None])
         self.assertEqual(len(packet["evidence_ids"]), 1)
+        self.assertEqual(packet["trace"]["business_readiness"]["hotel_search"], "available_with_data")
         observed = packet["result"]
+        advice = "建议预订前向酒店确认房间是否临街。"
+        self.assertIn(advice, grounded_hotel(draft + advice, observed))
+        self.assertIsNone(grounded_hotel(draft + "房间安静。", observed))
         self.assertIsNone(grounded_hotel(draft + "确定有房。", observed))
         self.assertIsNone(grounded_hotel(draft.replace("不可退。", "免费取消。"), observed))
         self.assertIsNone(grounded_hotel(draft + "酒店12每晚更便宜。", observed))

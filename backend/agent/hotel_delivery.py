@@ -17,6 +17,11 @@ TOTAL = re.compile(r"(?:整段|整次|全程|入住|住宿|这次|这几晚|这�
                    r"(?:[￥¥]\s*)?(?:\d+(?:\.\d+)?|[零〇一二两三四五六七八九十百千]+)\s*(?:元|块钱|块|CNY|USD)?")
 UNKNOWN = re.compile(r"(?:这几家|两家|各家|整段|住宿|入住)?(?:入住总价|总价)(?:还|仍|暂时|目前)?"
                      r"(?:待核实|未知|未确认|无法确认|不能确认|还没给出|尚未确认)")
+# Advice about what to verify is safe without an observed amenity or inventory claim.
+CHECK_BEFORE_BOOKING = re.compile(
+    r"(?:建议|可以|最好)?(?:预订前|订房前|下单前)?(?:先|再)?(?:向酒店|跟酒店)?(?:确认|询问|核实|问清)"
+    r"(?:一下)?(?:房间是否临街|是否有安静房间|能否安排背街房间|能否连续入住|是否需要换房|儿童入住要求)"
+)
 MONEY = r"(?:\d+(?:\.\d+)?)"
 
 
@@ -34,6 +39,9 @@ def grounded_hotel(draft, observed):
     missing_total = []
     for clause in re.findall(r"[^，,。！？；;\n]+[，,。！？；;\n]*", draft):
         content = clause.strip(" ，,。！？；;\n")
+        if CHECK_BEFORE_BOOKING.fullmatch(content):
+            kept.append(clause)
+            continue
         owners = [i for i, row in enumerate(rows) if row["label"] in content]
         if len(owners) > 1:
             return None

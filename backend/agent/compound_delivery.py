@@ -209,7 +209,9 @@ def transport_packet(composer, result, task):
             body = "\n".join(filter(None, (body, delivery_gap(trace["answer_guard"], body))))
     if not body:
         return None
-    gaps = [goal.deliverable for goal in task.goals.values() if goal.status not in {"satisfied", "partial"}]
+    gaps = [("铁路实时查询尚未接入" if key == "rail.tickets" and
+             trace.get("business_readiness", {}).get("get-tickets") == "not_configured" else goal.deliverable)
+            for key, goal in task.goals.items() if goal.status not in {"satisfied", "partial"}]
     if gaps:
         body += "\n这次还没查到可用结果：" + "、".join(gaps) + "。"
     packet = reply(result["run_id"], "partial" if gaps else result["state"], body, "answer",

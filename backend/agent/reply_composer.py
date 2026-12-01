@@ -111,6 +111,30 @@ class ReplyComposer:
                     r"(?:半天|大半天|接近一天|[零一两二三四五六七八九十0-9]+(?:个)?(?:小时|分钟)|"
                     r"(?:是|作为)行程第一天|(?:票价|票面|车票|机票)[^。！？]{0,8}[0-9]+元)", part)]
                 text = "".join(kept).strip() or "具体班次和接驳还没核实。若更怕搬行李，可以先比较哪种方式换乘更少。"
+        if intent == "advice" and advisor_focus(self.question) == "flight_options":
+            # These scoped snapshots verify the departure clock, not fares or baggage rules.
+            offers = {o["label"]: o for o in self.state.get("candidate_context_refs", [])
+                      if o.get("category") == "flight"}
+            checked = []
+            for sentence in re.findall(r"[^。！？\n]+[。！？]?", text):
+                labels = set(re.findall(r"(?<![A-Za-z0-9])[A-Z0-9]{2}\d{3,4}(?![A-Za-z0-9])", sentence))
+                if labels - offers.keys():
+                    continue
+                clocks = re.findall(r"\d{1,2}[:：]\d{2}", sentence)
+                if clocks and (len(labels) != 1 or any(t not in offers[next(iter(labels))]["display"] for t in clocks)
+                               or re.search("到达|抵达|落地", sentence)):
+                    continue
+                if re.search(r"[元块]|折扣|便宜|最低价|含税|免费|保证|余票|有票|已含|更贵|(?<!未)包含|\d+\s*(?:分钟|小时|公斤)", sentence):
+                    continue
+                checked.append(sentence)
+            text = "".join(checked)
+            if offers and not any(label in text for label in offers):
+                ordered = sorted(offers.values(), key=lambda offer: offer["value"])
+                pick = ordered[-1] if self.confirmed.get("早起") else None
+                if pick and sum(o["value"] == pick["value"] for o in ordered) == 1:
+                    text = f"按你们不想早起的偏好，我会先看{pick['label']}。上次查到它{pick['display']}，是这几班里出发最晚的。"
+                else:
+                    text = "上次查到的出发时间分别是" + "、".join(f"{o['label']}（{o['display']}）" for o in ordered) + "。你们更想晚些出发，还是早些到？"
         if intent == "advice" and advisor_focus(self.question) == "budget":
             # This opinion path has no current supplier quotes. Reject an invented
             # itemized estimate without discarding the model's qualitative tradeoffs.
@@ -393,6 +417,33 @@ class ReplyComposer:
             packet["result"]["field"] = field
             packet["_composed_source"] = "verified_fallback"
             return packet
+        if trace.get("stop_reason") in {"cancelled", "deadline_exceeded", "budget_exhausted"}:
+            return result
+        readiness = trace.get("business_readiness", {})
+        messages = {"disabled": "实时查询服务尚未启用", "credential_missing": "实时查询服务尚未完成配置",
+                    "not_configured": "目前没有接入实时查询服务", "discovery_failed": "这次未能连接查询服务",
+                    "no_allowed_tools": "当前没有可用的查询接口", "schema_invalid": "查询接口暂不可用",
+                    "provider_failed": "供应商这次没有返回可用数据", "business_failed": "本次请求未取得有效报价",
+                    "invalid_arguments": "查询参数未通过校验，这次没有取得结果",
+                    "empty_result": "按此次条件没有查到匹配结果", "unpriced": "查到候选，但没有可核实的价格"}
+        subject = {"hotel": ("hotel_search", "酒店"), "rail": ("get-tickets", "铁路"),
+                   "flight": ("search_flights", "航班"), "route": ("route", "地图路线")}.get(query.get("kind"))
+        if (subject and not task_state.composite and not result.get("evidence_ids")
+                and result["state"] in {"partial", "failed"} and readiness.get(subject[0]) in messages):
+            reason = messages[readiness[subject[0]]]
+            if any(r.get("name") == subject[0] and r.get("error") == "timeout" for r in tools):
+                reason = "这次查询超时"
+            return reply(run_id, "partial", f"{subject[1]}{reason}。", "answer", trace)
+        if task_state.composite and readiness and not result.get("evidence_ids") and result["state"] == "partial":
+            labels = {"hotel_search": "酒店", "get-tickets": "铁路", "search_flights": "航班", "route": "地图路线"}
+            gaps = [label + messages[readiness[key]] for key, label in labels.items() if readiness.get(key) in messages]
+            if gaps:
+                from .task_state import CAPABILITIES
+                requested_tools = {CAPABILITIES[goal][1] for goal in task_state.goals if goal in CAPABILITIES}
+                gaps.extend(label + "尚未取得本轮查询结果" for key, label in labels.items()
+                            if readiness.get(key) == "ready" and key in requested_tools)
+            if gaps and all(goal in {"rail.tickets", "flight.search", "hotel.search", "map.route"} for goal in task_state.goals):
+                return reply(run_id, "partial", "；".join(gaps) + "。", "answer", trace)
         if trace.get("stop_reason") in HARD_STOPS:
             return result
         if quotes and re.search(r"航班|机票", question) and re.search(r"住宿|酒店", question):

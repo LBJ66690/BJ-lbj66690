@@ -127,6 +127,8 @@ def query_conditions(question, state, pending, clock):
         if kind == "hotel":
             if not dates and slots.get("check_in"):
                 dates = [slots["check_in"]]
+            if slots.get("stay_nights") and not nights and len(dates) < 2:
+                hotel_fields.setdefault("nights", slots["stay_nights"])
             if slots.get("rooms"):
                 hotel_fields.setdefault("rooms", slots["rooms"])
             if dates:

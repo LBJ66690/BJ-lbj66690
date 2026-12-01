@@ -313,13 +313,12 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                 if option.get("per_traveler_base_fen") is not None:
                     currency = "元" if option["currency"] == "CNY" else option["currency"]
                     price = f"单人裸票参考 {option['per_traveler_base_fen']/100:g} {currency}，多人总价待核实"
-                tax = "税费未知"
                 lines.append(f"{data['date']} {first['from_id']}至{last['to_id']} 航班 {option['number']}："
                              f"{option['depart_at'][:16].replace('T', ' ')} 出发、"
-                             f"{option['arrive_at'][:16].replace('T', ' ')} 到达；{price}，"
-                             f"{tax}，查询时间 {data['checked_at']}。"
-                             f"来源：{data.get('publisher', '航班供应商')} {data.get('source_url', '')}。"
-                             "机场接驳、候机缓冲和门到门总价待核实。")
+                             f"{option['arrive_at'][:16].replace('T', ' ')} 到达；{price}。")
+            lines.append(f"税费未知，查询时间 {data['checked_at']}。"
+                         f"来源：{data.get('publisher', '航班供应商')} {data.get('source_url', '')}。"
+                         "机场接驳、候机缓冲和门到门总价待核实。")
         elif result["name"] == "search_flights" and data.get("fares"):
             for fare in data["fares"]:
                 leg = fare["legs"][0]
@@ -648,9 +647,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             visible.add(REGISTER)
             purposes[REGISTER] = tools[REGISTER]["description"]
         goal_input = [{"capability": key, "task": goal.deliverable, "known": goal.known_slots,
-                       "missing": goal.missing_slots, "done": goal.status == "satisfied"}
+                       "missing": goal.missing_slots, "status": goal.status,
+                       "tool": capability_directory.entries[key]["alias"] if key in allowed else None}
                       for key, goal in task_state.goals.items()]
-        messages[0]["content"] += "\n逐项处理本轮目标，优先完成条件齐全的目标：" + json.dumps(goal_input, ensure_ascii=False)
+        messages[0]["content"] += "\n直接使用已列出的可用工具处理条件齐全的目标；未接入的目标不要重复发现：" + json.dumps(goal_input, ensure_ascii=False)
     skill_registry = {} if memory_only or weather_outside or text_only else load_runtime_registry(include_documents=False)
     goal_capabilities = {entry["alias"]: key for key, entry in capability_directory.entries.items()}
     capability_by_alias = {entry["alias"]: ("taxi.points" if entry["original_name"] == "taxi_points" else key)

@@ -78,7 +78,7 @@ class RuntimeSettings:
         environment = os.environ if environ is None else environ
         names = cls.FLAGS | {
             "TRAVEL_MODEL_PROVIDER", "TRAVEL_MODEL_REASONING_EFFORT", "TRAVEL_RADEON_REASONING_EFFORT",
-            "MAAS_API_KEY", "RADEON_API_KEY", "AMAP_KEY", "ROLLINGGO_HOTEL_API_KEY",
+            "MAAS_API_KEY", "RADEON_API_KEY", "AMAP_KEY", "ROLLINGGO_HOTEL_API_KEY", "VARIFLIGHT_API_KEY",
             "TRAVEL_NO_PROGRESS_LIMIT", "TRAVEL_12306_MCP_ENTRY", "TRAVEL_EVIDENCE_MODE", "TRAVEL_OFFICIAL_CORPUS", "TRAVEL_M07_WEATHER_ENTRY",
         }
         values, sources = {}, {}

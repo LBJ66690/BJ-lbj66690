@@ -121,6 +121,9 @@ def values_from(text, clock):
         season = re.search(r"(国庆|春节|暑假|寒假|五一|清明|端午|中秋)(?:期间|假期)?", clause)
         if season and not re.search(r"那[次趟]|[吗呢？?]|天气|查询", clause):
             facts["旅行时段"] = season[1]
+        stay_length = re.search(rf"(?:连住|入住|住)({NUMBER})晚", clause)
+        if stay_length and not re.search(r"还是|或者|吗|呢|能否|可否|是否|能不能|不住|不想住", clause) and 1 <= number(stay_length[1]) <= 14:
+            facts["stay_nights"] = number(stay_length[1])
         stay = re.search(rf"({NUMBER})间(?:客房|房)", clause)
         if stay and not re.search(r"还是|或者|[吗呢？?]", clause) and 1 <= number(stay[1]) <= 30:
             facts["rooms"] = number(stay[1])
@@ -381,6 +384,9 @@ def displayed_offers(packet, stamp):
         elif row["name"] in {"search_flights", "get-tickets"}:
             items = data.get("options", []) if row["name"] == "search_flights" else data.get("trains", [])
             category = "flight" if row["name"] == "search_flights" else "rail"
+            if category == "flight" and not items:
+                items = [{"number": leg.get("flight_number"), "depart_at": leg.get("depart_local")}
+                         for fare in data.get("fares", []) for leg in fare.get("legs", [])[:1]]
         else:
             continue
         for index, item in enumerate(items):
@@ -414,6 +420,13 @@ class CandidateReview:
 
 
 def candidate_opinion(text, state, pending, stamp):
+    from .context import advisor_focus
+    if advisor_focus(text) == "flight_options":
+        active = [o for o in state.get("candidate_context_refs", []) if o.get("category") == "flight"
+                  and datetime.fromisoformat(o["expires_at"]) > datetime.fromisoformat(stamp)]
+        if not active or len({o["observation_id"] for o in active}) != 1:
+            return CandidateReview("目前没有同一次查询中仍有效的航班候选，需要按出发日期重新查询。")
+        return None  # The ordinary advice turn receives the scoped offers through context().
     pending_pick = (pending or {}).get("field") == "review_candidate"
     ordinal = selection_index(text) if pending_pick else None
     match = re.fullmatch(r"(?:那|选)?(最晚|最早|晚一点|早一点|晚些|早些|最便宜|便宜一点)(?:出发|起飞)?的?(?:那|的那)?(班航班|班飞机|班高铁|趟车|班|家酒店|家)(?:怎么样|如何|是哪[个家班]|呢)?[？?。]*", text.strip())

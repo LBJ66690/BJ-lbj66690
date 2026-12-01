@@ -171,6 +171,13 @@ class ChatService:
         for service, name in _ALLOWED | set(PROVIDERS.items()) | candidate_pairs | {(RAIL_SERVICE, RAIL_STATION_CODES)}:
             if isinstance(services, dict) and isinstance(services.get(service), dict):
                 allowed.setdefault(service, set()).add(name)
+        flight_config = services.get("flights") or {}
+        if isinstance(flight_config, dict) and (flight_config.get("args") or [])[-2:] == ["-m", "backend.providers.variflight_mcp"]:
+            child_env = dict(flight_config.get("env") or {})
+            child_env["TRAVEL_VARIFLIGHT_PROJECT"] = str(self.project.resolve())
+            if key := self.settings.get("VARIFLIGHT_API_KEY"):
+                child_env.setdefault("VARIFLIGHT_API_KEY", key)
+            services["flights"] = {**flight_config, "env": child_env}
         if "travel-search" in allowed:
             config = services["travel-search"]
             services["travel-search"] = {
@@ -214,14 +221,33 @@ class ChatService:
                            "action": "检查 .mcp.json 是否存在、可读，并包含有效的 mcpServers 对象。"}
         return {}
 
+    def discovery_state(self, name, observed):
+        configured = name in self.limits
+        if not configured:
+            if name == "rollinggo" and self.settings:
+                if not self.settings.flag("TRAVEL_M19_QUOTES"):
+                    return "disabled"
+                if not self.settings.get("ROLLINGGO_HOTEL_API_KEY"):
+                    return "credential_missing"
+            return "not_configured"
+        if observed.get("status") == "failed":
+            return "schema_invalid" if observed.get("error") == "schema_invalid" else "discovery_failed"
+        if observed.get("status") in {"discovered", "cached", "no_allowed_tools"}:
+            required = {"rollinggo": {"searchHotels", "getHotelDetail"}, RAIL_SERVICE: {RAIL_TICKETS, RAIL_STATION_CODES},
+                        "flights": {"search_flights"}, "osm": {"route"}}.get(name)
+            names = set(observed.get("tools", []))
+            return "ready" if names and (not required or required <= names) else "no_allowed_tools"
+        return "configured"
+
     def capability_status(self):
         declared = getattr(self.registry, "services", {})
         states = {}
-        for name in sorted(declared.keys() | self.limits.keys() | self.discovery_status.keys()):
+        for name in sorted(declared.keys() | self.limits.keys() | self.discovery_status.keys() | {"rollinggo", RAIL_SERVICE, "flights", "osm"}):
             observed = self.discovery_status.get(name, {})
             status = observed.get("status")
             configured = name in declared or name in self.limits
             states[name] = {
+                "business_readiness": self.discovery_state(name, observed),
                 "configured": configured,
                 "enabled": name in self.limits,
                 "discovered": status in {"discovered", "cached", "no_allowed_tools"},
@@ -635,6 +661,22 @@ class ChatService:
                     services.update(discovery_services(question) or {"travel-search"})
             record_only = snapshot.get("skill") is None and memory.records_only(original_question)
             catalog = [] if record_only or text_only else await self.catalog(services)
+            business_goals = {"hotel.search": ("rollinggo", "hotel_search"), "rail.tickets": (RAIL_SERVICE, RAIL_TICKETS),
+                              "flight.search": ("flights", "search_flights"), "map.route": ("osm", "route")}
+            diagnostics = {}
+            for goal in task_state.goals:
+                if goal in business_goals:
+                    service, tool = business_goals[goal]
+                    observed = next((row for row in reversed(discoveries) if row.get("service") == service), {})
+                    diagnostics[tool] = self.discovery_state(service, observed)
+            query_goal = {"hotel": "hotel.search", "rail": "rail.tickets", "flight": "flight.search", "route": "map.route"}.get(query.get("kind"))
+            if (len(task_state.goals) == 1 and query_goal in task_state.goals
+                    and not (record_only or text_only or notice_requested)):
+                reason = next(iter(diagnostics.values()), None)
+                if reason in {"disabled", "credential_missing", "not_configured", "schema_invalid", "no_allowed_tools", "discovery_failed"}:
+                    packet = reply(run_id, "partial", "", "answer", {"model": [], "tools": [], "business_readiness": diagnostics})
+                    return composer.query_delivery(packet, task_state, question=question, query=query, map_parameters=map_parameters,
+                                                   bound={}, quotes=quotes, provider_log=provider_log, discoveries=discoveries)
             if quotes and not (record_only or text_only):
                 catalog.extend(build_quote_tools(
                     catalog, food=bool(self.settings and self.settings.flag("TRAVEL_M19_FOOD"))))
@@ -759,6 +801,35 @@ class ChatService:
                                                       else DEFAULT_NO_PROGRESS_LIMIT))
             if text_only:
                 return result
+            rows = result.get("trace", {}).get("tools", [])
+            for service, tool in (("rollinggo", "hotel_search"), (RAIL_SERVICE, RAIL_TICKETS),
+                                  ("flights", "search_flights"), ("osm", "route")):
+                observed = next((d for d in reversed(discoveries) if d.get("service") == service), {})
+                calls = [r for r in rows if r.get("name") == tool]
+                if not observed and not calls and tool not in diagnostics:
+                    continue
+                outcome = self.discovery_state(service, observed)
+                if any(r.get("status") == "PASS" and r.get("observation_evidence_id") for r in calls):
+                    outcome = "available_with_data"
+                elif calls:
+                    errors = {r.get("error") for r in calls}
+                    errors.update(r.get("error") for r in provider_log if r.get("service") == service)
+                    if "credential_missing" in errors:
+                        outcome = "credential_missing"
+                    elif errors & {"empty", "empty_result", "no_match", "no_results", "no_matches"}:
+                        outcome = "empty_result"
+                    elif errors & {"timeout", "transport", "rate_limited", "auth_failed", "upstream", "connection_error", "provider_error"}:
+                        outcome = "provider_failed"
+                    elif "unpriced" in errors:
+                        outcome = "unpriced"
+                    elif "invalid_arguments" in errors:
+                        outcome = "invalid_arguments"
+                    elif "schema_invalid" in errors:
+                        outcome = "schema_invalid"
+                    else:
+                        outcome = "business_failed"
+                diagnostics[tool] = outcome
+            result["trace"]["business_readiness"] = diagnostics
             return composer.query_delivery(result, task_state, question=question, query=query,
                                            map_parameters=map_parameters, bound=bound, quotes=quotes,
                                            provider_log=provider_log, discoveries=discoveries)

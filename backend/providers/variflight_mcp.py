@@ -1,6 +1,7 @@
 """Read-only VariFlight Aviation MCP bridge for the project's flight tools."""
 import ast
 from datetime import date, datetime
+import json
 import math
 import os
 from pathlib import Path
@@ -32,10 +33,11 @@ def configured_key():
     if key := os.getenv("VARIFLIGHT_API_KEY"):
         return key.strip()
     from scripts.phase2.doctor import parse_config
-    if key := parse_config(ROOT / ".env")["values"].get("VARIFLIGHT_API_KEY"):
+    project = Path(os.getenv("TRAVEL_VARIFLIGHT_PROJECT") or ROOT)
+    if key := parse_config(project / ".env")["values"].get("VARIFLIGHT_API_KEY"):
         return key.strip()
     try:
-        return (ROOT / ".phase2-local/variflight/api-key.txt").read_text(encoding="utf-8").strip()
+        return (project / ".phase2-local/variflight/api-key.txt").read_text(encoding="utf-8").strip()
     except FileNotFoundError:
         return ""
 
@@ -66,7 +68,7 @@ def fare_rows(result):
 async def read_fares(origin, destination, day):
     key = configured_key()
     if not key:
-        raise RuntimeError("VariFlight API key is not configured")
+        raise RuntimeError("credential_missing")
     async with httpx2.AsyncClient(headers={"X-API-Key": key}, timeout=32,
                                   trust_env=False, follow_redirects=False) as http:
         async with streamable_http_client(URL, http_client=http) as channel:
@@ -82,6 +84,7 @@ async def read_fares(origin, destination, day):
 
 def flight_options(rows, start, end, day, cabin, maximum):
     options = {}
+    missing_price = False
     for row in rows:
         dep = row.get("flightdepcode")
         arr = row.get("flightarrcode")
@@ -105,11 +108,14 @@ def flight_options(rows, start, end, day, cabin, maximum):
             continue
         cabins = row.get("cabins")
         if not isinstance(cabins, list):
+            missing_price = True
             continue
         prices = [c["price"] for c in cabins
                   if isinstance(c, dict) and c.get("cabinclass") == CABINS[cabin]
                   and type(c.get("price")) in (int, float) and math.isfinite(c["price"]) and c["price"] > 0]
         if not prices:
+            if not cabins or any(isinstance(c, dict) and c.get("cabinclass") == CABINS[cabin] for c in cabins):
+                missing_price = True
             continue
         price = min(prices)
         identity = (number, dep, arr, depart)
@@ -122,7 +128,25 @@ def flight_options(rows, start, end, day, cabin, maximum):
                 "arrive_local": arrive.isoformat(), "flight_number": number,
             }],
         }
+    if missing_price and not options:
+        raise ValueError(json.dumps({"code": "unpriced"}))
     return sorted(options.values(), key=lambda row: (row["price"], row["legs"][0]["depart_local"]))[:maximum]
+
+
+def flight_error_code(error):
+    # AnyIO wraps stream failures in task groups. Expose only a stable category.
+    if isinstance(error, BaseExceptionGroup):
+        codes = [flight_error_code(child) for child in error.exceptions]
+        return next((code for code in codes if code != "business_failed"), "business_failed")
+    if isinstance(error, (TimeoutError, httpx2.TimeoutException)):
+        return "timeout"
+    if isinstance(error, httpx2.HTTPStatusError):
+        if error.response.status_code in (401, 403):
+            return "auth_failed"
+        return "upstream" if error.response.status_code >= 500 else "business_failed"
+    if isinstance(error, (ConnectionError, httpx2.TransportError)):
+        return "upstream"
+    return "credential_missing" if str(error) == "credential_missing" else "business_failed"
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -147,8 +171,8 @@ async def search_flights(
         raise ValueError("Requires two distinct mainland China endpoints")
     try:
         rows = await read_fares(start.iata, end.iata, depart_date)
-    except Exception:
-        raise RuntimeError("VariFlight fare request failed") from None
+    except Exception as error:
+        raise RuntimeError(json.dumps({"code": flight_error_code(error)})) from None
     flights = flight_options(rows, start, end, depart_date, cabin, max_results)
     return {
         "origin": start.iata, "destination": end.iata, "currency": currency, "depart_date": depart_date,
