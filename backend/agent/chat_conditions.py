@@ -121,6 +121,10 @@ def query_conditions(question, state, pending, clock):
             if state["slots"]["origin"]["source"] == "form_patch":
                 route["origin"] = endpoint(directory, slots["origin"], origin=True)
         if kind == "hotel":
+            if not dates and slots.get("check_in"):
+                dates = [slots["check_in"]]
+            if slots.get("rooms"):
+                hotel_fields.setdefault("rooms", slots["rooms"])
             if dates:
                 hotel_fields["check_in"] = dates[0]
             if nights:

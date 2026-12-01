@@ -832,7 +832,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         from .context import text_only_intent
         intent = text_only_intent(user_text)
         if intent == "trip_statement":
-            messages[0]["content"] += "\n本轮只是在聊天中补充条件。text 用一句话承接就结束，不列待办、不启动规划、不邀请补齐日期和出发地。"
+            messages[0]["content"] += "\n本轮只是在聊天中补充条件。直接说一条对住宿、路线或节奏的具体影响，省去「收到、记下了」等开场，不列待办、不启动规划、不邀请补齐日期和出发地。"
         elif intent == "advice":
             messages[0]["content"] += "\n本轮只讨论选择，用一个短段落给出倾向和与本次旅行相关的取舍。未知的游览重点只能用「如果」讨论。未查路线和房价时不提供车程数字或断言哪座城市更便宜。"
     if trace is None:
@@ -1416,6 +1416,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             messages.append({"role": "user", "content": final_repair_instruction(evidence)})
             continue
         if text_only:
+            final = composer.conversational_draft(final, intent)
             composer.offer(final)
             state = {"answer": "completed", "clarification": "needs_input", "partial": "partial"}[final["kind"]]
             kind = "clarification" if final["kind"] == "clarification" else "answer"

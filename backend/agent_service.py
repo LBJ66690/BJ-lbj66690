@@ -371,7 +371,7 @@ class ChatService:
                     return packet
 
                 if snapshot.get("trip_scope_unclear"):
-                    return clarify("你说的是刚聊的这趟，还是上一趟？", "trip_scope")
+                    return clarify(snapshot["trip_scope_unclear"] if isinstance(snapshot["trip_scope_unclear"], str) else "你指的是哪一趟？", "trip_scope")
                 review = memory.candidate_opinion(question, state, previous_question, snapshot["turn_at"]) if skill is None else None
                 if review is not None:
                     trace["candidate_review"] = True

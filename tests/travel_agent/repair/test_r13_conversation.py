@@ -19,6 +19,8 @@ class Conversation(unittest.TestCase):
 
     def answer(self, messages, **kwargs):
         self.messages = messages
+        if self.next_call:
+            return fixtures.fixture.answer(self, messages, **kwargs)
         return self.model_packet(content=json.dumps({"kind":"answer", "text":"可以按这趟的条件来选。",
                                                      "evidence_ids":[], "uncertainties":[]}))
 
@@ -117,3 +119,53 @@ class Conversation(unittest.TestCase):
         self.assertIn("MU5445", answer["assistant_text"])
         self.assertEqual(answer["trace"]["candidate_source"]["source_run_id"], first["run_id"])
         self.assertFalse(answer["trace"]["tools"])
+
+    def test_three_scopes_and_earlier_budget(self):
+        self.ask("我和女朋友两个人准备去贵州玩五天。")
+        self.ask("总预算六千。")
+        self.ask("另外，国庆想带爸妈再去一趟。")
+        self.ask("总预算八千。")
+        self.ask("未来另一次贵州旅行，日期还没定。")
+        self.assertEqual(self.session_state()["trip_context_id"], 3)
+        self.assertEqual(self.ask("那趟预算改成四千。")["result"]["result"]["field"], "trip_scope")
+        self.ask("情侣游那次。")
+        self.assertEqual(self.session_state()["slots"]["budget_yuan"]["value"], 4000)
+        self.ask("国庆那趟。")
+        self.assertEqual(self.session_state()["slots"]["budget_yuan"]["value"], 8000)
+        self.ask("下一趟。")
+        self.assertEqual(self.session_state()["trip_context_id"], 3)
+        self.assertNotIn("budget_yuan", self.session_state()["slots"])
+        self.ask("春节那趟预算改成五千。")
+        self.assertNotIn("budget_yuan", self.session_state()["slots"])
+
+    def test_advisor_delivery_and_known_hotel_inputs(self):
+        from backend.agent.reply_composer import ReplyComposer
+        from backend.agent.chat_conditions import query_conditions
+        self.ask("两位成人，总预算四千，不想太累，喜欢安静。")
+        self.ask("2026-12-04入住，一间房。")
+        state = self.session_state()
+        query, party, *_ = query_conditions("查贵阳市区住一晚的酒店。", state, None, datetime.now(timezone.utc))
+        self.assertEqual((party["adults"],query["hotel_fields"]["rooms"],query["hotel_fields"]["check_in"]), (2,1,"2026-12-04"))
+        composer = ReplyComposer("高铁和飞机哪个好？", [], state)
+        prompt = composer.messages(composer.question, {}, {})[0][0]["content"]
+        for fact in ("慢节奏", "喜欢安静", "4000"):
+            self.assertIn(fact, prompt)
+        def delivered(text, intent):
+            return composer.conversational_draft({"text":text}, intent)["text"]
+        self.assertEqual(delivered("好的，记下了。可以减少换酒店。", "trip_statement"), "可以减少换酒店。")
+        state["task_state"] = {"goals": [{"capability_ids": ["rail.tickets"], "status": "blocked"}]}
+        self.assertEqual(delivered("先考虑少换乘的方案。高铁要大半天。", "advice"), "先考虑少换乘的方案。")
+        self.assertEqual(delivered("黄果树是这趟行程的核心，住安顺方便。", "advice"), "如果你们把黄果树作为重点，住安顺方便。")
+
+    def test_hotel_supplier_after_preferences(self):
+        self.ask("两位成人，总预算四千，不想频繁换酒店，喜欢安静。")
+        self.chat.registry.discover.assert_not_awaited()
+        self.ask("2026-12-04入住，一间房。")
+        run = self.ask("请在贵阳市区查住一晚的酒店。", call=("hotel_search", {
+            "place_id": "guiyang", "check_in": "2026-12-04", "nights": 1, "rooms": 1, "adults": 2}))
+        args = next(row["parameters"] for row in self.turn_calls if row.get("provider") == "getHotelDetail")
+        occupancy = args["occupancyParam"]
+        self.assertEqual((occupancy["adultCount"], occupancy["roomCount"], args["dateParam"]["checkInDate"]), (2, 1, "2026-12-04"))
+        self.assertIn("喜欢安静", self.messages[0]["content"])
+        self.assertIn("4000", self.messages[0]["content"])
+        self.assertTrue(run["result"]["evidence_ids"])

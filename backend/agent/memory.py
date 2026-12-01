@@ -45,7 +45,7 @@ def duration_text(text):
 
 
 NEW_TRIP = re.compile(
-    r"(?:还想|另外.{0,25})(?:再去一趟|另一次旅行)|另一趟(?:旅行|贵州游|带|去)|另一次旅行|"
+    r"(?:下一趟(?:想|计划|打算|准备|去|带)|未来另一次)|(?:还想|另外.{0,25})(?:再去一趟|另一次旅行)|另一趟(?:旅行|贵州游|带|去)|另一次旅行|"
     r"(?:重新开始|开始|再聊|另开|另外计划|另外安排)(?:一趟|一个)?(?:新的旅行|新行程)|新的一趟旅行")
 HYPOTHESIS = re.compile(r"(?:如果|假如|假设|要是|万一)")
 PREFERENCES = {
@@ -54,7 +54,8 @@ PREFERENCES = {
     "拍照": r"(?:不喜欢|喜欢|偏爱)拍照",
     "早起": r"(?:不想|不愿|不喜欢)早起",
     "住宿变动": r"(?:不想|不愿|不喜欢|不要)(?:每天|天天|频繁|经常)换酒店",
-    "商业化": r"(?:不喜欢|不想去|避开)商业化(?:的)?景区",
+    "商业化": r"(?:不喜欢|不想去|避开)商业化(?:太重|比较重)?(?:的)?景区",
+    "安静": r"(?:喜欢|偏好|想住)(?:安静|清静)",
     "住宿品质": r"(?:重视|看重|在意)住宿品质",
     "车程": r"(?:不喜欢|不想|不能)长时间坐车",
     "预算偏好": r"(?:控制预算|想省钱)",
@@ -68,6 +69,31 @@ def starts_trip(text):
         r"(?:不要|暂不|不想|是否)[^，。！？,?]{0,12}$", text[:match.start()]))
 
 
+def trip_reference(text, entries, active, previous):
+    """Resolve only explicit descriptors from this conversation, before applying edits."""
+    prefix = re.match(r"^(?:说回|回到|我是说|指的是|我说的是)?(情侣游|带爸妈|带父母|带老人|国庆|春节|暑假|寒假|五一|清明|端午|中秋|之前|上|前|下|这|当前这|那|其中一|第[一二三四五六七八九十0-9]+)(?:的)?(?:那|一)?[趟次]", text)
+    if not prefix:
+        return None
+    term = prefix[1]
+    if term in {"这", "当前这"}:
+        return [active]
+    if term in {"上", "前"}:
+        return [previous] if previous else []
+    if term == "下":
+        return [i for i in entries if i == active + 1]
+    if term == "之前":
+        return [i for i in entries if i != active]
+    if term in {"那", "其中一"}:
+        return list(entries)
+    if term.startswith("第"):
+        return [i for i in entries if i == number(term[1:])]
+    pattern = {"情侣游": "女朋友|男朋友|情侣|伴侣|爱人", "带爸妈": "爸妈|父母",
+               "带父母": "爸妈|父母", "带老人": "老人"}.get(term, re.escape(term))
+    return [i for i, entry in entries.items() if any(
+        re.search(pattern, str(entry["slots"].get(k, {}).get("value", "")))
+        for k in ("同行关系", "同行需求", "旅行时段"))]
+
+
 def preference_facts(clause):
     return {key: match[0] for key, pattern in PREFERENCES.items() if (match := re.search(pattern, clause))}
 
@@ -78,13 +104,31 @@ def values_from(text, clock):
     for clause in re.split(r"[，。；！？\n,;]", text):
         if re.search(r"复述|重复一遍|告诉我.{0,16}(?:哪些|什么|多少|哪天|是不是)|我说过的", clause):
             continue
+        if re.search(r"可能|暂时没定|还没决定|尚未确定", clause):
+            continue
         refusal = re.fullmatch(r"(?:这次|我们|我)?(?:不想去|不考虑|决定不去|不去)([^呢吗么？?]{1,20}?)(?:了)?", clause.strip())
+        if preference_facts(clause).get("商业化"):
+            facts.update(preference_facts(clause))
+            continue
         if refusal and not re.search(r"(?:不去|不想去)" + re.escape(refusal[1]) + r"(?:了)?[？?]", text):
             places = facts.get("excluded_places", "").split("、") if "excluded_places" in facts else []
             facts["excluded_places"] = "、".join(dict.fromkeys([*places, refusal[1].strip()]))
         if re.match(r"^\s*(?:如果|假如|万一|是不是|能否|是否|不是|不要|不想去|不去|不改|不再|暂不)", clause) or re.search(r"(?:吗|么)\s*$", clause):
             continue
         facts.update(preference_facts(clause))
+        if not re.search(r"是否|[吗呢？?]|查", clause) and re.search(r"(?:准备|打算|计划|想)去贵州(?:玩|旅游|旅行|[一二两三四五六七八九十0-9]+天|$)", clause):
+            facts["destination"] = "贵州"
+        season = re.search(r"(国庆|春节|暑假|寒假|五一|清明|端午|中秋)(?:期间|假期)?", clause)
+        if season and not re.search(r"那[次趟]|[吗呢？?]|天气|查询", clause):
+            facts["旅行时段"] = season[1]
+        stay = re.search(rf"({NUMBER})间(?:客房|房)", clause)
+        if stay and not re.search(r"还是|或者|[吗呢？?]", clause) and 1 <= number(stay[1]) <= 30:
+            facts["rooms"] = number(stay[1])
+        if "入住" in clause and not re.search(r"能否|是不是|是否|哪天|还是|或者|[吗呢？?]", clause) and (day := re.search(DATE, clause)):
+            try:
+                facts["check_in"] = day_value(day[0], clock)
+            except ValueError:
+                pass
         day = re.search(DATE, clause)
         if day and not re.search(r"返程|回来|返回|查|[?？]", clause):
             if re.search(r"出发|开始|到贵阳|改|行程|日期", clause) or clause.strip() == day[0] or clause.strip().startswith("是"):
@@ -220,6 +264,9 @@ def update(state, version, text, message_id, stamp, patch):
             explicit["excluded_places"] = "、".join(remaining)
         else:
             slots.pop("excluded_places", None)
+    if re.search(r"(?:这次|这趟)?换成带(?:爸妈|老人|父母)", HYPOTHESIS.split(text, maxsplit=1)[0]):
+        for field in ("同行关系", "adults", "children", "child_ages", "travelers_total"):
+            slots.pop(field, None)
     old_candidate_conditions = {key: slots.get(key, {}).get("value") for key in ("start_date", "origin", "destination")}
     move = re.search(r"(?:改|推迟|延到).{0,8}下周(?![一二三四五六日天])", text)
     if move and not HYPOTHESIS.search(text) and not re.search(r"\d{4}-\d{2}-\d{2}|\d{1,2}月\d{1,2}", text):

@@ -105,6 +105,7 @@ def conversation_snapshot(repo, owner, conversation):
         state["candidate_context_refs"] = [row for row in state["candidate_context_refs"] if datetime.fromisoformat(row["expires_at"]) > datetime.now(timezone.utc)]
         if state.get("selected_candidate") not in {row["id"] for row in state["candidate_context_refs"]}:
             state["selected_candidate"] = None
+        state.pop("trip_archive", None)
         state.pop("prior_trip", None)
         state.pop("scope_note", None)
         state.pop("task_state", None)
@@ -166,26 +167,49 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         attached = memory.attached_trip(repo, db, owner, trip_ref) if trip_ref is not None else None
         old_ref = state.get("trip_ref") or {}
         old_trip = old_ref.get("trip_id")
-        prior_trip = state.get("prior_trip")
+        archive = state.pop("trip_archive", {})
+        legacy = state.pop("prior_trip", None)
+        if legacy:
+            archive["1"] = legacy
+        active = state.setdefault("trip_context_id", 2 if legacy else 1)
+        current = {"slots": state["slots"], "updated_at": state.get("trip_updated_at"),
+                   "trip_ref": {k: old_ref[k] for k in ("trip_id", "revision")} if old_trip else None}
+        entries = {int(k): v for k, v in archive.items()}
+        entries[active] = current
+        previous_id = state.get("previous_trip_id", 1 if legacy else None)
         previous_scope = (state.get("pending_question") or {}).get("field") == "trip_scope"
-        # Keep an ambiguous update out of both sets of confirmed conditions.
-        returning = bool(prior_trip is not None and re.match(r"^(?:说回|回到|我是说|指的是)?(?:上|前|之前)(?:一)?趟", text))
-        scope_note = state.pop("scope_note", None) if previous_scope else None
-        current_scope = re.match(r"^(?:我是说|指的是)?(?:这|当前这|现在这)(?:一)?趟", text)
-        clarification = bool(prior_trip is not None and not attached and re.match(r"^(?:那|其中一)趟", text))
-        effective = f"{scope_note}。{text}" if scope_note and (returning or current_scope) else text
-        new_trip = memory.starts_trip(text) and not returning
-        switching = new_trip or returning or (old_trip and attached and attached["trip_id"] != old_trip)
+        note = state.pop("scope_note", None) if previous_scope else None
+        matches = memory.trip_reference(text, entries, active, previous_id)
+        new_trip = memory.starts_trip(text) and not matches
+        if not version and not current["slots"] and not old_trip:
+            new_trip = False  # The first declaration already belongs to the initial context.
+            if matches == [] and memory.starts_trip(text):
+                matches = None
+        clarification = matches is not None and len(matches) != 1 and not new_trip
+        scope_question = None
+        if clarification:
+            labels = []
+            for i in sorted(matches):
+                slots = entries[i]["slots"]
+                hints = [str(slots[k]["value"]) for k in ("旅行时段", "同行关系", "同行需求") if k in slots]
+                labels.append(f"第{i}趟" + ("·" + "、".join(hints) if hints else ""))
+            scope_question = ("你指的是哪一趟（" + "；".join(labels) + "）？" if labels else
+                              "这段聊天里没有找到对应的旅行，你指的是哪一趟？")
+        target = matches[0] if matches and len(matches) == 1 else active
+        effective = f"{note}。{text}" if note and matches == [target] else text
+        switching = new_trip or target != active or (old_trip and attached and attached["trip_id"] != old_trip)
         if switching:
             old_slots = state["slots"]
+            archive[str(active)] = current
             state = memory.empty_state()
-            state["prior_trip"] = {"slots": old_slots, "trip_ref": old_trip and {"trip_id": old_trip,
-                                      "revision": old_ref["revision"]}}
-            if returning:
-                state["slots"] = prior_trip["slots"]
-                if prior_trip.get("trip_ref"):
-                    attached = memory.attached_trip(repo, db, owner, prior_trip["trip_ref"])
+            state["previous_trip_id"] = active
+            if target != active:
+                restored = archive.pop(str(target))
+                state["trip_context_id"] = target
+                state["slots"] = restored["slots"]
+                attached = memory.attached_trip(repo, db, owner, restored["trip_ref"]) if restored.get("trip_ref") else None
             else:
+                state["trip_context_id"] = max(entries) + 1
                 for label, fields in (("预算", ("budget_yuan", "budget_scope")), ("人数", ("travelers_total", "adults", "children", "child_ages")),
                                       ("天数", ("days",)), ("日期", ("start_date",))):
                     if re.search(rf"(?:沿用|照旧用)(?:上次的|之前的|原来的)?{label}|{label}(?:照旧|不变|沿用上次的)", text):
@@ -207,11 +231,13 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
               AND NOT EXISTS (SELECT 1 FROM runs WHERE runs.message_id=messages.id AND runs.state='cancelled')
             ORDER BY rowid DESC LIMIT 12
         """, (conversation, state.get("trip_start_message"))).fetchall()
+        if switching and note and matches == [target]:
+            previous = [{"role": "user", "content": note, "created_at": stamp}]
         previous_question = state.get("pending_question")
         waiting_choice = state.get("waiting_choice")
         previous_slots = memory.slot_values(state)
         if clarification:
-            state["scope_note"] = text
+            state["scope_note"] = note or text
         else:
             memory.update(state, version, effective, message_id, stamp, patch)
         clock = datetime.fromisoformat(stamp)
@@ -242,6 +268,9 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                 state["waiting_choice"] = {**waiting_choice, "status": "consumed",
                                            "selected_id": waiting_choice["options"][index - 1]["id"],
                                            "consumed_by": run_id}
+        state["trip_archive"] = archive
+        if not clarification:
+            state["trip_updated_at"] = stamp
         _persist_state(db, conversation, version, state)
         db.execute("INSERT INTO messages(id,conversation_id,role,content,created_at) VALUES (?, ?, 'user', ?, ?)",
                    (message_id, conversation, text, stamp))
@@ -250,9 +279,10 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                    VALUES (?, ?, ?, ?, ?, ?, 'running', ?, NULL, ?, ?)""",
                    (run_id, conversation, owner, message_id, request_id, text, stamp, request_options, version+1))
         _event(db, run_id, "run.started", {"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {})
+        state.pop("trip_archive", None)
         state.pop("prior_trip", None)
         state.pop("scope_note", None)
-        return run_id, message_id, {"trip_scope_unclear": clarification, "previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
+        return run_id, message_id, {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
                                     "state": {"version": version+1, **state}, "reasoning_effort": reasoning_effort,
                                     "skill": skill, "previous_choice": waiting_choice, "turn_at": stamp,
                                     "conversation_id": conversation}
@@ -280,6 +310,7 @@ def regenerate(repo, owner, run_id, request_id):
             raise NotFound()
         version, state = _read_state(db, conversation)
         state.pop("prior_trip", None)
+        state.pop("trip_archive", None)
         unclear = state.pop("scope_note", None) == question["content"]
         anchor = state.get("trip_start_message")
         if anchor and db.execute("SELECT 1 FROM messages WHERE id=? AND rowid < (SELECT rowid FROM messages WHERE id=?)",

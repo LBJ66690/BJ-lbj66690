@@ -595,6 +595,8 @@ class TripPlanner:
             selected, candidates = fallback
             trace["candidate_source"] = "catalog_fallback_after_unsuccessful_model"
         chosen = {**selected, **(form or {})}
+        if not (form or {}).get("must_visit"):
+            chosen.pop("must_visit", None)  # Suggested stops never become a confirmed requirement.
         if form and "travelers_total" in form and "adults" not in form:
             chosen.pop("adults", None)
             chosen.pop("children", None)

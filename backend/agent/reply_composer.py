@@ -52,10 +52,40 @@ class ReplyComposer:
     def messages(self, effective_question, preferences, bound):
         memory = {k: v for k, v in self.state.items() if k not in {"task_state", "url_provenance", "trip_start_message", "review_options", "quote_context_versions"}}
         messages, prompt_hash, skills = context(effective_question, self.history, memory, preferences)
+        goals = (self.state.get("task_state") or {}).get("goals", [])
+        statuses = {cap: goal["status"] for goal in goals for cap in goal.get("capability_ids", [])}
+        if statuses and text_only_intent(self.question) == "advice":
+            messages[0]["content"] += "\n上一轮查询的完成状态：" + json.dumps(statuses, ensure_ascii=False)
+            messages[0]["content"] += "。失败或缺项仅按条件讨论；查询日不是行程第一天，已知时间以游客或已核实的查询为准。"
         if bound:
             self.confirmed.update(bound)
         messages[0]["content"] += "\n" + "".join(self.constraints)
         return messages, prompt_hash, skills
+
+    def conversational_draft(self, final, intent):
+        """Remove a stock acknowledgement only when a substantive clause follows."""
+        text = final["text"]
+        if intent == "trip_statement":
+            lead = re.match(r"^(?:(?:好的|明白了|收到)[，。！、：:\s]+)?(?:我?(?:记下了|知道了|已经了解你的需求)[，。！：:\s]+)?", text)
+            remaining = text[lead.end():].strip()
+            if remaining:
+                text = remaining
+        if intent == "advice":
+            must = str(self.confirmed.get("must_visit", ""))
+            def conditional(match):
+                place = match["place"]
+                return match[0] if place in must or place.startswith(("如果", "假设", "若", "要是")) else f"{match['boundary']}如果你们把{place}作为重点，"
+            text = re.sub(r"(?P<boundary>^|[。！？\n])(?:既然|因为)?(?P<place>[\u4e00-\u9fff]{2,8}?)"
+                          r"是(?:你们?|这趟|本次|行程|旅行|的)*(?:核心|必去(?:项|景点)?|重点)[，,]", conditional, text)
+            travel_goals = [g for g in (self.state.get("task_state") or {}).get("goals", [])
+                            if {"rail.tickets", "flight.search"}.intersection(g.get("capability_ids", []))]
+            if travel_goals and not any(g.get("evidence_ids") for g in travel_goals) and re.search(r"飞机|高铁|航班", text):
+                sentences = re.findall(r"[^。！？\\n]+[。！？]?|\\n", text)
+                kept = [part for part in sentences if not re.search(
+                    r"(?:半天|大半天|接近一天|[零一两二三四五六七八九十0-9]+(?:个)?(?:小时|分钟)|"
+                    r"(?:是|作为)行程第一天|(?:票价|票面|车票|机票)[^。！？]{0,8}[0-9]+元)", part)]
+                text = "".join(kept).strip() or "具体班次和接驳还没核实。若更怕搬行李，可以先比较哪种方式换乘更少。"
+        return {**final, "text": text}
 
     def expand_facts(self, final, rows, *, composite=False):
         """Resolve optional numbered references against this decoded answer's own evidence list."""
