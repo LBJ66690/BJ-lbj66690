@@ -40,24 +40,34 @@ def task_options():
     catalog = public_catalog()
     cities = {city.station_id: city.label.removesuffix("市") for city in catalog.entities.values()
               if city.kind == "city" and city.station_id}
-    stations, places = [], []
+    stations, places, map_places = [], [], []
     for point in catalog.entities.values():
-        region = point.region or cities.get(point.id)
+        parent = catalog.get(point.parent_id)
+        region = point.region or cities.get(point.id) or (parent.region if parent else None)
         if point.kind == "station":
             city = region or point.label.removesuffix("站")
             stations.append({"id": point.id, "label": point.label, "city": city})
+            region = city
+        if not region:
+            region = next((city.label for city in catalog.entities.values()
+                           if city.kind == "city" and point.label.startswith(city.label)), None)
+        locality = " · ".join(filter(None, [region, point.county, parent.label if parent else None]))
+        label = point.label
+        if point.coordinates and point.kind == "poi":
+            label += "（景区参考点）"
+        if parent and parent.label not in label:
+            label = parent.label + " · " + label
+        row = {"id": point.id, "label": label, "kind": point.kind, "region": region,
+               "parent_id": point.parent_id, "coordinates": point.coordinates, "aliases": point.aliases,
+               "source_url": point.source_url or (point.coordinates or {}).get("source_url"),
+               "collected_at": point.collected_at,
+               "address": point.address or ((locality + " · " if locality else "") + "目录未收录街道门牌")}
+        if point.kind != "line_direction":
+            map_places.append(row)
         if point.coordinates and point.kind != "city":
-            parent = catalog.get(point.parent_id)
-            region = region or next((city.label for city in catalog.entities.values()
-                                     if city.kind == "city" and point.label.startswith(city.label)), None)
-            locality = " · ".join(filter(None, [region, point.county, parent.label if parent else None]))
-            label = point.label + ("（景区参考点）" if point.kind == "poi" else "")
-            if parent and parent.label not in label:
-                label = parent.label + " · " + label
-            places.append({"id": point.id, "label": label, "kind": point.kind,
-                           "address": point.address or ((locality + " · " if locality else "") + "目录未收录街道门牌")})
+            places.append(row)
     areas = SCHEMAS["hotel_search"]["properties"]["place_id"]["enum"]
-    return {"stations": stations, "places": places,
+    return {"stations": stations, "places": places, "map_places": map_places,
             "hotel_areas": [{"id": key, "label": catalog.get(key).label} for key in areas]}
 
 

@@ -1,5 +1,8 @@
 """Dispatch the four visitor forms through discovered, authorized business tools."""
 from datetime import datetime
+from uuid import uuid4
+
+from travel_candidate_context import CONTEXT_TTL
 import re
 
 from backend.agent.dates import clock
@@ -72,33 +75,86 @@ def cards_for(kind, data):
     return cards
 
 
-def selected_result(state, question, stamp):
-    groups = list(state["structured_results"].values())
-    valid = [group for group in groups if datetime.fromisoformat(group["expires_at"]) > datetime.fromisoformat(stamp)]
-    explicit = question.startswith("关于刚才查询的")
-    if explicit:
-        text = question.removeprefix("关于刚才查询的")
-        selected = next((card for group in valid for card in group["cards"]
-                         if text.startswith(card["reference"] + "，")), None)
-        return selected, None if selected else "这条候选已失效，请重新查询后再选择。"
-    if not re.match(r"(?:这班|这趟|这一班|这家酒店|这条路线|这一家酒店)", question):
+def trip_scope(state):
+    ref = state.get("trip_ref") or {}
+    return {key: ref[key] for key in ("trip_id", "revision") if key in ref} or None
+
+
+def active_groups(state):
+    return [g for g in state.get("structured_results", {}).values()
+            if g.get("trip_ref") == trip_scope(state)
+            and g.get("trip_context_id", 1) == state.get("trip_context_id", 1)]
+
+
+def current(group, stamp):
+    return datetime.fromisoformat(group["expires_at"]) > datetime.fromisoformat(stamp)
+
+
+def resolve_action(state, action, conversation, stamp):
+    group = next((g for g in active_groups(state) if g.get("conversation_id") == conversation
+                  and g.get("query_id") == action["query_id"]), None)
+    if not group or (action["action"] != "requery" and not current(group, stamp)):
         return None, None
-    category = ("hotel_search",) if "酒店" in question[:5] else (
-        ("map_route",) if "路线" in question[:5] else ("rail_search", "flight_search"))
-    matching = [group for group in valid if group.get("task_type") in category]
-    selected = next((card for group in reversed(matching) for card in group["cards"]
-                     if card["reference"] == state.get("selected_query_ref")), None)
+    card = next((c for c in group["cards"] if c.get("candidate_id") == action["candidate_id"]), None)
+    return (group, card) if card else (None, None)
+
+
+ROUTE_REFERENCE = re.compile(
+    r"(?:从这[里儿]过去(?:大概|大约)?(?:要|需要)?(?:多久|多少钱)|"
+    r"(?:这段路|这条路线)(?:怎么走|(?:大约|大概)?(?:要|需要)?多久|打车多少钱|如果打车呢)|"
+    r"(?:那|如果)?打车(?:呢|要多少钱|多少钱|费用是多少)|"
+    r"(?:帮我|请)?(?:查询?|看)(?:一下)?(?:这段路的?)?打车(?:报价|费用))[。？！!?]*")
+
+
+def selected_result(state, question, stamp):
+    groups = active_groups(state)
+    valid = [g for g in groups if current(g, stamp)]
+    if question.startswith("关于刚才查询的"):
+        text = question.removeprefix("关于刚才查询的")
+        matches = [card for group in valid for card in group["cards"] if text.startswith(card["reference"] + "，")]
+        if len(matches) > 1:
+            return None, "有多个同名候选，请从对应查询卡片中选择。"
+        selected = matches[0] if matches else None
+        return selected, None if selected else "这条候选已失效，请重新查询后再选择。"
+    route = ROUTE_REFERENCE.fullmatch(question)
+    refresh = re.fullmatch(r"(?:请|帮我)?(?:重新查(?:询)?|再查一次|刷新)(?:一下)?[。！!？?]*", question)
+    if not route and not refresh and not re.match(r"(?:这班|这趟|这一班|这家酒店|这一家酒店)", question):
+        return None, None
+    category = (None if refresh else ("map_route",) if route else
+                ("hotel_search",) if "酒店" in question[:5] else ("rail_search", "flight_search"))
+    matching = [g for g in (groups if refresh else valid)
+                if (not category or g["task_type"] in category) and (not refresh or g.get("parameters"))]
+    identifier = state.get("selected_query_candidate")
+    if identifier:
+        selected = next((c for g in matching if g.get("query_id") == identifier["query_id"]
+                         for c in g["cards"] if c.get("candidate_id") == identifier["candidate_id"]), None)
+    else:
+        legacy = [c for g in matching for c in g["cards"] if c["reference"] == state.get("selected_query_ref")]
+        selected = legacy[0] if len(legacy) == 1 else None
     if selected:
         return selected, None
     if matching:
-        cards = matching[-1]["cards"]
-        if len(cards) == 1:
-            return cards[0], None
-        names = "、".join(card["title"] for card in cards)
+        if len(matching) > 1 and not refresh:
+            return None, "有多次符合条件的查询，请从对应日期的结果卡片中选择。"
+        group = matching[-1]
+        if refresh or len(group["cards"]) == 1:
+            return group["cards"][0], None
+        names = "、".join(c["title"] for c in group["cards"])
         return None, f"上次查到{names}。你指哪一项？请从查询结果中选择要继续讨论的候选。"
-    if any(group.get("task_type") in category for group in groups):
+    if any(not category or group["task_type"] in category for group in groups):
         return None, "上次的候选已经过期，请重新查询后再选择。"
     return None, None
+
+
+def route_map(data):
+    directory = public_catalog()
+    def endpoint(side):
+        point = directory.get(data[side + "_id"])
+        coordinates = {key: point.coordinates[key] for key in ("latitude", "longitude", "system")}
+        return {"id": point.id, "label": data[side], "coordinates": coordinates}
+    return {"origin": endpoint("origin"), "destination": endpoint("destination"),
+            **{key: data[key] for key in ("mode", "distance_m", "duration_s", "checked_at")},
+            "source": data["provider"]}
 
 
 def find_tool(catalog, service, name):
@@ -184,6 +240,15 @@ async def execute_query(chat, owner, conversation, run_id, snapshot, emit, accep
     state = "partial" if kind == "hotel_search" and data.get("detail_status") != "complete" else "completed"
     packet = reply(run_id, state, text, "structured_task", trace, evidence_ids=[evidence_id])
     for index, row in enumerate(cards, 1):
+        row["candidate_id"] = "c_" + uuid4().hex
         row["reference"] = f"{row['title']}（第{index}项，查询于 {data['checked_at']}）"
-    packet["result"].update(task_type=kind, cards=cards)
+    if kind == "map_route":
+        cards[0]["map_route"] = route_map(data)
+    stamp = snapshot["turn_at"]
+    packet["result"].update(task_type=kind, cards=cards, conversation_id=conversation,
+                            trip_ref=trip_scope(snapshot["state"]), trip_context_id=snapshot["state"].get("trip_context_id", 1),
+                            query_id=run_id, parameters=params,
+                            evidence_ids=[evidence_id], created_at=stamp,
+                            expires_at=(datetime.fromisoformat(stamp) + CONTEXT_TTL).isoformat(),
+                            selected_candidate_id=None)
     return packet

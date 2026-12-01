@@ -552,17 +552,56 @@ class ChatService:
                     packet["result"]["field"] = field
                     return packet
 
-                if skill is None and state.get("structured_results"):
-                    from backend.agent.form_queries import selected_result
-                    selected, hint = selected_result(state, question, snapshot["turn_at"])
-                    if hint:
-                        return clarify(hint, "candidate")
-                    if selected and not re.search(r"重新查|刷新|再查一次", question):
+                if skill is None and (state.get("structured_results") or snapshot.get("result_action")):
+                    from backend.agent.form_queries import ROUTE_REFERENCE, active_groups, execute_query, resolve_action, selected_result
+                    action = snapshot.get("result_action") or {}
+                    if action:
+                        group, selected = resolve_action(state, action, conversation, snapshot["turn_at"])
+                        if not selected:
+                            return clarify("候选已失效，请重新查询。", "candidate")
+                    else:
+                        selected, hint = selected_result(state, question, snapshot["turn_at"])
+                        if hint:
+                            return clarify(hint, "candidate")
+                        group = next((g for g in active_groups(state) if selected in g["cards"]), None)
+                    if selected:
+                        if action.get("action") == "ask" and revision_intent(question, state.get("trip_ref")) == "map_add":
+                            return await run_revision(self, owner, run_id, question, snapshot, token, "map_add")
+                        identifier = {"query_id": group.get("query_id"), "candidate_id": selected.get("candidate_id")}
+                        if action.get("action") == "select":
+                            packet = reply(run_id, "completed", f"已选中{selected['title']}。", "query_selection", trace)
+                            packet["result"].update(query_id=group["query_id"], candidate_id=selected["candidate_id"])
+                            packet["trace"].update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
+                            return packet
+                        if action.get("action") == "requery" or re.search(r"重新查|刷新|再查一次", question):
+                            if not group.get("parameters"):
+                                return clarify("请打开旅行工具重新填写查询条件。", "candidate")
+                            request = {"task_type": group["task_type"], "parameters": group["parameters"]}
+                            return await execute_query(self, owner, conversation, run_id,
+                                {**snapshot, "task_request": request}, emit, accept_direct_observation, runtime_trace)
+                        route_data = selected.get("map_route")
+                        if route_data and ROUTE_REFERENCE.fullmatch(question) and "打车" in question and re.search(r"报价|多少钱|费用", question):
+                            taxi_text = "查询从" + route_data["origin"]["label"] + "到" + route_data["destination"]["label"] + "的打车报价"
+                            query, party, _, _ = query_conditions(taxi_text, state, previous_question, travel_clock())
+                            query["route"] = {side: {"ids": [route_data[side]["id"]],
+                                                     "text": public_catalog().get(route_data[side]["id"]).label}
+                                              for side in ("origin", "destination")}
+                            task_state = TaskState(conversation, run_id, state["version"], goal_conditions(taxi_text, query, party))
+                            return await query_tools(taxi_text, query, party, None)
+                        if route_data and re.fullmatch(r"(?:从这里过去|从这儿过去)(?:大约|大概)?(?:要|需要)?多久[，。？?！! ]*|(?:那|如果)?打车呢[。？?！! ]*", question):
+                            minutes = (route_data["duration_s"] + 59) // 60
+                            mode = "驾车" if route_data["mode"] == "car" else "步行"
+                            sentence = f"{selected['title']}，刚才查到的{mode}估时约 {minutes} 分钟。"
+                            if "打车" in question:
+                                sentence += "实际乘车还要考虑等车、上车点和路况，车费需要单独询价。"
+                            packet = reply(run_id, "completed", sentence, "answer", trace, evidence_ids=group.get("evidence_ids", []))
+                            packet["trace"].update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
+                            return packet
                         composer.state = {**state, "selected_query_result": selected}
                         query, party, _, _ = query_conditions(question, state, previous_question, travel_clock())
                         task_state = TaskState(conversation, run_id, state["version"], ())
                         result = await query_tools(question, query, party, None, text_only=True)
-                        result["trace"]["selected_query_ref"] = selected["reference"]
+                        result["trace"].update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
                         query = None
                         return result
 

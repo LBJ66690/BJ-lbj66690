@@ -58,6 +58,25 @@ class StructuredMessages(unittest.TestCase):
         self.assertEqual(self.client.get(self.messages).json()["items"], [])
         self.assertFalse(self.fixtures.business)
 
+    def test_failed_route_has_no_map_or_candidate_to_replay(self):
+        from backend.tools.registry import MCPRegistryError
+
+        async def failed_route(*_args):
+            raise MCPRegistryError("invalid_response")
+
+        task = {"task_type": "map_route", "parameters": {
+            "origin": "guiyang-north", "destination": "jiaxiu-entry", "mode": "car"}}
+        with patch.object(self.client.app.state.chat.registry, "call", failed_route):
+            sent = self.client.post(self.messages, json={"client_request_id": uuid4().hex, "task_request": task})
+            self.assertEqual(sent.status_code, 202)
+            run = sent.json()["run_id"]
+            events = self.client.get(f"/api/v2/runs/{run}/events")
+            self.assertIn("run.partial", events.text)
+        response = self.client.get(f"/api/v2/runs/{run}").json()["result"]
+        self.assertNotIn("cards", response["result"])
+        self.assertNotIn("map_route", response["result"])
+        self.assertFalse(response.get("evidence_ids"))
+
     def test_map_uses_the_message_run_once_and_keeps_chat_history(self):
         options = self.client.get("/api/v2/chat/task-options").json()
         places = {item["id"]: item for item in options["places"]}
@@ -187,6 +206,68 @@ class StructuredMessages(unittest.TestCase):
                                             {"origin": "贵阳东站", "destination": "铜仁南站", "date": day}))
         call.assert_awaited_once_with("rail_1", {"from_city": "贵阳", "to_city": "铜仁", "date": day})
         self.assertEqual([train["number"] for train in result["trains"]], ["G123"])
+
+    def test_explicit_card_selection_requery_and_context_boundaries(self):
+        task = {"task_type": "map_route", "parameters": {
+            "origin": "guiyang-north", "destination": "jiaxiu-entry", "mode": "walk"}}
+
+        def post(body, path=None):
+            return self.client.post(path or self.messages, json={"client_request_id": uuid4().hex, **body})
+
+        first = self.finish(post({"task_request": task}).json()["run_id"])["result"]
+        card = first["cards"][0]
+        action = {"action": "select", "query_id": first["query_id"], "candidate_id": card["candidate_id"]}
+        self.assertEqual(first["conversation_id"], self.cid)
+        self.assertEqual(first["parameters"], task["parameters"])
+        self.assertEqual(card["map_route"]["mode"], "walk")
+        self.assertEqual(card["map_route"]["origin"]["id"], "guiyang-north")
+        self.assertNotIn("geometry", card["map_route"])
+        selected = self.finish(post({"text": "选择路线", "result_action": action}).json()["run_id"])
+        self.assertEqual(selected["result"]["candidate_id"], card["candidate_id"])
+        state = self.client.get(f"/api/v2/conversations/{self.cid}/state").json()
+        self.assertEqual(state["selected_query_candidate"]["candidate_id"], card["candidate_id"])
+        for question in ("从这里过去要多久？", "如果打车呢？"):
+            answer = self.finish(post({"text": question}).json()["run_id"])
+            self.assertIn("步行", answer["assistant_text"])
+        self.assertEqual(len(self.fixtures.business), 1)
+        other = self.client.post("/api/v2/conversations", json={}).json()["id"]
+        self.assertEqual(post({"text": "选择", "result_action": action},
+                              f"/api/v2/conversations/{other}/messages").status_code, 422)
+        newer = self.finish(post({"text": "重新查"}).json()["run_id"])["result"]
+        self.assertNotEqual(newer["query_id"], action["query_id"])
+        self.assertEqual(post({"text": "选择", "result_action": action}).status_code, 422)
+        latest_action = {**action, "query_id": newer["query_id"], "candidate_id": newer["cards"][0]["candidate_id"]}
+        from datetime import datetime, timedelta
+        after = datetime.fromisoformat(newer["expires_at"]) + timedelta(seconds=1)
+        with patch("backend.agent_storage.travel_clock", return_value=after):
+            self.assertEqual(post({"text": "选择", "result_action": latest_action}).status_code, 422)
+        self.assertEqual(len(self.fixtures.business), 2)
+        with patch("backend.agent_storage.travel_clock", return_value=after):
+            fresh = self.finish(post({"text": "再查一次"}).json()["run_id"])
+        self.assertNotEqual(fresh["result"]["query_id"], newer["query_id"])
+        self.assertEqual(len(self.fixtures.business), 3)
+        from backend.agent.form_queries import selected_result
+        state = {"structured_results": {"q": dict(newer, trip_context_id=1)}}
+        self.assertEqual(selected_result(state, "上海虹桥到浦东打车多少钱？", newer["created_at"]), (None, None))
+        self.assertEqual(selected_result({**state, "trip_context_id": 2}, "如果打车呢？", newer["created_at"]),
+                         (None, None))
+
+    def test_same_named_rooms_and_different_dates_require_exact_query_and_candidate(self):
+        from backend.agent.form_queries import resolve_action, selected_result
+        stamp = "2026-12-01T10:00:00+08:00"
+        state = {"structured_results": {}, "trip_context_id": 2}
+        for day in ("03", "04"):
+            qid = "query-" + day
+            cards = [{"candidate_id": day + room, "title": "同名酒店", "reference": "同名酒店 · " + room}
+                     for room in ("双床房", "大床房")]
+            state["structured_results"][qid] = {"task_type": "hotel_search", "query_id": qid,
+                "parameters": {"check_in": "2026-12-" + day}, "cards": cards, "trip_context_id": 2,
+                "conversation_id": self.cid, "expires_at": "2026-12-01T10:10:00+08:00"}
+        self.assertIsNotNone(selected_result(state, "这家酒店几点入住", stamp)[1])
+        state["selected_query_candidate"] = {"query_id": "query-03", "candidate_id": "03大床房"}
+        self.assertEqual(selected_result(state, "这家酒店几点入住", stamp)[0]["candidate_id"], "03大床房")
+        wrong = {"query_id": "query-04", "candidate_id": "03大床房", "action": "select"}
+        self.assertEqual(resolve_action(state, wrong, self.cid, stamp), (None, None))
 
     def finish(self, run_id):
         stream = self.client.get(f"/api/v2/runs/{run_id}/events")

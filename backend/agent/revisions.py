@@ -2,6 +2,7 @@
 import asyncio
 from copy import deepcopy
 from hashlib import sha256
+from uuid import uuid4
 import json
 import re
 import time
@@ -28,7 +29,12 @@ CANCEL = re.compile(r"(?:取消|放弃)(?:刚才|这次|这个|该|的|这份|�
 KEY = re.compile(r"(?<![\w-])([a-f0-9]{32})(?![\w-])", re.I | re.ASCII)
 
 
+MAP_ADD = re.compile(r"(?:请|帮我)?把([^，。？！?]{1,32}?)(?:加进|加入|添加到)(?:这次|本次|当前)(?:旅行|行程)[。！!]*$")
+
+
 def revision_intent(question, attached):
+    if MAP_ADD.fullmatch(question):
+        return "map_add"
     if "不要再保存" in question or "究竟保存成功" in question:
         return "receipt"
     if "保存" in question and KEY.search(question):
@@ -370,6 +376,49 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
         return answer("这趟行程已经有新版本。请重新打开最新版本，再改这一次。")
     days = current.timeline["result"]["days"] if current.timeline else []
     day = selected_day(days,question)
+    if action == "map_add":
+        from travel_catalog import public_catalog
+        from backend.agent.journey import route_point
+        catalog = public_catalog()
+        places = catalog.resolve(MAP_ADD.fullmatch(question)[1].strip(), kind="poi")
+        if len(places) != 1 or not (point := route_point(catalog, places[0])):
+            return ask("请提供目录中能确认坐标的景点名称。")
+        place = places[0]
+        if any(stop["poi_id"] == place.id for d in days for stop in d["stops"]):
+            return answer(f"{place.label}已在这份行程中。")
+        day = day or next((d for d in days if d.get("stops")), None)
+        if not day or not day["stops"]:
+            return ask("请先打开含有游览站点的行程，方便核对新增地点的衔接。")
+        stop = day["stops"][-1]
+        if day.get("local_transfers") or day.get("park_guidance"):
+            return answer("这一天已有接驳安排，需先核对接驳时段，再安排新增景点。", status="partial")
+
+        async def plan(version, dates, instruction):
+            # Unknown travel time clears the provisional visit window in ApplyPlan.
+            key = point.id
+            if any(p["id"] == key for p in version.timeline["result"]["map_points"]):
+                raise ValueError("existing route endpoint requires manual planning")
+            coords = point.coordinates
+            provenance = {"source_url": coords["source_url"], "collected_at": format_time(patch.clock())}
+            if version.timeline["result"]["data_mode"] == "fixture":
+                provenance = {"source_url": "fixture://map-catalog-" + key}
+            return {"operations": [{"op": "add", "date": day["date"], "after_id": stop["stop_id"],
+                        "new_stop_id": "visit-" + uuid4().hex[:12], "point_id": key,
+                        "arrive": "12:00", "leave": "13:00", "ticket_fen": None}],
+                    "points": [{"id": key, "poi_id": place.id, "label": place.label,
+                                "latitude": coords["latitude"], "longitude": coords["longitude"], **provenance}],
+                    "routes": [], "unknown_cost_ids": []}
+
+        preview = await patch.preview(token, trip_id, scope_dates=[day["date"]], instruction=question,
+                                      base_revision=revision, plan_factory=plan, conversation_id=conversation_id)
+        card = preview["result"]
+        if card["kind"] != "patch_preview":
+            return answer(card["action"], status="partial")
+        if card["rule_status"] != "conflict":
+            flow["pending"] = [card["proposal_id"]]
+        return answer(f"行程修改预览：{day['date']}在{stop['label']}后加入{place.label}。"
+                      "接驳时间、开放和费用待核实。请核对预览后决定是否保存。",
+                      "patch_preview", card | {"card": preview}, status="partial")
     rechecked = []
     if not day and action in {"attraction","retime"} and not DAY.search(question):
         matches = [d for d in days if any(s["label"] in question for s in d["stops"])]

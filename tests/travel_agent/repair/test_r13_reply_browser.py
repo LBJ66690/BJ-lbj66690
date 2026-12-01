@@ -28,6 +28,21 @@ log.replaceChildren();
 const plain = "先看你最在意的条件。\n\n如果要少走路，可以先看接驳。";
 finishRun("plain", "completed", {assistant_text: plain, result: {kind:"answer"}});
 if (log.querySelector(".msg-body").textContent !== plain) throw Error("paragraph mismatch");
+// Two dates and two rooms with the same published hotel name must keep independent targets.
+const results = ["query-date-a", "query-date-b"].flatMap((query_id) =>
+  ["room-a", "room-b"].map(candidate_id => ({query_id, candidate_id})));
+const sent = [];
+submit = (_text, _id, options) => sent.push(options.resultAction);
+state.selectedCandidate = results[3];
+for (const target of results) {
+  const card = taskResultCard({title:"同名住宿", fields:[], candidate_id:target.candidate_id}, target);
+  const select = card.querySelector("[aria-pressed]");
+  if (select.getAttribute("aria-pressed") !== String(target === results[3])) throw Error("wrong restored hotel");
+  select.click();
+  if (sent.at(-1).query_id !== target.query_id || sent.at(-1).candidate_id !== target.candidate_id) {
+    throw Error("same label must not determine candidate identity");
+  }
+}
 document.documentElement.dataset.result = "composer-dom-pass";
 """
 

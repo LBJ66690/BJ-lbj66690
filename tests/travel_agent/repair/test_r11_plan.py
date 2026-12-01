@@ -171,6 +171,40 @@ class PlannedTrips(unittest.TestCase):
                 "confirmed": True, "idempotency_key": uuid4().hex, **fields}
         return self.client.post(f"/api/v2/trips/{trip['trip_id']}/patch/commit", json=body)
 
+    def test_selected_route_from_one_saved_trip_cannot_attach_to_another(self):
+        first, second = [self.confirm_draft(self.form_draft()).json() for _ in range(2)]
+        self.assertNotEqual(first["trip_id"], second["trip_id"])
+        messages = f"/api/v2/conversations/{self.conversation}/messages"
+        def send(trip, **body):
+            scope = {"trip_id": trip["trip_id"], "revision": trip["revision"]}
+            return self.client.post(messages, json={"client_request_id": uuid4().hex, "trip_ref": scope, **body})
+
+        task = {"task_type": "map_route", "parameters": {
+            "origin": "guiyang-north", "destination": "jiaxiu-entry", "mode": "car"}}
+        original = send(first, task_request=task)
+        self.assertEqual(original.status_code, 202, original.text)
+        run = original.json()["run_id"]
+        self.client.get(f"/api/v2/runs/{run}/events")
+        typed = self.client.get(f"/api/v2/runs/{run}").json()["result"]["result"]
+        self.assertEqual(typed["trip_ref"]["trip_id"], first["trip_id"])
+        action = {"action": "select", "query_id": run, "candidate_id": typed["cards"][0]["candidate_id"]}
+        self.assertEqual(send(second, text="选择这项", result_action=action).status_code, 422)
+        self.assertEqual(send(first, text="选择这项", result_action=action).status_code, 202)
+
+    def test_map_place_creates_add_preview_without_writing_trip(self):
+        self.model_return = {"plans": [["qingyan"]], "days": 1, "origin_id": "guiyang-north"}
+        saved = self.confirm_draft(self.form_draft(days=1))
+        self.assertEqual(saved.status_code, 200, saved.text)
+        trip = saved.json()
+        before = self.trip(trip["trip_id"])
+        result = self.ask("把甲秀楼加进这次旅行。", trip=trip)
+        self.assertEqual(result["result"]["kind"], "patch_preview", result["assistant_text"])
+        self.assertEqual(result["result"]["save_status"], "awaiting_confirmation")
+        self.assertEqual(result["result"]["changes"][0]["action"], "add")
+        self.assertIn("时段待查", result["result"]["changes"][0]["after"])
+        self.assertNotRegex(result["result"]["changes"][0]["after"], r"12:00|13:00")
+        self.assertEqual(self.trip(trip["trip_id"]), before)
+
     def test_t11_10_form_and_chat_produce_real_itineraries(self):
         draft = self.form_draft()
         chat_draft = self.chat_draft()

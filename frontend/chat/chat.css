@@ -417,3 +417,7 @@ input, textarea {
 .trip-conditions input, .trip-conditions select { width: 100%; min-width: 0; }
 .trip-conditions .return-condition { grid-column: span 2; }
 .trip-conditions [role="status"]:empty { display: none; }
+
+.task-card-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
+.task-card-actions button { font-size: .83rem; min-height: 2.3rem; }
+.task-card-actions button[aria-pressed="true"] { color: var(--paper); background: var(--forest); }

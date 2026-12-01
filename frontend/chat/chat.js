@@ -20,7 +20,7 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const log = $("log");
 const composerDrafts = new Map();
-const selectedCardPrefixes = new Map();
+const cardDrafts = new Map();
 
 function currentConversationId() {
   return state.conversation?.id || "";
@@ -98,7 +98,8 @@ function showAuth(message) {
   state.running = false;
   state.conversation = null;
   composerDrafts.clear();
-  selectedCardPrefixes.clear();
+  cardDrafts.clear();
+  state.selectedCandidate = null;
   state.activeRun = null;
   state.formVersion = null;
   state.formDirty.clear();
@@ -277,7 +278,7 @@ function assistantNode({ text, run, runState }) {
   }
   article.append(head, body);
   if (typed?.kind === "structured_task" && Array.isArray(typed.cards)) {
-    for (const card of typed.cards) article.append(taskResultCard(card));
+    for (const card of typed.cards) article.append(taskResultCard(card, typed));
   }
   if (typed?.kind === "candidate_choices") {
     article.append(el("p", "正在核对候选状态。", "candidate-prompt"));
@@ -315,7 +316,7 @@ function assistantNode({ text, run, runState }) {
   return article;
 }
 
-function taskResultCard(card) {
+function taskResultCard(card, result) {
   const panel = el("section", null, "task-result-card");
   panel.append(el("h3", card.title));
   const facts = el("dl");
@@ -323,20 +324,52 @@ function taskResultCard(card) {
     facts.append(el("dt", label), el("dd", value));
   }
   panel.append(facts);
-  panel.append(button("继续询问此结果", () => {
+  if (card.map_route) window.travelRouteMap?.(panel, card.map_route);
+
+  const actions = el("div", null, "task-card-actions");
+  const target = card.candidate_id && result.query_id
+    ? { query_id: result.query_id, candidate_id: card.candidate_id } : null;
+  const act = (action, text) => {
+    if (state.running) { setStatus("请先等待当前查询结束，或停止查询。"); return; }
+    return submit(text, crypto.randomUUID(), { append: true, resultAction: { ...target, action } });
+  };
+  if (target) {
+    const select = button("选择这项", () => act("select", "选择" + card.title));
+    select.dataset.queryId = result.query_id;
+    select.dataset.resultId = card.candidate_id;
+    markSelected(select);
+    actions.append(select);
+  }
+  actions.append(button("继续询问此结果", () => {
     const input = $("input");
-    const prefix = "关于刚才查询的" + (card.reference || card.title) + "，";
-    const conversationId = currentConversationId();
-    const previous = selectedCardPrefixes.get(conversationId);
-    const draft = previous ? input.value.replace(previous, "") : input.value;
-    const next = prefix + draft;
-    if (next.length > input.maxLength) { setStatus("聊天草稿已满，请先缩短内容。"); return; }
-    selectedCardPrefixes.set(conversationId, prefix);
-    input.value = next;
+    const prefix = "关于刚才查询的" + (target ? card.title : card.reference || card.title) + "，";
+    const id = currentConversationId();
+    const previous = cardDrafts.get(id);
+    const draft = previous && input.value.startsWith(previous.prefix)
+      ? input.value.slice(previous.prefix.length) : input.value;
+    if (prefix.length + draft.length > input.maxLength) {
+      setStatus("聊天草稿已满，请先缩短内容。"); return;
+    }
+    cardDrafts.set(id, { prefix, target });
+    input.value = prefix + draft;
     input.focus();
-    input.setSelectionRange(next.length, next.length);
+    input.setSelectionRange(input.value.length, input.value.length);
   }));
+  if (target) actions.append(button("重新查询", () => act("requery", "按原条件重新查询" + card.title)));
+  actions.append(button("返回任务入口", () => {
+    const menu = document.querySelector(".task-switcher");
+    menu.open = true;
+    menu.querySelector("button").focus();
+  }));
+  panel.append(actions);
   return panel;
+}
+
+function markSelected(control) {
+  const choice = state.selectedCandidate;
+  const selected = choice?.candidate_id === control.dataset.resultId && choice?.query_id === control.dataset.queryId;
+  control.setAttribute("aria-pressed", String(selected));
+  control.textContent = selected ? "已选择" : "选择这项";
 }
 
 function assistantPlaceholder(label) {
@@ -597,7 +630,9 @@ async function loadTrips() {
 }
 
 async function openSavedTrip(tripId) {
+  const ownerConversation = currentConversationId();
   const version = await api(`/trips/${encodeURIComponent(tripId)}`);
+  if (ownerConversation !== currentConversationId() || $("app").hidden) return;
   state.openTrip = version;
   state.pendingTripRef = { trip_id: version.trip_id, revision: version.revision };
   renderTripView(version);
@@ -723,11 +758,16 @@ async function selectConversation(id) {
   updateComposer();
   const previous = currentConversationId();
   if (previous && previous !== id) {
+    state.pendingTripRef = null;
+    state.openTrip = null;
+    $("trip-view").hidden = true;
+    $("trip-view").replaceChildren();
     if ($("input").value) composerDrafts.set(previous, $("input").value);
     else composerDrafts.delete(previous);
     $("input").value = composerDrafts.get(id) || "";
   }
   state.conversation = conversation;
+  state.selectedCandidate = null;
   state.waitingChoice = null;
   clearTimeout(state.choiceExpiryTimer);
   localStorage.setItem("travel.conversation", id);
@@ -824,6 +864,8 @@ function refreshChoicePrompts() {
 async function refreshConditions(id) {
   const snapshot = await api("/conversations/" + encodeURIComponent(id) + "/state");
   if (state.conversation?.id !== id) return;
+  state.selectedCandidate = snapshot.selected_query_candidate || null;
+  for (const control of log.querySelectorAll('button[data-result-id]')) markSelected(control);
   const waiting = snapshot.waiting_choice;
   state.waitingChoice = waiting?.status === "waiting" ? waiting : null;
   refreshChoicePrompts();
@@ -943,7 +985,7 @@ function finishRun(runId, runState, result) {
   }
 }
 
-async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, tripRef = state.pendingTripRef }) {
+async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, resultAction, tripRef = state.pendingTripRef }) {
   clearRetry();
   if (append) {
     appendNode(userNode(text), true);
@@ -962,6 +1004,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
         client_request_id: clientId,
         text,
         ...(taskRequest ? { task_request: taskRequest } : {}),
+        ...(resultAction ? { result_action: resultAction } : {}),
         ...(formPatch ? { form_patch: formPatch } : {}),
         ...(tripRef ? { trip_ref: tripRef } : {}),
         ...(skill ? { skill } : {}),
@@ -980,13 +1023,17 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
     state.running = false;
     updateComposer();
     if (error.status === 401) { showAuth("登录已过期，请重新登录。"); return; }
-    if (error.status === 409) {
+    if (error.status === 409 && !resultAction) {
       setStatus("已有查询在进行，正在恢复进度…");
       await selectConversation(state.conversation.id).catch(reportError);
       return;
     }
+    if (resultAction && [404, 409, 410, 422].includes(error.status)) {
+      setStatus("这项结果当前无法操作，请重新打开旅行工具查询。");
+      return;
+    }
     setStatus("发送失败：" + error.message);
-    showRetry(text, clientId, { tripRef, skill, reasoningEffort, formPatch, taskRequest });
+    showRetry(text, clientId, { tripRef, skill, reasoningEffort, formPatch, taskRequest, resultAction });
   }
 }
 
@@ -996,7 +1043,7 @@ async function submitTravelTask(text, taskRequest) {
     const created = await newConversation(false);
     if (!created || currentConversationId() !== created.id) throw new Error("会话已变更，请重新打开查询表单。");
   }
-  await submit(text, crypto.randomUUID(), { append: true, taskRequest, tripRef: null });
+  await submit(text, crypto.randomUUID(), { append: true, taskRequest });
 }
 
 async function send() {
@@ -1010,6 +1057,17 @@ async function send() {
     const created = await newConversation(false);
     if (!created) return;
   }
+  const id = currentConversationId();
+  const draft = cardDrafts.get(id);
+  if (draft?.target && text.startsWith(draft.prefix)) {
+    if (!text.slice(draft.prefix.length).trim()) { setStatus("请写下想了解的问题。"); input.focus(); return; }
+    input.value = "";
+    cardDrafts.delete(id);
+    await submit(text, crypto.randomUUID(), { append: true, reasoningEffort,
+      resultAction: { ...draft.target, action: "ask" } });
+    return;
+  }
+  cardDrafts.delete(id);
   const changes = {};
   for (const field of $("trip-conditions-fields").elements) {
     if (state.formDirty.has(field.name) && field.value.trim()) {
@@ -1175,7 +1233,7 @@ async function deleteConversation(conversation) {
     if (state.conversation && state.conversation.id === conversation.id) {
       closeStream();
       composerDrafts.delete(conversation.id);
-      selectedCardPrefixes.delete(conversation.id);
+      cardDrafts.delete(conversation.id);
       $("input").value = "";
       state.conversation = null;
       clearRetry();

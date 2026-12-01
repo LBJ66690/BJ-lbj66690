@@ -110,6 +110,13 @@ def conversation_snapshot(repo, owner, conversation):
         state.pop("scope_note", None)
         state.pop("task_state", None)
         state.pop("url_provenance", None)
+        from backend.agent.form_queries import active_groups, current
+        state.pop("selected_query_ref", None)
+        selected = state.get("selected_query_candidate")
+        if not selected or not any(g.get("query_id") == selected["query_id"] and current(g, travel_clock().isoformat())
+                                  and g.get("selected_candidate_id") == selected["candidate_id"]
+                                  for g in active_groups(state)):
+            state["selected_query_candidate"] = None
         state.pop("structured_results", None)
         return {"version": version, **state}
 
@@ -142,11 +149,13 @@ def _check_conversation(db, owner, conversation):
 
 
 def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None, reasoning_effort=None, skill=None,
-          task_request=None):
+          task_request=None, result_action=None):
     patch = memory.clean_patch(patch)
     options = {"form_patch": patch, "trip_ref": trip_ref}
     if task_request is not None:
         options["task_request"] = task_request
+    if result_action is not None:
+        options["result_action"] = result_action
     if reasoning_effort is not None:
         options["reasoning_effort"] = reasoning_effort
     if skill is not None:
@@ -228,7 +237,15 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                 state["proposal"] = {}
                 state["candidate_context_refs"] = []
                 state.pop("revision_flow", None)
+            if (old_ref.get("trip_id"), old_ref.get("revision")) != (attached["trip_id"], attached["revision"]):
+                state.pop("structured_results", None)
+                state.pop("selected_query_ref", None)
             state["trip_ref"] = attached
+        if result_action is not None:
+            from backend.agent.form_queries import resolve_action
+            group, card = resolve_action(state, result_action, conversation, stamp)
+            if not card or clarification:
+                raise ValueError("expired or unavailable result")
         previous = [] if switching else db.execute("""
             SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
               AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
@@ -289,13 +306,14 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         return run_id, message_id, {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
                                     "state": {"version": version+1, **state}, "reasoning_effort": reasoning_effort,
                                     "skill": skill, "previous_choice": waiting_choice, "turn_at": stamp,
-                                    "conversation_id": conversation, "task_request": task_request}
+                                    "conversation_id": conversation, "task_request": task_request, "result_action": result_action}
 
 
 def is_structured_run(repo, owner, run_id):
     with repo.connection() as db:
         source = _owned_run(db, owner, run_id)
-        return bool(json.loads(source["request_options"] or "{}").get("task_request"))
+        opts = json.loads(source["request_options"] or "{}")
+        return bool(opts.get("task_request") or (opts.get("result_action") or {}).get("action") in ("select", "requery"))
 
 
 def regenerate(repo, owner, run_id, request_id):
@@ -334,6 +352,12 @@ def regenerate(repo, owner, run_id, request_id):
             ORDER BY rowid DESC LIMIT 12
         """, (conversation, anchor, source["message_id"])).fetchall()
         options = json.loads(source["request_options"]) if source["request_options"] else {}
+        historical = (json.loads(source["result_json"] or "{}").get("result") or {})
+        if historical.get("kind") == "structured_task" and historical.get("query_id"):
+            from backend.agent.form_queries import trip_scope
+            if (historical.get("trip_ref") != trip_scope(state)
+                    or historical.get("trip_context_id", 1) != state.get("trip_context_id", 1)):
+                raise Conflict()
         state.pop("pending_question", None)
         new_id = "r_" + uuid4().hex
         stamp = travel_clock().astimezone(timezone.utc).isoformat()
@@ -350,7 +374,7 @@ def regenerate(repo, owner, run_id, request_id):
                         "history": [dict(row) for row in reversed(previous)],
                         "state": {"version": version, **state},
                         "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill"), "turn_at": stamp,
-                        "task_request": options.get("task_request")}
+                        "task_request": options.get("task_request"), "result_action": options.get("result_action")}
 
 
 def _public_result(encoded):
@@ -440,19 +464,22 @@ def finish(repo, owner, run_id, state, result=None):
                           if not result.get("trace", {}).get("authorized_preference_count") else [])
                 typed = result.get("result") or {}
                 if typed.get("kind") == "structured_task":
-                    from travel_candidate_context import CONTEXT_TTL
                     existing = snapshot.get("structured_results", {})
-                    recent = [group for group in existing.values()
-                              if datetime.fromisoformat(group["expires_at"]) > datetime.fromisoformat(row["created_at"])]
-                    snapshot["structured_results"] = {group["source_run"]: group for group in recent[-7:]}
+                    recent = [g for g in existing.values()
+                              if datetime.fromisoformat(g["expires_at"]) > datetime.fromisoformat(row["created_at"])
+                              and (g.get("task_type"), g.get("parameters")) != (typed["task_type"], typed["parameters"])]
+                    snapshot["structured_results"] = {g["source_run"]: g for g in recent[-7:]}
                     snapshot.pop("selected_query_ref", None)
-                    snapshot["structured_results"][run_id] = {
-                        "task_type": typed["task_type"],
-                        "expires_at": (datetime.fromisoformat(row["created_at"]) + CONTEXT_TTL).isoformat(),
-                        "cards": typed["cards"], "source_run": run_id,
-                    }
+                    snapshot.pop("selected_query_candidate", None)
+                    snapshot["structured_results"][run_id] = {**typed, "source_run": run_id,
+                        "trip_context_id": snapshot.get("trip_context_id", 1)}
                 if selected := result.get("trace", {}).get("selected_query_ref"):
                     snapshot["selected_query_ref"] = selected
+                    identifier = result["trace"].get("selected_query_candidate") or {}
+                    if identifier.get("query_id") and identifier.get("candidate_id"):
+                        snapshot["selected_query_candidate"] = identifier
+                    for key, group in snapshot.get("structured_results", {}).items():
+                        group["selected_candidate_id"] = identifier.get("candidate_id") if key == identifier.get("query_id") else None
                 refreshed = {r.get("name") for r in result.get("trace", {}).get("tools", [])}
                 if refreshed & {"search_flights", "hotel_search", "get-tickets"}:
                     snapshot["candidate_context_refs"] = offers or [

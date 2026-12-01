@@ -92,6 +92,55 @@ def check_tasks(page, out):
             page.locator("#input").fill("")
 
 
+def check_route_actions(page, out):
+    """Real UI, isolated provider fixture, no remote SDK or external queries."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator(".task-switcher summary").click()
+    page.locator('.task-switcher [data-task="map"]').click()
+    dialog = page.locator("dialog[open]")
+    expect(dialog.locator(".map-status")).to_contain_text("未配置")
+    expect(dialog.locator(".map-canvas")).to_be_hidden()
+    for text, point, action in [("贵阳北站", "guiyang-north", "设为起点"),
+                                ("浮玉桥", "jiaxiu-entry", "设为终点")]:
+        dialog.locator("#map-search").fill(text)
+        dialog.locator(f'[data-place-id="{point}"]').click()
+        dialog.get_by_role("button", name=action).click()
+    swap = dialog.get_by_role("button", name="交换起终点")
+    swap.click()
+    expect(dialog.locator("[name=origin]")).to_have_value("jiaxiu-entry")
+    swap.click()
+    dialog.get_by_role("button", name="清空选择").click()
+    expect(dialog.locator("[name=origin]")).to_have_value("")
+    expect(dialog.locator("[name=destination]")).to_have_value("")
+    fill_query(dialog, "map", "")
+    dialog.locator("[name=mode]").select_option("walk")
+    with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/messages")) as pending:
+        dialog.get_by_role("button", name="开始查询").click()
+    assert pending.value.request.post_data_json["task_request"]["parameters"]["mode"] == "walk"
+    run = pending.value.json()["run_id"]
+    result = page.locator(f'[data-run-id="{run}"] .task-result-card').first
+    expect(result).to_contain_text("步行")
+    result.locator("details summary").click()
+    expect(result).to_contain_text("不是导航路径")
+    page.screenshot(path=out / "fixture-route-action-390.png")
+    result.get_by_role("button", name="选择这项").click()
+    expect(result.get_by_role("button", name="已选择")).to_be_visible()
+    page.reload()
+    expect(result.get_by_role("button", name="已选择")).to_be_visible()
+    result.get_by_role("button", name="继续询问此结果").click()
+    composer = page.locator("#input")
+    composer.fill(composer.input_value() + "走过去多久？")
+    with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/messages")) as ask:
+        page.locator("#send").click()
+    action = ask.value.request.post_data_json["result_action"]
+    assert action["action"] == "ask" and action["query_id"] == run and action["candidate_id"]
+    expect(page.locator("#send")).to_be_enabled(timeout=20000)
+    result.get_by_role("button", name="重新查询").click()
+    expect(page.locator(".task-result-card")).to_have_count(2, timeout=20000)
+    result.get_by_role("button", name="返回任务入口").click()
+    expect(page.locator(".task-switcher")).to_have_attribute("open", "")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", help="Loopback URL of the isolated fixture server")
@@ -130,6 +179,7 @@ def main():
         page.get_by_role("button", name="返回聊天").click()
         expect(page.locator("#log")).to_contain_text("中国西南")
         assert len(messages) == 1
+        check_route_actions(page, args.out)
         assert not errors, errors
         browser.close()
     print("PASS: six entries, four structured forms and itinerary preview at four widths, chat history")

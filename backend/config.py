@@ -100,6 +100,7 @@ class RuntimeSettings:
             "TRAVEL_MODEL_PROVIDER", "TRAVEL_MODEL_REASONING_EFFORT", "TRAVEL_RADEON_REASONING_EFFORT",
             "MAAS_API_KEY", "RADEON_API_KEY", "AMAP_KEY", "ROLLINGGO_HOTEL_API_KEY", "VARIFLIGHT_API_KEY",
             "TRAVEL_NO_PROGRESS_LIMIT", "TRAVEL_EVIDENCE_MODE", "TRAVEL_OFFICIAL_CORPUS",
+            "AMAP_JSAPI_KEY", "AMAP_JSAPI_SECRET",
         }
         values, sources = {}, {}
         for name in names:

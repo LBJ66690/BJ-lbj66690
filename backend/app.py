@@ -18,7 +18,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 
 from travel_state_app import AuthRequired, Conflict, NotFound, TravelApplication
-from . import agent_storage, repository, structured_tasks
+from . import agent_storage, map_sdk, repository, structured_tasks
 from .agent_service import ChatService
 from .agent import memory
 from .agent.dates import clock as travel_clock, use_time
@@ -363,14 +363,16 @@ CHAT_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-sr
             "form-action 'self'")
 
 
-def _chat_page():
+def _chat_page(settings=None):
     try:
         body = (ROOT / "frontend" / "chat" / "index.html").read_bytes()
     except OSError:
         raise ApiError(500, "CHAT_PAGE_MISSING", "chat page is missing") from None
-    return HTMLResponse(body, headers={"Content-Security-Policy": CHAT_CSP,
+    maps_enabled = map_sdk.public_config(settings)["enabled"]
+    policy = map_sdk.sdk_csp(CHAT_CSP) if maps_enabled else CHAT_CSP
+    return HTMLResponse(body, headers={"Content-Security-Policy": policy,
                                        "X-Content-Type-Options": "nosniff",
-                                       "Referrer-Policy": "no-referrer",
+                                       "Referrer-Policy": "strict-origin-when-cross-origin" if maps_enabled else "no-referrer",
                                        "Cache-Control": "no-store"})
 
 
@@ -464,11 +466,11 @@ def create_service(data_dir, port):
 
     @route("/", "GET")
     async def homepage(request):
-        return _chat_page()
+        return _chat_page(request.app.state.chat.settings)
 
     @route("/chat", "GET")
     async def chat_page(request):
-        return _chat_page()
+        return _chat_page(request.app.state.chat.settings)
 
     @route("/static/shared/{asset:path}", "GET")
     async def shared_asset(request):
@@ -685,8 +687,15 @@ def create_service(data_dir, port):
 
     @route("/api/v2/chat/task-options", "GET")
     async def task_options(request):
-        await chat_owner(request)
-        return structured_tasks.task_options()
+        _, chat = await chat_owner(request)
+        return JSONResponse({**structured_tasks.task_options(), "map_config": map_sdk.public_config(chat.settings)},
+                            headers={"Cache-Control": "private, no-store"})
+
+    @route("/_AMapService/{path:path}", "GET")
+    async def map_sdk_request(request):
+        _, chat = await chat_owner(request)
+        return await run_in_threadpool(map_sdk.forward, chat.settings, request.path_params["path"],
+                                       request.query_params, f"http://127.0.0.1:{port}/")
 
     @route("/api/v2/chat/task-stations", "GET")
     async def task_stations(request):
@@ -702,25 +711,33 @@ def create_service(data_dir, port):
         from .agent_service import MANUAL_SKILLS
         skill = body.get("skill")
         task = body.get("task_request")
+        action = body.get("result_action")
+        if "result_action" in body:
+            if (set(body) - {"client_request_id", "result_action", "text", "reasoning_effort", "trip_ref"}
+                    or not isinstance(action, dict) or set(action) != {"action", "query_id", "candidate_id"}
+                    or action["action"] not in ("select", "ask", "requery")
+                    or any(not isinstance(action[key], str) or not 1 <= len(action[key]) <= 128
+                           for key in ("query_id", "candidate_id"))):
+                raise ValueError("invalid result action")
         if "task_request" in body:
-            if set(body) - {"client_request_id", "task_request", "text", "reasoning_effort"}:
+            if set(body) - {"client_request_id", "task_request", "text", "reasoning_effort", "trip_ref"}:
                 raise ValueError("incompatible structured task options")
             if "text" in body and (not isinstance(question, str) or len(question) > 4000):
                 raise ValueError("invalid display text")
             question = structured_tasks.validate_request(task)
-        if (set(body) - {"client_request_id", "text", "form_patch", "trip_ref", "reasoning_effort", "skill", "task_request"}
+        if (set(body) - {"client_request_id", "text", "form_patch", "trip_ref", "reasoning_effort", "skill", "task_request", "result_action"}
                 or ("skill" in body and skill not in MANUAL_SKILLS)
                 or ("reasoning_effort" in body and reasoning_effort not in CHAT_REASONING_EFFORTS)
                 or not isinstance(request_id, str)
                 or not 1 <= len(request_id.strip()) <= 128 or not isinstance(question, str)
                 or not 1 <= len(question.strip()) <= 4000):
             raise ValueError("invalid chat message")
-        if chat.model is None and task is None:
+        if chat.model is None and task is None and not (action and action["action"] in ("select", "requery")):
             raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
         run_id, message_id, prior = await run_in_threadpool(
             agent_storage.start, chat.repo, owner, request.path_params["conversation_id"],
             request_id.strip(), question.strip(), body.get("form_patch"), body.get("trip_ref"), reasoning_effort, skill,
-            task,
+            task, action,
         )
         if prior is not None:
             chat.launch(owner, run_id, question.strip(), prior, request.path_params["conversation_id"],

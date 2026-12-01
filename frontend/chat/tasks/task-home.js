@@ -5,6 +5,11 @@ import map from "./map-picker.js";
 import itinerary from "./itinerary-form.js";
 import { catalogField, bindStation } from "./catalog-fields.js";
 
+import { buildMapPanel } from "./map/map-panel.js";
+import { routeMap } from "./map/map-route.js";
+
+window.travelRouteMap = routeMap;
+
 const tasks = { rail, flight, hotel, map, itinerary };
 const drafts = new Map();
 const dialog = document.createElement("dialog");
@@ -68,6 +73,8 @@ function renderSample(result, sample) {
 async function openTask(kind, opener) {
   const task = tasks[kind];
   const form = element("form", "task-form");
+  let destroyMap;
+  if (kind === "map") form.classList.add("map-form");
   const header = element("header", "task-panel-head");
   const title = element("h2", "", task.title);
   title.id = "task-panel-title";
@@ -161,6 +168,7 @@ async function openTask(kind, opener) {
   dialog.replaceChildren(form);
   dialog.returnValue = "";
   dialog.addEventListener("close", () => {
+    destroyMap?.();
     if (!document.getElementById("app").hidden) {
       (["compose", "sent"].includes(dialog.returnValue) ? document.getElementById("input") : opener).focus();
     }
@@ -181,7 +189,9 @@ async function openTask(kind, opener) {
     status.textContent = "";
     compose.disabled = false;
   }
+  if (kind === "map") destroyMap = buildMapPanel(fields, options, saved);
   for (const field of task.fields) {
+    if (kind === "map" && field.type === "catalog") continue;
     const catalog = ["city", "station", "area", "catalog"].includes(field.type);
     fields.append(catalog ? catalogField(field, options, saved?.[field.name]) : makeField(field, saved?.[field.name]));
   }
