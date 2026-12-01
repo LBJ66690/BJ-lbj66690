@@ -18,6 +18,9 @@ FINAL_INSTRUCTIONS = (
     f"uncertainties 和 evidence_ids 是字符串数组，各最多 {FINAL_LIST_LIMIT} 项，"
     f"每项 1 至 {FINAL_ITEM_LIMIT} 字符；没有内容时写空数组。"
     "evidence_ids 只引用本轮工具摘要外层可用的 evidence_id。"
+    "先回答用户要做的决定。比较时按用户在意的条件给出取舍；部分失败时保留已有结果。"
+    "天气、酒店、交通等查询可在 text 中用【资料1】插入 evidence_ids 第一项的核实明细，"
+    "【资料2】对应第二项。每项最多插入一次，不要同时复述这些明细，不要展示内部字段和状态码。"
 )
 
 
@@ -75,6 +78,11 @@ def decode_final(text, known_evidence, *, fallback_question=None):
     if set(item["evidence_ids"]) - known_evidence:
         raise ValueError("unknown_evidence")
     prose = re.sub(r"https?://[^\s）)】>，。]+", "", message)
+    if (re.search(r"(?<![a-zA-Z])(?:[a-z]+(?:_[a-z0-9]+)+|businessData|tool_calls|timeout|"
+                  r"unbound|authorization|evidence-\d+|PASS|FAIL|NOT_RUN|BLOCKED|SKIPPED)(?![a-zA-Z])", prose)
+            or any(ref in prose for ref in known_evidence)
+            or re.search(r"我(?:已经?|刚刚)?(?:帮你|为你|替你)(?:付了款|付好款|下了单|订好了?|取消了)", prose)):
+        raise ValueError("invalid_final_text")
     questions = prose.count("？") + prose.count("?")
     if questions > 1:
         raise ValueError("multiple_questions")

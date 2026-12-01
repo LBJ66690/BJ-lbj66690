@@ -34,6 +34,11 @@ TRIP_STATEMENT = re.compile(
 def text_only_intent(question):
     """Return a text-only category for a standalone definition or plan statement."""
     text = question.strip()
+    greeting = r"(?:你好[呀啊哇]?|您好|嗨|哈喽|早上好|晚上好|谢谢[你啦]?|辛苦了|再见)"
+    mood = r"(?:(?:今天)?走累了|刚到贵州|有点(?:兴奋|累|紧张))"
+    chat_only = r"(?:(?:只想|想|就)?(?:随便)?聊(?:两句|一聊|聊|聊天|天))"
+    if re.fullmatch(rf"(?:{greeting}|{mood}|{chat_only})(?:[，,、](?:{mood}|{chat_only}))*[！!。~～]*", text):
+        return "chat"
     if CONCEPT.fullmatch(text) and not LOOKUP.search(text) and without_dates(text) == text:
         return "definition"
     trip = TRIP_STATEMENT.fullmatch(without_dates(text).strip())

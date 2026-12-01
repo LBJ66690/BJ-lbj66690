@@ -122,12 +122,7 @@ function stateBadge(runState, label) {
 }
 
 function appendParagraphs(parent, text) {
-  const chunks = String(text || "").split(/\n{2,}/).filter((chunk) => chunk.trim());
-  if (!chunks.length) {
-    parent.append(el("p", "本轮没有可显示的文本。", "hint"));
-    return;
-  }
-  for (const chunk of chunks) parent.append(el("p", chunk));
+  parent.append(el("p", text || "本轮没有可显示的文本。"));
 }
 
 function section(title, items) {
@@ -145,6 +140,30 @@ function userNode(text) {
   return item;
 }
 
+// Add list semantics to server-authored option labels without regenerating their text.
+function appendCandidateText(body, text, options) {
+  const ranges = [];
+  let cursor = 0;
+  for (const [i, option] of (options || []).entries()) {
+    const marker = (i + 1) + "）" + option.label;
+    const start = text.indexOf(marker, cursor);
+    if (start < 0) return appendParagraphs(body, text);
+    ranges.push({ start, id: option.id });
+    cursor = start + marker.length;
+  }
+  const end = text.indexOf("。", cursor);
+  if (!ranges.length || end < 0) return appendParagraphs(body, text);
+  body.append(el("span", text.slice(0, ranges[0].start)));
+  const list = el("ol", null, "candidate-options");
+  list.style.listStyle = "none";
+  ranges.forEach(({ start, id }, i) => {
+    const item = el("li", text.slice(start, ranges[i + 1]?.start ?? end));
+    item.dataset.candidateId = id;
+    list.append(item);
+  });
+  body.append(list, el("span", text.slice(end)));
+}
+
 function assistantNode({ text, run, runState }) {
   const article = el("article", null, "msg assistant");
   if (run && run.run_id) article.dataset.runId = run.run_id;
@@ -154,23 +173,14 @@ function assistantNode({ text, run, runState }) {
   const typed = run && run.result && run.result.result;
   if (typed?.kind === "candidate_choices") {
     body.classList.add("candidate-card");
-    const taxi = typed.task === "taxi_quote";
-    if (typed.reference) body.append(el("p", typed.reference));
-    body.append(el("p", taxi ? "打车候选点" : "地点候选"));
-    const list = el("ol", null, "candidate-options");
-    list.hidden = true;
-    for (const option of typed.options) {
-      const detail = option.role === "pickup" ? "（上车点）" :
-        option.role === "dropoff" ? "（下车点）" : option.region ? "（" + option.region + "）" : "";
-      const item = el("li", option.label + detail);
-      item.dataset.candidateId = option.id;
-      list.append(item);
-    }
-    body.append(list, el("p", "正在核对候选状态。", "candidate-prompt"));
+    appendCandidateText(body, text, typed.options);
   } else {
     appendParagraphs(body, text);
   }
   article.append(head, body);
+  if (typed?.kind === "candidate_choices") {
+    article.append(el("p", "正在核对候选状态。", "candidate-prompt"));
+  }
   if (typed?.kind === "trip_exports") {
     for (const item of typed.exports || []) {
       article.append(el("p", `${item.format.toUpperCase()} · ${item.action}`, "hint"));
@@ -187,8 +197,14 @@ function assistantNode({ text, run, runState }) {
       article.append(patchControls(typed));
     }
   }
-  const uncertainties = ((run && run.result && run.result.uncertainties) || []).filter(Boolean);
-  if (uncertainties.length) article.append(section("待核实", uncertainties));
+  // v2 history may carry visitor-facing qualifications only in this optional list.
+  const concise = value => value.replace(/[\s。，；：]+/g, "");
+  const bodyText = concise(text);
+  const notes = [...new Set(run?.result?.uncertainties || [])].filter(note =>
+    typeof note === "string" && /[\u3400-\u9fff]/.test(note) &&
+    !/[a-z]+_[a-z]|businessData|\b(?:PASS|FAIL|BLOCKED|SKIPPED|timeout)\b/i.test(note) &&
+    !bodyText.includes(concise(note)));
+  if (notes.length) article.append(section("待核实", notes));
   const actions = el("div", null, "msg-actions");
   actions.append(button("复制", () => copyText(text, actions.firstChild)));
   if (run && run.run_id && runState !== "running") {
@@ -664,7 +680,6 @@ function refreshChoicePrompts() {
   for (const hint of log.querySelectorAll(".candidate-prompt")) {
     const card = hint.closest("[data-run-id]");
     const available = card.dataset.runId === state.waitingChoice?.run_id;
-    card.querySelector(".candidate-options").hidden = !available;
     hint.textContent = available ? "请回复候选序号。" : "这组候选已结束。";
   }
 }

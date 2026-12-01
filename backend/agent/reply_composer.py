@@ -1,0 +1,306 @@
+"""One per-run owner for model prose, verified fallback facts and Reply v2 delivery."""
+from dataclasses import dataclass
+import re
+
+from .context import context, text_only_intent
+from .run_completion import HARD_STOPS, unfinished_goals
+
+
+@dataclass
+class ReplyInputs:
+    question: str
+    history: tuple
+    state: dict
+    confirmed: dict
+    successful: tuple
+    failed: tuple
+    evidence: frozenset
+    unfinished: list
+    constraints: tuple
+
+
+def unique_paragraphs(text):
+    # Treat complete lines as units. The same amount on two different offers is not a duplicate.
+    seen = set()
+    kept = []
+    for line in text.split("\n"):
+        key = line.strip()
+        if key and key in seen:
+            continue
+        kept.append(line)
+        seen.add(key)
+    return "\n".join(kept)
+
+
+class ReplyComposer:
+    def __init__(self, question, history, state):
+        self.question = question
+        self.history = tuple(history)
+        self.state = state or {}
+        self.draft = None
+        self.confirmed = {k: v["value"] for k, v in self.state.get("slots", {}).items()}
+        self.constraints = (
+            "仅引用本轮证据，保留适用的日期、地点、人数、计价单位与未知项。",
+            "不能声称已经预订、付款或改变正式行程。",
+        )
+
+    def messages(self, effective_question, preferences, bound):
+        memory = {k: v for k, v in self.state.items() if k not in {"task_state", "url_provenance"}}
+        messages, prompt_hash, skills = context(effective_question, self.history, memory, preferences)
+        if bound:
+            self.confirmed.update(bound)
+        messages[0]["content"] += "\n" + "".join(self.constraints)
+        return messages, prompt_hash, skills
+
+    @staticmethod
+    def expand_facts(final, rows):
+        """Resolve optional numbered references against this decoded answer's own evidence list."""
+        text = final["text"]
+        if "【资料" not in text:
+            return
+        from .protocol import FINAL_TEXT_LIMIT
+        from .runtime import partial_from_observations
+        facts = {r["observation_evidence_id"]: r for r in rows
+                 if r.get("status") == "PASS" and r.get("observation_evidence_id")}
+        used = set()
+
+        def expand(match):
+            index = int(match[1]) - 1
+            refs = final["evidence_ids"]
+            if not 0 <= index < len(refs) or refs[index] not in facts or refs[index] in used:
+                raise ValueError("unknown_evidence")
+            row = facts[refs[index]]
+            if row["name"] not in {"weather_forecast", "route", "hotel_search", "get-tickets", "search_flights",
+                                   "taxi_quote", "family_fare", "cost_summary", "dining_search"}:
+                raise ValueError("invalid_final_text")
+            body = partial_from_observations([row], ending="").strip()
+            if not body:
+                raise ValueError("invalid_final_text")
+            used.add(refs[index])
+            return body
+
+        expanded = re.sub(r"【资料([1-9][0-9]?)】", expand, text)
+        if "【资料" in expanded or len(expanded) > FINAL_TEXT_LIMIT:
+            raise ValueError("invalid_final_text")
+        final["text"] = expanded
+
+    def offer(self, final):
+        # A copy matters: legacy verification paths can replace final.text in place.
+        self.draft = (final["text"], final["kind"], frozenset(final["evidence_ids"]))
+
+    def inputs(self, trace, task_state):
+        rows = trace.get("tools", ())
+        successes = tuple(r for r in rows if r.get("status") == "PASS")
+        return ReplyInputs(self.question, self.history, self.state, self.confirmed, successes,
+                           tuple(r for r in rows if r.get("status") == "FAIL"),
+                           frozenset(r["observation_evidence_id"] for r in successes
+                                     if r.get("observation_evidence_id")),
+                           unfinished_goals(task_state), self.constraints)
+
+    def compose(self, packet, task_state):
+        trace = packet.setdefault("trace", {})
+        inputs = self.inputs(trace, task_state)
+        state = packet.get("state", "failed")
+        kind = packet["result"]["kind"]
+        text = packet["assistant_text"]
+        strategy = self.strategy(state, kind, inputs)
+        source = "verified_fallback" if trace.get("answer_guard") else "workflow"
+        if self.draft:
+            draft, draft_kind, refs = self.draft
+            if text == draft or text.startswith(draft + "\n\n"):
+                source = "agent"
+            elif (kind in {"answer", "hotel_candidates"} and draft_kind != "clarification"
+                  and state in {"completed", "partial"} and not trace.get("answer_guard")
+                  and trace.get("stop_reason") not in HARD_STOPS and refs and refs <= inputs.evidence
+                  and set(packet.get("evidence_ids", ())) <= refs
+                  and (accepted := self.grounded_text(draft, text, inputs, state)) is not None):
+                text, source = accepted, "agent"
+            else:
+                source = "verified_fallback"
+        packet["assistant_text"] = text if strategy == "planning" else unique_paragraphs(text)
+        if kind == "clarification":
+            packet["result"]["question"] = packet["assistant_text"]
+        for field in ("uncertainties", "evidence_ids"):
+            packet[field] = list(dict.fromkeys(packet.get(field, ())))
+        trace["reply_composer"] = {"strategy": strategy, "source": source}
+        return packet
+
+    @staticmethod
+    def grounded_text(draft, required, inputs, state):
+        """Conservative admission where a workflow requires particular facts or gaps."""
+        if not required.strip():
+            return None
+        def compact(value):
+            return re.sub(r"\s+", "", value).casefold()
+
+        def safe_commentary(remainder):
+            # Required lines are already checked, so any additional amount, schedule,
+            # inventory assertion or transaction in surrounding prose is ungrounded.
+            return not re.search(
+                r"[0-9０-９%％]|https?://|[一二两三四五六七八九十百]+(?:元|块|分钟|小时|折|点钟)|"
+                r"免费|全包|保证|一定|肯定|售罄|有票|有房|余票|开放|关闭|停业|"
+                r"已(?:付款|下单|预订|订好|保存|取消)|不用预约|无需预约|不用核实|不必核实|"
+                r"不会下雨|不可能下雨|暴雨|预警|取消费|含税|不限量", remainder)
+
+        # Whole authoritative lines may be reordered. Removing them before checking
+        # the remainder prevents an observed number being reused as a different price.
+        required_lines = {compact(line) for line in required.splitlines() if line.strip()}
+        draft_lines = [compact(line) for line in draft.splitlines() if line.strip()]
+        # An unavailable goal may be explained in the agent's own words, provided
+        # the explanation names the same target and the observed reason.
+        for line in tuple(required_lines):
+            if not line.startswith("这次没查到可用结果："):
+                continue
+            goals = [g for g in inputs.unfinished if g["task"] in line]
+            clauses = re.split(r"[。！？；\n]", draft)
+            if goals and all(any(g["task"].removeprefix("查") in clause
+                                 and re.search(r"没查到|未查到|未取得|超时|暂时查不到", clause)
+                                 and ("超时" not in clause or g["blocked_reason"] == "timeout")
+                                 for clause in clauses) for g in goals):
+                required_lines.remove(line)
+        if required_lines and required_lines.issubset(draft_lines):
+            extra = "".join(line for line in draft_lines if line not in required_lines)
+            return draft if safe_commentary(extra) else None
+
+        # Single forecasts also admit natural word order. Bind each numeric claim to
+        # its unit and reject unmatched quantities rather than trusting a bag of digits.
+        if state != "completed" or len(inputs.successful) != 1 or inputs.failed or inputs.unfinished:
+            return None
+        row = inputs.successful[0]
+        if row["name"] != "weather_forecast" or not row.get("observation_evidence_id"):
+            return None
+        data = row["observed"]
+        low, high = map(str, data["temperature_c"])
+        span = re.escape(low) + r"(?:至|到|[–—~-])" + re.escape(high) + r"(?:℃|度)"
+        rain = r"(?:降雨|下雨|降水)(?:的)?(?:概率|几率)(?:约为|约|是|为)?" + re.escape(str(data["rain_probability_pct"])) + r"[%％]"
+        remainder = compact(draft)
+        for pattern in (re.escape(compact(data["date"])), re.escape(compact(data["location"])), span, rain):
+            remainder, count = re.subn(pattern, "", remainder, count=1)
+            if not count:
+                return None
+        if not safe_commentary(remainder) or ("伞" in inputs.question and "伞" not in draft):
+            return None
+        notes = []
+        if data.get("coverage") and compact(data["coverage"]) not in compact(draft):
+            notes.append("覆盖" + data["coverage"])
+        if "open-meteo" not in compact(draft):
+            notes.append("来源 Open-Meteo")
+        return draft + ("\n" + "，".join(notes) + "。" if notes else "")
+
+    @staticmethod
+    def strategy(state, kind, inputs):
+        if state == "needs_input":
+            return "clarification"
+        if kind in {"itinerary", "patch_preview", "patch_receipt", "recheck", "trip_exports"}:
+            return "planning"
+        if state in {"partial", "failed"}:
+            return "partial"
+        if re.search(r"对比|比较|取舍|哪个好|怎么选|哪个更", inputs.question):
+            return "comparison"
+        intent = text_only_intent(inputs.question)
+        if intent in {"chat", "trip_statement"}:
+            return "chat"
+        return "query" if inputs.successful or inputs.failed else "simple"
+
+    def query_delivery(self, result, task_state, *, question, query, map_parameters, bound, quotes,
+                       provider_log, discoveries):
+        """Package verified query facts and typed controls. compose() selects the final prose."""
+        from .chat_choices import displayed_choices
+        from .knowledge import PLACE_NAME
+        from .notice_verification import NAME as NOTICE_NAME
+        from .protocol import reply
+        from .runtime import delivery_gap, partial_from_observations
+        from .transport import RAIL_TICKETS, rail_only_intent
+
+        run_id = result["run_id"]
+        result = task_state.link_choice(displayed_choices(run_id, result))
+        trace = result.get("trace", {})
+        tools = trace.get("tools", [])
+        if result.get("result", {}).get("kind") == "candidate_choices":
+            if task_state.composite:
+                others = [row for row in tools if row.get("name") not in {"taxi_points", PLACE_NAME}]
+                summary = partial_from_observations(others, ending="").strip()
+                if summary:
+                    result["assistant_text"] = summary + "\n" + result["assistant_text"]
+                result["evidence_ids"].extend(row["observation_evidence_id"] for row in others
+                                              if row.get("observation_evidence_id"))
+            return result
+        if task_state.composite and (missing := task_state.clarification()):
+            field, inquiry = missing
+            text = partial_from_observations(tools, ending=inquiry)
+            evidence = [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")]
+            packet = reply(run_id, "needs_input", text, "clarification", trace, evidence_ids=evidence)
+            packet["result"]["field"] = field
+            return packet
+        if trace.get("stop_reason") in HARD_STOPS:
+            return result
+        if quotes and re.search(r"航班|机票", question) and re.search(r"住宿|酒店", question):
+            missing = []
+            for name, service, label in (("search_flights", "flights", "航班"), ("hotel_search", "rollinggo", "酒店")):
+                if any(row.get("name") == name and row.get("status") == "PASS" for row in tools):
+                    continue
+                attempts = [row for row in provider_log if row["service"] == service]
+                failures = [row for row in tools if row.get("name") == name]
+                discovery = next((row for row in discoveries if row["service"] == service), {})
+                codes = {row.get("error") for row in [*attempts, *failures, discovery]}
+                if "timeout" in codes:
+                    missing.append(label + "服务超时")
+                elif name not in trace.get("exposed_tools", {}).values():
+                    missing.append(label + "查询工具暂不可用")
+                else:
+                    missing.append(label + "尚未取得可用结果")
+            if missing and (result["state"] != "needs_input" or any(row.get("status") == "FAIL" for row in tools)):
+                return reply(run_id, "partial", partial_from_observations(tools, ending="；".join(missing) + "。"),
+                             "answer", trace, missing, result["evidence_ids"])
+        if bound.get("required_tool") == "hotel_search":
+            hit = next((item for item in tools if item.get("name") == "hotel_search" and item.get("status") == "PASS"), None)
+            if hit:
+                text = partial_from_observations([hit], ending="").strip()
+                gap = delivery_gap(trace.get("answer_guard"), text)
+                if gap:
+                    text = f"{text}\n{gap}"
+                packet = reply(run_id, "partial", text, "hotel_candidates", trace,
+                               result["uncertainties"],
+                               [hit["observation_evidence_id"]] if hit.get("observation_evidence_id") else [])
+                packet["result"].update(hit["observed"])
+                return packet
+            if result["state"] != "needs_input":
+                return reply(run_id, "partial", "本轮未查到符合入住条件的酒店房型或价格。请核对入住日期和房间要求后再试。",
+                             "answer", trace)
+        if not task_state.composite and (map_parameters or query["kind"] == "rail" and rail_only_intent(question)):
+            name = "route" if map_parameters else RAIL_TICKETS
+            hit = [item for item in tools if item.get("name") == name and item.get("status") == "PASS"]
+            if hit:
+                text = partial_from_observations(hit, ending="").strip()
+                return reply(run_id, "completed", text, "answer", trace,
+                             evidence_ids=[item["observation_evidence_id"] for item in hit
+                                           if item.get("observation_evidence_id")])
+            if map_parameters or (
+                result["state"] != "needs_input" and not any(item.get("error") == "out_of_window" for item in tools)
+            ):
+                label = "该路线的耗时" if map_parameters else "可用的车次或二等座报价"
+                route = map_parameters or bound.get("rail", {})
+                params = next((row["parameters"] for row in reversed(tools)
+                               if row.get("name") == name and row.get("parameters")), {})
+                points = [params.get(key) or route.get(key) for key in ("origin", "destination")]
+                context_label = " → ".join(value for value in points if isinstance(value, str))
+                day = params.get("date", "")
+                failed = next((row.get("error") for row in reversed(tools) if row.get("name") == name), None)
+                reason = {"timeout": "供应商查询超时", "empty": "该条件下没有匹配结果",
+                          "authorization": "工具未获授权"}.get(failed, "请核对条件后再试")
+                return reply(run_id, "partial", f"{day} {context_label}：本轮未查到{label}，{reason}。".strip(), "answer", trace)
+        if task_state.composite and result.get("result", {}).get("kind") != "candidate_choices":
+            rendered = partial_from_observations(tools, ending="").strip()
+            incomplete = [goal for goal in task_state.goals.values() if goal.status != "satisfied"]
+            notice_reported = any(row.get("name") == NOTICE_NAME and
+                                  (row.get("observed") or row.get("status") == "FAIL") for row in tools)
+            missing = [goal.deliverable for goal in incomplete if goal.status != "partial"
+                       and not (goal.capability_ids == ["notice.verify"] and notice_reported)]
+            if incomplete or rendered:
+                gap = delivery_gap(trace.get("answer_guard"), rendered)
+                suffix = "这次没查到可用结果：" + "、".join(missing) + "。" if missing else ""
+                text = "\n".join(part for part in (rendered, gap, suffix) if part)
+                evidence = [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")]
+                state = "partial" if incomplete else result["state"]
+                return reply(run_id, state, text, "answer", trace, result["uncertainties"], evidence)
+        return result

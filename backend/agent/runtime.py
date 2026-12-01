@@ -28,7 +28,8 @@ from backend.tools.capabilities import CapabilityDirectory, DISCOVER, DISCOVERY_
 from travel_catalog import public_catalog
 
 from .airport_arguments import normalize_airport
-from .context import context, lookup_promise
+from .context import lookup_promise
+from .reply_composer import ReplyComposer
 from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE
 from .knowledge import PLACE_DESCRIPTION, PLACE_NAME, historical_comparison
 from .notice_verification import DESCRIPTION as NOTICE_DESCRIPTION, NAME as NOTICE_NAME, SERVICE as NOTICE_SERVICE
@@ -196,12 +197,17 @@ def with_knowledge_source(text, tools):
 
 ANSWER_FACT_GAPS = {
     "unverified_flight_total": "以上为机票参考价。税费待核实，无法确认含税总价。",
-    "unverified_stay_total": "供应商未返回结构化入住总价。每晚参考价已列出，入住总价待核实。",
+    "unverified_stay_total": "入住总价待核实。",
     "unverified_family_total": "票价分项已列出。缺失的资格或价格待核实，合计不按 0 计算。",
     "unverified_free_claim": "只有官方条款明确免费的项目才按 0 计算，其余费用待核实。",
     "per_person_vehicle_quote": "打车费用指整车预估区间，不按人数乘算。",
     "unverified_transit_duration": "公交或地铁耗时待核实。地图估时仅适用于所列出行方式。",
 }
+
+
+def delivery_gap(code, facts):
+    gap = ANSWER_FACT_GAPS.get(code, "")
+    return "" if gap.rstrip("。") in facts else gap
 
 
 def quote_answer_guard(text, tools, question):
@@ -530,15 +536,15 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     memory_state=None, preferences=None, local_notice=False, bound=None, parsed_route=None, task_state=None,
                     trace=None, conversation_id=None, current_user_text=None, check_running=None,
                     budget=None, no_progress_limit=DEFAULT_NO_PROGRESS_LIMIT, permission_scope=None,
-                    observation_sanitizer=None, text_only=False, evidence_mode="live"):
+                    observation_sanitizer=None, text_only=False, evidence_mode="live", composer=None):
     async def event(name, data):
         if emit is not None:
             await emit(name, data)
 
-    prompt_memory = ({key: value for key, value in memory_state.items() if key not in {"task_state", "url_provenance"}}
-                     if memory_state else memory_state)
-    messages, prompt_hash, skills = context(question, prior_messages, prompt_memory, preferences)
     bound = bound or {}
+    if composer is None:
+        composer = ReplyComposer(question, prior_messages, memory_state)
+    messages, prompt_hash, skills = composer.messages(question, preferences, bound)
     composite = task_state is not None and task_state.composite
     required_tool = None if composite else "route" if "route" in bound else bound.get("required_tool")
     forced = next((entry["alias"] for entry in catalog if entry["original_name"] == required_tool), None)
@@ -1379,6 +1385,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 raise ValueError("invalid_final_finish")
             final = decode_final(message.get("content"), evidence,
                                  fallback_question="你选哪一个？" if quote_points_pending else None)
+            composer.expand_facts(final, trace["tools"])
         except (TypeError, ValueError) as error:
             record["error"] = "invalid_final"
             record["format_error"] = (
@@ -1396,6 +1403,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             messages.append({"role": "user", "content": final_repair_instruction(evidence)})
             continue
         if text_only:
+            composer.offer(final)
             state = {"answer": "completed", "clarification": "needs_input", "partial": "partial"}[final["kind"]]
             kind = "clarification" if final["kind"] == "clarification" else "answer"
             return reply(run_id, state, final["text"], kind, trace, final["uncertainties"], final["evidence_ids"])
@@ -1481,9 +1489,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             guard = "unverified_transit_duration"
         if guard:
             trace["answer_guard"] = guard
-            return reply(run_id, "partial",
-                         partial_from_observations(trace["tools"], ending=ANSWER_FACT_GAPS[guard]),
-                         "answer", trace, [*errors, guard], observations)
+            facts = partial_from_observations(trace["tools"], ending="").strip()
+            text = "\n".join(filter(None, (facts, delivery_gap(guard, facts))))
+            return reply(run_id, "partial", text, "answer", trace, [*errors, guard], observations)
         if catalog_read and catalog_ambiguous:
             # Only the user can choose among unresolved same-name candidates.
             unresolved = next(row["observed"]["matches"] for row in reversed(trace["tools"])
@@ -1504,6 +1512,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if weather_outside or (weather_only and "weather_forecast" not in successful_tools and "out_of_window" in errors):
             return reply(run_id, "partial", "目标日期超出天气工具的预报窗口，具体温度和降雨时段需临近出发再查。",
                          "answer", trace, errors, observations)
+        if not (catalog_ambiguous or notice_only or read_search_result):
+            composer.offer(final)
         if weather_only and not memory_only and final["kind"] in {"answer", "partial"}:
             forecasts = [row for row in trace["tools"] if row.get("name") == "weather_forecast"
                          and row.get("observation_evidence_id")]

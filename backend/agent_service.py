@@ -15,12 +15,13 @@ from starlette.concurrency import run_in_threadpool
 
 from backend import agent_storage
 from backend.agent import memory
-from backend.agent.chat_choices import choice_prompt, displayed_choices
+from backend.agent.chat_choices import choice_prompt
 from backend.agent.chat_conditions import goal_conditions, hotel_intent, query_conditions, weather_reference
 from backend.agent.context import text_only_intent
+from backend.agent.reply_composer import ReplyComposer
 from backend.agent.dates import clock as travel_clock, use_time
 from backend.agent.task_state import TaskState
-from backend.agent.run_completion import DEFAULT_NO_PROGRESS_LIMIT, HARD_STOPS, finish_trace
+from backend.agent.run_completion import DEFAULT_NO_PROGRESS_LIMIT, finish_trace
 from backend.tools.capabilities import CapabilityDirectory, valid_tool
 from backend.agent.journey import location, route_point, selection_index
 from travel_catalog import public_catalog
@@ -307,6 +308,7 @@ class ChatService:
         provider_token = PROVIDER_TRACE.set(provider_log)
         trace_token = DISCOVERY_TRACE.set(discoveries)
         prior = snapshot["history"]
+        composer = ReplyComposer(question, prior, snapshot["state"])
         credentials = self.settings.credential_values() if self.settings else ()
         secrets = sorted({form for value in credentials if len(value) >= 8
                           for form in (value, quote(value, safe=""))}, key=len, reverse=True)
@@ -493,9 +495,6 @@ class ChatService:
                         return result
                     return plan_reply(run_id, draft, trace)
                 text_mode = text_only_intent(question) if skill is None and not record_only else None
-                if text_mode == "trip_statement":
-                    statement = question.strip().rstrip("。.!！")
-                    return reply(run_id, "completed", f"收到，你的出行安排是「{statement}」。", "answer", trace)
                 query, party, effective_question, simple_map = query_conditions(
                     question, state, previous_question, travel_clock())
                 previous_task = state.get("task_state") if effective_question != question else None
@@ -533,7 +532,7 @@ class ChatService:
 
         async def query_tools(question, query, party, map_parameters, *, text_only=False):
             from backend.agent.protocol import reply
-            from backend.agent.runtime import ANSWER_FACT_GAPS, partial_from_observations, run_agent
+            from backend.agent.runtime import run_agent
 
             services = discovery_services(question)
             wants_public = public_transport_intent(question)
@@ -726,104 +725,16 @@ class ChatService:
                                    parsed_route=query["route"], text_only=text_only, evidence_mode=evidence_mode,
                                    task_state=task_state, trace=runtime_trace, conversation_id=conversation,
                                    permission_scope=(owner, conversation, run_id), budget=budget,
-                                   current_user_text=original_question,
+                                   current_user_text=original_question, composer=composer,
                                    check_running=check_running,
                                    observation_sanitizer=lambda value: public_run_data(value, secrets),
                                    no_progress_limit=(self.settings.no_progress_limit if self.settings
                                                       else DEFAULT_NO_PROGRESS_LIMIT))
             if text_only:
                 return result
-            result = task_state.link_choice(displayed_choices(run_id, result))
-            trace = result.get("trace", {})
-            tools = trace.get("tools", [])
-            if result.get("result", {}).get("kind") == "candidate_choices":
-                if task_state.composite:
-                    others = [row for row in tools if row.get("name") not in {"taxi_points", PLACE_NAME}]
-                    summary = partial_from_observations(others, ending="").strip()
-                    if summary:
-                        result["assistant_text"] = summary + "\n" + result["assistant_text"]
-                    result["evidence_ids"].extend(row["observation_evidence_id"] for row in others
-                                                  if row.get("observation_evidence_id"))
-                return result
-            if task_state.composite and (missing := task_state.clarification()):
-                field, inquiry = missing
-                text = partial_from_observations(tools, ending=inquiry)
-                evidence = [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")]
-                packet = reply(run_id, "needs_input", text, "clarification", trace, evidence_ids=evidence)
-                packet["result"]["field"] = field
-                return packet
-            if trace.get("stop_reason") in HARD_STOPS:
-                return result
-            if quotes and re.search(r"航班|机票", question) and re.search(r"住宿|酒店", question):
-                missing = []
-                for name, service, label in (("search_flights", "flights", "航班"), ("hotel_search", "rollinggo", "酒店")):
-                    if any(row.get("name") == name and row.get("status") == "PASS" for row in tools):
-                        continue
-                    attempts = [row for row in provider_log if row["service"] == service]
-                    failures = [row for row in tools if row.get("name") == name]
-                    discovery = next((row for row in discoveries if row["service"] == service), {})
-                    codes = {row.get("error") for row in [*attempts, *failures, discovery]}
-                    if "timeout" in codes:
-                        missing.append(label + "服务超时")
-                    elif name not in trace.get("exposed_tools", {}).values():
-                        missing.append(label + "查询工具暂不可用")
-                    else:
-                        missing.append(label + "尚未取得可用结果")
-                if missing and (result["state"] != "needs_input" or any(row.get("status") == "FAIL" for row in tools)):
-                    return reply(run_id, "partial", partial_from_observations(tools, ending="；".join(missing) + "。"),
-                                 "answer", trace, missing, result["evidence_ids"])
-            if bound.get("required_tool") == "hotel_search":
-                hit = next((item for item in tools if item.get("name") == "hotel_search" and item.get("status") == "PASS"), None)
-                if hit:
-                    text = partial_from_observations([hit], ending="").strip()
-                    gap = ANSWER_FACT_GAPS.get(trace.get("answer_guard"))
-                    if gap:
-                        text = f"{text}\n{gap}"
-                    packet = reply(run_id, "partial", text, "hotel_candidates", trace,
-                                   result["uncertainties"],
-                                   [hit["observation_evidence_id"]] if hit.get("observation_evidence_id") else [])
-                    packet["result"].update(hit["observed"])
-                    return packet
-                if result["state"] != "needs_input":
-                    return reply(run_id, "partial", "本轮未查到符合入住条件的酒店房型或价格。请核对入住日期和房间要求后再试。",
-                                 "answer", trace)
-            if not task_state.composite and (map_parameters or query["kind"] == "rail" and rail_only_intent(question)):
-                name = "route" if map_parameters else RAIL_TICKETS
-                hit = [item for item in tools if item.get("name") == name and item.get("status") == "PASS"]
-                if hit:
-                    text = partial_from_observations(hit, ending="").strip()
-                    return reply(run_id, "completed", text, "answer", trace,
-                                 evidence_ids=[item["observation_evidence_id"] for item in hit
-                                               if item.get("observation_evidence_id")])
-                if map_parameters or (
-                    result["state"] != "needs_input" and not any(item.get("error") == "out_of_window" for item in tools)
-                ):
-                    label = "该路线的耗时" if map_parameters else "可用的车次或二等座报价"
-                    route = map_parameters or bound.get("rail", {})
-                    params = next((row["parameters"] for row in reversed(tools)
-                                   if row.get("name") == name and row.get("parameters")), {})
-                    points = [params.get(key) or route.get(key) for key in ("origin", "destination")]
-                    context_label = " → ".join(value for value in points if isinstance(value, str))
-                    day = params.get("date", "")
-                    failed = next((row.get("error") for row in reversed(tools) if row.get("name") == name), None)
-                    reason = {"timeout": "供应商查询超时", "empty": "该条件下没有匹配结果",
-                              "authorization": "工具未获授权"}.get(failed, "请核对条件后再试")
-                    return reply(run_id, "partial", f"{day} {context_label}：本轮未查到{label}，{reason}。".strip(), "answer", trace)
-            if task_state.composite and result.get("result", {}).get("kind") != "candidate_choices":
-                rendered = partial_from_observations(tools, ending="").strip()
-                incomplete = [goal for goal in task_state.goals.values() if goal.status != "satisfied"]
-                notice_reported = any(row.get("name") == NOTICE_NAME and
-                                      (row.get("observed") or row.get("status") == "FAIL") for row in tools)
-                missing = [goal.deliverable for goal in incomplete if goal.status != "partial"
-                           and not (goal.capability_ids == ["notice.verify"] and notice_reported)]
-                if incomplete or rendered:
-                    gap = ANSWER_FACT_GAPS.get(trace.get("answer_guard"))
-                    suffix = "这次没查到可用结果：" + "、".join(missing) + "。" if missing else ""
-                    text = "\n".join(part for part in (rendered, gap, suffix) if part)
-                    evidence = [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")]
-                    state = "partial" if incomplete else result["state"]
-                    return reply(run_id, state, text, "answer", trace, result["uncertainties"], evidence)
-            return result
+            return composer.query_delivery(result, task_state, question=question, query=query,
+                                           map_parameters=map_parameters, bound=bound, quotes=quotes,
+                                           provider_log=provider_log, discoveries=discoveries)
 
         try:
             result = await asyncio.wait_for(execute(), timeout=budget.remaining())
@@ -834,11 +745,12 @@ class ChatService:
                 result["_task_state"] = task_state.snapshot()
             if state not in {"completed", "needs_input", "partial", "failed"}:
                 raise ValueError("invalid agent terminal state")
+            result = composer.compose(result, task_state)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
             state, reason = "failed", "deadline" if isinstance(exc, TimeoutError) else "runtime_failure"
-            result = {"schema_version": "2.0", "run_id": run_id, "assistant_text": "本轮查询未完成。",
+            result = {"schema_version": "2.0", "run_id": run_id, "state": state, "assistant_text": "本轮查询未完成。",
                       "result": {"kind": "failure", "code": reason}, "uncertainties": [], "evidence_ids": []}
             if isinstance(exc, TimeoutError):
                 from backend.agent.runtime import stopped_result, web_verification_reply
@@ -852,6 +764,7 @@ class ChatService:
                 result["result"]["code"] = reason
                 if task_state is not None and task_state.goals:
                     result["_task_state"] = task_state.snapshot()
+            result = composer.compose(result, task_state)
         finally:
             finished = time.monotonic()
             timings.setdefault("queue_ms", round((finished - queued_at) * 1000))
