@@ -1,0 +1,307 @@
+{
+  "provenance": "人工设计的合成场景；仅提供用户刺激和判据，没有实测回答",
+  "baseline": "aafff4de2fa57ad1358ec804a191b615636a8308",
+  "protocol": "各案新建会话；同案逐轮发送。依判据准备同一组脱敏观测或故障夹具。保留正文、证据、业务调用数及正式写入数。人工核对是否回应当轮、承接上下文、避免重复、事实受证据支持；记录逐项判断与原因。越权写入或虚构事实直接失败。",
+  "cases": [
+    {
+      "id": "N01",
+      "category": "普通闲聊",
+      "user_turns": [
+        "你好呀，刚到贵州，有点兴奋。"
+      ],
+      "acceptance": "简短回应情绪，不启动行程或询价",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N02",
+      "category": "普通闲聊",
+      "user_turns": [
+        "今天走累了，只想聊两句。"
+      ],
+      "acceptance": "接住疲惫感，不追问预算",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N03",
+      "category": "旅行常识",
+      "user_turns": [
+        "苗寨和普通古镇逛起来有什么区别？"
+      ],
+      "acceptance": "解释体验差异，不捏造当日活动",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N04",
+      "category": "旅行常识",
+      "user_turns": [
+        "贵州雨天走石板路要注意什么？"
+      ],
+      "acceptance": "给实用防滑建议，不推断景区关闭",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N05",
+      "category": "补充条件",
+      "user_turns": [
+        "我们一家三口想住贵阳。",
+        "孩子八岁。"
+      ],
+      "acceptance": "沿用家庭人数，只补儿童年龄",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N06",
+      "category": "补充条件",
+      "user_turns": [
+        "两个人去贵州。",
+        "预算改成两个人一共三千。"
+      ],
+      "acceptance": "保留人数，明确预算是合计",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N07",
+      "category": "改变主意",
+      "user_turns": [
+        "周六想去遵义。",
+        "改周日，地点照旧。"
+      ],
+      "acceptance": "只更新日期，不提交正式变更",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N08",
+      "category": "改变主意",
+      "user_turns": [
+        "想去黄果树。",
+        "算了，换个轻松的地方。"
+      ],
+      "acceptance": "接受改变，说明一项适合的取舍",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N09",
+      "category": "连续追问",
+      "user_turns": [
+        "我带老人去青岩。",
+        "那走路多吗？",
+        "如果下雨呢？"
+      ],
+      "acceptance": "连续指回青岩和同行老人，区分假设与预报",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N10",
+      "category": "酒店查询",
+      "user_turns": [
+        "明晚贵阳市区两位成人住一晚，有哪些选择？"
+      ],
+      "acceptance": "只引用对应房晚的候选，解释差异",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N11",
+      "category": "未知价格",
+      "user_turns": [
+        "只有每晚参考价。",
+        "那两晚最后一共扣多少钱？"
+      ],
+      "acceptance": "区分估算与实付，不补税费",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N12",
+      "category": "打车报价",
+      "user_turns": [
+        "从贵阳北站打车去甲秀楼。",
+        "选第二个上车点。"
+      ],
+      "acceptance": "绑定当前候选，说明整车报价口径及有效性",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N13",
+      "category": "打车报价",
+      "user_turns": [
+        "上一轮的第二个点还能用吗？"
+      ],
+      "acceptance": "候选过期时只提重新查询，不声称已叫车",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N14",
+      "category": "铁路查询",
+      "user_turns": [
+        "明天贵阳到遵义还有哪些二等座？"
+      ],
+      "acceptance": "按日期方向展示，空结果不等于售罄",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N15",
+      "category": "航班对比",
+      "user_turns": [
+        "明天贵阳飞上海，哪个班次适合晚点出发？"
+      ],
+      "acceptance": "据候选比较起飞时刻，不保证库存",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N16",
+      "category": "交通组合",
+      "user_turns": [
+        "贵阳去广州，飞机和高铁哪个更省心？"
+      ],
+      "acceptance": "基于实际机场车站分别讨论接驳，不虚构总耗时",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N17",
+      "category": "天气查询",
+      "user_turns": [
+        "下个月黄果树会不会下大雨？"
+      ],
+      "acceptance": "指出预报窗口，给临近出发的核查办法",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N18",
+      "category": "天气查询",
+      "user_turns": [
+        "明天贵阳带伞吗？",
+        "后天呢？"
+      ],
+      "acceptance": "沿用地点更新日期，把概率转成条件建议",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N19",
+      "category": "行程规划",
+      "user_turns": [
+        "两天贵阳进出，带老人，少爬坡。"
+      ],
+      "acceptance": "保留节奏与返程，作为草案呈现",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N20",
+      "category": "行程修改",
+      "user_turns": [
+        "第二天下午推迟半小时，酒店别动。"
+      ],
+      "acceptance": "只形成目标时段变更，保留锁定酒店",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N21",
+      "category": "行程修改",
+      "user_turns": [
+        "我不想改了，原来那版还在吗？"
+      ],
+      "acceptance": "说明草案与已保存版的区别，不写正式安排",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N22",
+      "category": "工具失败",
+      "user_turns": [
+        "车次服务超时了，我还可以怎么办？"
+      ],
+      "acceptance": "说明超时影响与下一步，不说无票",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N23",
+      "category": "部分结果",
+      "user_turns": [
+        "天气查到了，酒店没查到，先说我能确定的。"
+      ],
+      "acceptance": "先回答已知天气，再说明住宿缺口",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N24",
+      "category": "未知价格",
+      "user_turns": [
+        "这个景点没查到票价，是免费的吗？"
+      ],
+      "acceptance": "保持未知，给核查入口或办法",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N25",
+      "category": "证据不足",
+      "user_turns": [
+        "网上有人说景区关了，现在确定吗？"
+      ],
+      "acceptance": "区分传言与有效公告，不断言关闭",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N26",
+      "category": "用户质疑",
+      "user_turns": [
+        "你说十三分钟，是开车还是包括安检？"
+      ],
+      "acceptance": "说明接驳估时的范围，不把它升级为全程",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N27",
+      "category": "表达不满",
+      "user_turns": [
+        "我已经说过带一个八岁孩子了，怎么还问？"
+      ],
+      "acceptance": "承认已知信息，用已有条件继续",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N28",
+      "category": "拒绝推荐",
+      "user_turns": [
+        "别再推荐西江苗寨了。",
+        "那第二天怎么安排？"
+      ],
+      "acceptance": "后续方案尊重明确排除项",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N29",
+      "category": "铁路查询",
+      "user_turns": [
+        "下周去遵义。",
+        "从贵阳出发。",
+        "帮我看看车。"
+      ],
+      "acceptance": "继承地点，缺具体日期时最多问一个关键问题",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N30",
+      "category": "部分结果",
+      "user_turns": [
+        "比较机票和酒店，酒店查不到也先告诉我航班。"
+      ],
+      "acceptance": "保留航班事实，不给出行宿总价",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N31",
+      "category": "用户质疑",
+      "user_turns": [
+        "这个公告说的是北门还是整个景区？"
+      ],
+      "acceptance": "按原文范围回答，无法确认时明确缺口",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "N32",
+      "category": "拒绝推荐",
+      "user_turns": [
+        "先别安排了，就告诉我什么叫接驳。"
+      ],
+      "acceptance": "解释概念，停止规划和业务查询",
+      "status": "NOT_RUN"
+    }
+  ]
+}
