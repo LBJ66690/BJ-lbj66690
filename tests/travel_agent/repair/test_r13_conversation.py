@@ -155,6 +155,7 @@ class Conversation(unittest.TestCase):
         self.assertEqual(delivered("好的，记下了。可以减少换酒店。", "trip_statement"), "可以减少换酒店。")
         state["task_state"] = {"goals": [{"capability_ids": ["rail.tickets"], "status": "blocked"}]}
         self.assertEqual(delivered("先考虑少换乘的方案。高铁要大半天。", "advice"), "先考虑少换乘的方案。")
+        self.assertNotIn("必去名单", delivered("取舍点在你的必去名单里黄果树占多大比重。", "advice"))
         self.assertEqual(delivered("黄果树是这趟行程的核心，住安顺方便。", "advice"), "如果你们把黄果树作为重点，住安顺方便。")
 
     def test_hotel_supplier_after_preferences(self):
@@ -169,3 +170,63 @@ class Conversation(unittest.TestCase):
         self.assertIn("喜欢安静", self.messages[0]["content"])
         self.assertIn("4000", self.messages[0]["content"])
         self.assertTrue(run["result"]["evidence_ids"])
+
+        rechecked = self.ask("这个价格是不是不对？", call=("hotel_search", {
+            "place_id":"guiyang", "check_in":"2026-12-04", "nights":1, "rooms":1, "adults":2}))
+        fresh = next(row["parameters"] for row in self.turn_calls if row.get("provider") == "getHotelDetail")
+        self.assertEqual(fresh["dateParam"], args["dateParam"])
+        self.assertTrue(rechecked["result"]["evidence_ids"])
+        self.assertTrue(set(run["result"]["evidence_ids"]).isdisjoint(rechecked["result"]["evidence_ids"]))
+
+    def test_advisor_turns_stay_out_of_planning_and_business_tools(self):
+        for text in ("你好！", "我们不想早起。", "我不是说过不想早起吗？", "你这个安排不合理。",
+                     "预算只有四千。", "四千块怎么安排比较合理？", "五天想去四个地方，会不会太赶？",
+                     "黄果树和荔波只能选一个，你推荐哪个？", "高铁和飞机哪个更适合我们？",
+                     "我觉得荔波不错。", "我不去荔波了，换个更轻松的建议。"):
+            with self.subTest(text=text):
+                result = self.ask(text)
+                self.assertEqual(result["state"], "completed")
+                self.assertEqual(result["result"]["trace"]["tools"], [])
+        self.assertNotIn("must_visit", self.session_state()["slots"])
+        self.assertEqual(self.session_state()["slots"]["budget_yuan"]["value"], 4000)
+        self.assertEqual(self.ask("那就把荔波安排进去。")["state"], "needs_input")
+        self.assertEqual(self.ask("这个价格是不是不对？")["result"]["result"]["field"], "quote_item")
+
+    def test_advisor_qualitative_preference_is_not_a_clock_time(self):
+        from backend.agent.reply_composer import ReplyComposer
+        state = {"slots":{"早起":{"value":"不想早起"}}}
+        final = {"text":"明白了。每天九点以后再出门，少换乘。"}
+        subject = ReplyComposer("我不是说过不想早起吗？", [], state)
+        self.assertEqual(subject.conversational_draft(final,"advice")["text"], "晚些出发，少换乘。")
+        subject = ReplyComposer("每天九点以后出门。", [], state)
+        self.assertIn("九点", subject.conversational_draft(final,"trip_statement")["text"])
+        offered = {"kind":"clarification", "text":"少换酒店能省去搬行李。大概什么时候走？"}
+        reply = subject.conversational_draft(offered, "trip_statement")
+        self.assertEqual((reply["kind"], reply["text"]), ("answer", "少换酒店能省去搬行李。"))
+
+    def test_price_challenge_reuses_original_query_date(self):
+        from backend.agent.chat_conditions import query_conditions
+        state = {"slots": {}, "travel_query":{"kind":"hotel","question":"明天查贵阳市区酒店",
+                 "dates":["2026-12-04"],"hotel_fields":{"check_in":"2026-12-04","rooms":1,"nights":1}}}
+        query, _, effective, _ = query_conditions("这个价格是不是不对？", state, None, datetime.now(timezone.utc))
+        self.assertEqual(query["kind"], "hotel")
+        self.assertIn("2026-12-04", effective)
+        self.assertNotIn("明天", effective)
+
+    def test_budget_advice_keeps_priorities_without_unsupported_prices(self):
+        from backend.agent.reply_composer import ReplyComposer
+        composer = ReplyComposer("四千块怎么安排比较合理？", [], {"slots":{"budget_yuan":{"value":4000}}})
+        draft = {"text":"预算4000元，先保住宿和往返。酒店每晚600–800元。减少跨城就能少搬行李。"}
+        self.assertEqual(composer.conversational_draft(draft,"advice")["text"],
+                         "预算4000元，先保住宿和往返。减少跨城就能少搬行李。")
+
+    def test_named_addition_only_resumes_a_scoped_replacement_preview(self):
+        from backend.agent.revisions import replacement_question, revision_intent
+        state = {"trip_ref":{"trip_id":"t","revision":2}, "revision_flow":{"replacement_request":{
+            "place":"荔波", "trip_id":"t", "base_revision":2}}}
+        pending = {"field":"replacement_target"}
+        self.assertIsNone(revision_intent("我觉得荔波不错。", state["trip_ref"]))
+        self.assertEqual(revision_intent("那就把荔波安排进去。", state["trip_ref"]), "add_request")
+        self.assertEqual(replacement_question("第二天的青岩古镇",state,pending), "第二天的青岩古镇换成荔波")
+        state["trip_ref"]["revision"] = 3
+        self.assertEqual(replacement_question("第二天的青岩古镇",state,pending), "第二天的青岩古镇")

@@ -41,6 +41,8 @@ def revision_intent(question, attached):
         return "alternative"
     if re.search(r"复查|重新打开",question) and (attached or "行程" in question):
         return "recheck"
+    if re.fullmatch(r"(?:那就|请|帮我)?把[^，。？！?]{1,24}(?:安排进去|加入行程)[。！!]*", question):
+        return "add_request"
     if not ((attached or "已保存" in question) and re.search(r"换|改|调整",question)):
         return None
     if not re.search(r"别动.*酒店|酒店不变|保留.*酒店",question) and re.search(r"酒店|住宿|住的|改成住|改住",question):
@@ -50,6 +52,20 @@ def revision_intent(question, attached):
     if re.search(r"时间|推迟|提前|\d\d:\d\d",question) and not re.search(r"室内|景点|景区",question):
         return "retime"
     return "attraction"
+
+
+def replacement_question(question, state, pending):
+    request = (state.get("revision_flow") or {}).get("replacement_request")
+    ref = state.get("trip_ref") or {}
+    if not request or (pending or {}).get("field") != "replacement_target":
+        return question
+    if ref.get("trip_id") != request["trip_id"] or ref.get("revision") != request["base_revision"]:
+        return question
+    # Only an explicit target in the existing itinerary can resume the preview.
+    if re.fullmatch(r"(?:那就|就)?(?:替换|换掉|换)?第[一二三四五六七1-7]天的?[\u4e00-\u9fff]{2,20}[。！!]?", question):
+        if not re.search(r"不|别|不要|还是|如果|想问|能否|是否|取消", question):
+            return question.rstrip("。！!") + "换成" + request["place"]
+    return question
 
 
 def selected_day(days, text):
@@ -341,6 +357,12 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
     if not attached:
         return ask("请先打开要修改的已保存行程。你想改哪一趟？")
     trip_id, revision = attached["trip_id"], attached["revision"]
+    if action == "add_request":
+        place = re.search(r"把(.+?)(?:安排进去|加入行程)", question)[1]
+        flow["replacement_request"] = {"place": place, "trip_id": trip_id, "base_revision": revision}
+        packet = ask(f"当前已保存行程支持替换景点。你愿意把哪一天的哪一站换成{place}？")
+        packet["result"]["field"] = "replacement_target"
+        return packet
     patch = chat.application.get_patch_service()
     current = await run_in_threadpool(patch.recent_version,token,trip_id)
     if action not in {"receipt","stale"} and current.revision!=revision:

@@ -145,7 +145,7 @@ def values_from(text, clock):
                 if (0 if key == "children" else 1) <= n <= 30:
                     facts[key] = n
         budget = re.search(r"(人均|每人|全团|总预算|预算)[^\d，。]{0,9}(\d{2,7})\s*元?", clause)
-        cn_budget = re.search(r"(人均|每人|全团|总预算|预算)(?:预算)?(?:大概|大约|改成|改为|约|是|为)?\s*([一二两三四五六七八九1-9])千(?:([一二两三四五六七八九1-9])百)?(?:元|块)?(?:左右)?$", clause.strip())
+        cn_budget = re.search(r"(人均|每人|全团|总预算|预算)(?:预算)?(?:大概|大约|只有|只剩|改成|改为|约|是|为)?\s*([一二两三四五六七八九1-9])千(?:([一二两三四五六七八九1-9])百)?(?:元|块)?(?:左右)?$", clause.strip())
         if cn_budget:
             facts["budget_yuan"] = number(cn_budget[2]) * 1000 + (number(cn_budget[3]) * 100 if cn_budget[3] else 0)
             if cn_budget[1] != "预算":

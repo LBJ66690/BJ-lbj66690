@@ -829,12 +829,15 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     elif not notice_only:
         messages[0]["content"] += "\n未绑定有效路线出发点时，用户若问怎么走，先给可查询结果，再只问出发点。"
     if text_only:
-        from .context import text_only_intent
+        from .context import ADVISOR_GUIDANCE, advisor_focus, text_only_intent
         intent = text_only_intent(user_text)
         if intent == "trip_statement":
-            messages[0]["content"] += "\n本轮只是在聊天中补充条件。直接说一条对住宿、路线或节奏的具体影响，省去「收到、记下了」等开场，不列待办、不启动规划、不邀请补齐日期和出发地。"
+            messages[0]["content"] += "\n游客只在补充条件，没有委托规划。答一句对选择的影响就停，不举新的目的地、不设计游览路线。没有具体时间就不替游客定几点；不列待办或继续追问。"
         elif intent == "advice":
-            messages[0]["content"] += "\n本轮只讨论选择，用一个短段落给出倾向和与本次旅行相关的取舍。未知的游览重点只能用「如果」讨论。未查路线和房价时不提供车程数字或断言哪座城市更便宜。"
+            guidance = ADVISOR_GUIDANCE.get(advisor_focus(user_text), "先给倾向，结合本趟的一项偏好解释最影响选择的取舍。")
+            messages[0]["content"] += "\n" + guidance + "通常两三句写成一段即可。不列清单或重复总结。没确认的景点只用条件句，未核实的价格、交通耗时不补数。"
+        elif intent in {"chat", "definition"}:
+            messages[0]["content"] += "\n一两句话直接交流，不主动转成旅行方案。"
     if trace is None:
         trace = {}
     trace.update({"prompt_sha256": prompt_hash, "skill_ids": skills, "skill_reads": skill_reads,

@@ -66,6 +66,9 @@ def weather_reference(state, history):
     return None
 
 
+PRICE_CHALLENGE = re.compile(r"(?:刚才|这个|刚才的|这笔|上面这个)?(?:价格|报价|票价)(?:是不是|好像|似乎)?(?:不对|有误|算错了)(?:吧|吗)?[？?。！!]*")
+
+
 def query_conditions(question, state, pending, clock):
     slots = slot_values(state)
     party = {key: slots[key] for key in PARTY_FIELDS if key in slots}
@@ -83,7 +86,8 @@ def query_conditions(question, state, pending, clock):
     kind = kind or ("weather" if WEATHER.search(question) else "notice" if local_notice_intent(question) else None)
     field = (pending or {}).get("field")
     correction = bool(CORRECTION.search(question.strip()))
-    resume = bool(RESUME.search(question.strip()))
+    resume = bool(RESUME.search(question.strip()) or (PRICE_CHALLENGE.fullmatch(question.strip()) and
+                  prior.get("kind") in {"hotel", "rail", "flight", "taxi", "fare"}))
     requested_dates = sorted(question_dates(question, now=clock))
     supplied = values_from(question, clock) if correction else {}
     nights, rooms = NIGHTS.search(question), ROOMS.search(question)
@@ -138,6 +142,8 @@ def query_conditions(question, state, pending, clock):
             if re.search(r"贵阳(?:市区|市内|市)", question):
                 hotel_fields["place_id"] = "guiyang"
     intent = prior["question"] if continuation else question
+    if continuation and PRICE_CHALLENGE.fullmatch(question.strip()) and dates:
+        intent = without_dates(intent) + "\n查询日期：" + "、".join(dates)
     correction_text = question
     if continuation and requested_dates:
         spans = date_spans(question, now=clock)

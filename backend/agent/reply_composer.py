@@ -5,7 +5,7 @@ import json
 import re
 import time
 
-from .context import context, text_only_intent
+from .context import advisor_focus, context, text_only_intent
 from .forecast_delivery import forecast_text
 from .run_completion import HARD_STOPS, unfinished_goals
 
@@ -57,6 +57,8 @@ class ReplyComposer:
         if statuses and text_only_intent(self.question) == "advice":
             messages[0]["content"] += "\n上一轮查询的完成状态：" + json.dumps(statuses, ensure_ascii=False)
             messages[0]["content"] += "。失败或缺项仅按条件讨论；查询日不是行程第一天，已知时间以游客或已核实的查询为准。"
+        if text_only_intent(self.question) in {"advice", "trip_statement"}:
+            messages[0]["content"] += "\n游客偏好只用于取舍。助手历史中提过的具体方案、时刻和比例都是建议，除非游客明确采用；正式安排以绑定行程为准。"
         if bound:
             self.confirmed.update(bound)
         messages[0]["content"] += "\n" + "".join(self.constraints)
@@ -65,11 +67,28 @@ class ReplyComposer:
     def conversational_draft(self, final, intent):
         """Remove a stock acknowledgement only when a substantive clause follows."""
         text = final["text"]
-        if intent == "trip_statement":
-            lead = re.match(r"^(?:(?:好的|明白了|收到)[，。！、：:\s]+)?(?:我?(?:记下了|知道了|已经了解你的需求)[，。！：:\s]+)?", text)
+        if intent in {"trip_statement", "advice"}:
+            lead = re.match(r"^(?:(?:好的|明白了?|收到)[，。！、：:\s]+)?(?:我?(?:记下了|知道了|已经了解你的需求)[，。！：:\s]+)?", text)
             remaining = text[lead.end():].strip()
             if remaining:
                 text = remaining
+        if intent == "trip_statement" and final.get("kind") == "clarification":
+            # A volunteered condition needs no planning questionnaire. Keep the useful
+            # statement if only the last sentence requests an unneeded itinerary detail.
+            question = re.search(r"[^。！？?\n]*(?:出发日期|什么时候走|哪天出发|哪天开始|哪一天到|具体日期|想去哪里)[^。！？?\n]*[？?]$", text)
+            if question and text[:question.start()].strip() and not self.state.get("pending_question"):
+                text = text[:question.start()].rstrip()
+                final = {**final, "kind": "answer"}
+        if intent in {"advice", "trip_statement"} and self.confirmed.get("早起"):
+            # A qualitative preference does not specify a new daily departure time.
+            clock = r"(?:早上|上午|每天)?[零一二两三四五六七八九十0-9]{1,3}(?:点(?:半|钟)?|[:：][0-5][0-9])"
+            user_text = " ".join([self.question, *(m["content"] for m in self.history if m.get("role") == "user")])
+            if not re.search(clock, user_text) and not self.state.get("trip_ref"):
+                text = re.sub(r"(?:每天)?" + clock + r"(?:以|之)?后(?:再|才)?(?:出门|出发)", "晚些出发", text)
+                text = re.sub(r"从" + clock + r"(?:以|之)?后开始", "晚些开始", text)
+                text = re.sub(r"(?:出发时间|首站时间)(?:都)?(?:放在|定在|安排在)" + clock + r"(?:以|之)?后", "出发时间留宽松些", text)
+                text = re.sub(r"第一站不早于" + clock + r"(?:左右)?", "第一站留宽松一些", text)
+            text = re.sub(r"^这条不再重复讨论[—，。]+", "", text)
         if intent == "advice":
             must = str(self.confirmed.get("must_visit", ""))
             def conditional(match):
@@ -77,14 +96,44 @@ class ReplyComposer:
                 return match[0] if place in must or place.startswith(("如果", "假设", "若", "要是")) else f"{match['boundary']}如果你们把{place}作为重点，"
             text = re.sub(r"(?P<boundary>^|[。！？\n])(?:既然|因为)?(?P<place>[\u4e00-\u9fff]{2,8}?)"
                           r"是(?:你们?|这趟|本次|行程|旅行|的)*(?:核心|必去(?:项|景点)?|重点)[，,]", conditional, text)
+            def uncertain_priority(match):
+                place = match[1]
+                return match[0] if place in must else f"你想花多少时间游览{place}"
+            text = re.sub(r"你(?:们)?的必去名单里([\u4e00-\u9fff]{2,10}?)占多大比重", uncertain_priority, text)
+            if advisor_focus(self.question) == "pace":
+                text = re.sub(r"每(?:换|转到)一个城市(?:基本|往往|通常)?(?:要|都要)(?:牺牲|花|耗费)"
+                              r"(?:大半天|半天|一天|[一二两三四五六0-9]+小时)", "多次跨城会挤占游览时间", text)
             travel_goals = [g for g in (self.state.get("task_state") or {}).get("goals", [])
                             if {"rail.tickets", "flight.search"}.intersection(g.get("capability_ids", []))]
             if travel_goals and not any(g.get("evidence_ids") for g in travel_goals) and re.search(r"飞机|高铁|航班", text):
-                sentences = re.findall(r"[^。！？\\n]+[。！？]?|\\n", text)
+                sentences = re.findall(r"[^。！？\n]+[。！？]?|\n", text)
                 kept = [part for part in sentences if not re.search(
                     r"(?:半天|大半天|接近一天|[零一两二三四五六七八九十0-9]+(?:个)?(?:小时|分钟)|"
                     r"(?:是|作为)行程第一天|(?:票价|票面|车票|机票)[^。！？]{0,8}[0-9]+元)", part)]
                 text = "".join(kept).strip() or "具体班次和接驳还没核实。若更怕搬行李，可以先比较哪种方式换乘更少。"
+        if intent == "advice" and advisor_focus(self.question) == "budget":
+            # This opinion path has no current supplier quotes. Reject an invented
+            # itemized estimate without discarding the model's qualitative tradeoffs.
+            amount = r"(?:[0-9]+(?:[.][0-9]+)?|[一二两三四五六七八九十]+[百千万][零一二两三四五六七八九十]*)"
+            priced = re.compile(amount + r"(?:\s*[-–—~至到]\s*" + amount + r"|\s*(?:元|块|%|％))")
+            chunks = re.findall(r"[^。！？\n]+[。！？]?|\n", text)
+            budget = self.confirmed.get("budget_yuan")
+            keep = []
+            for part in chunks:
+                # Match line items against the draft, preserving the stated budget itself.
+                claims = re.sub(rf"(?:总?预算|预算上限)(?:是|为|只有|约)?\s*{budget}\s*元", "", part) if budget else part
+                if priced.search(claims) or re.search(r"(?:占|吃掉)大半预算|(?:住宿|交通|餐饮|门票|合计)[：:]\s*[0-9]", claims):
+                    continue
+                keep.append(part)
+            if len(keep) < len(chunks):
+                text = re.sub(r"\n{2,}", "\n", "".join(keep)).strip()
+                if not text or text.endswith(("：", ":")):
+                    text = "先留出往返交通和住宿的钱，再用余额选最想去的景点。房价和车票核实后才能算出能花多少。"
+        if (self.confirmed.get("budget_yuan") and not self.confirmed.get("budget_scope")
+                and (advisor_focus(self.question) == "budget" or intent == "trip_statement" and "预算" in self.question)
+                and re.search(r"(?:折合|算下来|平均|即|，)人均(?:每天)?(?:约)?[零一二两三四五六七八九十0-9]", text)
+                and not re.search(r"(?:如果|若|假设|按).{0,15}(?:总预算|合计|全团|两人共)", text)):
+            text = "按全程所有人合计的口径估算，" + text
         return {**final, "text": text}
 
     def expand_facts(self, final, rows, *, composite=False):

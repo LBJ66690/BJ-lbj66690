@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from backend import agent_storage
 from backend.agent import memory
 from backend.agent.chat_choices import choice_prompt
-from backend.agent.chat_conditions import goal_conditions, hotel_intent, query_conditions, weather_reference
+from backend.agent.chat_conditions import PRICE_CHALLENGE, goal_conditions, hotel_intent, query_conditions, weather_reference
 from backend.agent.context import text_only_intent
 from backend.agent.reply_composer import ReplyComposer
 from backend.agent.dates import clock as travel_clock, use_time
@@ -69,13 +69,14 @@ def planning_requested(question, state, pending, skill):
 
 
 def budget_for_turn(question, snapshot, *, queued_at, deadline=None):
-    from backend.agent.revisions import revision_intent
+    from backend.agent.revisions import replacement_question, revision_intent
 
     state = snapshot["state"]
     pending = snapshot.get("previous_question")
     skill = snapshot.get("skill")
     planning = planning_requested(question, state, pending, skill)
-    if planning or (skill is None and revision_intent(question, state.get("trip_ref"))):
+    revision_text = replacement_question(question, state, pending)
+    if planning or (skill is None and not text_only_intent(question) and revision_intent(revision_text, state.get("trip_ref"))):
         profile, seconds, model, actions, external = "planner", (240 if quote_intent(question) else 180), None, None, 64
     else:
         query, party, effective, _ = query_conditions(question, state, pending, travel_clock())
@@ -347,7 +348,7 @@ class ChatService:
             from backend.agent.runtime import partial_from_observations
             from backend.agent.planning import PlanInput, TripPlanner, plan_reply
             from backend.agent.protocol import reply
-            from backend.agent.revisions import revision_intent, run_revision
+            from backend.agent.revisions import replacement_question, revision_intent, run_revision
 
             async with self.run_slots:
                 if not budget.remaining():
@@ -493,8 +494,10 @@ class ChatService:
                     result["result"]["exports"] = cards
                     return result
                 record_only = skill is None and memory.records_only(question)
-                if skill is None and not record_only and self.application is not None and token and (action := revision_intent(question,snapshot["state"].get("trip_ref"))):
-                    return await run_revision(self,owner,run_id,question,snapshot,token,action)
+                if skill is None and not record_only and self.application is not None and token and not text_only_intent(question):
+                    revision_text = replacement_question(question, state, previous_question)
+                    if action := revision_intent(revision_text, state.get("trip_ref")):
+                        return await run_revision(self, owner, run_id, revision_text, snapshot, token, action)
                 if self.application is not None and token and planning_requested(question, state, previous_question, skill):
                     query = {"kind": "plan"}
                     trace = {"model": [], "tools": []}
@@ -513,7 +516,15 @@ class ChatService:
                 text_mode = text_only_intent(question) if skill is None and not record_only else None
                 query, party, effective_question, simple_map = query_conditions(
                     question, state, previous_question, travel_clock())
-                previous_task = state.get("task_state") if effective_question != question else None
+                recheck_price = PRICE_CHALLENGE.fullmatch(question.strip())
+                if recheck_price:
+                    candidates = [o for o in state.get("candidate_context_refs", []) if o.get("category")]
+                    priced = {"hotel.search", "rail.tickets", "flight.search", "taxi.quote", "fare.family"}
+                    goals = (state.get("task_state") or {}).get("goals", [])
+                    if (effective_question == question or len(candidates) > 1 or
+                            sum(bool(priced.intersection(g.get("capability_ids", []))) for g in goals) > 1):
+                        return clarify("你想核对哪一项报价？", "quote_item")
+                previous_task = state.get("task_state") if effective_question != question and not recheck_price else None
                 task_state = TaskState(conversation, run_id, state["version"],
                                        () if record_only or text_mode else goal_conditions(effective_question, query, party),
                                        previous_task)
