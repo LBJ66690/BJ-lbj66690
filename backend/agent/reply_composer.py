@@ -127,8 +127,11 @@ class ReplyComposer:
                 if re.search(r"[元块]|折扣|便宜|最低价|含税|免费|保证|余票|有票|已含|更贵|(?<!未)包含|\d+\s*(?:分钟|小时|公斤)", sentence):
                     continue
                 checked.append(sentence)
+            if "".join(checked) != text:
+                final = {**final, "_prose_repaired": True}
             text = "".join(checked)
             if offers and not any(label in text for label in offers):
+                final = {**final, "_candidate_fallback": True}
                 ordered = sorted(offers.values(), key=lambda offer: offer["value"])
                 pick = ordered[-1] if self.confirmed.get("早起") else None
                 if pick and sum(o["value"] == pick["value"] for o in ordered) == 1:
@@ -205,6 +208,8 @@ class ReplyComposer:
 
     def offer(self, final, *, repaired=False):
         self.draft_source = "agent_repaired" if repaired or final.get("_prose_repaired") else "agent"
+        if final.get("_candidate_fallback"):
+            self.draft_source = "verified_fallback"
         # A copy matters: legacy verification paths can replace final.text in place.
         self.draft = (final["text"], final["kind"], frozenset(final["evidence_ids"]))
 

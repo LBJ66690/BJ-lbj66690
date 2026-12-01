@@ -90,6 +90,13 @@ class Conversation(unittest.TestCase):
         opinion = "如果坐飞机，这几班哪个比较适合我们？"
         self.assertEqual(text_only_intent(opinion), "advice")
         self.assertIsNone(ask(opinion))
+        from backend.agent.reply_composer import ReplyComposer
+        composer = ReplyComposer(opinion, [], {**state, "slots": {"早起": {"value": "不想早起"}}})
+        repaired = composer.conversational_draft({"text": "不存在的班次MU0000最便宜。", "kind": "answer",
+                                                  "evidence_ids": []}, "advice")
+        composer.offer(repaired)
+        self.assertIn("9C8885", repaired["text"])
+        self.assertEqual(composer.draft_source, "verified_fallback")
         self.assertIn("重新查询", candidate_opinion(opinion, state, None, (stamp+timedelta(hours=1)).isoformat()).text)
         review = ask("晚一点那班怎么样？")
         question, ids = review.text, review.options
