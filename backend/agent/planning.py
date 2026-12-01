@@ -40,6 +40,15 @@ def location_terms(point):
             "荔波" if point.id in LIBO_POIS else None)
 
 
+def excluded_places(form):
+    value = ((form or {}).get("trip_preferences") or {}).get("excluded_places", "")
+    return tuple(place for place in value.split("、") if place)
+
+
+def excluded_point(point, places):
+    return any(place in name for place in places for name in location_terms(point) if name)
+
+
 def plan_intent(question, pending=None):
     if isinstance(pending, dict) and pending.get("field") == "return_at" and RETURN_WORD.search(question):
         return bool(date_spans(question) or RETURN_CLOCK.search(question) or BOOKED.search(question))
@@ -143,8 +152,11 @@ class TripPlanner:
                 and (e.region != "黔南" or "荔波" not in hint or "黔南" in hint or key in LIBO_POIS)}
 
     async def select(self, text, prior, form, trace, effort):
-        candidates = self.choices(text + str(form or "") + " ".join(
-            row["content"] for row in prior[-6:] if row["role"] == "user"))
+        hint = text + str(form or "") + " ".join(row["content"] for row in prior[-6:] if row["role"] == "user")
+        excluded = excluded_places(form)
+        for place in excluded:
+            hint = hint.replace(place, "")
+        candidates = {key: point for key, point in self.choices(hint).items() if not excluded_point(point, excluded)}
         today = self.clock().date()
         system = (
             "你负责给贵州旅行助手提取需求并挑选候选景点。只输出 JSON。"
@@ -157,7 +169,7 @@ class TripPlanner:
             "用户明确已订返程，或明确要求几点到站时，填写 return_at 与 return_id，不凭空造车票。"
             "return_at 用北京时间带 +08:00；只有当地日期和时刻都明确才填。"
             'plans 必须是字符串数组的数组，例如 [["jiaxiulou"],["qingyan"]]，每天1到2个给定景点 ID。'
-            "优先满足必去点、城市和节奏要求。同一天只选同一座城市或县的景点。"
+            "结合本趟偏好挑选景点，避开已拒绝的地方，少换酒店时尽量连住。优先满足必去点、城市和节奏要求。同一天只选同一座城市或县的景点。"
             "跨城留给次日上午，同一地的景点尽量排在相邻几天，便于连住。"
             "同一景点只能使用一次。"
             "缺少明确必填信息时仍可返回空 plans。不要填写票价、开放和路段耗时。"
@@ -617,6 +629,9 @@ class TripPlanner:
             alternative,candidates = fallback
             plans = self.validate_selection(alternative, candidates, values, visit_text)
             trace["candidate_source"] = "catalog_fallback_after_unsuccessful_model"
+        excluded = excluded_places(form)
+        if any(excluded_point(candidates[key], excluded) for day in plans for key in day):
+            raise PlanInput("planner", "这组安排包含你已排除的地方，需要换一组景点。")
         self.order_libo_visits(plans, context, trace)
         weather,weather_evidence = (await self.weather_alternatives(owner,plans,values["start_date"],trace)
                                     if re.search(r"天气|下雨|降雨|雨天",text) and re.search(r"室内|户外|户外活动",text)

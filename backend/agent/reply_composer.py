@@ -50,7 +50,7 @@ class ReplyComposer:
         )
 
     def messages(self, effective_question, preferences, bound):
-        memory = {k: v for k, v in self.state.items() if k not in {"task_state", "url_provenance"}}
+        memory = {k: v for k, v in self.state.items() if k not in {"task_state", "url_provenance", "trip_start_message", "review_options", "quote_context_versions"}}
         messages, prompt_hash, skills = context(effective_question, self.history, memory, preferences)
         if bound:
             self.confirmed.update(bound)

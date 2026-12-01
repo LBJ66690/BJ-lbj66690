@@ -828,6 +828,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         messages[0]["content"] += f"\n本轮路线的已知出发点：{route_origin}。"
     elif not notice_only:
         messages[0]["content"] += "\n未绑定有效路线出发点时，用户若问怎么走，先给可查询结果，再只问出发点。"
+    if text_only:
+        from .context import text_only_intent
+        intent = text_only_intent(user_text)
+        if intent == "trip_statement":
+            messages[0]["content"] += "\n本轮只是在聊天中补充条件。text 用一句话承接就结束，不列待办、不启动规划、不邀请补齐日期和出发地。"
+        elif intent == "advice":
+            messages[0]["content"] += "\n本轮只讨论选择，用一个短段落给出倾向和与本次旅行相关的取舍。未知的游览重点只能用「如果」讨论。未查路线和房价时不提供车程数字或断言哪座城市更便宜。"
     if trace is None:
         trace = {}
     trace.update({"prompt_sha256": prompt_hash, "skill_ids": skills, "skill_reads": skill_reads,

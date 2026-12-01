@@ -12,7 +12,7 @@ const STATE_LABEL = {
 const state = {
   me: null, csrf: null, conversations: [], conversation: null,
   running: false, activeRun: null, lastSeq: 0, source: null, streamDone: false,
-  placeholder: null, renaming: null, schema: null, trips: [], openTrip: null,
+  placeholder: null, renaming: null, schema: null, trips: [], openTrip: null, pendingTripRef: null,
   formVersion: null, formSlots: {}, formDirty: new Set(),
   waitingChoice: null, choiceExpiryTimer: null,
 };
@@ -474,6 +474,7 @@ async function loadTrips() {
 async function openSavedTrip(tripId) {
   const version = await api(`/trips/${encodeURIComponent(tripId)}`);
   state.openTrip = version;
+  state.pendingTripRef = { trip_id: version.trip_id, revision: version.revision };
   renderTripView(version);
   $("app").classList.remove("sidebar-open");
   $("toggle-sidebar").setAttribute("aria-expanded", "false");
@@ -489,6 +490,7 @@ function renderTripView(version) {
     view.hidden = true;
     view.replaceChildren();
     state.openTrip = null;
+    state.pendingTripRef = null;
   }));
   view.append(head);
   view.append(exportBar(version.trip_id, version.revision));
@@ -806,10 +808,7 @@ function finishRun(runId, runState, result) {
   }
 }
 
-async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, tripRef = state.openTrip && {
-  trip_id: state.openTrip.trip_id,
-  revision: state.openTrip.revision,
-} }) {
+async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, tripRef = state.pendingTripRef }) {
   clearRetry();
   if (append) {
     appendNode(userNode(text), true);
@@ -832,6 +831,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
         ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       },
     });
+    if (tripRef === state.pendingTripRef) state.pendingTripRef = null;
     if (formPatch) state.formDirty.clear();
     state.activeRun = response.run_id;
     placeholder.dataset.runId = response.run_id;

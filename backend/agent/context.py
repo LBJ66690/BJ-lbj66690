@@ -7,6 +7,7 @@ import re
 from travel_catalog import public_catalog
 
 from .dates import clock, without_dates
+from .memory import NUMBER, preference_facts, starts_trip
 from .protocol import FINAL_INSTRUCTIONS
 
 PROMPT_PATH = Path(__file__).resolve().parents[2] / "prompts" / "agent_system_v2.txt"
@@ -34,6 +35,26 @@ TRIP_STATEMENT = re.compile(
 def text_only_intent(question):
     """Return a text-only category for a standalone definition or plan statement."""
     text = question.strip()
+    # Advisory conversation may mention a destination or hotel without asking for live data.
+    if not re.search(r"查|票价|多少钱|报价|库存|有房|天气|下雨|降雨|几度|营业|预订|预报|车次|航班号|几点|时刻|开放|门票|安排|规划|路线|怎么走|最新|实时|退改|导出|保存|取消|付款", text):
+        if re.fullmatch(r"(?:[\u4e00-\u9fff]{2,10}是不是(?:很好玩|值得去)|(?:那|你觉得)?[\u4e00-\u9fff]{1,12}值得去吗|如果不去[\u4e00-\u9fff]{1,10}呢|(?:你觉得)?(?:我们)?(?:应该)?住[\u4e00-\u9fff]{1,10}还是[\u4e00-\u9fff]{1,10}(?:更合适)?|(?:高铁|火车|飞机|航班)(?:和|还是)(?:高铁|火车|飞机|航班)(?:哪个好|哪个更合适))[。？?！!]*", text):
+            return "advice"
+        if re.fullmatch(r"(?:我|我们)?(?:比较|更)?(?:不想太累|更想轻松度假|喜欢自然风景|不想早起|不想每天换酒店|不去[\u4e00-\u9fff]{1,12})[。！!]*", text):
+            return "trip_statement"
+        if re.fullmatch(rf"(?:我和[\u4e00-\u9fff]{{1,6}}|我们)?{NUMBER}个人(?:准备|想|打算)?去[\u4e00-\u9fff]{{2,12}}?(?:玩|旅游)?{NUMBER}天[。！!]*", text):
+            return "trip_statement"
+        clauses = [c.strip() for c in re.split(r"[，,。；;！？?]", text) if c.strip()]
+        def statement(part):
+            return (re.fullmatch(r"(?:这次|这趟|我们|我的)?(?:总)?预算(?:大概|大约|改成|改为|是|为)?[一二两三四五六七八九十百千万零0-9]+(?:元|块)?", part)
+                    or re.fullmatch(r"(?:我|我们)?(?:不想太累|想轻松一点)", part)
+                    or any(part.endswith(value) and re.fullmatch(r"(?:我|我们|这次|这趟|比较|现在|更|我比较|我现在)*", part[:-len(value)])
+                           for value in preference_facts(part).values()))
+        if clauses and all(statement(c) for c in clauses):
+            return "trip_statement"
+        if len(clauses) > 1 and all(statement(c) for c in clauses[:-1]) and text_only_intent(clauses[-1]) == "advice":
+            return "advice"
+        if starts_trip(text) and not re.search(r"怎么|哪里|多少|[？?]", text):
+            return "trip_statement"
     greeting = r"(?:你好[呀啊哇]?|您好|嗨|哈喽|早上好|晚上好|谢谢[你啦]?|辛苦了|再见)"
     mood = r"(?:(?:今天)?走累了|刚到贵州|有点(?:兴奋|累|紧张))"
     chat_only = r"(?:(?:只想|想|就)?(?:随便)?聊(?:两句|一聊|聊|聊天|天))"
@@ -61,8 +82,8 @@ def context(question, prior, memory_state=None, preferences=None):
     }]
     if memory_state:
         instructions = (
-            "后面是服务端本次会话的事实快照。用最新结构化值复述日期、人数和预算，旧对话中的值已被替换。"
-            "未给出事实就说明未知。用户要求复述已知条件时只复述，不追问，也不调用外部工具。"
+            "后面是服务端本次会话的事实快照。最新条件优先。给建议时用相关条件权衡，只在用户要求时完整复述。"
+            "节假日没指定年份时保留原称。未给出事实就说明未知。用户要求复述已知条件时只复述，不追问，也不调用外部工具。"
             "用户仅补充偏好、日期、人数或预算而没有要求生成方案时，简短确认已更新，不额外追问。 "
             "候选编号只能引用本快照仍有效的候选；不存在时提议重新选择。"
             "锁定安排与待确认修改分开，不声称已保存。已给出的条件不要追问。"

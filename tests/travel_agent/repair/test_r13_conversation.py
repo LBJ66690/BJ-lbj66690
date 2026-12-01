@@ -1,0 +1,119 @@
+"""Conversation continuity through authenticated messages, plus timed offer resolution."""
+from datetime import datetime, timedelta, timezone
+import json
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import test_r04_conditions as fixtures
+from backend.agent.memory import candidate_opinion, displayed_offers
+
+
+class Conversation(unittest.TestCase):
+    setUp = fixtures.fixture.setUp
+    ask = fixtures.fixture.ask
+    discover = fixtures.fixture.discover
+    provider = fixtures.fixture.provider
+    session_state = fixtures.fixture.session_state
+    model_packet = staticmethod(fixtures.fixture.model_packet)
+
+    def answer(self, messages, **kwargs):
+        self.messages = messages
+        return self.model_packet(content=json.dumps({"kind":"answer", "text":"可以按这趟的条件来选。",
+                                                     "evidence_ids":[], "uncertainties":[]}))
+
+    def test_trip_scope(self):
+        for question in ("我和女朋友两个人准备去贵州玩五天。", "预算大概六千，我们不想太累，我比较喜欢自然风景。",
+                         "那荔波值得去吗？", "如果不去荔波呢？"):
+            self.assertEqual(self.ask(question)["state"], "completed")
+        self.chat.registry.discover.assert_not_awaited()
+        slots = self.session_state()["slots"]
+        self.assertEqual([slots[k]["value"] for k in ("travelers_total","days","budget_yuan","pace","旅行重点")],
+                         [2,5,6000,"慢节奏","喜欢自然风景"])
+        self.assertNotIn("excluded_places", slots)
+        self.ask("预算改成四千。")
+        self.ask("我更想轻松度假，不去荔波。")
+        self.ask("你觉得我们应该住贵阳还是安顺？")
+        slots = self.session_state()["slots"]
+        self.assertEqual((slots["budget_yuan"]["value"], slots["旅行重点"]["value"], slots["excluded_places"]["value"]),
+                         (4000,"更想轻松度假","荔波"))
+        self.assertIn("更想轻松度假", self.messages[0]["content"])
+        self.ask("另外，国庆想带爸妈再去一趟，不想早起。")
+        self.ask("贵州是不是很好玩？")
+        self.assertFalse({"budget_yuan","days","travelers_total","excluded_places"} & self.session_state()["slots"].keys())
+        self.assertNotIn("女朋友", str(self.messages))
+
+    def test_unclear_budget_waits_for_trip_reference(self):
+        self.ask("两个人准备去贵州玩五天。")
+        self.ask("总预算六千。")
+        self.ask("另外想带爸妈再去一趟。")
+        self.assertEqual(self.ask("那趟预算改成四千。")["result"]["result"]["field"], "trip_scope")
+        self.assertNotIn("budget_yuan", self.session_state()["slots"])
+        self.ask("我是说上一趟。")
+        slots = self.session_state()["slots"]
+        self.assertEqual([slots[k]["value"] for k in ("days", "budget_yuan")], [5, 4000])
+        self.assertNotIn("爸妈", str(self.messages))
+
+    def test_changed_dates_and_party(self):
+        self.ask("我们两个人准备去贵州玩五天。")
+        self.ask("2026-12-10出发，总预算六千。")
+        self.ask("改成2026-12-12出发，这次三个人。")
+        slots = self.session_state()["slots"]
+        self.assertEqual([slots[k]["value"] for k in ("start_date","travelers_total","days","budget_yuan")],
+                         ["2026-12-12",3,5,6000])
+
+    def test_preferences_outlive_recent_turns(self):
+        from backend.agent.memory import planner_form
+        self.ask("我们两个人想去贵州五天。")
+        self.assertFalse(self.session_state().get("pending_question"))
+        self.ask("不想每天换酒店。")
+        for _ in range(7):
+            self.ask("你好！")
+        self.ask("两位成人明天在贵阳住一晚，请查一间房的酒店。")
+        self.assertIn("不想每天换酒店", self.messages[0]["content"])
+        self.assertNotIn("不想每天换酒店", str(self.messages[1:]))
+        self.assertEqual(planner_form(self.session_state())["trip_preferences"]["住宿变动"], "不想每天换酒店")
+
+    def test_time_reference(self):
+        stamp = datetime.now(timezone.utc)
+        items = [{"number":n,"depart_at":"2026-12-04T"+h+":00+08:00"} for n,h in
+                 (("9C8885","17:00"),("MU5445","15:55"),("HO1209","08:55"))]
+        packet = {"run_id":"r", "assistant_text":"9C8885、MU5445、HO1209", "evidence_ids":["e"],
+                  "trace":{"tools":[{"name":"search_flights","status":"PASS","observation_evidence_id":"e",
+                                     "observed":{"options":items}}]}}
+        state = {"candidate_context_refs":displayed_offers(packet, stamp.isoformat())}
+        ask = lambda q: candidate_opinion(q, state, None, stamp.isoformat())
+        self.assertIn("9C8885", ask("最晚那班怎么样？").text)
+        review = ask("晚一点那班怎么样？")
+        question, ids = review.text, review.options
+        self.assertNotIn("HO1209", ask("便宜一点那班怎么样？").text)
+        self.assertEqual(len(ids),2)
+        self.assertNotIn("HO1209",question)
+        state["review_options"] = ids
+        self.assertIn("MU5445",candidate_opinion("2",state,{"field":"review_candidate"},stamp.isoformat()).text)
+        self.assertNotIn("9C8885",candidate_opinion("最晚那班怎么样？",state,None,(stamp+timedelta(hours=1)).isoformat()).text)
+
+    def test_recorded_flights_through_followup_messages(self):
+        from backend import agent_storage
+
+        sample = Path("docs/review/r12-logs/expansion/batch-06/A09-1.json")
+        rows = json.loads(sample.read_text(encoding="utf-8-sig"))["turns"][0]["trace"]["tools"]
+        flight = next(row for row in rows if row["name"] == "search_flights")
+        ref = flight["evidence_ref"]
+        finish = agent_storage.finish
+
+        def replay(repo, owner, run_id, status, packet):
+            packet["trace"]["tools"] = [dict(flight, observation_evidence_id=ref)]
+            packet["assistant_text"] = "、".join(option["number"] for option in flight["observed"]["options"])
+            packet["evidence_ids"] = [ref]
+            return finish(repo, owner, run_id, status, packet)
+
+        with patch.object(agent_storage, "finish", replay):
+            first = self.ask("你好！")
+        pick = self.ask("晚一点那班怎么样？")
+        self.assertEqual(pick["result"]["result"]["field"], "review_candidate")
+        self.assertNotIn("HO1209", pick["result"]["assistant_text"])
+        answer = self.ask("2")["result"]
+        self.assertIn("MU5445", answer["assistant_text"])
+        self.assertEqual(answer["trace"]["candidate_source"]["source_run_id"], first["run_id"])
+        self.assertFalse(answer["trace"]["tools"])

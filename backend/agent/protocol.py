@@ -18,7 +18,7 @@ FINAL_INSTRUCTIONS = (
     f"uncertainties 和 evidence_ids 是字符串数组，各最多 {FINAL_LIST_LIMIT} 项，"
     f"每项 1 至 {FINAL_ITEM_LIMIT} 字符；没有内容时写空数组。"
     "evidence_ids 只引用本轮工具摘要外层可用的 evidence_id。"
-    "先回答用户要做的决定。比较时按用户在意的条件给出取舍；部分失败时保留已有结果。"
+    "部分失败时保留已有结果。"
     "天气、酒店、交通等查询可在 text 中用【资料1】插入 evidence_ids 第一项的核实明细，"
     "【资料2】对应第二项。每项最多插入一次，不要同时复述这些明细，不要展示内部字段和状态码。"
 )

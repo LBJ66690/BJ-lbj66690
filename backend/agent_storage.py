@@ -1,6 +1,7 @@
 """Persistent messages, runs and events in the existing account database."""
 from datetime import datetime, timezone
 import json
+import re
 from uuid import uuid4
 
 from travel_state_app import Conflict, NotFound
@@ -104,6 +105,8 @@ def conversation_snapshot(repo, owner, conversation):
         state["candidate_context_refs"] = [row for row in state["candidate_context_refs"] if datetime.fromisoformat(row["expires_at"]) > datetime.now(timezone.utc)]
         if state.get("selected_candidate") not in {row["id"] for row in state["candidate_context_refs"]}:
             state["selected_candidate"] = None
+        state.pop("prior_trip", None)
+        state.pop("scope_note", None)
         state.pop("task_state", None)
         state.pop("url_provenance", None)
         return {"version": version, **state}
@@ -157,31 +160,69 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         if db.execute("SELECT 1 FROM runs WHERE owner_id=? AND conversation_id=? AND state='running'",
                       (owner, conversation)).fetchone():
             raise Conflict()
-        previous = db.execute("""
-            SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
-              AND NOT EXISTS (SELECT 1 FROM runs WHERE runs.message_id=messages.id AND runs.state='cancelled')
-            ORDER BY created_at DESC, id DESC LIMIT 12
-        """, (conversation,)).fetchall()
         message_id, run_id = "m_" + uuid4().hex, "r_" + uuid4().hex
         stamp = travel_clock().astimezone(timezone.utc).isoformat()
         version, state = _read_state(db, conversation)
-        if trip_ref is not None:
-            item = memory.attached_trip(repo, db, owner, trip_ref)
-            if state.get("trip_ref") != item:
+        attached = memory.attached_trip(repo, db, owner, trip_ref) if trip_ref is not None else None
+        old_ref = state.get("trip_ref") or {}
+        old_trip = old_ref.get("trip_id")
+        prior_trip = state.get("prior_trip")
+        previous_scope = (state.get("pending_question") or {}).get("field") == "trip_scope"
+        # Keep an ambiguous update out of both sets of confirmed conditions.
+        returning = bool(prior_trip is not None and re.match(r"^(?:说回|回到|我是说|指的是)?(?:上|前|之前)(?:一)?趟", text))
+        scope_note = state.pop("scope_note", None) if previous_scope else None
+        current_scope = re.match(r"^(?:我是说|指的是)?(?:这|当前这|现在这)(?:一)?趟", text)
+        clarification = bool(prior_trip is not None and not attached and re.match(r"^(?:那|其中一)趟", text))
+        effective = f"{scope_note}。{text}" if scope_note and (returning or current_scope) else text
+        new_trip = memory.starts_trip(text) and not returning
+        switching = new_trip or returning or (old_trip and attached and attached["trip_id"] != old_trip)
+        if switching:
+            old_slots = state["slots"]
+            state = memory.empty_state()
+            state["prior_trip"] = {"slots": old_slots, "trip_ref": old_trip and {"trip_id": old_trip,
+                                      "revision": old_ref["revision"]}}
+            if returning:
+                state["slots"] = prior_trip["slots"]
+                if prior_trip.get("trip_ref"):
+                    attached = memory.attached_trip(repo, db, owner, prior_trip["trip_ref"])
+            else:
+                for label, fields in (("预算", ("budget_yuan", "budget_scope")), ("人数", ("travelers_total", "adults", "children", "child_ages")),
+                                      ("天数", ("days",)), ("日期", ("start_date",))):
+                    if re.search(rf"(?:沿用|照旧用)(?:上次的|之前的|原来的)?{label}|{label}(?:照旧|不变|沿用上次的)", text):
+                        state["slots"].update({key: old_slots[key] for key in fields if key in old_slots})
+            state["trip_start_message"] = message_id
+            state["quote_context_versions"] = dict.fromkeys(("hotel", "taxi", "fare"), version + 1)
+            db.execute("DELETE FROM taxi_choice_contexts WHERE owner_id=? AND conversation_id=?", (owner, conversation))
+            if new_trip:
+                attached = None
+        if attached:
+            if state.get("trip_ref") != attached:
                 state["proposal"] = {}
                 state["candidate_context_refs"] = []
-                state.pop("revision_flow",None)
-            state["trip_ref"] = item
+                state.pop("revision_flow", None)
+            state["trip_ref"] = attached
+        previous = [] if switching else db.execute("""
+            SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
+              AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
+              AND NOT EXISTS (SELECT 1 FROM runs WHERE runs.message_id=messages.id AND runs.state='cancelled')
+            ORDER BY rowid DESC LIMIT 12
+        """, (conversation, state.get("trip_start_message"))).fetchall()
         previous_question = state.get("pending_question")
         waiting_choice = state.get("waiting_choice")
         previous_slots = memory.slot_values(state)
-        memory.update(state, version, text, message_id, stamp, patch)
+        if clarification:
+            state["scope_note"] = text
+        else:
+            memory.update(state, version, effective, message_id, stamp, patch)
         clock = datetime.fromisoformat(stamp)
-        changed_quotes = quote_changes(text, state, previous_question, clock, previous_slots)
+        changed_quotes = set() if clarification else quote_changes(effective, state, previous_question, clock, previous_slots)
         if changed_quotes:
             versions = state.setdefault("quote_context_versions", {})
             for kind in changed_quotes:
                 versions[kind] = version + 1
+        if changed_quotes or re.search(r"查.*(?:航班|高铁|车次|酒店)|(?:航班|车次|酒店).*重新查", text):
+            state["candidate_context_refs"] = [o for o in state["candidate_context_refs"] if not o.get("category")]
+            state.pop("review_options", None)
         if waiting_choice and waiting_choice.get("status") == "waiting":
             index = memory.selection_index(text)
             expired = datetime.fromisoformat(waiting_choice["expires_at"]) <= clock
@@ -191,6 +232,10 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                            (waiting_choice["context_id"], owner, conversation))
             elif expired:
                 state["waiting_choice"] = {**waiting_choice, "status": "expired"}
+            elif (previous_question or {}).get("field") == "review_candidate" or (
+                skill is None and memory.candidate_opinion(text, state, previous_question, stamp) is not None
+            ):
+                pass  # A read-only offer reference does not consume a taxi or POI selection.
             elif index is None:
                 state["waiting_choice"] = {**waiting_choice, "status": "dismissed"}
             elif 1 <= index <= len(waiting_choice["options"]):
@@ -205,7 +250,9 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                    VALUES (?, ?, ?, ?, ?, ?, 'running', ?, NULL, ?, ?)""",
                    (run_id, conversation, owner, message_id, request_id, text, stamp, request_options, version+1))
         _event(db, run_id, "run.started", {"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {})
-        return run_id, message_id, {"previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
+        state.pop("prior_trip", None)
+        state.pop("scope_note", None)
+        return run_id, message_id, {"trip_scope_unclear": clarification, "previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
                                     "state": {"version": version+1, **state}, "reasoning_effort": reasoning_effort,
                                     "skill": skill, "previous_choice": waiting_choice, "turn_at": stamp,
                                     "conversation_id": conversation}
@@ -231,14 +278,21 @@ def regenerate(repo, owner, run_id, request_id):
                               (source["message_id"], conversation)).fetchone()
         if question is None:
             raise NotFound()
+        version, state = _read_state(db, conversation)
+        state.pop("prior_trip", None)
+        unclear = state.pop("scope_note", None) == question["content"]
+        anchor = state.get("trip_start_message")
+        if anchor and db.execute("SELECT 1 FROM messages WHERE id=? AND rowid < (SELECT rowid FROM messages WHERE id=?)",
+                                 (source["message_id"], anchor)).fetchone():
+            raise Conflict()
         previous = db.execute("""
             SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
               AND NOT EXISTS (SELECT 1 FROM runs WHERE runs.message_id=messages.id AND runs.state='cancelled')
-              AND (created_at < ? OR (created_at = ? AND id < ?))
-            ORDER BY created_at DESC, id DESC LIMIT 12
-        """, (conversation, question["created_at"], question["created_at"], source["message_id"])).fetchall()
+              AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
+              AND rowid < (SELECT rowid FROM messages WHERE id=?)
+            ORDER BY rowid DESC LIMIT 12
+        """, (conversation, anchor, source["message_id"])).fetchall()
         options = json.loads(source["request_options"]) if source["request_options"] else {}
-        version, state = _read_state(db, conversation)
         state.pop("pending_question", None)
         new_id = "r_" + uuid4().hex
         stamp = travel_clock().astimezone(timezone.utc).isoformat()
@@ -250,7 +304,7 @@ def regenerate(repo, owner, run_id, request_id):
         _event(db, new_id, "run.started",
                {"regenerated_from": run_id, **({"reasoning_effort": options["reasoning_effort"]}
                                                if options.get("reasoning_effort") is not None else {})})
-        return new_id, {"conversation_id": conversation, "question": source["request_text"],
+        return new_id, {"trip_scope_unclear": unclear, "conversation_id": conversation, "question": source["request_text"],
                         "message_id": source["message_id"],
                         "history": [dict(row) for row in reversed(previous)],
                         "state": {"version": version, **state},
@@ -340,6 +394,18 @@ def finish(repo, owner, run_id, state, result=None):
         if state in {"completed","needs_input","partial"} and row["memory_version"] is not None:
             version, snapshot = _read_state(db, row["conversation_id"])
             if version == row["memory_version"]:
+                offers = (memory.displayed_offers(result, row["created_at"])
+                          if not result.get("trace", {}).get("authorized_preference_count") else [])
+                refreshed = {r.get("name") for r in result.get("trace", {}).get("tools", [])}
+                if refreshed & {"search_flights", "hotel_search", "get-tickets"}:
+                    snapshot["candidate_context_refs"] = offers or [
+                        o for o in snapshot["candidate_context_refs"] if not o.get("category")]
+                    snapshot.pop("review_options", None)
+                review = result.get("result", {}).get("field") == "review_candidate"
+                if review:
+                    snapshot["review_options"] = result["trace"].get("review_options", [])
+                elif result.get("trace", {}).get("candidate_review"):
+                    snapshot.pop("review_options", None)
                 if travel_query is not None:
                     snapshot["travel_query"] = travel_query
                     if reference := travel_query.get("weather_reference"):

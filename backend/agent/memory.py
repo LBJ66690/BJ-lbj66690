@@ -1,6 +1,7 @@
 """Source-linked conversation facts, bounded snapshots and user-approved preferences."""
 import json
 import re
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from .journey import selection_index
@@ -43,15 +44,47 @@ def duration_text(text):
     return re.sub(rf"(?:最后|倒数第?|第)\s*{NUMBER}\s*天", "", text)
 
 
+NEW_TRIP = re.compile(
+    r"(?:还想|另外.{0,25})(?:再去一趟|另一次旅行)|另一趟(?:旅行|贵州游|带|去)|另一次旅行|"
+    r"(?:重新开始|开始|再聊|另开|另外计划|另外安排)(?:一趟|一个)?(?:新的旅行|新行程)|新的一趟旅行")
+HYPOTHESIS = re.compile(r"(?:如果|假如|假设|要是|万一)")
+PREFERENCES = {
+    "同行关系": r"和(?:女朋友|男朋友|伴侣|爱人)(?:一起|两个人)?",
+    "旅行重点": r"(?:不喜欢|更想|喜欢|偏爱|偏好|更想看)(?:看)?(?:自然风景|自然风光|人文历史|历史人文|轻松度假)",
+    "拍照": r"(?:不喜欢|喜欢|偏爱)拍照",
+    "早起": r"(?:不想|不愿|不喜欢)早起",
+    "住宿变动": r"(?:不想|不愿|不喜欢|不要)(?:每天|天天|频繁|经常)换酒店",
+    "商业化": r"(?:不喜欢|不想去|避开)商业化(?:的)?景区",
+    "住宿品质": r"(?:重视|看重|在意)住宿品质",
+    "车程": r"(?:不喜欢|不想|不能)长时间坐车",
+    "预算偏好": r"(?:控制预算|想省钱)",
+    "同行需求": r"(?:带|同行有)(?:爸妈|父母|老人|小朋友|儿童)(?:同行)?",
+}
+
+
+def starts_trip(text):
+    match = NEW_TRIP.search(text)
+    return bool(match and not HYPOTHESIS.search(text[:match.end()]) and not re.search(
+        r"(?:不要|暂不|不想|是否)[^，。！？,?]{0,12}$", text[:match.start()]))
+
+
+def preference_facts(clause):
+    return {key: match[0] for key, pattern in PREFERENCES.items() if (match := re.search(pattern, clause))}
+
+
 def values_from(text, clock):
     facts = {}
+    text = HYPOTHESIS.split(text, maxsplit=1)[0]
     for clause in re.split(r"[，。；！？\n,;]", text):
         if re.search(r"复述|重复一遍|告诉我.{0,16}(?:哪些|什么|多少|哪天|是不是)|我说过的", clause):
             continue
-        if re.match(r"^\s*(?:如果|假如|万一|是不是|能否|是否|不是|不要|不去|不改|不再|暂不)", clause) or re.search(r"(?:吗|么)\s*$", clause):
-            if re.match(r"^\s*(?:不去|不想去)", clause):
-                facts["excluded_places"] = re.sub(r"^\s*(?:不想去|不去)", "", clause).strip()[:120]
+        refusal = re.fullmatch(r"(?:这次|我们|我)?(?:不想去|不考虑|决定不去|不去)([^呢吗么？?]{1,20}?)(?:了)?", clause.strip())
+        if refusal and not re.search(r"(?:不去|不想去)" + re.escape(refusal[1]) + r"(?:了)?[？?]", text):
+            places = facts.get("excluded_places", "").split("、") if "excluded_places" in facts else []
+            facts["excluded_places"] = "、".join(dict.fromkeys([*places, refusal[1].strip()]))
+        if re.match(r"^\s*(?:如果|假如|万一|是不是|能否|是否|不是|不要|不想去|不去|不改|不再|暂不)", clause) or re.search(r"(?:吗|么)\s*$", clause):
             continue
+        facts.update(preference_facts(clause))
         day = re.search(DATE, clause)
         if day and not re.search(r"返程|回来|返回|查|[?？]", clause):
             if re.search(r"出发|开始|到贵阳|改|行程|日期", clause) or clause.strip() == day[0] or clause.strip().startswith("是"):
@@ -68,7 +101,12 @@ def values_from(text, clock):
                 if (0 if key == "children" else 1) <= n <= 30:
                     facts[key] = n
         budget = re.search(r"(人均|每人|全团|总预算|预算)[^\d，。]{0,9}(\d{2,7})\s*元?", clause)
-        if budget:
+        cn_budget = re.search(r"(人均|每人|全团|总预算|预算)(?:预算)?(?:大概|大约|改成|改为|约|是|为)?\s*([一二两三四五六七八九1-9])千(?:([一二两三四五六七八九1-9])百)?(?:元|块)?(?:左右)?$", clause.strip())
+        if cn_budget:
+            facts["budget_yuan"] = number(cn_budget[2]) * 1000 + (number(cn_budget[3]) * 100 if cn_budget[3] else 0)
+            if cn_budget[1] != "预算":
+                facts["budget_scope"] = "person" if cn_budget[1] in {"人均", "每人"} else "group"
+        if budget and not cn_budget:
             facts["budget_yuan"] = int(budget[2])
             qualifiers = re.findall(r"人均|每人|全团|总预算", budget[0])
             if qualifiers:
@@ -86,7 +124,7 @@ def values_from(text, clock):
             clause.strip())
         if destination:
             facts["destination"] = destination[1].strip()
-        if re.search(r"慢一点|慢节奏|轻松一点|别太赶", clause):
+        if re.search(r"慢一点|慢节奏|轻松一点|别太赶|不想太累|轻松度假", clause):
             facts["pace"] = "慢节奏"
         elif re.search(r"常规节奏|正常节奏", clause):
             facts["pace"] = "常规节奏"
@@ -116,6 +154,9 @@ def slot_values(state):
 def planner_form(state):
     slots = slot_values(state)
     fields = {key: slots[key] for key in EDITABLE - {"budget_yuan"} if key in slots}
+    preferences = {key: slots[key] for key in (*PREFERENCES, "excluded_places") if key in slots}
+    if preferences:
+        fields["trip_preferences"] = preferences
     if "budget_yuan" in slots:
         fields["budget_fen"] = slots["budget_yuan"] * 100
     return fields or None
@@ -169,9 +210,19 @@ def update(state, version, text, message_id, stamp, patch):
         else:
             state["discarded_form_version"] = patch["form_version"]
     slots = state["slots"]
+    excluded = slots.get("excluded_places", {}).get("value", "").split("、")
+    kept = [place for place in excluded if place and not re.search(
+        r"(?:还是想去|决定去|改为去)" + re.escape(place), HYPOTHESIS.split(text, maxsplit=1)[0])]
+    if "excluded_places" in explicit or len(kept) < len([p for p in excluded if p]):
+        places = [*kept, *explicit.get("excluded_places", "").split("、")]
+        remaining = list(dict.fromkeys(p for p in places if p))[-12:]
+        if remaining:
+            explicit["excluded_places"] = "、".join(remaining)
+        else:
+            slots.pop("excluded_places", None)
     old_candidate_conditions = {key: slots.get(key, {}).get("value") for key in ("start_date", "origin", "destination")}
     move = re.search(r"(?:改|推迟|延到).{0,8}下周(?![一二三四五六日天])", text)
-    if move and not re.search(r"\d{4}-\d{2}-\d{2}|\d{1,2}月\d{1,2}", text):
+    if move and not HYPOTHESIS.search(text) and not re.search(r"\d{4}-\d{2}-\d{2}|\d{1,2}月\d{1,2}", text):
         weekday = re.search(r"(?:还是|仍是|仍然是)周([一二三四五六日天])", text)
         previous = slots.get("start_date", {}).get("value")
         if weekday or previous:
@@ -209,7 +260,7 @@ def update(state, version, text, message_id, stamp, patch):
     elif "children" in values and "child_ages" not in values:
         if slots.get("children", {}).get("value") != values["children"]:
             slots.pop("child_ages", None)
-    if values or re.search(r"(?:帮我|请).{0,8}(?:安排|规划).{0,12}(?:行程|旅行|旅游)", text):
+    if re.search(r"(?:帮我|请).{0,8}(?:安排|规划).{0,12}(?:行程|旅行|旅游)", text):
         state["active_task"] = "trip_planning"
     for key, value in values.items():
         entry = {"value": value, "source": "message" if key in explicit else "form_patch",
@@ -250,6 +301,8 @@ def update(state, version, text, message_id, stamp, patch):
         state["selected_candidate"] = None
     state["candidate_resolution"] = None
     pick = re.search(r"第([一二三四五12345])个", text)
+    if pending_field == "review_candidate":
+        return
     if pick:
         i = number(pick[1])-1
         if 0 <= i < len(state["candidate_context_refs"]):
@@ -262,6 +315,92 @@ def update(state, version, text, message_id, stamp, patch):
             state["selected_candidate"] = state["candidate_context_refs"][0]["id"]
         elif state["selected_candidate"] is None:
             state["candidate_resolution"] = "missing_or_expired"
+
+
+def displayed_offers(packet, stamp):
+    """Remember only supplier offers actually named in this reply, within the existing choice TTL."""
+    from travel_candidate_context import CONTEXT_TTL
+
+    text = packet.get("assistant_text", "")
+    expires = (datetime.fromisoformat(stamp) + CONTEXT_TTL).isoformat()
+    offers = []
+    for row in packet.get("trace", {}).get("tools", []):
+        ref = row.get("observation_evidence_id")
+        if row.get("status") != "PASS" or not ref or ref not in packet.get("evidence_ids", ()):
+            continue
+        data = row.get("observed") or {}
+        if row["name"] == "hotel_search":
+            items, category = data.get("candidates", []), "hotel"
+        elif row["name"] in {"search_flights", "get-tickets"}:
+            items = data.get("options", []) if row["name"] == "search_flights" else data.get("trains", [])
+            category = "flight" if row["name"] == "search_flights" else "rail"
+        else:
+            continue
+        for index, item in enumerate(items):
+            label = item.get("label") if category == "hotel" else item.get("number")
+            if not label or not re.search(re.escape(label) + r"(?![A-Za-z0-9])", text):
+                continue
+            offer = {"id": f"{ref}:{index}", "source_run_id": packet["run_id"], "label": label,
+                     "category": category, "observation_id": ref, "expires_at": expires}
+            if category == "hotel":
+                amount = item.get("nightly_reference_fen")
+                if type(amount) is not int or not item.get("currency"):
+                    continue
+                offer.update(value=amount, unit=item["currency"], display=f"每晚参考 {amount / 100:g} {item['currency']}")
+            else:
+                try:
+                    at = datetime.fromisoformat(item["depart_at"])
+                except (ValueError, KeyError, TypeError):
+                    continue
+                if at.utcoffset() is None:
+                    continue
+                offer.update(value=at.timestamp(), unit="time", display=at.strftime("%m月%d日 %H:%M 出发"))
+            offers.append(offer)
+    return offers[:24]
+
+
+@dataclass
+class CandidateReview:
+    text: str
+    options: tuple = ()
+    selected: dict | None = None
+
+
+def candidate_opinion(text, state, pending, stamp):
+    pending_pick = (pending or {}).get("field") == "review_candidate"
+    ordinal = selection_index(text) if pending_pick else None
+    match = re.fullmatch(r"(?:那|选)?(最晚|最早|晚一点|早一点|晚些|早些|最便宜|便宜一点)(?:出发|起飞)?的?(?:那|的那)?(班航班|班飞机|班高铁|趟车|班|家酒店|家)(?:怎么样|如何|是哪[个家班]|呢)?[？?。]*", text.strip())
+    if ordinal is None and not match:
+        return None
+    offers = [o for o in state.get("candidate_context_refs", []) if o.get("category") and
+              datetime.fromisoformat(o["expires_at"]) > datetime.fromisoformat(stamp)]
+    if ordinal is not None:
+        offers = [o for o in offers if o["id"] in state.get("review_options", [])]
+        options = {o["id"]: o for o in offers}
+        ordered = [options[key] for key in state.get("review_options", []) if key in options]
+        if len(ordered) != len(state.get("review_options", [])) or not 1 <= ordinal <= len(ordered):
+            return CandidateReview("请重新查询候选后再比较。")
+        offers = [ordered[ordinal - 1]]
+    else:
+        rule, noun = match.groups()
+        categories = ({"hotel"} if "家" in noun else {"rail"} if noun in {"班高铁", "趟车"}
+                      else {"flight"} if noun in {"班飞机", "班航班"} else {"rail", "flight"})
+        offers = [o for o in offers if o["category"] in categories]
+        if not offers or len({o["unit"] for o in offers}) != 1:
+            return CandidateReview("这组候选目前无法按同一口径比较，请重新查询。")
+        if ("便宜" in rule) != (offers[0]["category"] == "hotel"):
+            return CandidateReview("上次展示的候选里没有能按这个条件比较的数据。")
+        if len({o.get("observation_id") for o in offers}) > 1:
+            return CandidateReview("这组候选目前无法按同一口径比较，请重新查询。")
+        if len({o["category"] for o in offers}) == 1:
+            values = sorted({o["value"] for o in offers}, reverse="晚" in rule)
+            targets = values[:1] if "最" in rule or len(values) <= 2 else values[:-1]
+            offers = [o for o in offers if o["value"] in targets]
+    if len(offers) == 1:
+        offer = offers[0]
+        return CandidateReview(f"按上次查到的结果，你指的是{offer['label']}，{offer['display']}。", selected=offer)
+    labels = "；".join(f"{i}）{o['label']}（{o['display']}）" for i, o in enumerate(offers, 1))
+    return CandidateReview(f"{labels}。你想比较哪一项？", tuple(o["id"] for o in offers))
 
 
 def attached_trip(repo, db, owner, ref):

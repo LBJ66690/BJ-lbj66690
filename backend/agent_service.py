@@ -62,6 +62,9 @@ def planning_requested(question, state, pending, skill):
         plan_fields -= {"adults", "children", "child_ages", "travelers_total"}
     edits_plan = state.get("has_plan_context") and re.search(r"^(?:改|调整|延到|推迟)", question) and bool(
         memory.values_from(question, travel_clock()).keys() & plan_fields)
+    intent = text_only_intent(question)
+    if intent == "advice" or (not pending and intent):
+        return False
     return plan_intent(question, pending) or edits_plan
 
 
@@ -367,6 +370,17 @@ class ChatService:
                     packet["result"]["field"] = field
                     return packet
 
+                if snapshot.get("trip_scope_unclear"):
+                    return clarify("你说的是刚聊的这趟，还是上一趟？", "trip_scope")
+                review = memory.candidate_opinion(question, state, previous_question, snapshot["turn_at"]) if skill is None else None
+                if review is not None:
+                    trace["candidate_review"] = True
+                    if review.options:
+                        trace["review_options"] = list(review.options)
+                        return clarify(review.text, "review_candidate")
+                    if review.selected:
+                        trace["candidate_source"] = {key: review.selected[key] for key in ("source_run_id", "observation_id", "id")}
+                    return reply(run_id, "completed" if review.selected else "partial", review.text, "answer", trace)
                 index = selection_index(question)
                 previous_choice = snapshot.get("previous_choice")
                 current = state.get("waiting_choice") or {}
@@ -610,7 +624,7 @@ class ChatService:
                     services.update(discovery_services(question) or {"travel-search"})
             record_only = snapshot.get("skill") is None and memory.records_only(original_question)
             catalog = [] if record_only or text_only else await self.catalog(services)
-            if quotes and not record_only:
+            if quotes and not (record_only or text_only):
                 catalog.extend(build_quote_tools(
                     catalog, food=bool(self.settings and self.settings.flag("TRAVEL_M19_FOOD"))))
             if comparison:
