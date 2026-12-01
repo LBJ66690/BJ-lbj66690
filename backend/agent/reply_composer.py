@@ -286,6 +286,11 @@ class ReplyComposer:
         result = task_state.link_choice(displayed_choices(run_id, result))
         trace = result.get("trace", {})
         tools = trace.get("tools", [])
+        if trace.get("stop_reason") not in HARD_STOPS:
+            from .compound_delivery import transport_packet
+            packet = transport_packet(self, result, task_state)
+            if packet is not None:
+                return packet
         if (task_state.composite and self.draft and trace.get("answer_guard") in {None, "unverified_stay_total"}
                 and trace.get("stop_reason") not in HARD_STOPS):
             from .compound_delivery import compound_draft

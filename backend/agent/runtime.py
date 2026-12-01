@@ -1438,6 +1438,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             return reply(run_id, "partial", "本轮没有取得可用的查询结果，相关事实仍待核实。",
                          "answer", trace, ["lookup_result_missing"])
         errors = list(dict.fromkeys([*errors, *error_history.codes()]))
+        if any(row.get("name") in {RAIL_TICKETS, "search_flights", "route"} and row.get("status") == "PASS"
+               for row in trace["tools"]) and final["kind"] in {"partial", "answer"}:
+            composer.offer(final)
         buffer_match = re.search(
             r"(?:提前|预留|候车|候机|换乘缓冲|进出站)[^。；\n]{0,20}?([0-9０-９一二两三四五六七八九十]+)\s*(分钟|小时)",
             final["text"]) if public_transport_intent(question) or transport_comparison_intent(question) else None

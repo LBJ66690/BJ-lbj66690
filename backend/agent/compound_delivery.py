@@ -118,6 +118,16 @@ def compound_draft(composer, result, task):
     supplements = []
     for i, row in enumerate(rows):
         marker = f"\x00{i}\x00"
+        if row["name"] in {"route", "search_flights", "get-tickets"}:
+            from .transport_delivery import checked_leg
+            for pos, clause in enumerate(clauses):
+                checked = checked_leg(clause, row, checked_facts[i])
+                if checked:
+                    if marker in blocks:
+                        clauses[clauses.index(marker)] = ""
+                    blocks[marker] = checked
+                    clauses[pos] = marker
+                    break
         if row["name"] in {"weather_forecast", "hotel_search"}:
             if sum(r["name"] == row["name"] for r in rows) != 1:
                 # An unnamed rate or forecast cannot identify one of two dates or places.
@@ -138,17 +148,21 @@ def compound_draft(composer, result, task):
     # unaccounted numeric claim defers to the stricter domain fallback.
     advice = re.compile(r"(?:(?:建议|可以|出门|先|再|决定|看|按|这份|预报|天气|住宿|住哪里|"
                         r"户外活动|户外行程|准备|带把伞|备把伞|把|安排得|灵活一些|[，、。！\s])+)")
+    from .transport_delivery import checked_advice
+    recommendations = []
     ordered = []
     repaired = bool(supplements or trace.get("answer_guard"))
     for part in filter(None, clauses):
         if part in blocks:
             ordered.append(blocks[part])
+        elif checked_advice(part, rows):
+            recommendations.append(part)
         elif advice.fullmatch(part) and any(r["name"] == "weather_forecast" for r in rows):
             ordered.append(part)
         else:
             # Unbound independent assertions are never shown alongside verified facts.
             repaired = True
-    body = "\n".join(filter(None, [*ordered, *supplements, *gaps, inquiry]))
+    body = "\n".join(filter(None, ["".join(recommendations), *ordered, *supplements, *gaps, inquiry]))
     if choosing:
         packet = result
         packet.update(assistant_text=body, evidence_ids=ids)
@@ -163,4 +177,39 @@ def compound_draft(composer, result, task):
         if missing:
             packet["result"]["field"] = missing[0]
     packet["_composed_source"] = "agent_repaired" if repaired else "agent"
+    return packet
+
+
+def transport_packet(composer, result, task):
+    from .protocol import reply
+    from .runtime import partial_from_observations
+    from .transport_delivery import GUARDS, TOOLS, transport_text
+
+    trace = result["trace"]
+    if (trace.get("answer_guard") not in GUARDS or result["result"]["kind"] != "answer"
+            or task.clarification() or set(task.goals) - {"rail.tickets", "flight.search", "map.route"}):
+        return None
+    rows = [r for r in trace["tools"] if r.get("status") == "PASS" and r.get("observation_evidence_id")]
+    if not rows or any(r["name"] not in TOOLS for r in rows):
+        return None
+    ids = [r["observation_evidence_id"] for r in rows]
+    body = None
+    if composer.draft:
+        draft, kind, refs = composer.draft
+        if kind in {"answer", "partial"} and refs == set(ids):
+            body = transport_text(draft, rows)
+    source = "agent_repaired" if body else "verified_fallback"
+    if not body:
+        body = partial_from_observations(rows, ending="").strip()
+        if trace.get("answer_guard"):
+            from .runtime import delivery_gap
+            body = "\n".join(filter(None, (body, delivery_gap(trace["answer_guard"], body))))
+    if not body:
+        return None
+    gaps = [goal.deliverable for goal in task.goals.values() if goal.status not in {"satisfied", "partial"}]
+    if gaps:
+        body += "\n这次还没查到可用结果：" + "、".join(gaps) + "。"
+    packet = reply(result["run_id"], "partial" if gaps else result["state"], body, "answer",
+                   trace, result["uncertainties"], ids)
+    packet["_composed_source"] = source
     return packet
