@@ -1,0 +1,96 @@
+.symbol-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+.glyph { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.18em; }
+.app { grid-template-columns: 238px minmax(0,1fr); }
+.sidebar { padding: 30px 18px 16px; background: #eaf0e8; gap: 14px; }
+#close-sidebar { position: absolute; top: 8px; right: 8px; background: transparent; border: 0; }
+.brand { display: flex; align-items: center; gap: 12px; margin: 0 3px 12px; }
+.brand-mark { display: grid; place-items: center; width: 46px; height: 46px; background: var(--forest); color: #fbf6d9; border-radius: 14px 14px 14px 3px; }
+.brand-mark .glyph { width: 31px; height: 31px; }
+.brand h1 { font: bold 1.48rem/1.35 var(--display); letter-spacing: .13em; color: var(--forest); }
+.brand p, .account-row { font-size: .78rem; color: var(--muted); }
+.side-title { font-size: .77rem; letter-spacing: .1em; }
+.account-row { border-top: 1px solid var(--line); padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.account-row .hint { font-size: inherit; overflow-wrap: anywhere; }
+.account-row button { white-space: nowrap; padding: 4px; color: var(--muted); }
+.sidebar .status:empty, #status:empty { display: none; }
+.sidebar .conversations { flex-grow: 0; max-height: 43vh; }
+#side-status { margin-top: auto; }
+.sidebar .account-row { margin-top: auto; }
+.main { background: var(--linen); padding: 0 clamp(20px,4.2vw,80px) 16px; }
+.main > * { width: 100%; max-width: 1120px; margin-inline: auto; }
+.topbar { min-height: 60px; padding: 8px 0; position: relative; z-index: 2; }
+.title-wrap h2 { font-size: .98rem; font-weight: 600; }
+.top-actions { align-items: center; }
+.top-actions button, .top-actions summary { font-size: .84rem; }
+.task-switcher { position: relative; }
+.task-switcher summary { display: flex; align-items:center; gap: 5px; color: var(--forest); cursor: pointer; padding: 7px; }
+.task-switcher nav { position: absolute; top: 100%; right: 0; min-width: 9rem; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 8px 22px #253f2a16; padding: 6px; border-radius: 10px; }
+.task-switcher button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; text-align: left; }
+.main:has(#empty:not([hidden])) .task-switcher { display: none; }
+.empty { flex: 1 1 0; overflow-y: auto; min-height: 0; padding: 18px 1px 12px; margin-top: 0; border: 0; border-radius: 0; background: transparent; }
+.empty:not([hidden]) + .log:empty { display: none; }
+.landscape { position: relative; min-height: clamp(164px,26vh,288px); isolation: isolate; overflow: hidden; display: flex; align-items: end; background: #305c4e url('/static/assets/guizhou-karst.webp') center 55% / cover; border-radius: 16px; }
+.landscape::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(10 36 32 / .68), transparent 78%); }
+.hero-copy { padding: clamp(22px,3vw,48px); color: white; text-shadow: 0 1px 5px #13261e65; }
+.hero-copy h2 { font: 600 clamp(32px,3.5vw,55px)/1.25 var(--display); letter-spacing: .08em; margin: 0 0 8px; }
+.hero-copy p { font-size: clamp(.82rem,1vw,1rem); }
+.task-heading { display: flex; gap: 10px; align-items: center; font-size: 1.06rem; margin: clamp(14px,2.6vh,28px) 0 12px; }
+.woven { display: inline-grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); width: 12px; height: 12px; font: 12px/1 sans-serif; transform: rotate(45deg); }
+.task-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.task-card { text-align: left; display: flex; align-items: center; gap: 12px; min-height: 76px; border: 1px solid var(--line); border-radius: 12px; padding: 13px; background: var(--paper); min-width: 0; }
+.task-card:hover:not(:disabled) { border-color: var(--river); background: #f4f7f0; }
+.task-icon { display: grid; place-items: center; background: #e5eee5; color: var(--forest); border-radius: 11px; width: 40px; height: 40px; flex: none; }
+.task-flight .task-icon, .task-map .task-icon { background: #e4eef0; color: var(--waterfall); }
+.task-hotel .task-icon, .task-itinerary .task-icon { background: #f3ecdc; color: #876637; }
+.task-icon .glyph { width: 23px; height: 23px; }
+.task-card > .glyph { margin-left: auto; color: var(--muted); width: 13px; }
+.task-copy { display: grid; gap: 3px; }
+.task-copy strong { font-size: .95rem; line-height: 1.3; }
+.task-copy small { color: var(--muted); font-size: .76rem; line-height: 1.5; }
+.composer { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 16px #203d3010; max-height: 50dvh; overflow: auto; }
+.composer textarea { border: 0; padding: 8px 0; min-height: 38px; height: 44px; resize: vertical; }
+.trip-conditions { display: inline-block; margin: 0 12px 0 0; color: var(--muted); font-size: .81rem; }
+.trip-conditions[open] { display: block; }
+.capability-controls { display: inline-flex; font-size: .77rem; color: var(--muted); margin: 0; gap: 5px; }
+.capability-controls select { color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 2px 4px; background: var(--linen); }
+.composer-setting { display: inline-flex; align-items: center; gap: 4px; }
+.composer-setting select { max-width: 10em; }
+.composer-actions { margin-top: 0; }
+.composer-actions .hint { font-size: .73rem; }
+#send { display: flex; align-items: center; gap: 7px; font-size: .84rem; padding: 6px 13px; }
+.auth { background: var(--mist); }
+.auth-card { overflow: hidden; padding: 26px; gap: 14px; }
+.auth-landscape { height: 120px; margin: -26px -26px 4px; background: var(--forest) url('/static/assets/guizhou-karst.webp') center 53% / cover; }
+@media(max-width: 1100px) {
+  .app { grid-template-columns: 205px minmax(0,1fr); }
+  .main { padding-inline: 20px; }
+  .task-card { gap: 8px; }
+  .task-card > .glyph { display: none; }
+}
+@media(max-width: 820px) {
+  .app { grid-template-columns: minmax(0,1fr); }
+  .sidebar:not(.app.sidebar-open .sidebar) { visibility: hidden; }
+  .topbar { min-height: 52px; }
+  .landscape { min-height: clamp(150px,23vh,240px); }
+}
+@media(max-width: 600px) {
+  .main { padding: 0 12px max(8px,env(safe-area-inset-bottom)); }
+  .empty { padding-top: 10px; }
+  .landscape { border-radius: 12px; min-height: 148px; }
+  .hero-copy { padding: 20px; }
+  .task-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .task-card { padding: 10px; min-height: 73px; }
+  .task-icon { width: 29px; height: 32px; border-radius: 8px; }
+  .task-icon .glyph { width: 19px; height: 19px; }
+  .task-copy strong { font-size: .86rem; }
+  .task-copy small { font-size: .69rem; }
+  .task-heading { margin: 14px 0 8px; }
+  .composer { padding: 8px 10px; }
+  .composer-actions { flex-wrap: nowrap; }
+  .composer-actions .hint { flex: 1 1 auto; }
+  .composer-actions button { flex: 0 0 auto; }
+  .trip-conditions .return-condition { grid-column: 1 / -1; }
+  .capability-controls { gap: 3px; }
+  .title-wrap h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .title-wrap > .hint { font-size: .7rem; }
+}

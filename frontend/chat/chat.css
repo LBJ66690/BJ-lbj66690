@@ -1,21 +1,3 @@
-:root {
-  color-scheme: light;
-  --ink: #15241f;
-  --muted: #4b615a;
-  --line: #b9cdc5;
-  --paper: #ffffff;
-  --canvas: #eef4f1;
-  --brand: #21594a;
-  --brand-ink: #ffffff;
-  --danger: #8c2f2f;
-  --warn-bg: #fff4d6;
-  --warn-ink: #6b4a00;
-  --ok-bg: #e2f2e8;
-  --ok-ink: #1d5c3c;
-  --info-bg: #e8eef8;
-  --info-ink: #24406e;
-}
-
 * { box-sizing: border-box; }
 
 [hidden] { display: none !important; }
@@ -241,6 +223,7 @@ input, textarea {
 .badge.state-failed, .badge.state-cancelled, .badge.state-interrupted { background: #f6e4e4; color: var(--danger); border-color: #d8b3b3; }
 
 .msg-body { white-space: pre-wrap; }
+.candidate-options { list-style: none; }
 .msg-body p + p { margin-top: .55em; }
 
 .msg-section { margin-top: 10px; }

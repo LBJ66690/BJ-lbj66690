@@ -1,0 +1,24 @@
+:root {
+  color-scheme: light;
+  --forest: #204b3f;
+  --river: #37786c;
+  --waterfall: #427184;
+  --gold: #98733c;
+  --mist: #f5f6f1;
+  --linen: #faf9f5;
+  --ink: #22372e;
+  --muted: #57695e;
+  --line: #d7dfd5;
+  --paper: #fffefa;
+  --canvas: var(--mist);
+  --brand: var(--forest);
+  --brand-ink: #fff;
+  --danger: #863e38;
+  --warn-bg: #fff4d6;
+  --warn-ink: #6b4a00;
+  --ok-bg: #e2f2e8;
+  --ok-ink: #1d5c3c;
+  --info-bg: #e8eff3;
+  --info-ink: #35586c;
+  --display: "STSong", "FangSong", "SimSun", "Songti SC", serif;
+}

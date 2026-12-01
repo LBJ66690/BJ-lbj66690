@@ -76,7 +76,7 @@ const components = {
     ...(r.forecast.hourly?.length ? [sequence(r.forecast.hourly.map(h => dayTime(h.at)+" · "+h.temperature_c+" °C · 降雨 "+h.rain_probability_pct+"%"))] : []),
     paragraph(r.conclusion), element("p", r.action, "action"),
   ],
-  weather_unavailable: r => [rows([["地点", r.place_id], ["日期", r.target_date], ["状态", failureReasons[r.reason] || "天气待查"]]), paragraph(r.action)],
+  weather_unavailable: (r, actions) => [rows([["地点", actions.visitor ? null : r.place_id], ["日期", r.target_date], ["状态", failureReasons[r.reason] || "天气待查"]]), paragraph(r.action)],
   verification: r => [rows([["核验事项", r.claim], ["日期", r.target_date], ["状态", known[r.status]], ["核查时间", time(r.checked_at)]]),
     paragraph(r.finding), r.booking_entry.state === "verified_url" ? safeLink(r.booking_entry.url, "打开预约入口") : paragraph(r.booking_entry.reason),
     ...(r.official_links || []).map(link => safeLink(link.url, link.kind === "booking" ? "官方预约入口" : "官方信息入口")),
@@ -102,7 +102,7 @@ const components = {
     })),
     rows([["已知至少", currency(r.known_lower_fen, r.currency)], ["合计", currency(r.total_fen, r.currency, "合计待查")]]),
   ],
-  candidates: r => [
+  candidates: (r, actions) => [
     rows([["比较范围", candidateNames[r.candidate_kind]],
       ["查询端点", r.basis.origin_label ? r.basis.origin_label+" → "+r.basis.destination_label :
         r.basis.from_label ? r.basis.from_label+" → "+r.basis.to_label : null],
@@ -113,7 +113,7 @@ const components = {
       ["库存 / 预订", ({unverified: "库存待核实", available: "供应方显示有库存", unavailable: "供应方显示无库存"})[r.inventory_status] + " · 尚未预订"]]),
     sequence(r.options.map(item => {
       const details = {
-        hotel: () => [item.label || item.id, item.room_name,
+        hotel: () => [item.label || (actions.visitor ? "住宿选项" : item.id), item.room_name,
           currency(item.nightly_reference_fen, item.currency || r.currency, "每晚参考待查") + (item.nightly_reference_fen===null ? "" : " / 晚"),
           item.stay_total_fen===null ? "入住总价待查" : "入住总价 "+currency(item.stay_total_fen, item.currency || r.currency),
           "退改：" + (item.cancellation.terms || known[item.cancellation.status] || item.cancellation.status),
@@ -134,7 +134,7 @@ const components = {
         details.push("门到门 " + currency(item.total_fen, r.currency, "总价待核实"));
       }
       const prefix = r.provider_status ? "" : (item.id === r.primary_id ? "首选 · " : "备选 · ");
-      const visibleId=r.provider_status || item.label || item.unit ? [] : [item.id];
+      const visibleId=actions.visitor || r.provider_status || item.label || item.unit ? [] : [item.id];
       return prefix + [...visibleId, ...details, item.reason].join(" · ");
     })),
   ],
@@ -148,14 +148,18 @@ const components = {
       const group = element("div", undefined, "day");
       group.append(element("h3", day.date), sequence(day.stops.map(stop => {
         const entrance = String(stop.entrance_id).startsWith("unverified-")
-          ? "入口待核实" : "入口 " + stop.entrance_id;
+          ? "入口待核实" : actions.visitor ? null : "入口 " + stop.entrance_id;
+        const nextStop = actions.visitor
+          ? day.stops.find(other => other.stop_id === stop.next_stop_id)?.label
+          : stop.next_stop_id;
         const timing = stop.arrival_local ? dayTime(stop.arrival_local) + "–" + dayTime(stop.departure_local)
           : (stop.suggested_start_local ? "建议 " + dayTime(stop.suggested_start_local) + " 游览 · " : "") + "到达待核实";
-        const line = timing + " · " + (stop.label || stop.poi_id) +
-          " · " + entrance + " · " + (stop.plan_role === "primary" ? "计划站" : "备选站") +
+        const line = timing + " · " + (stop.label || (actions.visitor ? "行程站点" : stop.poi_id)) +
+          (entrance ? " · " + entrance : "") + " · " + (stop.plan_role === "primary" ? "计划站" : "备选站") +
           " · " + (modes[stop.incoming_leg.mode] || stop.incoming_leg.mode) + " " + minutes(stop.incoming_leg.travel_min) +
           (stop.incoming_leg.data_mode === "live" && Number.isFinite(stop.incoming_leg.distance_m) && Number.isFinite(stop.incoming_leg.duration_s) ? " · 路线查询 " + stop.incoming_leg.distance_m + " 米 / " + stop.incoming_leg.duration_s + " 秒" : "") +
-          " · " + currency(stop.cost.total_fen, stop.cost.currency) + " · " + (stop.next_stop_id || "下一站待定");
+          " · " + currency(stop.cost.total_fen, stop.cost.currency) +
+          (nextStop ? " · 下一站 " + nextStop : (stop.next_stop_id && actions.visitor ? "" : " · 下一站待定"));
         return element("span", line, "stop");
       })));
       return group;

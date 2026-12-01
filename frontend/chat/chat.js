@@ -46,19 +46,37 @@ async function api(path, options = {}) {
   if (state.csrf && options.method && options.method !== "GET") {
     headers["X-CSRF-Token"] = state.csrf;
   }
-  const response = await fetch(API + path, {
-    method: options.method || "GET",
-    headers,
-    credentials: "same-origin",
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
+  let response;
+  try {
+    response = await fetch(API + path, {
+      method: options.method || "GET",
+      headers,
+      credentials: "same-origin",
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    });
+  } catch {
+    throw new Error("网络连接中断，请检查连接后重试。");
+  }
   const text = await response.text();
   let data = null;
   if (text) {
     try { data = JSON.parse(text); } catch { data = null; }
   }
   if (!response.ok) {
-    const error = new Error((data && data.error && data.error.message) || `请求失败（HTTP ${response.status}）`);
+    const reason = {
+      DRAFT_VERSION_CONFLICT: "草稿已更新，请重新打开行程。",
+      ITINERARY_CONFLICT: "行程有时间或路段冲突，请调整后重试。",
+      MODEL_UNAVAILABLE: "旅行助手暂时无法回答，请稍后再试。",
+      UNKNOWNS_NOT_ACCEPTED: "请先确认行程中标出的待核实事项。",
+    }[data?.error?.code];
+    const message = {
+      400: "请检查输入后重试。", 401: "请重新登录。",
+      403: "请刷新页面后重试。", 404: "这条记录已不存在。",
+      409: "内容已变更，请刷新后重试。", 410: "这项操作已过期。",
+      413: "内容太长，请缩短后重试。", 422: "请检查填写的内容。",
+      429: "操作过于频繁，请稍后再试。",
+    }[response.status];
+    const error = new Error(reason || message || "服务暂时无法响应，请稍后再试。");
     error.status = response.status;
     error.code = data && data.error ? data.error.code : null;
     throw error;
@@ -73,11 +91,31 @@ function showAuth(message) {
   closeStream();
   state.running = false;
   state.conversation = null;
+  state.activeRun = null;
+  state.formVersion = null;
+  state.formDirty.clear();
+  state.formSlots = {};
+  for (const field of $("trip-conditions-fields").elements) field.value = "";
+  $("trip-conditions-status").textContent = "";
+  $("trip-conditions").open = false;
+  $("manual-skill").value = "";
+  $("manual-skill").dispatchEvent(new Event("change"));
+  $("rename-form").hidden = true;
+  state.renaming = null;
   state.waitingChoice = null;
   clearTimeout(state.choiceExpiryTimer);
   $("app").hidden = true;
   $("auth").hidden = false;
   $("fatal").hidden = true;
+  log.replaceChildren();
+  $("trip-view").replaceChildren();
+  $("trip-view").hidden = true;
+  state.openTrip = null;
+  state.pendingTripRef = null;
+  $("input").value = "";
+  clearRetry();
+  setStatus("");
+  setSideStatus("");
   $("auth-status").textContent = message || "";
   $("auth-username").focus();
 }
@@ -122,7 +160,60 @@ function stateBadge(runState, label) {
 }
 
 function appendParagraphs(parent, text) {
-  parent.append(el("p", text || "本轮没有可显示的文本。"));
+  const message = text || "本轮没有可显示的文本。";
+  if (!/^(?:#{1,6}\s|[-*]\s|\d+[.]\s|```)|\*\*|`[^\n`]+`|\[[^\]]+\]\(https?:/m.test(message)) {
+    parent.append(el("p", message));
+    return;
+  }
+  const inline = (node, line) => {
+    const tokens = /\*\*([^*\n]+)\*\*|`([^`\n]+)`|\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g;
+    let offset = 0;
+    for (const token of line.matchAll(tokens)) {
+      node.append(line.slice(offset, token.index));
+      if (token[1]) node.append(el("strong", token[1]));
+      else if (token[2]) node.append(el("code", token[2]));
+      else {
+        const link = el("a", token[3]);
+        link.href = token[4];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        node.append(link);
+      }
+      offset = token.index + token[0].length;
+    }
+    node.append(line.slice(offset));
+  };
+  let list = null;
+  let code = null;
+  for (const line of message.split(/\r?\n/)) {
+    if (/^```/.test(line)) {
+      list = null;
+      if (code) code = null;
+      else {
+        code = el("code");
+        const pre = el("pre");
+        pre.append(code);
+        parent.append(pre);
+      }
+      continue;
+    }
+    if (code) { code.append(line + "\n"); continue; }
+    const item = /^\s*([-*]|\d+[.])\s+(.+)$/.exec(line);
+    if (item) {
+      const tag = /^\d/.test(item[1]) ? "ol" : "ul";
+      if (list?.localName !== tag) { list = el(tag); parent.append(list); }
+      const li = el("li");
+      inline(li, item[2]);
+      list.append(li);
+      continue;
+    }
+    list = null;
+    if (!line.trim()) continue;
+    const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+    const node = el(heading ? "h" + Math.min(6, heading[1].length + 2) : "p");
+    inline(node, heading ? heading[2] : line);
+    parent.append(node);
+  }
 }
 
 function section(title, items) {
@@ -155,7 +246,6 @@ function appendCandidateText(body, text, options) {
   if (!ranges.length || end < 0) return appendParagraphs(body, text);
   body.append(el("span", text.slice(0, ranges[0].start)));
   const list = el("ol", null, "candidate-options");
-  list.style.listStyle = "none";
   ranges.forEach(({ start, id }, i) => {
     const item = el("li", text.slice(start, ranges[i + 1]?.start ?? end));
     item.dataset.candidateId = id;
@@ -228,7 +318,7 @@ const localTime = (value) => value ? String(value).slice(11, 16) : "";
 function safeRenderCard(packet, actions) {
   if (!state.schema || typeof renderResult !== "function" || !packet) return null;
   try {
-    const card = renderResult(packet, state.schema, actions || {});
+    const card = renderResult(packet, state.schema, { ...actions, visitor: true });
     return card && card.dataset && card.dataset.error === "true" ? null : card;
   } catch (error) {
     return null;
@@ -302,7 +392,7 @@ function coordinateList(result) {
   details.append(el("summary", "站点坐标与地图链接"));
   const list = el("ul");
   for (const point of usable) {
-    const item = el("li", `${point.label || point.id} · WGS84 `
+    const item = el("li", `${point.label || "行程站点"} · WGS84 `
       + `${point.latitude.toFixed(6)}, ${point.longitude.toFixed(6)} `);
     const link = el("a", "在 OpenStreetMap 查看");
     link.href = `https://www.openstreetmap.org/?mlat=${point.latitude}&mlon=${point.longitude}`
@@ -348,7 +438,7 @@ function draftControls(typed, wrap) {
   if (conflict) {
     const failures = ((result.validation_report && result.validation_report.rule_results) || [])
       .filter((row) => row.status === "fail")
-      .map((row) => row.message || row.code || "存在冲突");
+      .map((row) => row.message || "行程安排存在冲突");
     if (failures.length) tools.append(section("冲突项", failures));
   }
   const actions = el("div", null, "trip-actions");
@@ -578,12 +668,11 @@ async function enterApp() {
   const target = state.conversations.find((item) => item.id === remembered) || state.conversations[0];
   if (target) await selectConversation(target.id);
   else showEmpty();
-  $("input").focus();
 }
 
 function showEmpty() {
   $("empty").hidden = false;
-  $("conversation-title").textContent = "新会话";
+  $("conversation-title").textContent = state.conversation?.title || "旅行工作台";
   $("conversation-meta").textContent = "";
   $("rename-chat").hidden = true;
   $("delete-chat").hidden = true;
@@ -607,6 +696,7 @@ async function selectConversation(id) {
   $("delete-chat").hidden = false;
   $("app").classList.remove("sidebar-open");
   $("toggle-sidebar").setAttribute("aria-expanded", "false");
+  $("empty").hidden = true;
   renderConversations();
   log.replaceChildren();
   setStatus("");
@@ -625,9 +715,10 @@ async function selectConversation(id) {
   if (state.conversation?.id !== id) return;
   renderHistory(messages.items || [], runs.items || []);
   refreshChoicePrompts();
-  if (!log.children.length) showEmpty();
+  if (log.children.length) $("empty").hidden = true;
+  else showEmpty();
   scrollToBottom(true);
-  $("input").focus();
+  if (log.children.length && matchMedia("(pointer: fine)").matches) $("input").focus({ preventScroll: true });
 }
 
 function renderHistory(messages, runs) {
@@ -682,6 +773,9 @@ function refreshChoicePrompts() {
   for (const hint of log.querySelectorAll(".candidate-prompt")) {
     const card = hint.closest("[data-run-id]");
     const available = card.dataset.runId === state.waitingChoice?.run_id;
+    if (!available) {
+      for (const item of card.querySelectorAll("[data-candidate-id]")) delete item.dataset.candidateId;
+    }
     hint.textContent = available ? "请回复候选序号。" : "这组候选已结束。";
   }
 }
@@ -757,7 +851,7 @@ function onEvent(runId, type, event) {
   if (type === "run.started") {
     setStatus("查询中，可停止。");
   } else if (type === "tool.started") {
-    setStatus("正在查询：" + (data.tool || "外部信息"));
+    setStatus("正在查询旅行信息…");
   } else if (type === "tool.finished") {
     setStatus("查询中，可停止。");
   }
@@ -1054,6 +1148,14 @@ async function authenticate(kind) {
     $("auth-password").value = "";
     await enterApp();
   } catch (error) {
+    if (kind === "login" && error.status === 401) {
+      $("auth-status").textContent = "账号或密码不正确，请重新输入。";
+      return;
+    }
+    if (kind === "register" && error.status === 409) {
+      $("auth-status").textContent = "这个账号已被使用，请登录或更换账号。";
+      return;
+    }
     $("auth-status").textContent = kind === "register"
       ? "注册失败：" + error.message + "（账号 3–64 位字母数字，密码至少 12 位）"
       : "登录失败：" + error.message;
@@ -1109,6 +1211,16 @@ function bindEvents() {
   $("toggle-sidebar").addEventListener("click", () => {
     const open = $("app").classList.toggle("sidebar-open");
     $("toggle-sidebar").setAttribute("aria-expanded", String(open));
+    if (open) $("close-sidebar").focus();
+  });
+  function closeSidebar() {
+    $("app").classList.remove("sidebar-open");
+    $("toggle-sidebar").setAttribute("aria-expanded", "false");
+    $("toggle-sidebar").focus();
+  }
+  $("close-sidebar").addEventListener("click", closeSidebar);
+  $("sidebar").addEventListener("keydown", event => {
+    if (event.key === "Escape" && $("app").classList.contains("sidebar-open")) closeSidebar();
   });
 
   window.addEventListener("online", () => {
@@ -1130,28 +1242,6 @@ async function boot() {
   $("manual-skill").addEventListener("change", event => {
     input.placeholder = skillGuide[event.target.value] || originalPlaceholder;
   });
-  const skillItems = $("skill-inventory-items");
-  async function loadCapabilities(event) {
-    if (!event.target.open) return;
-    try {
-      const { services, skills } = await api("/chat/capabilities");
-      $("mcp-services").textContent = services.length ? "已配置 · " + services.join("、") : "本次启动没有配置 MCP 服务。";
-      skillItems.replaceChildren(...(skills
-        ? skills.map(row => {
-          const labels = [row.name];
-          if (typeof row.readable === "boolean") labels.push(row.readable ? "规程可读" : "规程不可读");
-          const binding = { bound: "清单已绑定", unbound: "清单未绑定", disabled: "已停用" };
-          labels.push(Object.hasOwn(binding, row.binding_status) ? binding[row.binding_status] : "绑定状态未知");
-          return el("li", labels.join(" · "));
-        })
-        : [el("li", "当前服务版本未返回 Skill 清单，请重启后刷新。")]));
-    } catch {
-      $("mcp-services").textContent = "本次未能读取 MCP 配置。";
-      skillItems.replaceChildren(el("li", "本次未能读取 Skill 清单。"));
-    }
-  }
-  $("mcp-inventory").addEventListener("toggle", loadCapabilities);
-  $("skill-inventory").addEventListener("toggle", loadCapabilities);
   bindEvents();
   try {
     const me = await api("/auth/me");

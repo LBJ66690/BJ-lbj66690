@@ -1,0 +1,49 @@
+.travel-task-dialog {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(34rem, calc(100% - 2rem));
+  max-width: 100%;
+  max-height: min(90dvh, 50rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1.6rem 5rem #152e2638;
+}
+.travel-task-dialog::backdrop { background: rgb(16 38 31 / .48); }
+.task-form { display: grid; gap: 1.35rem; padding: clamp(1.1rem, 4vw, 2.2rem); }
+.task-panel-head, .task-actions { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.task-panel-head { justify-content: space-between; }
+.task-panel-head h2 { font-size: 1.45rem; color: var(--brand); }
+.task-panel-head .task-close { border: 0; background: transparent; color: var(--muted); padding-inline: .25rem; }
+.task-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.task-field { display: grid; gap: .38rem; min-width: 0; font-size: .9rem; font-weight: 600; }
+.task-field :is(input, select) {
+  width: 100%; min-width: 0; min-height: 2.8rem; max-width: 100%; box-sizing: border-box;
+  padding: .5rem .62rem; border-radius: .55rem; border: 1px solid var(--line);
+  color: var(--ink); background: var(--paper); font: inherit; font-weight: 400;
+}
+.task-actions { justify-content: flex-end; }
+.task-actions button { min-height: 2.75rem; }
+.task-status:empty { display: none; }
+.task-status { color: var(--muted); }
+.task-sample {
+  padding: 1rem 1.1rem; border: 1px solid var(--line); background: var(--canvas);
+  border-radius: .8rem; display: grid; gap: .35rem;
+}
+.task-sample h3 { font-size: .8rem; letter-spacing: .06em; color: var(--brand); }
+.task-sample strong { font-size: 1.05rem; }
+.task-sample :is(p, small) { color: var(--muted); }
+.task-route { padding: 0; margin: .5rem 0; list-style: none; }
+.task-route li { position: relative; padding-left: 1.4rem; line-height: 2; }
+.task-route li::before { content: ""; position: absolute; left: .12rem; top: .75em; border: 2px solid var(--brand); width: .42rem; height: .42rem; border-radius: 50%; background: var(--paper); }
+.task-route li + li::after { content: ""; position: absolute; bottom: 1.36em; left: .39rem; height: 1.15em; border-left: 2px dotted var(--brand); }
+@media (max-width: 480px) {
+  .travel-task-dialog { width: calc(100% - 1.25rem); max-height: calc(100dvh - 1.25rem); border-radius: .92rem; }
+  .task-fields { grid-template-columns: 1fr; gap: .72rem; }
+  .task-field :is(input, select) { font-size: 1rem; }
+  .task-actions > button { flex: 1; }
+}
