@@ -102,6 +102,69 @@ class StructuredMessages(unittest.TestCase):
         self.assertEqual([row["role"] for row in history], ["user", "assistant"])
         self.assertIn("浮玉桥南端步行口", result["assistant_text"])
 
+    def test_form_suggestion_and_its_regeneration_work_without_a_model(self):
+        with patch.object(self.client.app.state.chat, "model", None):
+            sent = self.client.post(self.messages, json={
+                "text": "帮我查上海到贵阳的航班。", "client_request_id": uuid4().hex})
+            self.assertEqual(sent.status_code, 202)
+            run_id = sent.json()["run_id"]
+            result = self.finish(run_id)
+            self.assertEqual(result["result"]["task_type"], "flight_search")
+            replay = self.client.post(f"/api/v2/runs/{run_id}/regenerate", json={"client_request_id": uuid4().hex})
+            self.assertEqual(replay.status_code, 202)
+            newer = self.finish(replay.json()["run_id"])
+            self.assertEqual(newer["result"]["kind"], "task_suggestion")
+            self.assertFalse(self.fixtures.business)
+
+    def test_guided_form_version_is_checked_before_writing_or_dispatching(self):
+        def version():
+            return self.client.get(f"/api/v2/conversations/{self.cid}/state").json()["version"]
+
+        task = {"task_type": "map_route", "parameters": {
+            "origin": "guiyang-north", "destination": "jiaxiu-entry", "mode": "car"}}
+        req = {"client_request_id": uuid4().hex, "task_request": task}
+        headers = {"If-Match": f'"{version()}"'}
+        sent = self.client.post(self.messages, headers=headers, json=req)
+        self.assertEqual(sent.status_code, 202, sent.text)
+        self.finish(sent.json()["run_id"])
+        replay = self.client.post(self.messages, headers=headers, json=req)
+        self.assertEqual(replay.json()["run_id"], sent.json()["run_id"])
+        before = version()
+        stale = self.client.post(self.messages, headers=headers, json={**req, "client_request_id": uuid4().hex})
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(version(), before)
+        self.assertEqual(len(self.client.get(self.messages).json()["items"]), 2)
+        self.assertEqual(len(self.fixtures.business), 1)
+
+    def test_identical_form_reuses_selected_result_until_parameters_change_or_expire(self):
+        from datetime import datetime, timedelta
+        params = {"origin": "guiyang-north", "destination": "jiaxiu-entry", "mode": "walk"}
+
+        def submit(**body):
+            sent = self.client.post(self.messages, json={"client_request_id": uuid4().hex, **body})
+            self.assertEqual(sent.status_code, 202, sent.text)
+            return self.finish(sent.json()["run_id"])
+
+        task = {"task_type": "map_route", "parameters": params}
+        original = submit(task_request=task)["result"]
+        action = {"action": "select", "query_id": original["query_id"],
+                  "candidate_id": original["cards"][0]["candidate_id"]}
+        submit(text="选择这条路线", result_action=action)
+        repeated = submit(task_request=task)
+        for key in ("query_id", "cards", "created_at", "expires_at", "evidence_ids"):
+            self.assertEqual(repeated["result"][key], original[key], key)
+        self.assertEqual(repeated["result"]["selected_candidate_id"], action["candidate_id"])
+        self.assertEqual(repeated["trace"]["tools"], [])
+        self.assertEqual(repeated["trace"]["discovery"], [])
+        self.assertEqual(len(self.fixtures.business), 1)
+        changed = submit(task_request={**task, "parameters": {**params, "mode": "car"}})["result"]
+        self.assertNotEqual(changed["query_id"], original["query_id"])
+        after = datetime.fromisoformat(original["expires_at"]) + timedelta(seconds=1)
+        with patch("backend.agent_storage.travel_clock", return_value=after):
+            fresh = submit(task_request=task)["result"]
+        self.assertNotEqual(fresh["query_id"], original["query_id"])
+        self.assertEqual(len(self.fixtures.business), 3)
+
     def test_regenerate_reuses_parameters_and_selected_card_supplies_context(self):
         task = {"task_type": "map_route", "parameters": {"origin": "guiyang-north",
                 "destination": "jiaxiu-entry", "mode": "car"}}

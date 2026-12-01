@@ -18,7 +18,11 @@ class ComposerAPI(unittest.TestCase):
     def provider(self, name, arguments):
         if getattr(self, "hotel_offline", False) and name == "searchHotels":
             raise MCPRegistryError("timeout")
-        return cases.fixture.provider(self, name, arguments)
+        data = cases.fixture.provider(self, name, arguments)
+        if name == "searchHotels":
+            # The composer success fixture has one matching offer with a verified detail.
+            data["hotelInformationList"] = [row for row in data["hotelInformationList"] if row["hotelId"] == 12]
+        return data
 
     def answer(self, messages, **kwargs):
         if "用户已确认点位" in messages[0]["content"]:
@@ -69,17 +73,51 @@ class ComposerAPI(unittest.TestCase):
         self.assertEqual(result["assistant_text"].count("70%"), 1)
         self.assertEqual(len(result["evidence_ids"]), 1)
 
+    def replay_weather_and_form(self, prose, *, omit_refs=False):
+        """Replay observations from an authorized hotel form and a natural weather lookup."""
+        from backend.agent.protocol import reply
+        from backend.agent.reply_composer import ReplyComposer
+        from backend.agent.runtime import partial_from_observations, quote_answer_guard
+        from backend.agent.task_state import TaskState
+
+        self.prose, self.calls = "已查询天气。", [self.weather()]
+        weather = self.ask("查贵阳明天的天气预报。")["result"]["trace"]["tools"][0]
+        _, parameters = self.hotel()
+        query = self.ask("提交酒店查询。", task_request={"task_type": "hotel_search", "parameters": parameters})
+        hotel = query["result"]["trace"]["tools"][0]
+        self.assertEqual((weather["name"], hotel["name"]), ("weather_forecast", "hotel_search"))
+        rows = [weather, hotel] if hotel["status"] == "FAIL" else [hotel, weather]
+        refs = [row["observation_evidence_id"] for row in rows if row["status"] == "PASS"]
+        task = TaskState(self.cid, "replay", 1, [("hotel.search", {}, None), ("weather.forecast", {}, None)])
+        for row in rows:
+            if row["status"] == "PASS":
+                task.observe(row["name"], {"status": "ok", "evidence_id": row["observation_evidence_id"],
+                                          "data": row["observed"]})
+            else:
+                task.record_failure(row["name"], row["error"])
+        state = "completed" if len(refs) == len(rows) else "partial"
+        question = "根据已经查询的资料说明酒店和天气。"
+        trace = {"tools": rows}
+        composer = ReplyComposer(question, [], {})
+        final = {"text": prose, "kind": "answer", "evidence_ids": [] if omit_refs else refs}
+        composer.expand_facts(final, rows, composite=True)
+        trace["answer_guard"] = quote_answer_guard(final["text"], rows, question)
+        composer.offer(final)
+        fallback = partial_from_observations(rows, ending="").strip()
+        packet = reply("replay", state, fallback, "answer", trace, evidence_ids=refs)
+        packet = composer.query_delivery(packet, task, question=question, query={}, map_parameters={},
+                                         bound={}, quotes=None, provider_log=[], discoveries=[])
+        return composer.compose(packet, task)
+
     def test_two_tools_keep_model_order(self):
-        result = self.check("明天两位成人在贵阳市区住一晚，一间房，请找酒店并查贵阳天气。",
-                            "先看天气，再决定住哪里。\n【资料2】\n【资料1】", "query",
-                            calls=[self.hotel(), self.weather()], source="agent")
+        result = self.replay_weather_and_form("先看天气，再决定住哪里。\n【资料2】\n【资料1】")
         self.assertLess(result["assistant_text"].index("70%"), result["assistant_text"].index("喷水池"))
         self.assertEqual(len(result["evidence_ids"]), 2)
+        self.assertEqual(result["trace"]["reply_composer"], {"source": "agent", "strategy": "query"})
 
     def test_partial_failure_keeps_weather(self):
         self.hotel_offline = True
-        result = self.check("明天两位成人在贵阳市区住一晚，一间房，请找酒店并查贵阳天气。",
-                            "查到了。", "partial", calls=[self.weather(), self.hotel()])
+        result = self.replay_weather_and_form("查到了。")
         self.assertIn("70%", result["assistant_text"])
         self.assertIn("酒店", result["assistant_text"])
         self.assertNotIn("timeout", result["assistant_text"])
@@ -88,8 +126,8 @@ class ComposerAPI(unittest.TestCase):
     def test_partial_failure_preserves_explanation_and_next_step(self):
         self.hotel_offline = True
         prose = "户外行程先按这份预报准备。\n【资料1】\n酒店这次查询超时，可以稍后再查房型。"
-        result = self.check("明天两位成人在贵阳市区住一晚，一间房，请找酒店并查贵阳天气。",
-                            prose, "partial", calls=[self.weather(), self.hotel()], source="agent")
+        result = self.replay_weather_and_form(prose)
+        self.assertEqual(result["trace"]["reply_composer"], {"strategy": "partial", "source": "agent"})
         self.assertIn("可以稍后再查房型", result["assistant_text"])
         self.assertEqual(result["assistant_text"].count("超时"), 1)
 
@@ -118,11 +156,13 @@ class ComposerAPI(unittest.TestCase):
         self.assertIn("Open-Meteo", text)
         self.assertIn("甲秀楼附近参考点的预报网格", text)
 
-    def test_clarification_delivered_once(self):
-        result = self.check("两大一小，明天在贵阳市区住一晚，一间房，查酒店。", "", "clarification")
-        self.assertEqual(result["assistant_text"], result["result"]["question"])
-        self.assertEqual(result["assistant_text"].count("？"), 1)
-        self.assertEqual(result["result"]["field"], "child_ages")
+    def test_missing_child_age_is_requested_in_the_hotel_form(self):
+        result = self.ask("两大一小，明天在贵阳市区住一晚，一间房，查酒店。")["result"]
+        self.assertEqual(result["result"]["kind"], "task_suggestion")
+        self.assertEqual(result["result"]["task_type"], "hotel_search")
+        self.assertEqual(result["result"]["missing_inputs"].count("child_ages"), 1)
+        self.assertNotIn("child_ages", result["result"]["prefill"])
+        self.assertFalse(result["trace"]["tools"])
 
     def test_plan_uses_composer_and_keeps_itinerary(self):
         from unittest.mock import patch

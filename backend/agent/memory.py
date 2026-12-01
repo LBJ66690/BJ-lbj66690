@@ -315,6 +315,10 @@ def update(state, version, text, message_id, stamp, patch):
     for key, value in values.items():
         entry = {"value": value, "source": "message" if key in explicit else "form_patch",
                  "message_id": message_id, "recorded_at": stamp}
+        if key not in explicit:
+            # Older callers still consume the slot value. Form suggestions need
+            # to distinguish an actual form field from a derived party default.
+            entry["confirmed_input"] = key in edits
         if key in LOCK_SENSITIVE and (state.get("trip_ref") or {}).get("locked_items"):
             current = slots.get(key, {}).get("value")
             if current != value:

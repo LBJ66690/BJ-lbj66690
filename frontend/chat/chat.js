@@ -13,7 +13,7 @@ const state = {
   me: null, csrf: null, conversations: [], conversation: null,
   running: false, activeRun: null, lastSeq: 0, source: null, streamDone: false,
   placeholder: null, renaming: null, schema: null, trips: [], openTrip: null, pendingTripRef: null,
-  formVersion: null, formSlots: {}, formDirty: new Set(),
+  formVersion: null, formSlots: {}, formDirty: new Set(), taskContextId: null, taskTripRef: null,
   waitingChoice: null, choiceExpiryTimer: null,
 };
 
@@ -24,6 +24,28 @@ const cardDrafts = new Map();
 
 function currentConversationId() {
   return state.conversation?.id || "";
+}
+
+function currentTaskScope() {
+  const trip = state.pendingTripRef || state.taskTripRef;
+  return JSON.stringify([currentConversationId(), state.taskContextId, trip?.trip_id, trip?.revision]);
+}
+
+async function suggestionVersion(article, suggestion, conversationId) {
+  const eligible = () => article.isConnected && !state.running && conversationId === currentConversationId();
+  if (!eligible()) return null;
+  const path = "/conversations/" + encodeURIComponent(conversationId);
+  const snapshot = await api(path + "/state");
+  if (suggestion.state_version != null) {
+    if (suggestion.state_version !== snapshot.version) return null;
+  } else {
+    const latest = await api(path + "/runs?limit=1");
+    if (latest.items?.[0]?.run_id !== article.dataset.runId) return null;
+  }
+  const selected = state.pendingTripRef;
+  if (!eligible() || suggestion.trip_context_id !== (snapshot.trip_context_id ?? 1)) return null;
+  if (selected && (selected.trip_id !== snapshot.trip_ref?.trip_id || selected.revision !== snapshot.trip_ref?.revision)) return null;
+  return snapshot.version;
 }
 
 function el(tag, text, className) {
@@ -48,6 +70,7 @@ function timeLabel(value) {
 
 async function api(path, options = {}) {
   const headers = {};
+  if (Number.isSafeInteger(options.expectedVersion)) headers["If-Match"] = '"' + options.expectedVersion + '"';
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (state.csrf && options.method && options.method !== "GET") {
     headers["X-CSRF-Token"] = state.csrf;
@@ -97,6 +120,8 @@ function showAuth(message) {
   closeStream();
   state.running = false;
   state.conversation = null;
+  state.taskContextId = null;
+  state.taskTripRef = null;
   composerDrafts.clear();
   cardDrafts.clear();
   state.selectedCandidate = null;
@@ -277,6 +302,19 @@ function assistantNode({ text, run, runState }) {
     appendParagraphs(body, text);
   }
   article.append(head, body);
+  const first = typed?.kind === "task_suggestion" ? typed : typed?.task_suggestion;
+  const additional = Array.isArray(typed?.task_suggestions) ? typed.task_suggestions : [];
+  const seen = new Set();
+  const owner = currentConversationId();
+  for (const suggestion of [first, ...additional]) {
+    if (suggestion?.kind !== "task_suggestion" || seen.has(suggestion.task_type) || !globalThis.travelTaskSuggestion) continue;
+    const card = window.travelTaskSuggestion(suggestion, () => suggestionVersion(article, suggestion, owner), owner, run.run_id);
+    if (card) {
+      seen.add(suggestion.task_type);
+      if (typed === suggestion && text.trim() === suggestion.reason) body.remove();
+      article.append(card);
+    }
+  }
   if (typed?.kind === "structured_task" && Array.isArray(typed.cards)) {
     for (const card of typed.cards) article.append(taskResultCard(card, typed));
   }
@@ -767,6 +805,8 @@ async function selectConversation(id) {
     $("input").value = composerDrafts.get(id) || "";
   }
   state.conversation = conversation;
+  state.taskContextId = null;
+  state.taskTripRef = null;
   state.selectedCandidate = null;
   state.waitingChoice = null;
   clearTimeout(state.choiceExpiryTimer);
@@ -864,6 +904,8 @@ function refreshChoicePrompts() {
 async function refreshConditions(id) {
   const snapshot = await api("/conversations/" + encodeURIComponent(id) + "/state");
   if (state.conversation?.id !== id) return;
+  state.taskContextId = snapshot.trip_context_id ?? 1;
+  state.taskTripRef = snapshot.trip_ref || null;
   state.selectedCandidate = snapshot.selected_query_candidate || null;
   for (const control of log.querySelectorAll('button[data-result-id]')) markSelected(control);
   const waiting = snapshot.waiting_choice;
@@ -985,10 +1027,11 @@ function finishRun(runId, runState, result) {
   }
 }
 
-async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, resultAction, tripRef = state.pendingTripRef }) {
+async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, resultAction, expectedVersion, tripRef = state.pendingTripRef }) {
   clearRetry();
-  if (append) {
-    appendNode(userNode(text), true);
+  const outgoing = append ? userNode(text) : null;
+  if (outgoing) {
+    appendNode(outgoing, true);
     $("empty").hidden = true;
   }
   state.running = true;
@@ -999,7 +1042,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
   const conversationId = currentConversationId();
   try {
     const response = await api(`/conversations/${conversationId}/messages`, {
-      method: "POST",
+      method: "POST", expectedVersion,
       body: {
         client_request_id: clientId,
         text,
@@ -1023,6 +1066,11 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
     state.running = false;
     updateComposer();
     if (error.status === 401) { showAuth("登录已过期，请重新登录。"); return; }
+    if (expectedVersion != null) {
+      outgoing?.remove();
+      setStatus("");
+      throw error;
+    }
     if (error.status === 409 && !resultAction) {
       setStatus("已有查询在进行，正在恢复进度…");
       await selectConversation(state.conversation.id).catch(reportError);
@@ -1037,13 +1085,13 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
   }
 }
 
-async function submitTravelTask(text, taskRequest) {
+async function submitTravelTask(text, taskRequest, expectedVersion) {
   if (state.running) throw new Error("请等待当前查询完成，或先回到聊天停止查询。");
   if (!state.conversation) {
     const created = await newConversation(false);
     if (!created || currentConversationId() !== created.id) throw new Error("会话已变更，请重新打开查询表单。");
   }
-  await submit(text, crypto.randomUUID(), { append: true, taskRequest });
+  await submit(text, crypto.randomUUID(), { append: true, taskRequest, expectedVersion });
 }
 
 async function send() {

@@ -205,6 +205,44 @@ class PlannedTrips(unittest.TestCase):
         self.assertNotRegex(result["result"]["changes"][0]["after"], r"12:00|13:00")
         self.assertEqual(self.trip(trip["trip_id"]), before)
 
+    def test_county_add_requires_a_specific_place_then_confirmation(self):
+        trip = self.confirm_draft(self.form_draft()).json()
+        before = self.trip(trip["trip_id"])
+        draft = self.ask("把荔波加入行程。", trip=trip)
+        self.assertEqual(draft["result"]["field"], "area_add_place", draft)
+        self.assertNotIn("proposal_id", draft["result"])
+        self.assertIn("小七孔景区", draft["assistant_text"])
+        preview = self.ask("选小七孔，第二天。")
+        self.assertEqual(preview["result"]["kind"], "patch_preview", preview["assistant_text"])
+        self.assertEqual(preview["result"]["scope"]["dates"], [END])
+        self.assertEqual(self.trip(trip["trip_id"]), before)
+        receipt = self.ask("确认保存")
+        self.assertEqual(receipt["result"]["save_status"], "saved", receipt)
+        after = self.trip(trip["trip_id"])["timeline"]["result"]
+        stop = after["days"][-1]["stops"][-1]
+        self.assertEqual(stop["poi_id"], "xiaoqikong")
+        self.assertIsNone(stop["arrival_local"])
+        self.assertIsNone(stop["incoming_leg"]["travel_min"])
+        self.assertFalse(any(p["id"] == stop["entrance_id"] for p in after["map_points"]))
+
+    def test_county_draft_cannot_resume_after_switching_tasks(self):
+        trip = self.confirm_draft(self.form_draft()).json()
+        before = self.trip(trip["trip_id"])
+        self.ask("把荔波加入行程。", trip=trip)
+        self.ask("帮我查上海到贵阳的航班。")
+        self.assertNotEqual(self.ask("选小七孔。")["result"]["kind"], "patch_preview")
+        self.assertNotIn("proposal_id", self.ask("确认保存")["result"])
+        self.assertEqual(self.trip(trip["trip_id"]), before)
+
+    def test_county_draft_alone_cannot_be_saved_or_transferred(self):
+        first, second = [self.confirm_draft(self.form_draft()).json() for _ in range(2)]
+        before = [self.trip(t["trip_id"]) for t in (first, second)]
+        self.ask("把荔波加入行程。", trip=first)
+        self.assertNotIn("proposal_id", self.ask("确认保存")["result"])
+        self.ask("把荔波加入行程。", trip=first)
+        self.assertNotEqual(self.ask("选瑶山古寨。", trip=second)["result"]["kind"], "patch_preview")
+        self.assertEqual([self.trip(t["trip_id"]) for t in (first, second)], before)
+
     def test_t11_10_form_and_chat_produce_real_itineraries(self):
         draft = self.form_draft()
         chat_draft = self.chat_draft()
@@ -262,8 +300,21 @@ class PlannedTrips(unittest.TestCase):
                 self.assertEqual(result["result"]["field"], "return_at")
 
     def test_t11_11_scoped_revision_keeps_other_day_cost_and_return_lock(self):
-        self.app.state.chat.limits["rollinggo"] = asyncio.Semaphore(1)
-        original = self.saved_trip(locked=True)
+        from backend.agent.planning_logistics import DailyLogistics
+
+        # Seed the same priced lodging an already saved pre-R13-11 trip can contain.
+        async def prior_lodging(logistics, area, day, nights, next_stop):
+            ref = "prior-hotel-quote"
+            logistics.evidence[ref] = dict(evidence_id=ref, publisher="历史测试房价",
+                source_url="https://example.org/hotel", source_group_id="rollinggo",
+                collected_at=self.now.isoformat(), applies_to=[day], source_kind="provider",
+                data_mode="snapshot", excerpt="原行程保存的整段参考价 240 元")
+            return dict(id="prior-hotel", label="测试酒店", currency="CNY", area=area,
+                        check_in=day, nights=nights, nightly_reference_fen=24000, stay_total_fen=24000,
+                        next_stop_leg=None, evidence_ids=[ref])
+
+        with patch.object(DailyLogistics, "lodging", prior_lodging):
+            original = self.saved_trip(locked=True)
         trip_id = original["trip_id"]
         before = original["timeline"]["result"]
         self.assertEqual(len(before["locked_items"]), 1, before["locked_items"])
@@ -287,7 +338,7 @@ class PlannedTrips(unittest.TestCase):
         self.assertEqual(after["locked_items"], before["locked_items"])
         self.assertEqual(updated["locked_items"], original["locked_items"])
         self.assertIn(hotel, after["budget"]["items"])
-        self.assertEqual([name for name, _ in self.provider_calls if name == "getHotelDetail"], ["getHotelDetail"])
+        self.assertFalse(any(name in {"searchHotels", "getHotelDetail"} for name, _ in self.provider_calls))
         self.assertEqual(after["days"][1]["stops"][0]["stop_id"], before["days"][1]["stops"][0]["stop_id"])
         self.assertEqual(after["days"][1]["stops"][0]["arrival_local"][11:16], "11:00")
 

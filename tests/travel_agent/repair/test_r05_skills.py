@@ -17,6 +17,9 @@ class SkillContracts(unittest.TestCase):
         registry = load_registry()
         rows = skill_index(registry, {"weather.forecast"})
         self.assertEqual([r["id"] for r in rows], list(SKILL_IDS))
+        self.assertEqual({r["interaction_mode"] for r in rows},
+                         {"conversation_guidance", "natural_readonly", "structured_task", "controlled_execution"})
+        self.assertFalse(any(r["executable"] for r in rows))
         for row in rows:
             entry = registry[row["id"]]
             self.assertEqual((row["name"], row["content_hash"]), (entry["name"], entry["content_hash"]))
@@ -154,18 +157,13 @@ class SkillChat(unittest.TestCase):
                 return {"success": True, "hotelId": 12, "roomRatePlans": []}
             return self.provider(name, args)
         self.chat.registry.call.side_effect = no_detail
-        self.sequence = [("read_skill", {"skill_id": "E3"}), ("hotel_search", {
-            "place_id": "guiyang", "check_in": DAY, "nights": 1, "adults": 2, "rooms": 1})]
-        result = self.ask("明天两位成人在贵阳市区住一晚，一间房，查酒店的总价和退订条件。")["result"]
+        params = {"place_id": "guiyang", "check_in": DAY, "nights": 1, "adults": 2, "rooms": 1}
+        result = self.ask("查询酒店", task_request={"task_type": "hotel_search", "parameters": params})["result"]
         self.assertEqual(result["state"], "partial")
-        data = result["result"]
+        self.assertEqual(result["result"]["kind"], "structured_task")
+        self.assertFalse(result["trace"]["model"])
+        data = result["trace"]["tools"][0]["observed"]
         self.assertEqual(data["detail_status"], "missing")
-        self.assertEqual(self.readbacks["step-0"]["data"]["skill_id"], "E3")
-        with self.chat.repo.connection() as db:
-            state = json.loads(db.execute("SELECT state_json FROM conversation_state WHERE conversation_id=?",
-                                          (self.cid,)).fetchone()["state_json"])
-        goal = next(g for g in state["task_state"]["goals"] if "hotel.search" in g["capability_ids"])
-        self.assertEqual((goal["status"], goal["blocked_reason"]), ("partial", "hotel_detail_missing"))
         self.assertTrue(data["candidates"])
         self.assertTrue(all(c["stay_total_fen"] is None and not c["cancellation"].get("terms")
                             for c in data["candidates"]))
@@ -200,11 +198,17 @@ class SkillChat(unittest.TestCase):
                          {"place": "贵阳", "date": DAY})
 
     def test_t05_09(self):
-        self.check_chain("E3", "hotel_search", "hotel.search", "明天两位成人在贵阳市区住一晚，一间房，查酒店。",
-                         {"place_id": "guiyang", "check_in": DAY, "nights": 1, "adults": 2, "rooms": 1})
-        self.cid = self.client.post("/api/v2/conversations", json={}).json()["id"]
-        self.check_chain("S3", "search_flights", "flight.search", "明天上海浦东飞贵阳，两位成人，直飞多少钱？",
-                         {"origin": "PVG", "destination": "KWE", "depart_date": DAY, "adults": 2})
+        for task, question in (
+            ("hotel_search", "明天两位成人在贵阳市区住一晚，一间房，查酒店。"),
+            ("flight_search", "明天上海浦东飞贵阳，两位成人，直飞多少钱？"),
+        ):
+            with self.subTest(task=task):
+                result = self.ask(question)["result"]
+                self.assertEqual((result["result"]["kind"], result["result"]["task_type"]),
+                                 ("task_suggestion", task))
+                self.assertFalse(result["trace"]["model"])
+                self.assertFalse(result["trace"]["tools"])
+                self.assertFalse(self.turn_calls)
 
     def test_t05_10(self):
         self.sequence = []
@@ -213,7 +217,7 @@ class SkillChat(unittest.TestCase):
         self.assertFalse(any("provider" in row for row in self.turn_calls))
         self.cid = self.client.post("/api/v2/conversations", json={}).json()["id"]
         self.sequence = [("read_skill", {"skill_id": "E3"}), ("read_skill", {"skill_id": "S5"})]
-        result = self.ask("明天两位成人在贵阳市区住一晚，一间房，请查酒店和贵阳天气。")["result"]
+        result = self.ask("明天贵阳的天气适合户外活动吗？")["result"]
         self.assertEqual(result["trace"]["loaded_skill_ids"], ["E3", "S5"])
         self.assertEqual(set(self.readbacks), {"step-0", "step-1"})
         self.assertFalse(result["evidence_ids"])

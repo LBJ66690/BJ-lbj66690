@@ -2,6 +2,7 @@
 from datetime import datetime
 from uuid import uuid4
 
+from starlette.concurrency import run_in_threadpool
 from travel_candidate_context import CONTEXT_TTL
 import re
 
@@ -162,11 +163,25 @@ def find_tool(catalog, service, name):
                  and valid_tool(entry)), None)
 
 
-async def execute_query(chat, owner, conversation, run_id, snapshot, emit, accept, trace):
+async def execute_query(chat, owner, conversation, run_id, snapshot, emit, accept, trace, *, force_refresh=False):
     request = snapshot["task_request"]
     kind, params = request["task_type"], request["parameters"]
     service, name, label = TASKS[kind]
     trace.update(model=[], tools=[])
+    if not (force_refresh or snapshot.get("force_refresh")):
+        group = next((g for g in active_groups(snapshot["state"]) if g.get("conversation_id") == conversation
+                      and g.get("task_type") == kind and g.get("parameters") == params
+                      and current(g, snapshot["turn_at"])), None)
+        if group:
+            from backend.agent_storage import completed_query
+
+            source = await run_in_threadpool(completed_query, chat.repo, owner, conversation, group["query_id"])
+            if source:
+                trace["reused_query_id"] = group["query_id"]
+                packet = reply(run_id, "completed", "沿用有效期内的上次查询结果。\n\n" + source["assistant_text"],
+                               "structured_task", trace, evidence_ids=source["evidence_ids"])
+                packet["result"] = {**source["result"], "selected_candidate_id": group.get("selected_candidate_id")}
+                return packet
     services = {"rollinggo"} if kind == "hotel_search" else {service}
     if kind == "hotel_search" and params.get("next_stop_id"):
         services.add("osm")

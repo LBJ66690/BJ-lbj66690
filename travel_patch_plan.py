@@ -152,6 +152,9 @@ class ApplyPlan:
         self.original_evidence=set(self.evidence)
         self.points={x["id"]:x for x in self.result["map_points"]}
         self.candidates={x["id"]:x for x in plan["points"]}
+        self.unlocated = {s["entrance_id"] for d in self.base["days"] for s in d["stops"]
+                          if s["entrance_id"] == "unverified-" + s["poi_id"] and s["entrance_id"] not in self.points}
+        self.unlocated.update(key for key, item in self.candidates.items() if item.get("unlocated"))
         self.lines={x["item_id"]:x for x in self.result["budget"]["items"]}
         self.routes={(x["from_id"],x["to_id"],x["mode"]):x for x in plan["routes"]}
         self.changed_costs=set()
@@ -197,6 +200,14 @@ class ApplyPlan:
     def new_leg(self,start,end,mode,day,existing):
         if existing and (existing["from_id"],existing["to_id"],existing["mode"])==(start,end,mode):
             return existing
+        if start in self.unlocated or end in self.unlocated:
+            # No geocoding, route estimates, provisional times or map markers
+            # are justified for a catalog-only place.
+            must(start != end, "invalid_endpoint")
+            return dict(from_id=start, to_id=end, mode=mode, travel_min=None,
+                        distance_m=None, duration_s=None, checked_at=self.checked_at, status="unknown",
+                        reason="unbound", data_mode=self.mode,
+                        evidence_ids=[self.existing_point_ref(key, day) for key in (start,end) if key in self.candidates])
         must(start in self.points and end in self.points and start!=end,"invalid_endpoint")
         refs=[self.existing_point_ref(key,day) for key in (start,end)]
         route=self.routes.get((start,end,mode))
@@ -224,7 +235,8 @@ class ApplyPlan:
         candidate=self.candidates.get(operation["point_id"])
         must(candidate is not None)
         point_id=candidate["id"]
-        self.points[point_id]={key:candidate[key] for key in ("id","label","latitude","longitude")}
+        if not candidate.get("unlocated"):
+            self.points[point_id]={key:candidate[key] for key in ("id","label","latitude","longitude")}
         day=operation["date"]
         point=self.existing_point_ref(point_id,day)
         stop_id=operation["new_stop_id"]

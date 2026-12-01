@@ -4,6 +4,7 @@ import hotel from "./hotel-search.js";
 import map from "./map-picker.js";
 import itinerary from "./itinerary-form.js";
 import { catalogField, bindStation } from "./catalog-fields.js";
+import { suggestionCard } from "./task-suggestion.js";
 
 import { buildMapPanel } from "./map/map-panel.js";
 import { routeMap } from "./map/map-route.js";
@@ -11,6 +12,20 @@ import { routeMap } from "./map/map-route.js";
 window.travelRouteMap = routeMap;
 
 const tasks = { rail, flight, hotel, map, itinerary };
+window.travelTaskSuggestion = (suggestion, checkVersion, owner, runId) => {
+  const kind = Object.keys(tasks).find(key => tasks[key].taskType && tasks[key].taskType === suggestion.task_type);
+  if (!kind) return null;
+  const key = ["travel.cancelledSuggestion", owner, runId, kind].join(".");
+  const isDismissed = () => localStorage.getItem(key) === "1";
+  async function currentVersion() {
+    if (isDismissed()) return null;
+    const version = await checkVersion();
+    return isDismissed() ? null : version;
+  }
+  return suggestionCard(tasks[kind], suggestion, currentVersion,
+    (opener, values) => openTask(kind, opener, { values, currentVersion }),
+    { isDismissed, dismiss: () => localStorage.setItem(key, "1") });
+};
 const drafts = new Map();
 const dialog = document.createElement("dialog");
 dialog.className = "travel-task-dialog";
@@ -35,6 +50,7 @@ function makeField(field, saved) {
   const label = element("label", "task-field", field.label);
   const input = document.createElement(field.type === "select" ? "select" : "input");
   if (field.options) {
+    if (saved === "") input.add(new Option("请选择" + field.label, ""));
     for (const value of field.options) input.add(new Option(value.label ?? value, value.value ?? value));
   } else {
     input.type = field.type;
@@ -53,7 +69,7 @@ function makeField(field, saved) {
 function readTask(form) {
   const values = Object.fromEntries(new FormData(form));
   for (const [name, value] of Object.entries(values)) {
-    values[name] = form.elements.namedItem(name).type === "number" ? Number(value) : value.trim();
+    values[name] = value !== "" && form.elements.namedItem(name).type === "number" ? Number(value) : value.trim();
   }
   return values;
 }
@@ -70,7 +86,7 @@ function renderSample(result, sample) {
   result.append(element("small", "", "此示例用于预览展示格式，未进行实时查询。"));
 }
 
-async function openTask(kind, opener) {
+async function openTask(kind, opener, suggestion) {
   const task = tasks[kind];
   const form = element("form", "task-form");
   let destroyMap;
@@ -82,8 +98,8 @@ async function openTask(kind, opener) {
     dialog.close();
   }));
   const fields = element("div", "task-fields");
-  const draftKey = window.currentConversationId() + ":" + kind;
-  const saved = drafts.get(draftKey);
+  const draftKey = window.currentTaskScope() + ":" + kind;
+  const saved = suggestion?.values ?? drafts.get(draftKey);
   const result = element("section", "task-sample");
   result.setAttribute("aria-live", "polite");
   result.hidden = true;
@@ -104,7 +120,7 @@ async function openTask(kind, opener) {
   let version = 0;
   form.addEventListener("input", () => {
     for (const field of task.fields) form.elements.namedItem(field.name).setCustomValidity("");
-    drafts.set(draftKey, Object.fromEntries(new FormData(form)));
+    if (!suggestion) drafts.set(draftKey, Object.fromEntries(new FormData(form)));
     result.hidden = true;
     status.textContent = "";
     preview.disabled = false;
@@ -129,12 +145,26 @@ async function openTask(kind, opener) {
       };
       compose.disabled = true;
       status.textContent = "正在提交查询…";
+      function expire() {
+        fields.replaceChildren();
+        status.textContent = "旅行条件已更新，请返回聊天后重新描述这次查询。";
+      }
       try {
+        const version = suggestion ? await suggestion.currentVersion() : null;
+        if (suggestion && !version) {
+          expire();
+          return;
+        }
+        if (!form.isConnected || !dialog.open) return;
         await window.submitTravelTask(task.prompt(data, label), {
           task_type: task.taskType, parameters: task.parameters(data),
-        });
+        }, version);
         if (dialog.open && form.isConnected) dialog.close("sent");
       } catch (error) {
+        if (suggestion && error.status === 409) {
+          expire();
+          return;
+        }
         status.textContent = error.message;
         compose.disabled = false;
       }
@@ -196,7 +226,7 @@ async function openTask(kind, opener) {
     fields.append(catalog ? catalogField(field, options, saved?.[field.name]) : makeField(field, saved?.[field.name]));
   }
   for (const field of task.fields.filter(field => field.type === "station")) {
-    bindStation(form, field, options, saved?.[field.name], window.api);
+    bindStation(form, field, options, saved?.[field.name], suggestion ? null : window.api);
   }
 }
 

@@ -676,10 +676,9 @@ class TripPlanner:
 
     async def build(self, draft, plans, owner, origin, returning, trace, text, weather, weather_evidence):
         now = self.clock().isoformat()
-        travel_services = {"osm", "rollinggo"}
-        if len(plans) > 1:
-            travel_services.add("12306")
-        catalog = await self.chat.catalog(travel_services & self.chat.limits.keys())
+        # A draft proposes stops and transfers. Live lodging and rail choices
+        # require separate visitor-confirmed structured requests.
+        catalog = await self.chat.catalog({"osm"} & self.chat.limits.keys())
         alias = next((row["alias"] for row in catalog if row["original_name"] == "route"), None)
         evidence, claim_packets, days, map_points = dict(weather_evidence), [], [], {}
         cost_lines = []

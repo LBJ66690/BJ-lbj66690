@@ -281,6 +281,15 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
             coverage = f"覆盖{data['coverage']}。" if data.get("coverage") else ""
             lines.append(f"{data['date']} {data['location']}预报 {low}–{high} ℃，"
                          f"最大降雨概率 {data['rain_probability_pct']}%。{coverage}来源 Open-Meteo。")
+        elif result["name"] == KB_NAME:
+            hit = next((h for h in data.get("hits", ()) if h.get("excerpt") and h.get("source_url")), None)
+            if hit:
+                source = f'团队资料《{hit["title"]}》' if hit.get("title") else "团队资料"
+                line = f'{source}摘录：“{hit["excerpt"]}”\n原文：{hit["source_url"]}'
+                if line not in lines:
+                    lines.append(line)
+            if data.get("freshness_notice") and data["freshness_notice"] not in lines:
+                lines.append(data["freshness_notice"])
         elif result["name"] == "route":
             minutes = (data["duration_s"] + 59) // 60
             mode = {"car": "驾车", "walk": "步行"}[data["mode"]]
@@ -1235,6 +1244,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         tool_trace["observed"] = {key: data[key] for key in fields}
                         tool_trace["observed"]["hits"] = [
                             {**{key: hit[key] for key in ("doc_id", "chunk_id", "source_url", "source_type")},
+                             "title": str(hit.get("title") or "")[:100],
+                             "excerpt": str(hit.get("excerpt") or "")[:240],
                              "material": {key: value for key, value in hit.get("material", {}).items() if key != "text"}}
                             for hit in data["hits"]
                         ]

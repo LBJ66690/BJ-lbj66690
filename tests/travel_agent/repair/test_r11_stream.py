@@ -94,13 +94,13 @@ class ChatLifecycle(unittest.TestCase):
         hotel = {"place_id": "guiyang", "check_in": cases.DAY, "nights": 1, "adults": 2,
                  "children": 1, "child_ages": [8], "rooms": 1}
         waiting = self.ask("明天两大一小在贵阳市区住一晚，一间房，请帮忙查酒店。")
-        self.assertEqual(waiting["state"], "needs_input")
-        self.assertEqual(waiting["result"]["result"]["field"], "child_ages")
-        resumed = self.ask("孩子8岁", call=("hotel_search", hotel))
+        self.assertEqual(waiting["result"]["result"]["kind"], "task_suggestion")
+        self.assertIn("child_ages", waiting["result"]["result"]["missing_inputs"])
+        resumed = self.ask("提交酒店表单", task_request={"task_type": "hotel_search", "parameters": hotel})
         self.assertIn(resumed["state"], {"completed", "partial"})
         self.assertIn("喷水池酒店", resumed["result"]["assistant_text"])
         first, second = self.events(waiting["run_id"]), self.events(resumed["run_id"])
-        self.assertEqual(first[-1]["type"], "run.needs_input")
+        self.assertEqual(first[-1]["type"], "run.completed")
         self.assertIn("tool.finished", [row["type"] for row in second])
         self.cid = self.client.post("/api/v2/conversations", json={}).json()["id"]
         taxi = self.ask("从贵阳北站打车去青岩古镇北门，让我选上下车点。",
@@ -128,9 +128,9 @@ class ChatLifecycle(unittest.TestCase):
 
         self.chat.catalog_cache.pop("rollinggo", None)
         self.chat.registry.discover.side_effect = unavailable
-        self.calls = [cases.GoalSelection.hotel(self), cases.GoalSelection.weather(self)]
-        self.chat.model.turn.side_effect = cases.GoalSelection.answer.__get__(self)
-        partial = self.ask("查贵阳明天天气，再查两位成人明天在贵阳市区住一晚的酒店，一间房。")
+        partial = self.ask("提交酒店表单", task_request={"task_type": "hotel_search",
+            "parameters": {"place_id": "guiyang", "check_in": cases.DAY, "adults": 2, "rooms": 1, "nights": 1}})
         self.assertEqual(partial["state"], "partial", partial["result"]["assistant_text"])
-        self.assertIn("℃", partial["result"]["assistant_text"])
+        self.assertIn("酒店", partial["result"]["assistant_text"])
+        self.assertFalse(partial["result"]["evidence_ids"])
         self.assertEqual(self.events(partial["run_id"])[-1]["type"], "run.partial")

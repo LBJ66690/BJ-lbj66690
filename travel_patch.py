@@ -83,7 +83,7 @@ class PatchService:
             return self.app.repository.version(db,owner,trip_id)
 
     async def preview(self,token,trip_id,*,scope_dates,instruction,base_revision,trace=None,plan_factory=None,
-                      conversation_id=None):
+                      conversation_id=None, unlocated_poi_id=None):
         check_request("preview",dict(scope_dates=scope_dates,instruction=instruction,base_revision=base_revision))
         current=self.recent_version(token,trip_id)
         if current.revision!=base_revision:
@@ -109,6 +109,17 @@ class PatchService:
                 raise ContractError("scope_not_covered")
             now=self.clock()
             checked=format_time(now)
+            if unlocated_poi_id:
+                # A server-resolved catalog identity may lack coordinates. The
+                # public patch schema still requires complete mapped candidates.
+                from travel_catalog import public_catalog
+                poi = public_catalog().get(unlocated_poi_id)
+                if not poi or poi.kind != "poi" or not poi.source_url or poi.coordinates:
+                    raise ContractError("unknown_catalog_place")
+                key = "unverified-" + poi.id
+                plan["points"].append({"id": key, "poi_id": poi.id, "label": poi.label,
+                                      "source_url": "fixture://catalog-" + poi.id if mode == "fixture" else poi.source_url,
+                                      "collected_at": checked, "unlocated": True})
             expiry=now+PROPOSAL_TTL
             if quote:=plan.get("quote_expires_at"):
                 expires,_=instant(quote)

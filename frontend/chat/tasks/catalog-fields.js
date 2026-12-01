@@ -71,10 +71,12 @@ export function bindStation(form, field, options, saved, api) {
     selectOptions(station, [], name ? "正在核对车站…" : "请先选择城市", "");
     if (!name) return;
     let rows = local;
-    try {
-      const result = await api("/chat/task-stations?city=" + encodeURIComponent(name));
-      rows = result.stations.filter(row => row.city === name);
-    } catch { /* A catalog station remains a trusted fallback. */ }
+    if (api) {
+      try {
+        const result = await api("/chat/task-stations?city=" + encodeURIComponent(name));
+        rows = result.stations.filter(row => row.city === name);
+      } catch { /* A catalog station remains a trusted fallback. */ }
+    }
     if (version !== request || !form.isConnected) return;
     selectOptions(station, rows, rows.length ? "请选择车站" : "暂无可信候选，请更换城市", preferred);
   }

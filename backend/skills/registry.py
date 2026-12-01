@@ -10,7 +10,7 @@ SKILL_IDS = (
     "E1", "E2", "E3", "E4", "E5", "E6", "E7",
 )
 REQUIRED_FIELDS = (
-    "id", "name", "version", "description", "due_module",
+    "id", "name", "version", "description", "due_module", "interaction_mode",
     "trigger", "not_for", "doc", "input_schema", "output_schema",
     "handler", "entrypoint", "status", "binding_status",
     "allowed_capabilities", "missing_input_policy", "timeout_profile",
@@ -193,6 +193,8 @@ def _validate_common_fields(entry, skill_id):
         raise RegistryError("skills.id_mismatch", "条目 ID 与清单顺序不一致", skill_id)
     if not re.fullmatch(r"M(?:1[3-9]|2[0-4])", entry["due_module"]):
         raise RegistryError("skills.due_module_invalid", "due_module 必须是 M13 至 M24", skill_id)
+    if entry["interaction_mode"] not in ("conversation_guidance", "natural_readonly", "structured_task", "controlled_execution"):
+        raise RegistryError("skills.interaction_mode_invalid", "未知交互方式", skill_id)
     for field in ("trigger", "not_for", "allowed_capabilities", "test_ids", "reusable_components", "gaps"):
         value = entry[field]
         if not isinstance(value, list) or any(not isinstance(item, str) or not item.strip() for item in value):

@@ -174,17 +174,22 @@ class Conversation(unittest.TestCase):
         self.ask("两位成人，总预算四千，不想频繁换酒店，喜欢安静。")
         self.chat.registry.discover.assert_not_awaited()
         self.ask("2026-12-04入住，一间房。")
-        run = self.ask("请在贵阳市区查住一晚的酒店。", call=("hotel_search", {
-            "place_id": "guiyang", "check_in": "2026-12-04", "nights": 1, "rooms": 1, "adults": 2}))
+        suggested = self.ask("请在贵阳市区查住一晚的酒店。")["result"]["result"]
+        self.assertEqual((suggested["kind"], suggested["task_type"]), ("task_suggestion", "hotel_search"))
+        self.assertFalse(any("provider" in row for row in self.turn_calls))
+        params = {"place_id": "guiyang", "check_in": "2026-12-04", "nights": 1, "rooms": 1, "adults": 2}
+        self.assertEqual(suggested["prefill"], params)
+        self.assertIn("children", suggested["missing_inputs"])
+        run = self.ask("提交酒店条件。", task_request={"task_type": "hotel_search", "parameters": params})
         args = next(row["parameters"] for row in self.turn_calls if row.get("provider") == "getHotelDetail")
         occupancy = args["occupancyParam"]
         self.assertEqual((occupancy["adultCount"], occupancy["roomCount"], args["dateParam"]["checkInDate"]), (2, 1, "2026-12-04"))
-        self.assertIn("喜欢安静", self.messages[0]["content"])
-        self.assertIn("4000", self.messages[0]["content"])
+        self.assertFalse(any("model_tools" in row for row in self.turn_calls))
         self.assertTrue(run["result"]["evidence_ids"])
 
-        rechecked = self.ask("这个价格是不是不对？", call=("hotel_search", {
-            "place_id":"guiyang", "check_in":"2026-12-04", "nights":1, "rooms":1, "adults":2}))
+        group = run["result"]["result"]
+        rechecked = self.ask("重新查询这个报价。", result_action={
+            "action":"requery", "query_id":group["query_id"], "candidate_id":group["cards"][0]["candidate_id"]})
         fresh = next(row["parameters"] for row in self.turn_calls if row.get("provider") == "getHotelDetail")
         self.assertEqual(fresh["dateParam"], args["dateParam"])
         self.assertTrue(rechecked["result"]["evidence_ids"])

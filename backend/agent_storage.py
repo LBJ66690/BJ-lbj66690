@@ -149,7 +149,7 @@ def _check_conversation(db, owner, conversation):
 
 
 def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None, reasoning_effort=None, skill=None,
-          task_request=None, result_action=None):
+          task_request=None, result_action=None, expected_version=None):
     patch = memory.clean_patch(patch)
     options = {"form_patch": patch, "trip_ref": trip_ref}
     if task_request is not None:
@@ -177,7 +177,13 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         message_id, run_id = "m_" + uuid4().hex, "r_" + uuid4().hex
         stamp = travel_clock().astimezone(timezone.utc).isoformat()
         version, state = _read_state(db, conversation)
+        if expected_version is not None and version != expected_version:
+            raise Conflict()
         attached = memory.attached_trip(repo, db, owner, trip_ref) if trip_ref is not None else None
+        if expected_version is not None and attached:
+            current_ref = state.get("trip_ref") or {}
+            if any(attached[key] != current_ref.get(key) for key in ("trip_id", "revision")):
+                raise Conflict()
         old_ref = state.get("trip_ref") or {}
         old_trip = old_ref.get("trip_id")
         archive = state.pop("trip_archive", {})
@@ -309,11 +315,15 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                                     "conversation_id": conversation, "task_request": task_request, "result_action": result_action}
 
 
-def is_structured_run(repo, owner, run_id):
+def can_regenerate_without_model(repo, owner, run_id):
     with repo.connection() as db:
         source = _owned_run(db, owner, run_id)
         opts = json.loads(source["request_options"] or "{}")
-        return bool(opts.get("task_request") or (opts.get("result_action") or {}).get("action") in ("select", "requery"))
+        if opts.get("task_request") or (opts.get("result_action") or {}).get("action") in ("select", "requery"):
+            return True
+        from .agent.chat_conditions import structured_parts
+        form_kind, _, companion = structured_parts(source["request_text"])
+        return bool(form_kind) and not (opts.get("skill") or opts.get("result_action") or companion)
 
 
 def regenerate(repo, owner, run_id, request_id):
@@ -374,7 +384,8 @@ def regenerate(repo, owner, run_id, request_id):
                         "history": [dict(row) for row in reversed(previous)],
                         "state": {"version": version, **state},
                         "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill"), "turn_at": stamp,
-                        "task_request": options.get("task_request"), "result_action": options.get("result_action")}
+                        "task_request": options.get("task_request"), "result_action": options.get("result_action"),
+                        "force_refresh": True}
 
 
 def _public_result(encoded):
@@ -384,6 +395,14 @@ def _public_result(encoded):
     if isinstance(result, dict):
         result.pop("_observation_archive", None)
     return result
+
+
+def completed_query(repo, owner, conversation, query_id):
+    """Load the original completed reply for a current structured_results reference."""
+    with repo.connection() as db:
+        row = db.execute("""SELECT result_json FROM runs WHERE id=? AND owner_id=? AND conversation_id=?
+                         AND state='completed'""", (query_id, owner, conversation)).fetchone()
+    return _public_result(row["result_json"]) if row else None
 
 
 def runs(repo, owner, conversation, limit=20):
@@ -463,7 +482,7 @@ def finish(repo, owner, run_id, state, result=None):
                 offers = (memory.displayed_offers(result, row["created_at"])
                           if not result.get("trace", {}).get("authorized_preference_count") else [])
                 typed = result.get("result") or {}
-                if typed.get("kind") == "structured_task":
+                if typed.get("kind") == "structured_task" and typed.get("query_id", run_id) == run_id:
                     existing = snapshot.get("structured_results", {})
                     recent = [g for g in existing.values()
                               if datetime.fromisoformat(g["expires_at"]) > datetime.fromisoformat(row["created_at"])

@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import threading
@@ -719,6 +720,12 @@ def create_service(data_dir, port):
                     or any(not isinstance(action[key], str) or not 1 <= len(action[key]) <= 128
                            for key in ("query_id", "candidate_id"))):
                 raise ValueError("invalid result action")
+        expected_version = None
+        if "if-match" in request.headers:
+            version_tag = re.fullmatch(r'"([0-9]{1,18})"', request.headers["if-match"])
+            if task is None or not version_tag:
+                raise ValueError("invalid form version")
+            expected_version = int(version_tag.group(1))
         if "task_request" in body:
             if set(body) - {"client_request_id", "task_request", "text", "reasoning_effort", "trip_ref"}:
                 raise ValueError("incompatible structured task options")
@@ -733,11 +740,14 @@ def create_service(data_dir, port):
                 or not 1 <= len(question.strip()) <= 4000):
             raise ValueError("invalid chat message")
         if chat.model is None and task is None and not (action and action["action"] in ("select", "requery")):
-            raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
+            from .agent.chat_conditions import structured_parts
+            form_kind, _, companion = structured_parts(question.strip())
+            if skill or action or not form_kind or companion:
+                raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
         run_id, message_id, prior = await run_in_threadpool(
             agent_storage.start, chat.repo, owner, request.path_params["conversation_id"],
             request_id.strip(), question.strip(), body.get("form_patch"), body.get("trip_ref"), reasoning_effort, skill,
-            task, action,
+            task, action, expected_version,
         )
         if prior is not None:
             chat.launch(owner, run_id, question.strip(), prior, request.path_params["conversation_id"],
@@ -815,7 +825,7 @@ def create_service(data_dir, port):
                 or not 1 <= len(request_id.strip()) <= 128):
             raise ValueError("invalid regeneration")
         if chat.model is None and not await run_in_threadpool(
-                agent_storage.is_structured_run, chat.repo, owner, request.path_params["run_id"]):
+                agent_storage.can_regenerate_without_model, chat.repo, owner, request.path_params["run_id"]):
             raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
         run_id, snapshot = await run_in_threadpool(
             agent_storage.regenerate, chat.repo, owner, request.path_params["run_id"], request_id.strip(),

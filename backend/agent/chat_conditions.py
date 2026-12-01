@@ -31,7 +31,7 @@ STAY_ALREADY_BOOKED = re.compile(
     rf"(?:已(?:经)?(?:预)?订|订好|订了|订妥)[^。！？；\n]{{0,12}}(?:{STAY_ROOMS}|{STAY_NIGHTS})"
 )
 RESUME = re.compile(r"^(?:按(?:更新后|新|原来)的条件)?\s*(?:重新查|再查|继续查)")
-WEATHER = re.compile(r"天气|气温|下雨|降雨|会不会下雨|预报|带不带伞|要带伞")
+WEATHER = re.compile(r"天气|气温|多少度|几度|下雨|降雨|预报|带不带伞|带伞|户外是否合适")
 DATED_KINDS = {"hotel", "fare", "rail", "flight", "taxi", "weather", "notice"}
 ROUTE_KINDS = {"route", "taxi", "rail", "flight"}
 
@@ -45,6 +45,182 @@ def hotel_intent(question):
 
 def dining_intent(question):
     return bool(DINING.search(question))
+
+
+# Supplier words identify a topic. An affirmative request for actual options is
+# required to open a form; an older pending question cannot supply that intent.
+QUERY_TERMS = re.compile(r"查|搜|找|选|订|预订|看看|看一下|有哪|有哪些|有没有|有房|余票|库存|多少钱|报价|票价|房价|班次|车次|几点|时刻|班表|推荐.{0,8}(?:几家|几间|酒店|宾馆)|(?:附近|周边)的?(?:酒店|住宿|民宿)")
+DECLINED_QUERY = re.compile(r"(?:不用|不再|不想|暂不|先不|不必|无需|不要|别|取消|不)\s*(?:再|继续)?\s*(?:查|查询|搜|找|订|看|选|预订)")
+RAIL_OPTIONS = re.compile(r"有(?:哪些|什么|没有)车|有车吗|车次|车票")
+ALTERNATIVES = re.compile(r"还是|或")
+
+
+def structured_intent(question):
+    """Choose a visitor form from the current request, never a provider or tool."""
+    from .context import text_only_intent
+    from .planning import BOOKED, plan_intent
+
+    if text_only_intent(question) or plan_intent(question):
+        return None
+    clauses = [part for part in re.split(r"[，。；！？,;!?\n]|(?:改为|改成|改)(?=查|搜|找)", question)
+               if part.strip() and not DECLINED_QUERY.search(part)]
+    text = "，".join(clauses)
+    # Picking a route involving a hotel is a map action, not a lodging search.
+    if re.search(r"地图.{0,12}(?:选|标|点)|(?:选点|打开地图|在图上选)", text):
+        return "map_route"
+    if not text or re.search(r"(?:这班|这趟车|这家酒店|刚才查到的)", text):
+        return None
+    if BOOKED.search(text) and not re.search(r"查|搜|找|看看|报价|余票|有没有", text):
+        return None
+    match = QUERY_TERMS.search(text)
+    endpoints = parse_route(text)
+    pair = all(endpoints.get(side, {}).get("ids") for side in ("origin", "destination"))
+    if MAP_REQUEST.search(text) and not re.search(r"报价|有房|余票", text):
+        if not pair and re.search(r"(?:从|选).{0,16}(?:酒店|景区|住处).{0,12}(?:到|去)|(?:到|去)(?:酒店|景区|住处)", text):
+            return "map_route"
+        if not re.search(r"高铁|火车票|航班|机票", text):
+            if any(ALTERNATIVES.search(endpoints.get(side, {}).get("text", "")) for side in ("origin", "destination")):
+                return "map_route"
+            return None
+    if not match and not pair:
+        return None
+    if re.search(r"攻略|知识|历史|介绍|科普|有什么区别|值不值得|值得吗|为什么|(?:与|和|还是).*(?:哪个好|更好|更方便|更合适)|怎么(?:查|买|订)|如何(?:查|买|订)|查询方法", text):
+        return None
+    if (rail_intent(text) and not public_transport_intent(text)) or RAIL_OPTIONS.search(text):
+        return "rail_search"
+    if FLIGHT.search(text):
+        return "flight_search"
+    if hotel_intent(text) or re.search(r"民宿|宾馆|有房|客房", text):
+        return "hotel_search"
+    return None
+
+
+def public_search_requested(question):
+    from .url_policy import search_result_read_requested
+    return bool(search_result_read_requested(question) or re.search(r"网页|网站|上网|网上|搜[索一]|链接|游记", question))
+
+
+def knowledge_requested(question):
+    return bool(re.search(r"知识库|景点资料|根据.{0,16}资料|查阅.{0,12}资料", question))
+
+
+def task_requests(question):
+    """Scope input clauses to each requested form and to the remaining natural task."""
+    from .planning import plan_intent
+
+    planning = None
+    if plan_intent(question):
+        parts = re.split(r"[，,；;。]\s*(?:同时|顺便|一并|另外|还)(?=(?:帮我)?(?:查|搜|找))", question, maxsplit=1)
+        if len(parts) != 2:
+            return [], question
+        planning, question = parts
+    pieces = [p.strip() for p in re.split(
+        r"[，,；;。！？!?\n]|(?:同时|顺便|一并|另外|并|(?<![不要别用需])再)(?=(?:帮我)?(?:查|搜|找|核对|安排|规划))",
+        question) if p.strip()]
+    forms, context, related = {}, [], []
+    active = None
+    for part in pieces:
+        if DECLINED_QUERY.search(part):
+            declined = structured_intent(DECLINED_QUERY.sub("查", part))
+            forms.pop(declined, None)
+            if declined == active:
+                active = None
+            continue
+        if intent := structured_intent(part):
+            active = intent
+            forms.setdefault(intent, []).extend([*context, part])
+            context.clear()
+        elif (WEATHER.search(part) or MAP_REQUEST.search(part)
+                or TAXI_REQUEST.search(part) or dining_intent(part) or local_notice_intent(part) or plan_intent(part)
+                or public_search_requested(part) or knowledge_requested(part)):
+            related.append(part)
+        elif active:
+            forms[active].append(part)
+        else:
+            context.append(part)
+    if not forms:
+        if not DECLINED_QUERY.search(question) and (kind := structured_intent(question)):
+            return [(kind, question)], planning
+        if planning:
+            return [], planning + "，" + question
+        if related and DECLINED_QUERY.search(question):
+            return [], "，".join(p for p in pieces if not DECLINED_QUERY.search(p))
+        return [], question
+    readonly = "，".join(filter(None, (planning, *related)))
+    spans = date_spans(question)
+    if not planning and readonly and len(spans) == 1 and spans[0].offset == 0 and not date_spans(readonly):
+        readonly = question[:spans[0].stop] + "，" + readonly
+    return [(kind, "，".join(parts)) for kind, parts in forms.items()], readonly or None
+
+
+def structured_parts(question):
+    """Model-availability checks at send and regenerate use the first form and companion."""
+    forms, companion = task_requests(question)
+    if forms:
+        kind, text = forms[0]
+        return kind, text, companion
+    return None, question, None
+
+
+def suggestion_inputs(task_type, question, now, state=None):
+    """Use current, uniquely resolved fields that the existing form accepts."""
+    from jsonschema import Draft202012Validator
+    from backend.structured_tasks import TASK_SCHEMAS, task_options
+
+    schema = TASK_SCHEMAS[task_type]
+    options = task_options()
+    directory = public_catalog()
+    question = "，".join(part for part in re.split(r"[，。；！？,;!?\n]", question) if not DECLINED_QUERY.search(part))
+    route = parse_route(question, directory)
+    prefill = {}
+    dates = question_dates(question, now=now)
+    date_field = {"rail_search": "date", "flight_search": "depart_date", "hotel_search": "check_in"}.get(task_type)
+    if date_field and len(dates) == 1:
+        prefill[date_field] = next(iter(dates))
+    active_slots = {key: entry["value"] for key, entry in (state or {}).get("slots", {}).items()
+                    if entry.get("source") == "message" or (entry.get("source") == "form_patch"
+                    and entry.get("confirmed_input", key not in PARTY_FIELDS))}
+    for key, value in {**active_slots, **values_from(question, now)}.items():
+        if key in PARTY_FIELDS and key in schema["properties"]:
+            prefill[key] = value
+    if task_type == "hotel_search":
+        if not dates and active_slots.get("check_in", "") >= now.date().isoformat():
+            prefill["check_in"] = active_slots["check_in"]
+        areas = [a for a in options["hotel_areas"] if a["label"] in question]
+        specific = [a for a in areas if a["id"] != "guiyang"]
+        # A generic city qualifier can accompany one landmark.
+        if len(specific or areas) == 1 and not ALTERNATIVES.search(question):
+            prefill["place_id"] = (specific or areas)[0]["id"]
+        for key, pattern in (("rooms", ROOMS), ("nights", NIGHTS)):
+            counts = {number(raw) for raw in pattern.findall(question)}
+            if len(counts) == 1:
+                prefill[key] = counts.pop()
+            elif not counts and (source := {"rooms": "rooms", "nights": "stay_nights"}[key]) in active_slots:
+                prefill[key] = active_slots[source]
+    else:
+        for side in ("origin", "destination"):
+            point = location(directory, route, side)
+            if point is None or ALTERNATIVES.search(route[side]["text"]):
+                continue
+            if task_type == "rail_search":
+                station = next((s for s in options["stations"] if s["id"] == point.id), None)
+                if station:
+                    prefill.update({side: station["id"], side + "_city": station["city"]})
+                elif point.kind == "city" and any(s["city"] == point.label.removesuffix("市") for s in options["stations"]):
+                    prefill[side + "_city"] = point.label.removesuffix("市")
+            elif task_type == "flight_search" and point.kind in {"city", "airport"}:
+                prefill[side] = point.label.removesuffix("市")
+            elif task_type == "map_route" and (located := route_point(directory, point)):
+                prefill[side] = located.id
+        if task_type == "map_route" and "mode" in route:
+            prefill["mode"] = route["mode"]
+    prefill = {k: v for k, v in prefill.items() if Draft202012Validator(schema["properties"][k]).is_valid(v)}
+    required = [key for key in schema["required"] if key not in {"currency", "nonstop"}]
+    if task_type == "hotel_search":
+        required.append("children")
+        if prefill.get("children"):
+            required.append("child_ages")
+    return prefill, [key for key in required if key not in prefill]
 
 
 def absolute_dates(text, clock):

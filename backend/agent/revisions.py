@@ -29,7 +29,7 @@ CANCEL = re.compile(r"(?:取消|放弃)(?:刚才|这次|这个|该|的|这份|�
 KEY = re.compile(r"(?<![\w-])([a-f0-9]{32})(?![\w-])", re.I | re.ASCII)
 
 
-MAP_ADD = re.compile(r"(?:请|帮我)?把([^，。？！?]{1,32}?)(?:加进|加入|添加到)(?:这次|本次|当前)(?:旅行|行程)[。！!]*$")
+MAP_ADD = re.compile(r"(?:请|帮我)?把([^，。？！?]{1,32}?)(?:加进|加入|添加到)(?:这次|本次|当前)?(?:第[一二三四五六七1-7]天)?(?:旅行|行程)[。！!]*$")
 
 
 def revision_intent(question, attached):
@@ -61,8 +61,24 @@ def revision_intent(question, attached):
 
 
 def replacement_question(question, state, pending):
-    request = (state.get("revision_flow") or {}).get("replacement_request")
+    from travel_catalog import public_catalog
+
+    area_request = (state.get("revision_flow") or {}).get("area_add")
     ref = state.get("trip_ref") or {}
+    if (area_request and (pending or {}).get("field") == "area_add_place"
+            and ref.get("trip_id") == area_request.get("trip_id") and ref.get("revision") == area_request.get("revision")
+            and state.get("version") == area_request["version"] + 1):
+        # Only a literal place from the displayed list resumes this preview.
+        for place_id in area_request["places"]:
+            place = public_catalog().get(place_id)
+            names = "|".join(re.escape(n) for n in (place.label, *place.aliases))
+            when = r"第[一二三四五六七1-7]天"
+            match = re.fullmatch(rf"(?:那就|就|我想)?({when})?[，, ]*(?:选|去|加入)?(?:{names})[，, ]*({when})?[。！!]?", question)
+            if match:
+                if match[1] and match[2] and match[1] != match[2]:
+                    return question
+                return f"把{place.label}加入{match[1] or match[2] or area_request.get('day', '')}行程"
+    request = (state.get("revision_flow") or {}).get("replacement_request")
     if not request or (pending or {}).get("field") != "replacement_target":
         return question
     if ref.get("trip_id") != request["trip_id"] or ref.get("revision") != request["base_revision"]:
@@ -380,12 +396,30 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
         from travel_catalog import public_catalog
         from backend.agent.journey import route_point
         catalog = public_catalog()
-        places = catalog.resolve(MAP_ADD.fullmatch(question)[1].strip(), kind="poi")
-        if len(places) != 1 or not (point := route_point(catalog, places[0])):
-            return ask("请提供目录中能确认坐标的景点名称。")
+        name = MAP_ADD.fullmatch(question)[1].strip()
+        places = catalog.resolve(name, kind="poi")
+        if not places:
+            area = name.removesuffix("县")
+            options = [p for p in catalog.entities.values() if p.kind == "poi" and
+                       (travel_area(p) == area or any(n == area + p.label for n in p.aliases))]
+            if options:
+                flow.update(pending=[], area_add={"places": [p.id for p in options], "version": state["version"],
+                            "trip_id": trip_id, "revision": revision,
+                            "day": DAY.search(question)[0] if DAY.search(question) else ""})
+                day_note = day["date"] if DAY.search(question) and day else "日期待定"
+                packet = ask(f"修改草案：在行程中增加{area}一站，具体景点待选，{day_note}。"
+                             + "可选" + "、".join(p.label for p in options) + "。请选择一个景点，也可以指定第几天。")
+                packet["result"]["field"] = "area_add_place"
+                return packet
+        if len(places) != 1:
+            return ask("请提供目录中能唯一识别的景点名称。")
         place = places[0]
+        point = route_point(catalog, place)
+        flow.pop("area_add", None)
         if any(stop["poi_id"] == place.id for d in days for stop in d["stops"]):
             return answer(f"{place.label}已在这份行程中。")
+        if DAY.search(question) and not day:
+            return ask(f"这份行程有 {len(days)} 天。请重新指定要把{place.label}加入哪一天。")
         day = day or next((d for d in days if d.get("stops")), None)
         if not day or not day["stops"]:
             return ask("请先打开含有游览站点的行程，方便核对新增地点的衔接。")
@@ -395,22 +429,25 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
 
         async def plan(version, dates, instruction):
             # Unknown travel time clears the provisional visit window in ApplyPlan.
-            key = point.id
+            key = point.id if point else "unverified-" + place.id
             if any(p["id"] == key for p in version.timeline["result"]["map_points"]):
                 raise ValueError("existing route endpoint requires manual planning")
-            coords = point.coordinates
-            provenance = {"source_url": coords["source_url"], "collected_at": format_time(patch.clock())}
-            if version.timeline["result"]["data_mode"] == "fixture":
-                provenance = {"source_url": "fixture://map-catalog-" + key}
+            points = []
+            if point:
+                coords = point.coordinates
+                provenance = {"source_url": coords["source_url"], "collected_at": format_time(patch.clock())}
+                if version.timeline["result"]["data_mode"] == "fixture":
+                    provenance = {"source_url": "fixture://map-catalog-" + key}
+                points.append({"id": key, "poi_id": place.id, "label": place.label,
+                               "latitude": coords["latitude"], "longitude": coords["longitude"], **provenance})
             return {"operations": [{"op": "add", "date": day["date"], "after_id": stop["stop_id"],
                         "new_stop_id": "visit-" + uuid4().hex[:12], "point_id": key,
                         "arrive": "12:00", "leave": "13:00", "ticket_fen": None}],
-                    "points": [{"id": key, "poi_id": place.id, "label": place.label,
-                                "latitude": coords["latitude"], "longitude": coords["longitude"], **provenance}],
-                    "routes": [], "unknown_cost_ids": []}
+                    "points": points, "routes": [], "unknown_cost_ids": []}
 
         preview = await patch.preview(token, trip_id, scope_dates=[day["date"]], instruction=question,
-                                      base_revision=revision, plan_factory=plan, conversation_id=conversation_id)
+                                      base_revision=revision, plan_factory=plan, conversation_id=conversation_id,
+                                      unlocated_poi_id=None if point else place.id)
         card = preview["result"]
         if card["kind"] != "patch_preview":
             return answer(card["action"], status="partial")

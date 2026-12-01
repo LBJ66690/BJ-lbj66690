@@ -372,7 +372,8 @@ class DailyLogistics:
             self.trace["tools"].append(dict(trace,elapsed_ms=round((time.monotonic()-started)*1000)))
 
     async def lodging(self, area, day, nights, next_id, *, exclude=None, requested=None, district=None):
-        if "rollinggo" not in self.chat.limits or self.adults is None or self.children != len(self.ages):
+        if (("rollinggo", "searchHotels") not in self.quotes.aliases or self.adults is None
+                or self.children != len(self.ages)):
             return None
         start = time.monotonic()
         async def in_scope(name):

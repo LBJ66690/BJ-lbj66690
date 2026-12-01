@@ -5,6 +5,7 @@
   "skills": [
     {
       "id": "S1",
+      "interaction_mode": "conversation_guidance",
       "name": "贵州路线规划",
       "version": "1.0.0",
       "description": "按日期、起终点、同行人、必去点和硬约束形成贵州多日路线，并校验每日衔接。",
@@ -32,6 +33,7 @@
     },
     {
       "id": "S2",
+      "interaction_mode": "conversation_guidance",
       "name": "行程草案",
       "version": "1.0.0",
       "description": "把自然语言或表单约束整理为可继续核实的行程草案，不冒充正式可行行程。",
@@ -59,9 +61,10 @@
     },
     {
       "id": "S3",
+      "interaction_mode": "structured_task",
       "name": "跨城交通比较",
       "version": "1.0.0",
-      "description": "查询铁路或航班并统一日期、发到站、人数、币种、参考价和门到门接驳进行比较。",
+      "description": "比较已查到的铁路和航班。需要新班次、余票或票价时，引导旅客确认相应查询表单。",
       "due_module": "M19",
       "gate_scope": "M19",
       "required_for_phase2": true,
@@ -76,7 +79,7 @@
       "trigger": ["比较跨城高铁、火车或航班", "查询指定日期的车次或机票", "比较含两端接驳的时间和费用"],
       "not_for": ["市内短距离步行导航", "自动订票或承诺余票", "把站点到站点耗时当门到门耗时"],
       "allowed_capabilities": ["rail.station_resolve", "rail.search", "flights.search", "route.leg", "fare.normalize"],
-      "missing_input_policy": "缺出发日期、发到地或人数时只先问最影响查询的一项；站码必须来自本轮解析或有效可信缓存。",
+      "missing_input_policy": "表单只预填明确的地点和日期。由旅客选择具体车站、人数及缺失条件后提交，站码由查询流程解析。",
       "timeout_profile": "simple_120s",
       "test_ids": ["15-01", "S3-M19-positive-1", "S3-M19-positive-2", "S3-M19-positive-3", "S3-M19-boundary"],
       "content_hash": null,
@@ -86,6 +89,7 @@
     },
     {
       "id": "S4",
+      "interaction_mode": "conversation_guidance",
       "name": "行程预算",
       "version": "1.0.0",
       "description": "按人、房晚、整车和必选费用进行确定性预算计算，保留未知价格与多币种边界。",
@@ -113,6 +117,7 @@
     },
     {
       "id": "S5",
+      "interaction_mode": "natural_readonly",
       "name": "天气与受影响行程改排",
       "version": "1.0.0",
       "description": "查询指定地点和日期的真实天气，定位受影响安排并形成有依据的替代或局改提案。",
@@ -140,6 +145,7 @@
     },
     {
       "id": "S6",
+      "interaction_mode": "natural_readonly",
       "name": "攻略与事实核验",
       "version": "1.0.0",
       "description": "围绕具体旅行说法检索并读取来源，核对对象、适用期、证据冲突和事实状态。",
@@ -167,6 +173,7 @@
     },
     {
       "id": "S7",
+      "interaction_mode": "natural_readonly",
       "name": "周末吃喝玩乐",
       "version": "1.0.0",
       "description": "围绕锚点和日期发现附近餐饮、游玩与活动候选，再核查开放、时段和来源。",
@@ -194,6 +201,7 @@
     },
     {
       "id": "S8",
+      "interaction_mode": "natural_readonly",
       "name": "地图周边与路段",
       "version": "1.0.0",
       "description": "解析地点和入口、查找附近地点并查询真实路线，保留坐标系、距离、时长和采集时间。",
@@ -211,7 +219,7 @@
       "trigger": ["查询两个地点之间的路线", "寻找附近地点或设施", "消歧景区入口、车站或上下车点"],
       "not_for": ["用直线距离冒充实际通行路线", "混用 WGS84 与 GCJ-02 坐标", "把景区中心点当已核实入口"],
       "allowed_capabilities": ["map.geocode", "map.poi_details", "map.nearby", "route.leg"],
-      "missing_input_policy": "路线必须有可消歧起终点；同名地点先给候选并只问一个选择，附近搜索缺类别时先确认用途。",
+      "missing_input_policy": "明确的目录端点可查询驾车或步行路段。要求在地图上选点或端点有歧义时打开地图表单，附近搜索缺类别时先确认用途。",
       "timeout_profile": "simple_120s",
       "test_ids": ["15-01", "S8-M19-positive-1", "S8-M19-positive-2", "S8-M19-positive-3", "S8-M19-boundary"],
       "content_hash": null,
@@ -221,6 +229,7 @@
     },
     {
       "id": "S9",
+      "interaction_mode": "controlled_execution",
       "name": "旅行路书",
       "version": "1.0.0",
       "description": "根据已保存行程版本生成可追溯的预览 HTML 或 PDF，并保留导出权限与证据关联。",
@@ -248,6 +257,7 @@
     },
     {
       "id": "E1",
+      "interaction_mode": "conversation_guidance",
       "name": "信息补全",
       "version": "1.0.0",
       "description": "合并当前消息、可信会话与已授权偏好，明确关键缺口并一次只问一个决策问题。",
@@ -275,6 +285,7 @@
     },
     {
       "id": "E2",
+      "interaction_mode": "natural_readonly",
       "name": "打车估价",
       "version": "1.0.0",
       "description": "选择真实上下车点，保留供应方上下文并读取指定车型的整车参考价区间。",
@@ -302,9 +313,10 @@
     },
     {
       "id": "E3",
+      "interaction_mode": "structured_task",
       "name": "住宿比较",
       "version": "1.0.0",
-      "description": "依次搜索酒店和读取房型详情，比较入住总价、退改及次日真实路段。",
+      "description": "讨论住宿区域或比较已有房型的费用、退改和接驳。需要新酒店候选或报价时，引导旅客确认酒店表单。",
       "due_module": "M19",
       "gate_scope": "M19",
       "required_for_phase2": true,
@@ -319,7 +331,7 @@
       "trigger": ["比较指定日期和人数的住宿", "核对房型入住总价与退改", "比较酒店到次日第一站的路段"],
       "not_for": ["自动预订酒店", "没有 totalPrice 时编造入住总价", "用其他酒店或其他日期的详情替代当前候选"],
       "allowed_capabilities": ["hotel.search", "hotel.detail", "route.leg", "candidate.context", "fare.normalize"],
-      "missing_input_policy": "搜索前缺入住日期或地点时只先问关键一项；详情 hotelId 必须来自同次搜索，房间数等缺口显式保留。",
+      "missing_input_policy": "住宿区域和偏好可以直接讨论。查酒店或取得新报价时由旅客确认地点、入住日期、晚数、人数和房间数后提交表单，详情只使用同次搜索的候选。",
       "timeout_profile": "simple_120s",
       "test_ids": ["15-01", "E3-M19-positive-1", "E3-M19-positive-2", "E3-M19-positive-3", "E3-M19-boundary"],
       "content_hash": null,
@@ -329,6 +341,7 @@
     },
     {
       "id": "E4",
+      "interaction_mode": "natural_readonly",
       "name": "餐馆与广告辨别",
       "version": "1.0.0",
       "description": "发现就近餐馆并用可追溯的独立到店资料比较口味、时段、推广和不确定性。",
@@ -356,6 +369,7 @@
     },
     {
       "id": "E5",
+      "interaction_mode": "natural_readonly",
       "name": "开放演出与末班车",
       "version": "1.0.0",
       "description": "按精确地点、日期、方向和有效时段核查开放、演出或末班车，并保留未确认状态。",
@@ -383,6 +397,7 @@
     },
     {
       "id": "E6",
+      "interaction_mode": "natural_readonly",
       "name": "景区费用明细",
       "version": "1.0.0",
       "description": "读取官方票种与适用条件，区分成人和儿童、必选项及观光车，并进行确定性合计。",
@@ -410,6 +425,7 @@
     },
     {
       "id": "E7",
+      "interaction_mode": "controlled_execution",
       "name": "打开行程复查",
       "version": "1.0.0",
       "description": "重新打开行程时定向复查过期事实，展示差异并在确认前保留原安排。",

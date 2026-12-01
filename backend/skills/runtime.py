@@ -26,6 +26,7 @@ CAPABILITY_NAMES = {
 def skill_index(registry, capabilities):
     return [{
         "id": entry["id"], "name": entry["name"], "description": entry["description"],
+        "interaction_mode": entry.get("interaction_mode"),
         "executable": False,  # No approved standalone skill executors are registered.
         "tasks": entry["trigger"], "readable": entry["readable"], "binding_status": entry["binding_status"],
         "required_capabilities": entry["allowed_capabilities"],

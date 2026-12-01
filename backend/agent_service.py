@@ -16,7 +16,9 @@ from starlette.concurrency import run_in_threadpool
 from backend import agent_storage
 from backend.agent import memory
 from backend.agent.chat_choices import choice_prompt
-from backend.agent.chat_conditions import PRICE_CHALLENGE, goal_conditions, hotel_intent, query_conditions, weather_reference
+from backend.agent.chat_conditions import (PRICE_CHALLENGE, WEATHER, goal_conditions, hotel_intent, query_conditions,
+                                          knowledge_requested, public_search_requested, task_requests,
+                                          suggestion_inputs, weather_reference)
 from backend.agent.context import text_only_intent
 from backend.agent.reply_composer import ReplyComposer
 from backend.agent.dates import clock as travel_clock, use_time
@@ -133,6 +135,11 @@ def public_run_data(value, secrets):
 
 
 DISCOVERY_TRACE = ContextVar("travel_discovery_trace", default=None)
+# Shared by all nested discovery in one conversational run, including planners.
+NATURAL_CHAT = ContextVar("travel_natural_chat", default=False)
+FORM_PROVIDERS = frozenset({RAIL_SERVICE, "flights", "rollinggo"})
+FORM_TOOLS = frozenset({RAIL_TICKETS, RAIL_STATION_CODES, "searchTrainTickets", "search_flights",
+                        "resolve_airports", "searchHotels", "getHotelDetail", "hotel_search"})
 
 MANUAL_SKILLS = ("weather", "itinerary", "export")
 
@@ -409,6 +416,8 @@ class ChatService:
 
     async def catalog(self, service_ids=None):
         names = sorted(self.limits if service_ids is None else service_ids)
+        if NATURAL_CHAT.get():
+            names = [name for name in names if name not in FORM_PROVIDERS]
         async def discover(name):
             started = time.monotonic()
             row = {"service": name}
@@ -483,6 +492,10 @@ class ChatService:
         completed_tools = []
         model_turns = []
         runtime_trace = {}
+        routing = {"route_type": "chat"}
+        related_suggestion = None
+        additional_suggestions = []
+        natural_token = NATURAL_CHAT.set(True)
         scope_token = MCP_SCOPE.set((owner, conversation))
         provider_token = PROVIDER_TRACE.set(provider_log)
         trace_token = DISCOVERY_TRACE.set(discoveries)
@@ -520,7 +533,7 @@ class ChatService:
             return evidence_id
 
         async def execute():
-            nonlocal query, task_state, execution_started
+            nonlocal query, task_state, execution_started, question, related_suggestion
             from backend.agent.runtime import partial_from_observations
             from backend.agent.planning import PlanInput, TripPlanner, plan_reply
             from backend.agent.protocol import reply
@@ -542,10 +555,45 @@ class ChatService:
                 previous_question = snapshot.get("previous_question")
                 trace = {"model": [], "tools": []}
 
-                if snapshot.get("task_request") is not None:
+                async def structured(request, *, refresh=False):
                     from backend.agent.form_queries import execute_query
-                    return await execute_query(self, owner, conversation, run_id, snapshot, emit,
-                                               accept_direct_observation, runtime_trace)
+                    from backend.structured_tasks import validate_request
+                    validate_request(request)
+                    routing.update(route_type="execute_structured_task", task_type=request["task_type"])
+                    permit = NATURAL_CHAT.set(False)
+                    try:
+                        return await execute_query(self, owner, conversation, run_id,
+                                                   {**snapshot, "task_request": request}, emit,
+                                                   accept_direct_observation, runtime_trace, force_refresh=refresh)
+                    finally:
+                        NATURAL_CHAT.reset(permit)
+
+                def suggest(kind, text, *, separate=False):
+                    reason = {"rail_search": "请确认具体车站、日期和人数，再查询车次。",
+                              "flight_search": "请确认出发地、目的地、日期和乘机条件，再查询航班。",
+                              "hotel_search": "请确认入住区域、日期、人数和房间数，再查可住的酒店。",
+                              "map_route": "请在地图中选择准确的起点和终点，再查看路线。"}[kind]
+                    conditions = state
+                    if separate:
+                        # The current message has already updated conversation memory. Each
+                        # card must read this turn's conditions only from its own clause.
+                        slots = {key: entry for key, entry in state.get("slots", {}).items()
+                                 if entry.get("recorded_at") != snapshot["turn_at"] and
+                                 (not snapshot.get("message_id") or entry.get("message_id") != snapshot["message_id"])}
+                        conditions = {"slots": slots}
+                    prefill, missing = suggestion_inputs(kind, text, travel_clock(), conditions)
+                    return {"kind": "task_suggestion", "task_type": kind, "prefill": prefill, "missing_inputs": missing,
+                            "reason": reason, "trip_context_id": state.get("trip_context_id", 1),
+                            "state_version": state["version"]}
+
+                def offer_form(suggestion):
+                    routing.update(route_type="open_structured_task", task_type=suggestion["task_type"])
+                    packet = reply(run_id, "completed", suggestion["reason"], "task_suggestion", trace)
+                    packet["result"].update(suggestion)
+                    return packet
+
+                if snapshot.get("task_request") is not None:
+                    return await structured(snapshot["task_request"])
 
                 def clarify(text, field):
                     packet = reply(run_id, "needs_input", text, "clarification", trace)
@@ -553,7 +601,7 @@ class ChatService:
                     return packet
 
                 if skill is None and (state.get("structured_results") or snapshot.get("result_action")):
-                    from backend.agent.form_queries import ROUTE_REFERENCE, active_groups, execute_query, resolve_action, selected_result
+                    from backend.agent.form_queries import ROUTE_REFERENCE, active_groups, resolve_action, selected_result
                     action = snapshot.get("result_action") or {}
                     if action:
                         group, selected = resolve_action(state, action, conversation, snapshot["turn_at"])
@@ -566,6 +614,7 @@ class ChatService:
                         group = next((g for g in active_groups(state) if selected in g["cards"]), None)
                     if selected:
                         if action.get("action") == "ask" and revision_intent(question, state.get("trip_ref")) == "map_add":
+                            routing.update(route_type="revision_preview", confirmation_required=True)
                             return await run_revision(self, owner, run_id, question, snapshot, token, "map_add")
                         identifier = {"query_id": group.get("query_id"), "candidate_id": selected.get("candidate_id")}
                         if action.get("action") == "select":
@@ -573,12 +622,17 @@ class ChatService:
                             packet["result"].update(query_id=group["query_id"], candidate_id=selected["candidate_id"])
                             packet["trace"].update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
                             return packet
-                        if action.get("action") == "requery" or re.search(r"重新查|刷新|再查一次", question):
-                            if not group.get("parameters"):
+                        if action.get("action") == "requery" or re.fullmatch(
+                                r"(?:请|帮我)?(?:重新查(?:询)?|再查一次|刷新)(?:一下)?[。！!？?]*", question):
+                            if (not group.get("parameters") or not group.get("query_id")
+                                    or group.get("conversation_id") != conversation):
                                 return clarify("请打开旅行工具重新填写查询条件。", "candidate")
                             request = {"task_type": group["task_type"], "parameters": group["parameters"]}
-                            return await execute_query(self, owner, conversation, run_id,
-                                {**snapshot, "task_request": request}, emit, accept_direct_observation, runtime_trace)
+                            dates = [request["parameters"][key] for key in ("date", "depart_date", "check_in")
+                                     if key in request["parameters"]]
+                            if any(day < travel_clock().date().isoformat() for day in dates):
+                                return offer_form(suggest(group["task_type"], ""))
+                            return await structured(request, refresh=True)
                         route_data = selected.get("map_route")
                         if route_data and ROUTE_REFERENCE.fullmatch(question) and "打车" in question and re.search(r"报价|多少钱|费用", question):
                             taxi_text = "查询从" + route_data["origin"]["label"] + "到" + route_data["destination"]["label"] + "的打车报价"
@@ -674,6 +728,7 @@ class ChatService:
                     return clarify("当前没有等待选择的选项。请告诉我这个数字指什么，或重新查询候选。", "choice")
 
                 if skill == "weather":
+                    routing.update(route_type="natural_readonly")
                     from backend.agent.notice_verification import question_dates
                     trace = {"model": [], "tools": [], "manual_skill": skill}
                     dates = question_dates(question)
@@ -706,6 +761,7 @@ class ChatService:
                     return reply(run_id, "completed", text, "answer", trace, ["具体降雨时段待核实。"], [evidence_id])
                 formats = [fmt for fmt in ("html", "pdf") if re.search(rf"\b{fmt}\b", question, re.I | re.ASCII)]
                 if self.exports is not None and token and (skill == "export" or (skill is None and formats and "导出" in question)):
+                    routing.update(route_type="confirmed_action")
                     from travel_state_app import NotFound
                     trace = {"model": [], "tools": []}
                     if skill:
@@ -731,8 +787,22 @@ class ChatService:
                 if skill is None and not record_only and self.application is not None and token and not text_only_intent(question):
                     revision_text = replacement_question(question, state, previous_question)
                     if action := revision_intent(revision_text, state.get("trip_ref")):
+                        routing.update(route_type="confirmed_action" if action == "confirm" else "revision_preview",
+                                       confirmation_required=action != "confirm")
                         return await run_revision(self, owner, run_id, revision_text, snapshot, token, action)
+                if skill is None and not record_only:
+                    requests, related_question = task_requests(question)
+                    if requests:
+                        suggestion, *extra = [suggest(kind, text, separate=len(requests) > 1) for kind, text in requests]
+                        additional_suggestions.extend(extra)
+                        if not related_question:
+                            return offer_form(suggestion)
+                        related_suggestion = suggestion
+                        routing.update(suggested_task_type=suggestion["task_type"])
+                    if related_question:
+                        question = related_question
                 if self.application is not None and token and planning_requested(question, state, previous_question, skill):
+                    routing.update(route_type="planning")
                     query = {"kind": "plan"}
                     trace = {"model": [], "tools": []}
                     if skill:
@@ -750,8 +820,14 @@ class ChatService:
                 text_mode = text_only_intent(question) if skill is None and not record_only else None
                 query, party, effective_question, simple_map = query_conditions(
                     question, state, previous_question, travel_clock())
+                if not (record_only or text_mode) and query["kind"] in {"route", "weather", "notice", "taxi", "fare"}:
+                    routing.update(route_type="natural_readonly")
                 if previous_question and effective_question != question and query["kind"] == "hotel":
                     text_mode = None
+                if query["kind"] in {"hotel", "rail", "flight"} and skill is None and not record_only:
+                    # A discussion or a negated request must not revive a legacy
+                    # quote task or its missing-parameter prompts.
+                    text_mode = text_mode or "advice"
                 recheck_price = PRICE_CHALLENGE.fullmatch(question.strip())
                 if recheck_price:
                     candidates = [o for o in state.get("candidate_context_refs", []) if o.get("category")]
@@ -831,8 +907,8 @@ class ChatService:
                 services = {"osm"}
             elif route_weather_service:
                 services = {route_weather_service}
-            elif not (quotes or wants_public or comparison or flights_only or wants_rail) and re.search(
-                    r"天气|气温|下雨|降雨|预报", question) and not re.search(r"路线|怎么走|怎么去|公告|开放|地图|交通|查网页", question):
+            elif (not (quotes or wants_public or comparison or flights_only or wants_rail) and WEATHER.search(question)
+                  and not re.search(r"路线|怎么走|怎么去|公告|开放|地图|交通|查网页", question)):
                 today = travel_clock().date()
                 days = query["dates"]
                 outside = days and all(not 0 <= (date.fromisoformat(day) - today).days < 16 for day in days)
@@ -852,7 +928,15 @@ class ChatService:
             elif wants_rail:
                 services = (set(self.limits) if services is None else services) | {RAIL_SERVICE}
             elif services is None:
-                services = set(self.limits) - {RAIL_SERVICE}
+                # General travel guidance can use the local knowledge directory.
+                # No unrelated remote services need discovery for that conversation.
+                services = set()
+                if knowledge_requested(question):
+                    routing.update(route_type="natural_readonly")
+            if not notice_requested and public_search_requested(question):
+                services.update(set(self.limits) & {"travel-search", "parallel-search"})
+                if not text_only:
+                    routing.update(route_type="natural_readonly")
             if quotes and wants_rail:
                 services.add(RAIL_SERVICE)
             if quotes and re.search(r"机票|航班|飞机|直飞", question):
@@ -937,7 +1021,8 @@ class ChatService:
                 # OSM stays available to the hotel/dining adapters but is not offered as a standalone route.
                 catalog = [entry for entry in catalog
                            if not (entry["service_id"] == "osm" and entry["original_name"] == "route")]
-            catalog = [entry for entry in catalog if valid_tool(entry) and task_state.permits(entry["original_name"])]
+            catalog = [entry for entry in catalog if valid_tool(entry) and task_state.permits(entry["original_name"])
+                       and entry["service_id"] not in FORM_PROVIDERS and entry["original_name"] not in FORM_TOOLS]
             if task_state.composite:
                 task_state.reconcile(CapabilityDirectory(catalog).entries)
             tools = {entry["alias"]: entry for entry in catalog}
@@ -1082,8 +1167,13 @@ class ChatService:
             MCP_SCOPE.reset(scope_token)
             PROVIDER_TRACE.reset(provider_token)
             DISCOVERY_TRACE.reset(trace_token)
+            NATURAL_CHAT.reset(natural_token)
+        if related_suggestion:
+            result["result"]["task_suggestion"] = related_suggestion
+        if additional_suggestions:
+            result["result"]["task_suggestions"] = additional_suggestions
         self.record_business_calls(provider_log, result.get("trace", {}).get("tools", ()))
-        result.setdefault("trace", {}).update(discovery=discoveries, timings=timings, provider_attempts=provider_log,
+        result.setdefault("trace", {}).update(routing=routing, discovery=discoveries, timings=timings, provider_attempts=provider_log,
                                              dispatch_budget=budget.summary())
         finish_trace(result, task_state)
         from backend.agent.url_policy import MAX_SOURCES, UrlSources
