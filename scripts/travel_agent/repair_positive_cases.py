@@ -1,6 +1,6 @@
 """Execute and score the remaining frozen R12 chat journeys via the public API."""
 from datetime import datetime, timedelta
-from re import findall, fullmatch, search
+from re import escape, findall, fullmatch, search, split
 from time import sleep
 from uuid import uuid4
 
@@ -189,26 +189,33 @@ def _hotel(run, day, adults, rooms, *, ages=(), minimum=1):
         ):
             continue
         shown = set()
-        for candidate in data.get("candidates", ()):
-            label = candidate.get("label")
-            if not label or not candidate.get("room_name"):
-                continue
-            for line in text.splitlines():
-                if label not in line:
-                    continue
-                verified = set()
-                for field, prefix in (("nightly_reference_fen", "每晚参考"), ("stay_total_fen", "入住总价")):
-                    if amount := search(prefix + r"\s*" + MONEY, line):
-                        number, currency = amount.groups()
-                        if (candidate.get(field), candidate.get("currency")) != (
-                            round(float(number) * 100), "CNY" if currency == "元" else currency,
-                        ):
-                            return False, False
-                        verified.add(field)
-                    elif minimum > 1 and candidate.get(field) is None and search(prefix + r"\s*待核实", line):
-                        verified.add(field)
-                if (minimum == 1 and verified) or (len(verified) == 2 and candidate["room_name"] in line):
-                    shown.add(candidate["hotel_id"])
+        displayed = [row for row in data.get("candidates", ()) if row.get("room_name") and row.get("label") in text]
+        # Scope prose to the supplier's named offers, including two offers on one line.
+        labels = sorted({row["label"] for row in displayed}, key=len, reverse=True)
+        if not labels:
+            continue
+        grouped_notice = "、".join(row["label"] for row in displayed) + "的入住总价待核实。"
+        shared_unknown = (len(displayed) > 1 and all(row.get("stay_total_fen") is None for row in displayed)
+                          and ("入住总价待核实（适用于以上房型）" in text or grouped_notice in text))
+        spans = split("(" + "|".join(escape(label) for label in labels) + ")", text)
+        for candidate in displayed:
+            label = candidate["label"]
+            details_text = "\n".join(body for name, body in zip(spans[1::2], spans[2::2]) if name == label)
+            verified = set()
+            for field, prefix in (("nightly_reference_fen", r"(?:每晚|晚均)(?:参考价|参考|报价|约)?"),
+                                  ("stay_total_fen", "入住总价")):
+                for number, currency in findall(prefix + r"\s*" + MONEY, details_text):
+                    if (candidate.get(field), candidate.get("currency")) != (
+                        round(float(number) * 100), "CNY" if currency == "元" else currency,
+                    ):
+                        return False, False
+                    verified.add(field)
+                if minimum > 1 and candidate.get(field) is None and (
+                    search(prefix + r"\s*待核实", details_text) or field == "stay_total_fen" and shared_unknown
+                ):
+                    verified.add(field)
+            if (minimum == 1 and verified) or (len(verified) == 2 and candidate["room_name"] in details_text):
+                shown.add(candidate["hotel_id"])
         if data.get("booking_status") != "not_booked" or "库存" not in text or "税费" not in text:
             return False, False
         enough = len(shown) >= minimum

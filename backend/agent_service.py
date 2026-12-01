@@ -404,7 +404,8 @@ class ChatService:
                         entry.update(status="FAIL", error=error.code, provider_calls=quote.provider_calls)
                         if task_state is not None:
                             task_state.record_taxi_failure(error.code)
-                        return reply(run_id, "partial", "所选点位暂未取得整车报价。请重新查找候选点再试。", "answer", trace)
+                        return reply(run_id, "partial", f"已选中{selected['label']}。这次没查到整车报价，暂时无法比较车型价格。",
+                                     "answer", trace)
                     entry.update(status="PASS", observed=observed, provider_calls=quote.provider_calls)
                     evidence_id = accept_direct_observation(trace, entry, observed)
                     if observed["kind"] == "taxi_points":
@@ -418,6 +419,7 @@ class ChatService:
                     text = partial_from_observations(trace["tools"], ending="")
                     packet = reply(run_id, "completed", text.strip(), "taxi_quote", trace, evidence_ids=[evidence_id])
                     packet["result"].update(observed, selected_id=selected["id"])
+                    await composer.quote_draft(self.model, packet, snapshot.get("reasoning_effort"), budget, emit)
                     return packet
                 if index is not None and pending_field not in numeric_fields:
                     return clarify("当前没有等待选择的选项。请告诉我这个数字指什么，或重新查询候选。", "choice")

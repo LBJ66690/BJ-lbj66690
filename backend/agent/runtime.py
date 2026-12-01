@@ -341,7 +341,7 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
             lines.append(f"打车候选点：{points}。请先选择一个上下车点（回复序号），再查整车预估价；尚未报价，也没有下单。")
         elif result["name"] == "taxi_quote" and data.get("options"):
             quotes = "；".join(f"{row['vehicle_class']}整车预估 {row['min_fen']/100:g}–{row['max_fen']/100:g} 元"
-                              for row in data["options"][:3])
+                              for row in data["options"])
             lines.append(f"{data.get('from_label')}到{data.get('to_label')}：{quotes}。"
                          "这是行前预估区间，不是最终扣款，不按人数乘算。")
         elif result["name"] == "hotel_search" and data.get("candidates"):
@@ -354,7 +354,10 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                 count = sum(bool(row.get("room_name")) for row in data["candidates"])
                 lines.append(f"这次仅查到 {count} 家酒店的房型详情。" if count
                              else "供应商未返回可核实的房型详情。")
-            for row in data["candidates"][:2]:
+            candidates = data["candidates"][:2]
+            unknown_totals = [row for row in candidates
+                              if row.get("room_name") and row.get("stay_total_fen") is None]
+            for row in candidates:
                 currency = "元" if row["currency"] == "CNY" else row["currency"]
                 if not row.get("room_name"):
                     lines.append(f"{row['label']}未返回可核实的房型详情。")
@@ -363,12 +366,15 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                          if row.get("stay_total_fen") is not None else "入住总价待核实")
                 nightly = (f"每晚参考 {row['nightly_reference_fen']/100:g} {currency}"
                            if row.get("nightly_reference_fen") is not None else "每晚参考待核实")
+                if len(unknown_totals) > 1 and row.get("stay_total_fen") is None:
+                    price = "入住总价待核实（适用于以上房型）" if row is unknown_totals[-1] else ""
+                price_clause = f"，{price}" if price else ""
                 terms = (row.get("cancellation") or {}).get("terms")
                 cancellation = f"供应商退改条款为「{terms}」" if terms else "退改条款待核实"
                 leg = row.get("next_stop_leg") or {}
                 minutes = f"，到次日首站约 {leg['travel_min']} 分钟" if leg.get("travel_min") is not None else ""
                 lines.append(f"{data['check_in']} 起 {data['nights']} 晚：{row['label']}，{row['room_name']}；"
-                             f"{nightly}，{price}，{cancellation}{minutes}。")
+                             f"{nightly}{price_clause}，{cancellation}{minutes}。")
             lines.append("税费、库存与家庭入住政策须另行确认，未订房。")
         elif result["name"] == "family_fare" and data.get("lines"):
             parts = []
@@ -611,7 +617,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         tools = {forced: tools[forced]} if forced in tools else {}
     if not notice_requested and not public_transport_intent(question):
         tools.pop(NOTICE_NAME, None)
-    weather_only = not (composite or text_only) and bool(re.search(r"天气|气温|下雨|降雨|预报|户外是否合适", question)
+    weather_only = not (composite or text_only) and bool(re.search(r"天气|气温|多少度|下雨|降雨|预报|带伞|户外是否合适", question)
                         and not re.search(r"怎么走|怎么去|路线|接驳|门票|航班|列车|酒店", question))
     weather_dates = question_dates(question) if weather_only else set()
     weather_outside = bool(weather_dates) and all(
@@ -1385,7 +1391,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 raise ValueError("invalid_final_finish")
             final = decode_final(message.get("content"), evidence,
                                  fallback_question="你选哪一个？" if quote_points_pending else None)
-            composer.expand_facts(final, trace["tools"])
+            composer.expand_facts(final, trace["tools"], composite=composite)
         except (TypeError, ValueError) as error:
             record["error"] = "invalid_final"
             record["format_error"] = (
@@ -1488,6 +1494,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if unverified_transit_duration(question, final["text"], trace["tools"]):
             guard = "unverified_transit_duration"
         if guard:
+            if guard == "unverified_stay_total" and final["kind"] != "clarification":
+                # The hotel's scoped prose validator may replace the offending total.
+                # Its eligibility is checked again against the actual observed evidence.
+                composer.offer(final)
             trace["answer_guard"] = guard
             facts = partial_from_observations(trace["tools"], ending="").strip()
             text = "\n".join(filter(None, (facts, delivery_gap(guard, facts))))
@@ -1502,6 +1512,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                          evidence_ids=[])
         state = {"clarification": "needs_input", "partial": "partial", "answer": "completed"}[final["kind"]]
         kind = "answer" if final["kind"] == "partial" else final["kind"]
+        if not (catalog_ambiguous or notice_only or read_search_result):
+            composer.offer(final)
         if missing_route_origin and "weather_forecast" in successful_tools and (
             final["kind"] != "clarification" or "出发" not in final["text"]
         ):
@@ -1512,16 +1524,26 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if weather_outside or (weather_only and "weather_forecast" not in successful_tools and "out_of_window" in errors):
             return reply(run_id, "partial", "目标日期超出天气工具的预报窗口，具体温度和降雨时段需临近出发再查。",
                          "answer", trace, errors, observations)
-        if not (catalog_ambiguous or notice_only or read_search_result):
-            composer.offer(final)
-        if weather_only and not memory_only and final["kind"] in {"answer", "partial"}:
+        only_forecast_observed = (
+            not composite and successful_tools == {"weather_forecast"}
+            and not (task_state and set(task_state.goals) - {"weather.forecast"}))
+        if (weather_only or only_forecast_observed) and not memory_only and final["kind"] in {"answer", "partial"}:
             forecasts = [row for row in trace["tools"] if row.get("name") == "weather_forecast"
                          and row.get("observation_evidence_id")]
             if forecasts:
                 ending = "其余查询未完成。" if errors else ""
                 if "伞" in question and any(row["observed"]["rain_probability_pct"] > 0 for row in forecasts):
                     ending = "有降雨可能，出门可以带把伞。" + ending
-                final["text"] = partial_from_observations(forecasts, ending=ending).strip()
+                verified = partial_from_observations(forecasts, ending=ending).strip()
+                accepted = None
+                if not errors and {row["observation_evidence_id"] for row in forecasts} <= set(final["evidence_ids"]):
+                    accepted = composer.grounded_text(final["text"], verified, composer.inputs(trace, task_state), state)
+                if accepted is not None:
+                    corrected = accepted != final["text"] and not accepted.startswith(final["text"] + "\n")
+                    final["text"] = accepted
+                    composer.offer(final, repaired=corrected)
+                else:
+                    final["text"] = verified
                 final["evidence_ids"] = [row["observation_evidence_id"] for row in forecasts]
         if state == "completed" and not memory_only:
             required = {}

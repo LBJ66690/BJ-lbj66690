@@ -59,7 +59,7 @@ class Delivery(unittest.TestCase):
         self.assertEqual(result["state"], "partial")
         self.assertIn("喷水池酒店", result["assistant_text"])
         self.assertIn("8.1–16.3 ℃", result["assistant_text"])
-        self.assertIn("供应商未返回结构化入住总价", result["assistant_text"])
+        self.assertEqual(result["assistant_text"].count("入住总价待核实"), 1)
         self.assertNotIn("480", result["assistant_text"])
         self.assertEqual(set(result["evidence_ids"]),
                          {row["observation_evidence_id"] for row in result["trace"]["tools"] if row.get("name") in

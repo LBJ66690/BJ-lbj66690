@@ -1,8 +1,12 @@
 """One per-run owner for model prose, verified fallback facts and Reply v2 delivery."""
+import asyncio
 from dataclasses import dataclass
+import json
 import re
+import time
 
 from .context import context, text_only_intent
+from .forecast_delivery import forecast_text
 from .run_completion import HARD_STOPS, unfinished_goals
 
 
@@ -38,6 +42,7 @@ class ReplyComposer:
         self.history = tuple(history)
         self.state = state or {}
         self.draft = None
+        self.draft_source = "agent"
         self.confirmed = {k: v["value"] for k, v in self.state.get("slots", {}).items()}
         self.constraints = (
             "仅引用本轮证据，保留适用的日期、地点、人数、计价单位与未知项。",
@@ -52,8 +57,7 @@ class ReplyComposer:
         messages[0]["content"] += "\n" + "".join(self.constraints)
         return messages, prompt_hash, skills
 
-    @staticmethod
-    def expand_facts(final, rows):
+    def expand_facts(self, final, rows, *, composite=False):
         """Resolve optional numbered references against this decoded answer's own evidence list."""
         text = final["text"]
         if "【资料" not in text:
@@ -79,14 +83,85 @@ class ReplyComposer:
             used.add(refs[index])
             return body
 
+        # A draft may already describe the forecast and also cite its numbered block.
+        # Verify the natural wording first so one observation is not presented twice.
+        if not composite and len(final["evidence_ids"]) == 1 and text.count("【资料") == 1 and "【资料1】" in text:
+            row = facts.get(final["evidence_ids"][0])
+            if row and row["name"] == "weather_forecast":
+                plain = text.replace("【资料1】", "").strip()
+                checked = forecast_text(plain, row["observed"], self.question)
+                if checked is not None and len(checked) <= FINAL_TEXT_LIMIT:
+                    final["text"] = checked
+                    final["_prose_repaired"] = checked != plain and not checked.startswith(plain + "\n")
+                    return
+
         expanded = re.sub(r"【资料([1-9][0-9]?)】", expand, text)
         if "【资料" in expanded or len(expanded) > FINAL_TEXT_LIMIT:
             raise ValueError("invalid_final_text")
         final["text"] = expanded
 
-    def offer(self, final):
+    def offer(self, final, *, repaired=False):
+        self.draft_source = "agent_repaired" if repaired or final.get("_prose_repaired") else "agent"
         # A copy matters: legacy verification paths can replace final.text in place.
         self.draft = (final["text"], final["kind"], frozenset(final["evidence_ids"]))
+
+    async def quote_draft(self, model, packet, effort, budget, emit):
+        """A final-only model turn with the already selected, read-only quote."""
+        from backend.dispatch_budget import model_dispatch_scope
+        from backend.retry_policy import retry_chain
+        from .protocol import decode_final
+
+        if model is None:
+            return
+        allowance = (model.effective_max_tokens(650, reasoning_effort=effort)
+                     if hasattr(model, "effective_max_tokens") else 650)
+        if not budget.can_model(allowance, final=True):
+            return
+        messages, _, _ = self.messages(self.question, None, {})
+        ref, = packet["evidence_ids"]
+        quote = packet["result"]
+        messages[0]["content"] += (
+            "\n用户已确认点位，请结合上一轮需求直接解释报价。写清起终点、车型及每种车型的整车预估区间；"
+            "金额单位为分，100 分等于 1 元。也可用【资料1】放入已核实的报价。不能再次选点或声称已经叫车。")
+        data = {k: quote.get(k) for k in ("from_label", "to_label", "quote_scope", "booking_status", "price_status")}
+        data["options"] = [{k: row[k] for k in ("vehicle_class", "min_fen", "max_fen")} for row in quote["options"]]
+        messages.append({"role": "user", "content": json.dumps({"data": data, "evidence_id": ref}, ensure_ascii=False)})
+        trace = packet["trace"]
+        record = {"step": 1, "purpose": "selected_quote", "readback_ids": [trace["tools"][-1]["id"]],
+                  "reasoning_effort": effort,
+                  "provider": getattr(model, "provider", None), "model_id": getattr(model, "model_id", None)}
+        # Leave time to return the valid quote when the optional language turn times out.
+        timeout = budget.remaining() - 1
+        if timeout <= 0:
+            return
+        await emit("model.started", record.copy())
+        trace["model"].append(record)
+        started = time.monotonic()
+        try:
+            with retry_chain(), model_dispatch_scope(final=True):
+                status, payload = await asyncio.wait_for(
+                    model.turn(messages, max_tokens=650, reasoning_effort=effort,
+                               response_format={"type": "json_object"}), timeout=timeout)
+            record["http_status"] = status
+            if status != 200:
+                return
+            choice = payload["choices"][0]
+            if not isinstance(choice, dict):
+                return
+            record.update(usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
+            message = choice["message"]
+            if choice.get("finish_reason") != "stop" or not isinstance(message, dict) or message.get("tool_calls"):
+                return
+            final = decode_final(message.get("content"), {ref})
+            if final["kind"] != "answer" or final["evidence_ids"] != [ref] or re.search("[？?]", final["text"]):
+                return
+            self.expand_facts(final, trace["tools"])
+            self.offer(final)
+        except (TimeoutError, RuntimeError, KeyError, IndexError, TypeError, ValueError):
+            record["error"] = "quote_draft_unavailable"
+        finally:
+            record["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+            await emit("model.responded", record.copy())
 
     def inputs(self, trace, task_state):
         rows = trace.get("tools", ())
@@ -104,11 +179,23 @@ class ReplyComposer:
         kind = packet["result"]["kind"]
         text = packet["assistant_text"]
         strategy = self.strategy(state, kind, inputs)
-        source = "verified_fallback" if trace.get("answer_guard") else "workflow"
-        if self.draft:
+        source = "verified_fallback" if trace.get("answer_guard") or kind == "taxi_quote" else "workflow"
+        checked_source = packet.pop("_composed_source", None)
+        if checked_source:
+            source = checked_source
+        elif self.draft:
             draft, draft_kind, refs = self.draft
-            if text == draft or text.startswith(draft + "\n\n"):
-                source = "agent"
+            if kind == "taxi_quote" and inputs.evidence and refs == inputs.evidence and draft_kind == "answer":
+                from .taxi_delivery import taxi_text
+
+                accepted = taxi_text(draft, packet["result"])
+                if accepted is not None:
+                    text = accepted
+                    source = "agent" if accepted == draft else "agent_repaired"
+                else:
+                    source = "verified_fallback"
+            elif text == draft or text.startswith(draft + "\n\n"):
+                source = self.draft_source
             elif (kind in {"answer", "hotel_candidates"} and draft_kind != "clarification"
                   and state in {"completed", "partial"} and not trace.get("answer_guard")
                   and trace.get("stop_reason") not in HARD_STOPS and refs and refs <= inputs.evidence
@@ -130,6 +217,12 @@ class ReplyComposer:
         """Conservative admission where a workflow requires particular facts or gaps."""
         if not required.strip():
             return None
+        if len(inputs.successful) == 1 and inputs.successful[0].get("name") == "weather_forecast":
+            row = inputs.successful[0]
+            if inputs.failed or inputs.unfinished or state != "completed" or not row.get("observation_evidence_id"):
+                return None
+            return forecast_text(draft, row["observed"], inputs.question)
+
         def compact(value):
             return re.sub(r"\s+", "", value).casefold()
 
@@ -162,30 +255,7 @@ class ReplyComposer:
             extra = "".join(line for line in draft_lines if line not in required_lines)
             return draft if safe_commentary(extra) else None
 
-        # Single forecasts also admit natural word order. Bind each numeric claim to
-        # its unit and reject unmatched quantities rather than trusting a bag of digits.
-        if state != "completed" or len(inputs.successful) != 1 or inputs.failed or inputs.unfinished:
-            return None
-        row = inputs.successful[0]
-        if row["name"] != "weather_forecast" or not row.get("observation_evidence_id"):
-            return None
-        data = row["observed"]
-        low, high = map(str, data["temperature_c"])
-        span = re.escape(low) + r"(?:至|到|[–—~-])" + re.escape(high) + r"(?:℃|度)"
-        rain = r"(?:降雨|下雨|降水)(?:的)?(?:概率|几率)(?:约为|约|是|为)?" + re.escape(str(data["rain_probability_pct"])) + r"[%％]"
-        remainder = compact(draft)
-        for pattern in (re.escape(compact(data["date"])), re.escape(compact(data["location"])), span, rain):
-            remainder, count = re.subn(pattern, "", remainder, count=1)
-            if not count:
-                return None
-        if not safe_commentary(remainder) or ("伞" in inputs.question and "伞" not in draft):
-            return None
-        notes = []
-        if data.get("coverage") and compact(data["coverage"]) not in compact(draft):
-            notes.append("覆盖" + data["coverage"])
-        if "open-meteo" not in compact(draft):
-            notes.append("来源 Open-Meteo")
-        return draft + ("\n" + "，".join(notes) + "。" if notes else "")
+        return None
 
     @staticmethod
     def strategy(state, kind, inputs):
@@ -216,6 +286,12 @@ class ReplyComposer:
         result = task_state.link_choice(displayed_choices(run_id, result))
         trace = result.get("trace", {})
         tools = trace.get("tools", [])
+        if (task_state.composite and self.draft and trace.get("answer_guard") in {None, "unverified_stay_total"}
+                and trace.get("stop_reason") not in HARD_STOPS):
+            from .compound_delivery import compound_draft
+            packet = compound_draft(self, result, task_state)
+            if packet is not None:
+                return packet
         if result.get("result", {}).get("kind") == "candidate_choices":
             if task_state.composite:
                 others = [row for row in tools if row.get("name") not in {"taxi_points", PLACE_NAME}]
@@ -231,6 +307,7 @@ class ReplyComposer:
             evidence = [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")]
             packet = reply(run_id, "needs_input", text, "clarification", trace, evidence_ids=evidence)
             packet["result"]["field"] = field
+            packet["_composed_source"] = "verified_fallback"
             return packet
         if trace.get("stop_reason") in HARD_STOPS:
             return result
@@ -250,18 +327,36 @@ class ReplyComposer:
                 else:
                     missing.append(label + "尚未取得可用结果")
             if missing and (result["state"] != "needs_input" or any(row.get("status") == "FAIL" for row in tools)):
-                return reply(run_id, "partial", partial_from_observations(tools, ending="；".join(missing) + "。"),
-                             "answer", trace, missing, result["evidence_ids"])
+                packet = reply(run_id, "partial", partial_from_observations(tools, ending="；".join(missing) + "。"),
+                               "answer", trace, missing, result["evidence_ids"])
+                packet["_composed_source"] = "verified_fallback"
+                return packet
         if bound.get("required_tool") == "hotel_search":
             hit = next((item for item in tools if item.get("name") == "hotel_search" and item.get("status") == "PASS"), None)
             if hit:
-                text = partial_from_observations([hit], ending="").strip()
-                gap = delivery_gap(trace.get("answer_guard"), text)
-                if gap:
-                    text = f"{text}\n{gap}"
+                from .hotel_delivery import grounded_hotel
+
+                ref = hit.get("observation_evidence_id")
+                natural = None
+                guard = trace.get("answer_guard")
+                facts = partial_from_observations([hit], ending="").strip()
+                if self.draft and guard in {None, "unverified_stay_total"}:
+                    draft, kind, refs = self.draft
+                    if ref and refs == {ref} and kind in {"answer", "partial"}:
+                        # The numbered block is already trusted and grounded_hotel adds
+                        # any missing details itself. Validate only the model's own prose.
+                        natural = grounded_hotel(draft.replace(facts, "", 1).strip(), hit["observed"])
+                if natural is None:
+                    text = facts
+                    gap = delivery_gap(guard, text)
+                    if gap:
+                        text += "\n" + gap
+                else:
+                    text = natural
                 packet = reply(run_id, "partial", text, "hotel_candidates", trace,
-                               result["uncertainties"],
-                               [hit["observation_evidence_id"]] if hit.get("observation_evidence_id") else [])
+                               result["uncertainties"], [ref] if ref else [])
+                packet["_composed_source"] = ("verified_fallback" if natural is None else
+                                              "agent_repaired" if guard else "agent")
                 packet["result"].update(hit["observed"])
                 return packet
             if result["state"] != "needs_input":
@@ -302,5 +397,7 @@ class ReplyComposer:
                 text = "\n".join(part for part in (rendered, gap, suffix) if part)
                 evidence = [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")]
                 state = "partial" if incomplete else result["state"]
-                return reply(run_id, state, text, "answer", trace, result["uncertainties"], evidence)
+                packet = reply(run_id, state, text, "answer", trace, result["uncertainties"], evidence)
+                packet["_composed_source"] = "verified_fallback"
+                return packet
         return result

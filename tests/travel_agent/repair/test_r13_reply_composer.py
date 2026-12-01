@@ -21,6 +21,16 @@ class ComposerAPI(unittest.TestCase):
         return cases.fixture.provider(self, name, arguments)
 
     def answer(self, messages, **kwargs):
+        if "用户已确认点位" in messages[0]["content"]:
+            self.assertFalse(kwargs.get("tools"))
+            info = json.loads(messages[-1]["content"])
+            quote = info["data"]
+            self.quote_turns += 1
+            if getattr(self, "quote_model_unavailable", False):
+                raise RuntimeError("model unavailable")
+            body = f"你选的{quote['from_label']}到{quote['to_label']}，经济型整车预估50到80元。"
+            return self.model_packet(content=json.dumps({"kind": "answer", "text": body,
+                                     "uncertainties": [], "evidence_ids": [info["evidence_id"]]}))
         packet = cases.GoalSelection.answer(self, messages, **kwargs)
         message = packet[1]["choices"][0]["message"]
         if "content" in message:
@@ -86,11 +96,27 @@ class ComposerAPI(unittest.TestCase):
     def test_plain_forecast_and_mismatched_forecast(self):
         prose = (f"出门带把伞。{cases.DAY} 贵阳市区预计8.1到16.3度，下雨概率为70%。"
                  "Open-Meteo 的预报覆盖甲秀楼附近参考点的预报网格。")
-        for body, source in [(prose, "agent"), (prose.replace("70%", "17%"), "verified_fallback")]:
+        for body, source in [(prose, "agent"), (prose.replace("70%", "17%"), "agent_repaired"),
+                             (prose + "肯定不会下雨。", "verified_fallback")]:
             self.cid = self.client.post("/api/v2/conversations", json={}).json()["id"]
             result = self.check("查贵阳明天的天气预报。", body, "query", calls=[self.weather()], source=source)
             self.assertIn("70%", result["assistant_text"])
             self.assertNotIn("17%", result["assistant_text"])
+            self.assertNotIn("肯定不会", result["assistant_text"])
+            if source == "agent_repaired":
+                self.assertEqual(result["assistant_text"], prose)
+
+    def test_weather_does_not_repeat_an_inline_evidence_block(self):
+        body = (f"{cases.DAY}贵阳市区气温约8.1～16.3℃，降雨概率70%，出门带把伞。"
+                "预报覆盖范围为整个贵州省。【资料1】")
+        packet = self.check("贵阳明天多少度，出门要带伞吗？", body, "query", calls=[self.weather()],
+                            source="agent_repaired")
+        text = packet["assistant_text"]
+        self.assertIn("出门带把伞", text)
+        self.assertEqual(text.count("70%"), 1)
+        self.assertNotIn("整个贵州省", text)
+        self.assertIn("Open-Meteo", text)
+        self.assertIn("甲秀楼附近参考点的预报网格", text)
 
     def test_clarification_delivered_once(self):
         result = self.check("两大一小，明天在贵阳市区住一晚，一间房，查酒店。", "", "clarification")
@@ -114,6 +140,7 @@ class ComposerAPI(unittest.TestCase):
         self.assertIn("行李多", result["assistant_text"])
 
     def test_candidate_then_scoped_quote(self):
+        self.quote_turns = 0
         self.calls = [("taxi_points", {"origin": "贵阳北站", "destination": "青岩古镇北门"})]
         self.prose = "你想在哪边上车？"
         first = self.ask("我从贵阳北站打车去青岩古镇北门，先让我选上下车点。")["result"]
@@ -123,7 +150,41 @@ class ComposerAPI(unittest.TestCase):
         self.assertEqual(quote["trace"]["reply_composer"]["strategy"], "query")
         self.assertEqual(quote["result"]["kind"], "taxi_quote")
         self.assertIn("西广场", quote["assistant_text"])
-        self.assertIn("整车预估", quote["assistant_text"])
+        self.assertIn("经济型整车预估50到80元", quote["assistant_text"])
+        self.assertEqual(self.quote_turns, 1)
+        self.assertEqual(quote["trace"]["reply_composer"]["source"], "agent")
+        self.assertEqual([row["name"] for row in quote["trace"]["tools"]], ["taxi_quote"])
+        self.assertEqual(sum(row.get("provider") == "get_taxi_service" for row in self.turn_calls), 1)
+
+    def test_selected_quote_survives_model_failure(self):
+        self.quote_turns = 0
+        self.quote_model_unavailable = True
+        self.calls = [("taxi_points", {"origin": "贵阳北站", "destination": "青岩古镇北门"})]
+        self.prose = "你想在哪边上车？"
+        self.ask("我从贵阳北站打车去青岩古镇北门，先让我选上下车点。")
+        packet = self.ask("2")["result"]
+        self.assertEqual(packet["result"]["kind"], "taxi_quote")
+        self.assertIn("西广场", packet["assistant_text"])
+        self.assertIn("整车预估 50–80 元", packet["assistant_text"])
+        self.assertEqual(packet["trace"]["reply_composer"]["source"], "verified_fallback")
+        self.assertEqual(self.quote_turns, 1)
+        self.assertEqual(sum(row.get("provider") == "get_taxi_service" for row in self.turn_calls), 1)
+
+    def test_each_taxi_range_belongs_to_one_vehicle(self):
+        from backend.agent.taxi_delivery import taxi_text
+        data = {"from_label": "贵阳北站西广场", "to_label": "甲秀楼",
+                "options": [{"vehicle_class": "经济", "min_fen": 5000, "max_fen": 8000},
+                            {"vehicle_class": "商务", "min_fen": 8200, "max_fen": 9800}]}
+        prose = "贵阳北站西广场到甲秀楼，经济型整车预估50到80元；商务型约82到98元。"
+        self.assertEqual(taxi_text(prose, data), prose)
+        comma_list = prose.replace("；", "，而")
+        self.assertEqual(taxi_text(comma_list, data), comma_list)
+        repaired = taxi_text(prose.replace("82到98", "50到80"), data)
+        self.assertIn("商务型约82–98 元", repaired)
+        self.assertIsNone(taxi_text(prose.replace("整车", "每人"), data))
+        self.assertIsNone(taxi_text(prose + "已为你叫车。", data))
+        self.assertIsNone(taxi_text(prose + "甲秀楼到贵阳北站西广场。", data))
+        self.assertIsNone(taxi_text(prose.replace("约82", "最终价格为82"), data))
 
     def test_unknown_slot_or_internal_code_never_shown(self):
         for attempt in ("【资料2】", "内部状态为 unverified_stay_total。", "工具状态为 FAIL。"):
