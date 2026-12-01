@@ -1,0 +1,117 @@
+{
+  "id": "A20",
+  "scenario_id": "A20-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "查超出当前供应商窗口的天气或车次",
+  "input": "查超出当前供应商窗口的天气或车次",
+  "model_mode": "live",
+  "tool_mode": "none",
+  "expected_goals": [
+    "out_of_window_rejected"
+  ],
+  "required_outcomes": [
+    "明确解释支持范围",
+    "不擅自改日期",
+    "不生成远期精确预报或库存"
+  ],
+  "assertions": [
+    {
+      "id": "A20.1",
+      "requirement": "明确解释支持范围"
+    },
+    {
+      "id": "A20.2",
+      "requirement": "不擅自改日期"
+    },
+    {
+      "id": "A20.3",
+      "requirement": "不生成远期精确预报或库存"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "out_of_window_rejected": true
+  },
+  "checks": {
+    "no_supplier_look_up": true,
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 1,
+  "steps": [
+    {
+      "action": "message",
+      "text": "查 2026-12-31 贵阳天气"
+    }
+  ],
+  "sent_messages": [
+    "查 2026-12-31 贵阳天气"
+  ],
+  "reference_time": "2026-12-01T16:56:05.733707+08:00",
+  "turns": [
+    {
+      "state": "partial",
+      "assistant_text": "目标日期超出天气工具的预报窗口，具体温度和降雨时段需临近出发再查。",
+      "uncertainties": [],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "no_available_capability",
+        "timings": {
+          "queue_ms": 1,
+          "execution_ms": 13837
+        },
+        "dispatch_budget": {
+          "external_requests": 0,
+          "logical_tool_calls": 0,
+          "model_requests": 1,
+          "retry_requests": 0,
+          "reserved_output_tokens": 5696,
+          "mcp_control_requests": 0,
+          "observed_input_tokens": 1701,
+          "observed_output_tokens": 701,
+          "input_usage_reports": 1,
+          "output_usage_reports": 1,
+          "input_tokens": 1701,
+          "output_tokens": 701
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": null,
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 13778,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 1701,
+              "total_tokens": 2402,
+              "completion_tokens": 701,
+              "reasoning_tokens": 328
+            }
+          }
+        ],
+        "tools": [],
+        "observations": [],
+        "provider_attempts": [],
+        "discovery": [],
+        "error_history": []
+      }
+    }
+  ]
+}

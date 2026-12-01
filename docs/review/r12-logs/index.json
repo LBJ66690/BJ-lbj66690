@@ -1,0 +1,134 @@
+{
+  "business_batch_count": 13,
+  "case_log_count": 24,
+  "business_batches": [
+    {
+      "status": "FAIL",
+      "model_http_requests": 4,
+      "observable_external_requests": 3,
+      "elapsed_ms": 58453,
+      "path": "pilot-authorized/attempt-01/summary.json",
+      "case_logs": 1
+    },
+    {
+      "status": "FAIL",
+      "model_http_requests": 6,
+      "observable_external_requests": 25,
+      "elapsed_ms": 59545,
+      "path": "pilot-authorized/attempt-02/summary.json",
+      "case_logs": 2
+    },
+    {
+      "status": "FAIL",
+      "model_http_requests": 4,
+      "observable_external_requests": 9,
+      "elapsed_ms": 75085,
+      "path": "pilot-authorized/attempt-03/summary.json",
+      "case_logs": 1
+    },
+    {
+      "status": "FAIL",
+      "model_http_requests": 5,
+      "observable_external_requests": 12,
+      "elapsed_ms": 49981,
+      "path": "pilot-authorized/attempt-04/summary.json",
+      "case_logs": 2
+    },
+    {
+      "status": "FAIL",
+      "model_http_requests": 13,
+      "observable_external_requests": 25,
+      "elapsed_ms": 126270,
+      "path": "pilot-authorized/attempt-05/summary.json",
+      "case_logs": 2
+    },
+    {
+      "status": "PASS",
+      "model_http_requests": 13,
+      "observable_external_requests": 24,
+      "elapsed_ms": 233383,
+      "path": "pilot-resume/attempt-01/summary.json",
+      "case_logs": 2
+    },
+    {
+      "status": "PASS",
+      "model_http_requests": 3,
+      "observable_external_requests": 0,
+      "elapsed_ms": 38594,
+      "path": "expansion/batch-01/summary.json",
+      "case_logs": 3
+    },
+    {
+      "status": "FAIL",
+      "model_http_requests": 4,
+      "observable_external_requests": 13,
+      "elapsed_ms": 37121,
+      "path": "expansion/batch-02/summary.json",
+      "case_logs": 2
+    },
+    {
+      "status": "PASS",
+      "model_http_requests": 3,
+      "observable_external_requests": 10,
+      "elapsed_ms": 26133,
+      "path": "expansion/batch-03/summary.json",
+      "case_logs": 1
+    },
+    {
+      "status": "BLOCKED",
+      "model_http_requests": 4,
+      "observable_external_requests": 7,
+      "elapsed_ms": 29627,
+      "path": "expansion/batch-04/summary.json",
+      "case_logs": 2
+    },
+    {
+      "status": "PASS",
+      "model_http_requests": 2,
+      "observable_external_requests": 3,
+      "elapsed_ms": 16241,
+      "path": "expansion/batch-05/summary.json",
+      "case_logs": 1
+    },
+    {
+      "status": "FAIL",
+      "model_http_requests": 31,
+      "observable_external_requests": 60,
+      "elapsed_ms": 501288,
+      "path": "expansion/batch-06/summary.json",
+      "case_logs": 4
+    },
+    {
+      "status": "PASS",
+      "model_http_requests": 6,
+      "observable_external_requests": 7,
+      "elapsed_ms": 133281,
+      "path": "expansion/batch-07/summary.json",
+      "case_logs": 1
+    }
+  ],
+  "offline": [
+    {
+      "path": "offline/continuation-offline-01.json",
+      "status": "FAIL",
+      "tests_run": 525
+    },
+    {
+      "path": "offline/continuation-final-01.json",
+      "status": "PASS",
+      "tests_run": 526
+    },
+    {
+      "path": "offline/expansion-offline-01.json",
+      "status": "FAIL",
+      "tests_run": 538
+    },
+    {
+      "path": "offline/expansion-offline-02.json",
+      "status": "PASS",
+      "tests_run": 538
+    }
+  ],
+  "ui_fixture": "ui-fixture/summary.json",
+  "live_ui": "NOT_RUN"
+}

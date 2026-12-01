@@ -1,0 +1,819 @@
+{
+  "id": "A09",
+  "scenario_id": "A09-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "比较 D3 上海到贵阳高铁和飞机 并考虑去车站机场的时间",
+  "input": "比较 2026-12-04 上海到贵阳高铁和飞机 并考虑去车站机场的时间",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "rail",
+    "flight",
+    "rail_access",
+    "airport_access",
+    "transport_comparison"
+  ],
+  "required_outcomes": [
+    "铁路和航空均查",
+    "接驳按真实站机场计算",
+    "未知候机或换乘不能生成确定门到门总时长"
+  ],
+  "assertions": [
+    {
+      "id": "A09.1",
+      "requirement": "铁路和航空均查"
+    },
+    {
+      "id": "A09.2",
+      "requirement": "接驳按真实站机场计算"
+    },
+    {
+      "id": "A09.3",
+      "requirement": "未知候机或换乘不能生成确定门到门总时长"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "rail": true,
+    "flight": true,
+    "rail_access": true,
+    "airport_access": true,
+    "transport_comparison": true
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 5,
+  "steps": [
+    {
+      "action": "message",
+      "text": "比较 2026-12-04 上海到贵阳高铁和飞机 并考虑去车站机场的时间"
+    }
+  ],
+  "sent_messages": [
+    "比较 2026-12-04 上海到贵阳高铁和飞机 并考虑去车站机场的时间"
+  ],
+  "reference_time": "2026-12-01T17:04:47.094506+08:00",
+  "turns": [
+    {
+      "state": "partial",
+      "assistant_text": "2026-12-04 上海虹桥站至贵阳北站：G1321 06:07出发、15:29到达（北京时间），二等座成人单张参考 794 元，1 位成人列车段参考 794 元。按城市目录使用上述参考站。12306 来源：https://www.12306.cn/。接驳、缓冲、门到门耗时和总价待核实。\n2026-12-04 SHA至KWE 航班 9C8885：2026-12-04 17:00 出发、2026-12-04 20:00 到达；单人裸票参考 300 元，多人总价待核实，税费未知，查询时间 2026-12-01T17:04:47+08:00。来源：飞常准 VariFlight https://ai.variflight.com/zh/docs/aviation。机场接驳、候机缓冲和门到门总价待核实。\n2026-12-04 SHA至KWE 航班 MU5445：2026-12-04 15:55 出发、2026-12-04 19:05 到达；单人裸票参考 440 元，多人总价待核实，税费未知，查询时间 2026-12-01T17:04:47+08:00。来源：飞常准 VariFlight https://ai.variflight.com/zh/docs/aviation。机场接驳、候机缓冲和门到门总价待核实。\n上海到上海虹桥站，驾车估时约 18 分钟。来源：https://www.openstreetmap.org/。\n上海到上海虹桥机场，驾车估时约 13 分钟。来源：https://www.openstreetmap.org/。",
+      "uncertainties": [
+        "invalid_goal_dependencies",
+        "unverified_door_to_door_total"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01",
+        "evidence-02",
+        "evidence-03",
+        "evidence-04"
+      ],
+      "trace": {
+        "skill_ids": [
+          "S3"
+        ],
+        "loaded_skill_ids": [
+          "S3"
+        ],
+        "selected_skill_ids": [
+          "S3"
+        ],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "answer_guard": "unverified_door_to_door_total",
+        "stop_reason": "no_available_capability",
+        "timings": {
+          "queue_ms": 13,
+          "execution_ms": 97865
+        },
+        "dispatch_budget": {
+          "external_requests": 5,
+          "logical_tool_calls": 4,
+          "model_requests": 9,
+          "retry_requests": 0,
+          "reserved_output_tokens": 51264,
+          "mcp_control_requests": 6,
+          "observed_input_tokens": 94838,
+          "observed_output_tokens": 8007,
+          "input_usage_reports": 9,
+          "output_usage_reports": 9,
+          "input_tokens": 94838,
+          "output_tokens": 8007
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 15893,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 6459,
+              "total_tokens": 7858,
+              "completion_tokens": 1399,
+              "reasoning_tokens": 1324
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 2824,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 7939,
+              "total_tokens": 8003,
+              "completion_tokens": 64,
+              "reasoning_tokens": 22
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 2901,
+            "readback_refs": [
+              "tool-01",
+              "tool-02"
+            ],
+            "usage": {
+              "prompt_tokens": 8753,
+              "total_tokens": 8870,
+              "completion_tokens": 117,
+              "reasoning_tokens": 22
+            }
+          },
+          {
+            "step": 4,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 3747,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03"
+            ],
+            "usage": {
+              "prompt_tokens": 9967,
+              "total_tokens": 10220,
+              "completion_tokens": 253,
+              "reasoning_tokens": 107
+            }
+          },
+          {
+            "step": 5,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 6068,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04"
+            ],
+            "usage": {
+              "prompt_tokens": 11246,
+              "total_tokens": 11583,
+              "completion_tokens": 337,
+              "reasoning_tokens": 250
+            }
+          },
+          {
+            "step": 6,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 2473,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04",
+              "tool-05"
+            ],
+            "usage": {
+              "prompt_tokens": 11910,
+              "total_tokens": 12051,
+              "completion_tokens": 141,
+              "reasoning_tokens": 54
+            }
+          },
+          {
+            "step": 7,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 36514,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04",
+              "tool-05",
+              "tool-06"
+            ],
+            "usage": {
+              "prompt_tokens": 12364,
+              "total_tokens": 16014,
+              "completion_tokens": 3650,
+              "reasoning_tokens": 3575
+            }
+          },
+          {
+            "step": 8,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 12799,
+            "error": "invalid_final",
+            "format_error": "invalid_json",
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04",
+              "tool-05",
+              "tool-06",
+              "tool-07"
+            ],
+            "usage": {
+              "prompt_tokens": 15833,
+              "total_tokens": 16858,
+              "completion_tokens": 1025,
+              "reasoning_tokens": 130
+            }
+          },
+          {
+            "step": 9,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "none",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 8907,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04",
+              "tool-05",
+              "tool-06",
+              "tool-07"
+            ],
+            "usage": {
+              "prompt_tokens": 10367,
+              "total_tokens": 11388,
+              "completion_tokens": 1021,
+              "reasoning_tokens": 58
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "register_goals",
+            "status": "PASS",
+            "ref": "tool-01"
+          },
+          {
+            "step": 2,
+            "name": "read_skill",
+            "status": "PASS",
+            "ref": "tool-02"
+          },
+          {
+            "step": 3,
+            "name": "get-tickets",
+            "capability_id": "rail.tickets",
+            "goal_capability_id": "rail.tickets",
+            "status": "PASS",
+            "elapsed_ms": 431,
+            "ref": "tool-03",
+            "observed": {
+              "origin": "上海虹桥站",
+              "destination": "贵阳北站",
+              "date": "2026-12-04",
+              "adults": 1,
+              "children": 0,
+              "currency": "CNY",
+              "source_url": "https://www.12306.cn/",
+              "checked_at": "2026-12-01T17:04:47+08:00",
+              "door_to_door_min": null,
+              "total_fen": null,
+              "last_service": null,
+              "price_scope": "reference_fen 为对应车次二等座按成人数计算的全组列车段参考价，不含接驳；无二等座报价时为 null。",
+              "station_basis": "catalog_city_reference_stations",
+              "trains": [
+                {
+                  "number": "G1321",
+                  "depart_at": "2026-12-04T06:07:00+08:00",
+                  "arrive_at": "2026-12-04T15:29:00+08:00",
+                  "reference_fen": 79400,
+                  "currency": "CNY",
+                  "seats": [
+                    {
+                      "label": "商务座",
+                      "price_fen": 246100
+                    },
+                    {
+                      "label": "一等座",
+                      "price_fen": 127000
+                    },
+                    {
+                      "label": "二等座",
+                      "price_fen": 79400
+                    },
+                    {
+                      "label": "无座",
+                      "price_fen": 79400
+                    }
+                  ]
+                },
+                {
+                  "number": "G205",
+                  "depart_at": "2026-12-04T07:00:00+08:00",
+                  "arrive_at": "2026-12-04T14:00:00+08:00",
+                  "reference_fen": 79200,
+                  "currency": "CNY",
+                  "seats": [
+                    {
+                      "label": "商务座",
+                      "price_fen": 277200
+                    },
+                    {
+                      "label": "一等座",
+                      "price_fen": 126700
+                    },
+                    {
+                      "label": "二等座",
+                      "price_fen": 79200
+                    },
+                    {
+                      "label": "无座",
+                      "price_fen": 79200
+                    }
+                  ]
+                },
+                {
+                  "number": "G1371",
+                  "depart_at": "2026-12-04T07:21:00+08:00",
+                  "arrive_at": "2026-12-04T16:29:00+08:00",
+                  "reference_fen": 78700,
+                  "currency": "CNY",
+                  "seats": [
+                    {
+                      "label": "商务座",
+                      "price_fen": 243800
+                    },
+                    {
+                      "label": "一等座",
+                      "price_fen": 125800
+                    },
+                    {
+                      "label": "二等座",
+                      "price_fen": 78700
+                    },
+                    {
+                      "label": "无座",
+                      "price_fen": 78700
+                    }
+                  ]
+                },
+                {
+                  "number": "G203",
+                  "depart_at": "2026-12-04T07:56:00+08:00",
+                  "arrive_at": "2026-12-04T15:14:00+08:00",
+                  "reference_fen": 80100,
+                  "currency": "CNY",
+                  "seats": [
+                    {
+                      "label": "商务座",
+                      "price_fen": 280300
+                    },
+                    {
+                      "label": "一等座",
+                      "price_fen": 128100
+                    },
+                    {
+                      "label": "二等座",
+                      "price_fen": 80100
+                    },
+                    {
+                      "label": "无座",
+                      "price_fen": 80100
+                    }
+                  ]
+                }
+              ],
+              "evidence": [
+                {
+                  "source_url": "https://www.12306.cn/",
+                  "publisher": "铁路 12306",
+                  "collected_at": "2026-12-01T17:04:47+08:00",
+                  "source_kind": "provider",
+                  "data_mode": "live",
+                  "provider": "12306"
+                }
+              ],
+              "provider_calls": [
+                {
+                  "tool": "get-station-code-by-names",
+                  "attempt": 1,
+                  "status": "returned",
+                  "elapsed_ms": 4
+                },
+                {
+                  "tool": "get-tickets",
+                  "attempt": 1,
+                  "status": "returned",
+                  "elapsed_ms": 415
+                }
+              ]
+            },
+            "parameters": {
+              "origin": "上海",
+              "destination": "贵阳",
+              "date": "2026-12-04"
+            },
+            "evidence_ref": "evidence-01"
+          },
+          {
+            "step": 4,
+            "name": "search_flights",
+            "capability_id": "flight.search",
+            "goal_capability_id": "flight.search",
+            "status": "PASS",
+            "elapsed_ms": 1134,
+            "ref": "tool-04",
+            "observed": {
+              "origin": "SHA",
+              "destination": "KWE",
+              "date": "2026-12-04",
+              "adults": 1,
+              "currency": "CNY",
+              "checked_at": "2026-12-01T17:04:47+08:00",
+              "source_url": "https://ai.variflight.com/zh/docs/aviation",
+              "publisher": "飞常准 VariFlight",
+              "party_status": "unknown",
+              "tax_status": "unknown",
+              "door_to_door_min": null,
+              "total_fen": null,
+              "options": [
+                {
+                  "number": "9C8885",
+                  "depart_at": "2026-12-04T17:00:00+08:00",
+                  "arrive_at": "2026-12-04T20:00:00+08:00",
+                  "currency": "CNY",
+                  "observed_fen": 30000,
+                  "reference_fen": null,
+                  "party_status": "unknown",
+                  "tax_status": "unknown",
+                  "per_traveler_base_fen": 30000,
+                  "legs": [
+                    {
+                      "from_id": "SHA",
+                      "to_id": "KWE",
+                      "depart_at": "2026-12-04T17:00:00+08:00",
+                      "arrive_at": "2026-12-04T20:00:00+08:00",
+                      "flight_number": "9C8885"
+                    }
+                  ]
+                },
+                {
+                  "number": "MU5445",
+                  "depart_at": "2026-12-04T15:55:00+08:00",
+                  "arrive_at": "2026-12-04T19:05:00+08:00",
+                  "currency": "CNY",
+                  "observed_fen": 44000,
+                  "reference_fen": null,
+                  "party_status": "unknown",
+                  "tax_status": "unknown",
+                  "per_traveler_base_fen": 44000,
+                  "legs": [
+                    {
+                      "from_id": "SHA",
+                      "to_id": "KWE",
+                      "depart_at": "2026-12-04T15:55:00+08:00",
+                      "arrive_at": "2026-12-04T19:05:00+08:00",
+                      "flight_number": "MU5445"
+                    }
+                  ]
+                },
+                {
+                  "number": "HO1209",
+                  "depart_at": "2026-12-04T08:55:00+08:00",
+                  "arrive_at": "2026-12-04T12:00:00+08:00",
+                  "currency": "CNY",
+                  "observed_fen": 48300,
+                  "reference_fen": null,
+                  "party_status": "unknown",
+                  "tax_status": "unknown",
+                  "per_traveler_base_fen": 48300,
+                  "legs": [
+                    {
+                      "from_id": "SHA",
+                      "to_id": "KWE",
+                      "depart_at": "2026-12-04T08:55:00+08:00",
+                      "arrive_at": "2026-12-04T12:00:00+08:00",
+                      "flight_number": "HO1209"
+                    }
+                  ]
+                }
+              ],
+              "evidence": [
+                {
+                  "source_url": "https://ai.variflight.com/zh/docs/aviation",
+                  "publisher": "飞常准 VariFlight",
+                  "collected_at": "2026-12-01T17:04:47+08:00",
+                  "source_kind": "provider",
+                  "data_mode": "live",
+                  "provider": "variflight"
+                }
+              ],
+              "provider_calls": [
+                {
+                  "tool": "search_flights",
+                  "transport_status": "returned",
+                  "elapsed_ms": 1002
+                }
+              ]
+            },
+            "parameters": {
+              "origin": "SHA",
+              "destination": "KWE",
+              "depart_date": "2026-12-04",
+              "adults": 1,
+              "currency": "CNY",
+              "max_results": 3
+            },
+            "flight_query": {
+              "origin": "SHA",
+              "destination": "KWE",
+              "depart_date": "2026-12-04",
+              "currency": "CNY",
+              "adults": 1,
+              "max_results": 3
+            },
+            "evidence_ref": "evidence-02"
+          },
+          {
+            "step": 5,
+            "name": "route",
+            "capability_id": "map.route",
+            "goal_capability_id": "map.route",
+            "status": "PASS",
+            "elapsed_ms": 1228,
+            "ref": "tool-05",
+            "observed": {
+              "origin": "上海",
+              "destination": "上海虹桥站",
+              "origin_id": "shanghai",
+              "destination_id": "shanghai-hongqiao",
+              "origin_basis": "city_reference_people_square",
+              "origin_coordinate_source": "https://en.wikipedia.org/wiki/Shanghai",
+              "destination_coordinate_source": "https://en.wikipedia.org/wiki/Shanghai_Hongqiao_railway_station",
+              "coordinate_system": "WGS84",
+              "estimated": true,
+              "mode": "car",
+              "distance_m": 20607,
+              "duration_s": 1067,
+              "provider": "OSM",
+              "source_url": "https://www.openstreetmap.org/",
+              "provider_calls": [
+                {
+                  "tool": "route"
+                }
+              ]
+            },
+            "parameters": {
+              "origin": "上海",
+              "destination": "上海虹桥站",
+              "mode": "car"
+            },
+            "evidence_ref": "evidence-03"
+          },
+          {
+            "step": 6,
+            "name": "route",
+            "capability_id": "map.route",
+            "goal_capability_id": "map.route",
+            "status": "PASS",
+            "elapsed_ms": 374,
+            "ref": "tool-06",
+            "observed": {
+              "origin": "上海",
+              "destination": "上海虹桥机场",
+              "origin_id": "shanghai",
+              "destination_id": "sha",
+              "origin_basis": "city_reference_people_square",
+              "origin_coordinate_source": "https://en.wikipedia.org/wiki/Shanghai",
+              "destination_coordinate_source": "https://en.wikipedia.org/wiki/Shanghai_Hongqiao_Airport",
+              "coordinate_system": "WGS84",
+              "estimated": true,
+              "mode": "car",
+              "distance_m": 14274,
+              "duration_s": 765,
+              "provider": "OSM",
+              "source_url": "https://www.openstreetmap.org/",
+              "provider_calls": [
+                {
+                  "tool": "route"
+                }
+              ]
+            },
+            "parameters": {
+              "origin": "上海",
+              "destination": "上海虹桥机场",
+              "mode": "car"
+            },
+            "evidence_ref": "evidence-04"
+          },
+          {
+            "step": 7,
+            "name": "register_goals",
+            "status": "FAIL",
+            "error": "invalid_goal_dependencies",
+            "elapsed_ms": 0,
+            "ref": "tool-07"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "get-tickets",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-03"
+          },
+          {
+            "tool": "search_flights",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-02",
+            "tool_ref": "tool-04"
+          },
+          {
+            "tool": "route",
+            "data_mode": "provider_observation",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-03",
+            "tool_ref": "tool-05"
+          },
+          {
+            "tool": "route",
+            "data_mode": "provider_observation",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-04",
+            "tool_ref": "tool-06"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "12306",
+            "tool": "get-station-code-by-names",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 4
+          },
+          {
+            "service": "12306",
+            "tool": "get-tickets",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 415
+          },
+          {
+            "service": "flights",
+            "tool": "search_flights",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1002
+          },
+          {
+            "service": "osm",
+            "tool": "route",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1215
+          },
+          {
+            "service": "osm",
+            "tool": "route",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 358
+          }
+        ],
+        "discovery": [
+          {
+            "service": "osm",
+            "status": "discovered",
+            "tools": [
+              "route",
+              "find_nearby_pois"
+            ],
+            "elapsed_ms": 275
+          },
+          {
+            "service": "flights",
+            "status": "discovered",
+            "tools": [
+              "search_flights",
+              "resolve_airports"
+            ],
+            "elapsed_ms": 1127
+          },
+          {
+            "service": "12306",
+            "status": "discovered",
+            "tools": [
+              "get-station-code-by-names",
+              "get-tickets"
+            ],
+            "elapsed_ms": 1876
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "register_goals",
+            "code": "invalid_goal_dependencies",
+            "layer": "tool",
+            "tool_ref": "tool-07",
+            "recovered_by": null
+          }
+        ]
+      }
+    }
+  ]
+}

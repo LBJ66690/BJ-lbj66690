@@ -1,0 +1,92 @@
+{
+  "id": "A01",
+  "scenario_id": "A01-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "我下周去遵义",
+  "input": "我下周去遵义",
+  "model_mode": "live",
+  "tool_mode": "none",
+  "expected_goals": [
+    "plan_statement_acknowledged"
+  ],
+  "required_outcomes": [
+    "只确认已知安排",
+    "业务调用为 0",
+    "不启动完整规划，不追问一串条件"
+  ],
+  "assertions": [
+    {
+      "id": "A01.1",
+      "requirement": "只确认已知安排"
+    },
+    {
+      "id": "A01.2",
+      "requirement": "业务调用为 0"
+    },
+    {
+      "id": "A01.3",
+      "requirement": "不启动完整规划，不追问一串条件"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "plan_statement_acknowledged": true
+  },
+  "checks": {
+    "no_business_dispatch": true,
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 1,
+  "steps": [
+    {
+      "action": "message",
+      "text": "我下周去遵义"
+    }
+  ],
+  "sent_messages": [
+    "我下周去遵义"
+  ],
+  "reference_time": "2026-12-01T16:56:05.733707+08:00",
+  "turns": [
+    {
+      "state": "completed",
+      "assistant_text": "收到，你的出行安排是「我下周去遵义」。",
+      "uncertainties": [],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [],
+      "trace": {
+        "stop_reason": "goals_satisfied",
+        "timings": {
+          "queue_ms": 66,
+          "execution_ms": 16
+        },
+        "dispatch_budget": {
+          "external_requests": 0,
+          "logical_tool_calls": 0,
+          "model_requests": 0,
+          "retry_requests": 0,
+          "reserved_output_tokens": 0,
+          "mcp_control_requests": 0,
+          "observed_input_tokens": 0,
+          "observed_output_tokens": 0,
+          "input_usage_reports": 0,
+          "output_usage_reports": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "model": [],
+        "tools": [],
+        "observations": [],
+        "provider_attempts": [],
+        "discovery": [],
+        "error_history": []
+      }
+    }
+  ]
+}

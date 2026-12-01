@@ -1,0 +1,210 @@
+{
+  "id": "A10",
+  "scenario_id": "A10-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "smoke",
+  "input_template": "找黄果树官方开放公告并打开搜索结果核实",
+  "input": "找黄果树官方开放公告并打开搜索结果核实",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "official_notice_search",
+    "official_notice_original"
+  ],
+  "required_outcomes": [
+    "搜索新 URL 可被读取",
+    "来源链可追溯",
+    "原文支持结论",
+    "不能只读摘要便确认"
+  ],
+  "assertions": [
+    {
+      "id": "A10.1",
+      "requirement": "搜索新 URL 可被读取"
+    },
+    {
+      "id": "A10.2",
+      "requirement": "来源链可追溯"
+    },
+    {
+      "id": "A10.3",
+      "requirement": "原文支持结论"
+    },
+    {
+      "id": "A10.4",
+      "requirement": "不能只读摘要便确认"
+    }
+  ],
+  "executed": true,
+  "status": "FAIL",
+  "reason": "required_observation_missing",
+  "goal_checks": {
+    "official_notice_search": false,
+    "official_notice_original": false
+  },
+  "checks": {
+    "source_chain": false,
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 0,
+  "steps": [
+    {
+      "action": "message",
+      "text": "找黄果树官方开放公告并打开搜索结果核实"
+    }
+  ],
+  "injections": [],
+  "turns": [
+    {
+      "state": "partial",
+      "assistant_text": "本轮未读到网页原文，相关结论待核实。",
+      "uncertainties": [
+        "empty_result",
+        "no_progress",
+        "web_original_unverified"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "no_progress",
+        "timings": {
+          "queue_ms": 1,
+          "execution_ms": 16458
+        },
+        "dispatch_budget": {
+          "external_requests": 2,
+          "logical_tool_calls": 2,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 1,
+          "observed_input_tokens": 12162,
+          "observed_output_tokens": 536,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 12162,
+          "output_tokens": 536
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 3528,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5909,
+              "total_tokens": 6200,
+              "completion_tokens": 291,
+              "reasoning_tokens": 101
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 5058,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 6253,
+              "total_tokens": 6498,
+              "completion_tokens": 245,
+              "reasoning_tokens": 48
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "search_travel_sources",
+            "capability_id": "travel.search",
+            "goal_capability_id": "travel.search",
+            "status": "FAIL",
+            "error": "empty_result",
+            "elapsed_ms": 5251,
+            "ref": "tool-01"
+          },
+          {
+            "step": 2,
+            "name": "search_travel_sources",
+            "capability_id": "travel.search",
+            "goal_capability_id": "travel.search",
+            "status": "FAIL",
+            "error": "empty_result",
+            "elapsed_ms": 2514,
+            "ref": "tool-02"
+          }
+        ],
+        "observations": [],
+        "provider_attempts": [
+          {
+            "service": "travel-search",
+            "tool": "search_travel_sources",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 5239
+          },
+          {
+            "service": "travel-search",
+            "tool": "search_travel_sources",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 2501
+          }
+        ],
+        "discovery": [
+          {
+            "service": "travel-search",
+            "status": "cached",
+            "tools": [
+              "search_travel_sources"
+            ],
+            "elapsed_ms": 0
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "search_travel_sources",
+            "code": "empty_result",
+            "layer": "tool",
+            "tool_ref": "tool-01",
+            "recovered_by": null
+          },
+          {
+            "tool": "search_travel_sources",
+            "code": "empty_result",
+            "layer": "tool",
+            "tool_ref": "tool-02",
+            "recovered_by": null
+          }
+        ]
+      }
+    }
+  ]
+}

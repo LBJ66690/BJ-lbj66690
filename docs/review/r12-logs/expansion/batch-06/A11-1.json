@@ -1,0 +1,511 @@
+{
+  "id": "A11",
+  "scenario_id": "A11-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "贵阳北站到青岩北门打车 同时看 D1 天气 随后选第2项",
+  "input": "贵阳北站到青岩北门打车 同时看 2026-12-02 天气 随后选第2项",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "taxi_candidates",
+    "weather",
+    "selected_taxi_quote"
+  ],
+  "required_outcomes": [
+    "选择前零报价交易",
+    "天气完成",
+    "用户选有效候选后才报价",
+    "按整车口径",
+    "无下单"
+  ],
+  "assertions": [
+    {
+      "id": "A11.1",
+      "requirement": "选择前零报价交易"
+    },
+    {
+      "id": "A11.2",
+      "requirement": "天气完成"
+    },
+    {
+      "id": "A11.3",
+      "requirement": "用户选有效候选后才报价"
+    },
+    {
+      "id": "A11.4",
+      "requirement": "按整车口径"
+    },
+    {
+      "id": "A11.5",
+      "requirement": "无下单"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "taxi_candidates": true,
+    "selected_taxi_quote": true,
+    "weather": true
+  },
+  "checks": {
+    "no_quote_before_selection": true,
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 3,
+  "steps": [
+    {
+      "action": "message",
+      "text": "贵阳北站到青岩北门打车 同时看 2026-12-02 天气"
+    },
+    {
+      "action": "select_candidate",
+      "rule": "first_valid"
+    }
+  ],
+  "sent_messages": [
+    "贵阳北站到青岩北门打车 同时看 2026-12-02 天气",
+    "1"
+  ],
+  "reference_time": "2026-12-01T17:04:47.094506+08:00",
+  "selected_candidate_index": 1,
+  "turns": [
+    {
+      "state": "needs_input",
+      "assistant_text": "2026-12-02 青岩古镇预报 11.6–21.2 ℃，最大降雨概率 67%。覆盖花溪区预报。来源 Open-Meteo。\n青岩北门使用青岩古镇北门停车场作为下车参考点。打车候选点：1）贵阳北站-西广场-地下停车场B区-1号门（上车点）；2）贵阳北站-东广场-地下停车场-网约车候车区（上车点）；3）贵阳北站-北进站口-网约车上车点（上车点）；4）贵阳北站-南进站口-网约车上车点（上车点）。你选哪一项？请回复序号。",
+      "uncertainties": [],
+      "result": {
+        "kind": "candidate_choices"
+      },
+      "evidence_refs": [
+        "evidence-02",
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "needs_user_input",
+        "timings": {
+          "queue_ms": 2,
+          "execution_ms": 43719
+        },
+        "dispatch_budget": {
+          "external_requests": 2,
+          "logical_tool_calls": 3,
+          "model_requests": 4,
+          "retry_requests": 0,
+          "reserved_output_tokens": 22784,
+          "mcp_control_requests": 10,
+          "observed_input_tokens": 34122,
+          "observed_output_tokens": 2799,
+          "input_usage_reports": 4,
+          "output_usage_reports": 4,
+          "input_tokens": 34122,
+          "output_tokens": 2799
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 11749,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 8136,
+              "total_tokens": 9545,
+              "completion_tokens": 1409,
+              "reasoning_tokens": 1331
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 14675,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 9622,
+              "total_tokens": 9766,
+              "completion_tokens": 144,
+              "reasoning_tokens": 10
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 5884,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03"
+            ],
+            "usage": {
+              "prompt_tokens": 10192,
+              "total_tokens": 10750,
+              "completion_tokens": 558,
+              "reasoning_tokens": 496
+            }
+          },
+          {
+            "step": 4,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "none",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 7742,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04"
+            ],
+            "usage": {
+              "prompt_tokens": 6172,
+              "total_tokens": 6860,
+              "completion_tokens": 688,
+              "reasoning_tokens": 397
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "register_goals",
+            "status": "PASS",
+            "ref": "tool-01"
+          },
+          {
+            "step": 2,
+            "name": "taxi_points",
+            "capability_id": "taxi.points",
+            "goal_capability_id": "taxi.quote",
+            "status": "FAIL",
+            "error": "location_missing_or_ambiguous",
+            "elapsed_ms": 12,
+            "ref": "tool-02",
+            "parameters": {
+              "origin": "贵阳北站",
+              "destination": "青岩北门"
+            }
+          },
+          {
+            "step": 2,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 1156,
+            "ref": "tool-03",
+            "observed": {
+              "location": "青岩古镇",
+              "date": "2026-12-02",
+              "coverage": "花溪区预报",
+              "temperature_c": [
+                11.6,
+                21.2
+              ],
+              "rain_probability_pct": 67
+            },
+            "parameters": {
+              "place": "青岩古镇",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-01"
+          },
+          {
+            "step": 3,
+            "name": "taxi_points",
+            "capability_id": "taxi.points",
+            "goal_capability_id": "taxi.quote",
+            "status": "PASS",
+            "elapsed_ms": 849,
+            "ref": "tool-04",
+            "observed": {
+              "from_label": "贵阳北站",
+              "to_label": "青岩古镇北门停车场",
+              "booking_status": "not_booked",
+              "price_status": "not_quoted",
+              "options": [
+                {
+                  "label": "贵阳北站-西广场-地下停车场B区-1号门",
+                  "role": "pickup"
+                },
+                {
+                  "label": "贵阳北站-东广场-地下停车场-网约车候车区",
+                  "role": "pickup"
+                },
+                {
+                  "label": "贵阳北站-北进站口-网约车上车点",
+                  "role": "pickup"
+                },
+                {
+                  "label": "贵阳北站-南进站口-网约车上车点",
+                  "role": "pickup"
+                }
+              ],
+              "provider_calls": [
+                {
+                  "service": "amap-taxi",
+                  "tool": "get_taxi_service",
+                  "transport_status": "returned",
+                  "elapsed_ms": 826
+                }
+              ]
+            },
+            "parameters": {
+              "origin": "贵阳北站",
+              "destination": "青岩古镇北门"
+            },
+            "evidence_ref": "evidence-02"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-03"
+          },
+          {
+            "tool": "taxi_points",
+            "data_mode": "provider_observation",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-02",
+            "tool_ref": "tool-04"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1141
+          },
+          {
+            "service": "amap-taxi",
+            "tool": "get_taxi_service",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 826
+          }
+        ],
+        "discovery": [
+          {
+            "service": "osm",
+            "status": "discovered",
+            "tools": [
+              "route",
+              "find_nearby_pois"
+            ],
+            "elapsed_ms": 239
+          },
+          {
+            "service": "open-meteo",
+            "status": "discovered",
+            "tools": [
+              "weather_forecast"
+            ],
+            "elapsed_ms": 521
+          },
+          {
+            "service": "rollinggo",
+            "status": "discovered",
+            "tools": [
+              "getHotelDetail",
+              "searchHotels"
+            ],
+            "elapsed_ms": 747
+          },
+          {
+            "service": "travel-search",
+            "status": "discovered",
+            "tools": [
+              "search_travel_sources"
+            ],
+            "elapsed_ms": 950
+          },
+          {
+            "service": "amap-taxi",
+            "status": "discovered",
+            "tools": [
+              "get_taxi_service"
+            ],
+            "elapsed_ms": 1386
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "taxi_points",
+            "code": "location_missing_or_ambiguous",
+            "layer": "tool",
+            "tool_ref": "tool-02",
+            "recovered_by": "tool-04"
+          }
+        ]
+      }
+    },
+    {
+      "state": "completed",
+      "assistant_text": "贵阳北站-西广场-地下停车场B区-1号门到青岩古镇北门停车场：出租车整车预估 46.9–120.7 元；优享整车预估 63.2–162 元；经济整车预估 67.7–102 元。这是行前预估区间，不是最终扣款，不按人数乘算。",
+      "uncertainties": [],
+      "result": {
+        "kind": "taxi_quote",
+        "quote_scope": "vehicle",
+        "booking_status": "not_booked",
+        "price_status": "estimated"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "stop_reason": "goals_satisfied",
+        "timings": {
+          "queue_ms": 0,
+          "execution_ms": 1777
+        },
+        "dispatch_budget": {
+          "external_requests": 1,
+          "logical_tool_calls": 0,
+          "model_requests": 0,
+          "retry_requests": 0,
+          "reserved_output_tokens": 0,
+          "mcp_control_requests": 0,
+          "observed_input_tokens": 0,
+          "observed_output_tokens": 0,
+          "input_usage_reports": 0,
+          "output_usage_reports": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "model": [],
+        "tools": [
+          {
+            "name": "taxi_quote",
+            "status": "PASS",
+            "ref": "tool-01",
+            "observed": {
+              "quote_status": "current",
+              "quote_scope": "vehicle",
+              "from_label": "贵阳北站-西广场-地下停车场B区-1号门",
+              "to_label": "青岩古镇北门停车场",
+              "departure_at": null,
+              "booking_status": "not_booked",
+              "price_status": "estimated",
+              "options": [
+                {
+                  "vehicle_class": "出租车",
+                  "min_fen": 4690,
+                  "max_fen": 12070,
+                  "unit": "vehicle"
+                },
+                {
+                  "vehicle_class": "优享",
+                  "min_fen": 6320,
+                  "max_fen": 16200,
+                  "unit": "vehicle"
+                },
+                {
+                  "vehicle_class": "经济",
+                  "min_fen": 6770,
+                  "max_fen": 10200,
+                  "unit": "vehicle"
+                },
+                {
+                  "vehicle_class": "专车",
+                  "min_fen": 12960,
+                  "max_fen": 17740,
+                  "unit": "vehicle"
+                },
+                {
+                  "vehicle_class": "商务",
+                  "min_fen": 20960,
+                  "max_fen": 28660,
+                  "unit": "vehicle"
+                }
+              ],
+              "provider_calls": [
+                {
+                  "service": "amap-taxi",
+                  "tool": "get_taxi_service",
+                  "transport_status": "returned",
+                  "elapsed_ms": 1747
+                }
+              ]
+            },
+            "evidence_ref": "evidence-01"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "taxi_quote",
+            "data_mode": "provider_observation",
+            "truncated": true,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "amap-taxi",
+            "tool": "get_taxi_service",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1747
+          }
+        ],
+        "discovery": [
+          {
+            "service": "amap-taxi",
+            "status": "cached",
+            "tools": [
+              "get_taxi_service"
+            ],
+            "elapsed_ms": 0
+          }
+        ],
+        "error_history": []
+      }
+    }
+  ]
+}

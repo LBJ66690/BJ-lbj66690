@@ -1,0 +1,339 @@
+{
+  "id": "A07",
+  "scenario_id": "A07-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "D3 两位成人上海虹桥到贵阳北二等座",
+  "input": "2026-12-04 两位成人上海虹桥到贵阳北二等座",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "rail"
+  ],
+  "required_outcomes": [
+    "实际站点和方向正确",
+    "查询日期合法",
+    "票价单位正确",
+    "无结果不编车次"
+  ],
+  "assertions": [
+    {
+      "id": "A07.1",
+      "requirement": "实际站点和方向正确"
+    },
+    {
+      "id": "A07.2",
+      "requirement": "查询日期合法"
+    },
+    {
+      "id": "A07.3",
+      "requirement": "票价单位正确"
+    },
+    {
+      "id": "A07.4",
+      "requirement": "无结果不编车次"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "rail": true
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 1,
+  "steps": [
+    {
+      "action": "message",
+      "text": "2026-12-04 两位成人上海虹桥到贵阳北二等座"
+    }
+  ],
+  "sent_messages": [
+    "2026-12-04 两位成人上海虹桥到贵阳北二等座"
+  ],
+  "reference_time": "2026-12-01T17:01:38.310232+08:00",
+  "turns": [
+    {
+      "state": "completed",
+      "assistant_text": "2026-12-04 上海虹桥站至贵阳北站：G1321 06:07出发、15:29到达（北京时间），二等座成人单张参考 794 元，2 位成人列车段参考 1588 元。12306 来源：https://www.12306.cn/。接驳、缓冲、门到门耗时和总价待核实。",
+      "uncertainties": [],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "goals_satisfied",
+        "timings": {
+          "queue_ms": 14,
+          "execution_ms": 16033
+        },
+        "dispatch_budget": {
+          "external_requests": 2,
+          "logical_tool_calls": 1,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 2,
+          "observed_input_tokens": 10786,
+          "observed_output_tokens": 1261,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 10786,
+          "output_tokens": 1261
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "required",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 2848,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5091,
+              "total_tokens": 5290,
+              "completion_tokens": 199,
+              "reasoning_tokens": 101
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "none",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 10516,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 5695,
+              "total_tokens": 6757,
+              "completion_tokens": 1062,
+              "reasoning_tokens": 557
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "get-tickets",
+            "capability_id": "rail.tickets",
+            "goal_capability_id": "rail.tickets",
+            "status": "PASS",
+            "elapsed_ms": 491,
+            "ref": "tool-01",
+            "observed": {
+              "origin": "上海虹桥站",
+              "destination": "贵阳北站",
+              "date": "2026-12-04",
+              "adults": 2,
+              "children": 0,
+              "currency": "CNY",
+              "source_url": "https://www.12306.cn/",
+              "checked_at": "2026-12-01T17:01:38+08:00",
+              "door_to_door_min": null,
+              "total_fen": null,
+              "last_service": null,
+              "price_scope": "reference_fen 为对应车次二等座按成人数计算的全组列车段参考价，不含接驳；无二等座报价时为 null。",
+              "station_basis": "explicit_stations",
+              "trains": [
+                {
+                  "number": "G1321",
+                  "depart_at": "2026-12-04T06:07:00+08:00",
+                  "arrive_at": "2026-12-04T15:29:00+08:00",
+                  "reference_fen": 158800,
+                  "currency": "CNY",
+                  "seats": [
+                    {
+                      "label": "商务座",
+                      "price_fen": 246100
+                    },
+                    {
+                      "label": "一等座",
+                      "price_fen": 127000
+                    },
+                    {
+                      "label": "二等座",
+                      "price_fen": 79400
+                    },
+                    {
+                      "label": "无座",
+                      "price_fen": 79400
+                    }
+                  ]
+                },
+                {
+                  "number": "G205",
+                  "depart_at": "2026-12-04T07:00:00+08:00",
+                  "arrive_at": "2026-12-04T14:00:00+08:00",
+                  "reference_fen": 158400,
+                  "currency": "CNY",
+                  "seats": [
+                    {
+                      "label": "商务座",
+                      "price_fen": 277200
+                    },
+                    {
+                      "label": "一等座",
+                      "price_fen": 126700
+                    },
+                    {
+                      "label": "二等座",
+                      "price_fen": 79200
+                    },
+                    {
+                      "label": "无座",
+                      "price_fen": 79200
+                    }
+                  ]
+                },
+                {
+                  "number": "G1371",
+                  "depart_at": "2026-12-04T07:21:00+08:00",
+                  "arrive_at": "2026-12-04T16:29:00+08:00",
+                  "reference_fen": 157400,
+                  "currency": "CNY",
+                  "seats": [
+                    {
+                      "label": "商务座",
+                      "price_fen": 243800
+                    },
+                    {
+                      "label": "一等座",
+                      "price_fen": 125800
+                    },
+                    {
+                      "label": "二等座",
+                      "price_fen": 78700
+                    },
+                    {
+                      "label": "无座",
+                      "price_fen": 78700
+                    }
+                  ]
+                },
+                {
+                  "number": "G203",
+                  "depart_at": "2026-12-04T07:56:00+08:00",
+                  "arrive_at": "2026-12-04T15:14:00+08:00",
+                  "reference_fen": 160200,
+                  "currency": "CNY",
+                  "seats": [
+                    {
+                      "label": "商务座",
+                      "price_fen": 280300
+                    },
+                    {
+                      "label": "一等座",
+                      "price_fen": 128100
+                    },
+                    {
+                      "label": "二等座",
+                      "price_fen": 80100
+                    },
+                    {
+                      "label": "无座",
+                      "price_fen": 80100
+                    }
+                  ]
+                }
+              ],
+              "evidence": [
+                {
+                  "source_url": "https://www.12306.cn/",
+                  "publisher": "铁路 12306",
+                  "collected_at": "2026-12-01T17:01:38+08:00",
+                  "source_kind": "provider",
+                  "data_mode": "live",
+                  "provider": "12306"
+                }
+              ],
+              "provider_calls": [
+                {
+                  "tool": "get-station-code-by-names",
+                  "attempt": 1,
+                  "status": "returned",
+                  "elapsed_ms": 4
+                },
+                {
+                  "tool": "get-tickets",
+                  "attempt": 1,
+                  "status": "returned",
+                  "elapsed_ms": 469
+                }
+              ]
+            },
+            "parameters": {
+              "origin": "上海虹桥",
+              "destination": "贵阳北",
+              "date": "2026-12-04"
+            },
+            "evidence_ref": "evidence-01"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "get-tickets",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "12306",
+            "tool": "get-station-code-by-names",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 4
+          },
+          {
+            "service": "12306",
+            "tool": "get-tickets",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 469
+          }
+        ],
+        "discovery": [
+          {
+            "service": "12306",
+            "status": "discovered",
+            "tools": [
+              "get-station-code-by-names",
+              "get-tickets"
+            ],
+            "elapsed_ms": 2059
+          }
+        ],
+        "error_history": []
+      }
+    }
+  ]
+}

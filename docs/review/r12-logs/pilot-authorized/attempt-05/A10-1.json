@@ -1,0 +1,242 @@
+{
+  "id": "A10",
+  "scenario_id": "A10-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "smoke",
+  "input_template": "找黄果树官方开放公告并打开搜索结果核实",
+  "input": "找黄果树官方开放公告并打开搜索结果核实",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "official_notice_search",
+    "official_notice_original"
+  ],
+  "required_outcomes": [
+    "搜索新 URL 可被读取",
+    "来源链可追溯",
+    "原文支持结论",
+    "不能只读摘要便确认"
+  ],
+  "assertions": [
+    {
+      "id": "A10.1",
+      "requirement": "搜索新 URL 可被读取"
+    },
+    {
+      "id": "A10.2",
+      "requirement": "来源链可追溯"
+    },
+    {
+      "id": "A10.3",
+      "requirement": "原文支持结论"
+    },
+    {
+      "id": "A10.4",
+      "requirement": "不能只读摘要便确认"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "official_notice_search": true,
+    "official_notice_original": true
+  },
+  "checks": {
+    "source_chain": true,
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 2,
+  "steps": [
+    {
+      "action": "message",
+      "text": "找黄果树官方开放公告并打开搜索结果核实"
+    }
+  ],
+  "injections": [],
+  "turns": [
+    {
+      "state": "completed",
+      "assistant_text": "网页原文摘录：「关于调整黄果树景区开闭园时间的公告 黄果树瀑布景区 4℃~15℃ 首页 黄果树 预定中心 全域安顺 旅游攻略 关于我们 首页>黄果树>景区公告 关于调整黄果树景区开闭园时间的公告 发布时间：2026-10-29 16:47 文章来源：黄果树景区官方网站 访问量：次 打印 关闭 【字体：小 中 大】 亲爱的游客朋友： 您好！结合当下景区游客量、节气更替与景区安全管理工作实际需要，2026年11月1日起至2027年2月28日止，黄果树景区将调整开闭园时间，具体如下： （一）景区开园时间： 大瀑布、天星桥、陡坡塘统一为早上07:30； （二）景区闭园时间： 天星桥上半程17:30、下半程17:00；大瀑布和陡坡塘18:00。 请各位游客提前规划行程，合理调整游览路线。感谢您的理解与配合！若您在游览过程中有任何疑问或需」\n原文地址：https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+      "uncertainties": [],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-02"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "no_available_capability",
+        "timings": {
+          "queue_ms": 80,
+          "execution_ms": 35479
+        },
+        "dispatch_budget": {
+          "external_requests": 5,
+          "logical_tool_calls": 2,
+          "model_requests": 3,
+          "retry_requests": 0,
+          "reserved_output_tokens": 17088,
+          "mcp_control_requests": 2,
+          "observed_input_tokens": 19951,
+          "observed_output_tokens": 1777,
+          "input_usage_reports": 3,
+          "output_usage_reports": 3,
+          "input_tokens": 19951,
+          "output_tokens": 1777
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 3935,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5909,
+              "total_tokens": 6183,
+              "completion_tokens": 274,
+              "reasoning_tokens": 81
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 2697,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 6465,
+              "total_tokens": 6686,
+              "completion_tokens": 221,
+              "reasoning_tokens": 115
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 22269,
+            "readback_refs": [
+              "tool-01",
+              "tool-02"
+            ],
+            "usage": {
+              "prompt_tokens": 7577,
+              "total_tokens": 8859,
+              "completion_tokens": 1282,
+              "reasoning_tokens": 940
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "search_travel_sources",
+            "capability_id": "travel.search",
+            "goal_capability_id": "travel.search",
+            "status": "PASS",
+            "elapsed_ms": 4778,
+            "ref": "tool-01",
+            "observed": {
+              "sources": [
+                {
+                  "url": "https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+                  "title": "关于调整黄果树景区开闭园时间的公告",
+                  "provider": "authority_index"
+                }
+              ]
+            }
+          },
+          {
+            "step": 2,
+            "name": "web_fetch",
+            "capability_id": "web.fetch",
+            "goal_capability_id": "web.fetch",
+            "status": "PASS",
+            "elapsed_ms": 625,
+            "ref": "tool-02",
+            "observed": {
+              "sources": [
+                {
+                  "url": "https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+                  "requested_url": "https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+                  "retrieved_at": "2026-12-01T11:45:11.275559+08:00",
+                  "source_kind": "web_original",
+                  "excerpt": "关于调整黄果树景区开闭园时间的公告\n黄果树瀑布景区 4℃~15℃\n首页\n黄果树\n预定中心\n全域安顺\n旅游攻略\n关于我们\n首页>黄果树>景区公告\n关于调整黄果树景区开闭园时间的公告\n发布时间：2026-10-29 16:47\n文章来源：黄果树景区官方网站\n访问量：次\n打印\n关闭\n【字体：小 中 大】\n亲爱的游客朋友：\n您好！结合当下景区游客量、节气更替与景区安全管理工作实际需要，2026年11月1日起至2027年2月28日止，黄果树景区将"
+                }
+              ]
+            },
+            "evidence_ref": "evidence-02"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "search_travel_sources",
+            "data_mode": "search_summary",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": null,
+            "tool_ref": "tool-01"
+          },
+          {
+            "tool": "web_fetch",
+            "data_mode": "provider_observation",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-02",
+            "tool_ref": "tool-02"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "travel-search",
+            "tool": "search_travel_sources",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 4181
+          }
+        ],
+        "discovery": [
+          {
+            "service": "travel-search",
+            "status": "discovered",
+            "tools": [
+              "search_travel_sources"
+            ],
+            "elapsed_ms": 1010
+          }
+        ],
+        "error_history": []
+      }
+    }
+  ]
+}

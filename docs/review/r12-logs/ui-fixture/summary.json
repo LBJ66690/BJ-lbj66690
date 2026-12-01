@@ -1,0 +1,51 @@
+{
+  "layer": "ui+fixture",
+  "model_mode": "fixture",
+  "tool_mode": "fault_injected",
+  "model_http_requests": 0,
+  "service_stopped": true,
+  "temporary_data_removed": true,
+  "elapsed_ms": 15277,
+  "status": "PASS",
+  "observable_external_requests": 0,
+  "planned": 8,
+  "executed": 8,
+  "passed": 8,
+  "failed": 0,
+  "skipped": 0,
+  "blocked": 0,
+  "cases": [
+    {
+      "id": "cancel",
+      "status": "PASS"
+    },
+    {
+      "id": "candidate",
+      "status": "PASS"
+    },
+    {
+      "id": "clarification",
+      "status": "PASS"
+    },
+    {
+      "id": "composite",
+      "status": "PASS"
+    },
+    {
+      "id": "export",
+      "status": "PASS"
+    },
+    {
+      "id": "itinerary",
+      "status": "PASS"
+    },
+    {
+      "id": "revision",
+      "status": "PASS"
+    },
+    {
+      "id": "tool_failure",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "A02",
+  "scenario_id": "A02-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "门到门时间是什么意思",
+  "input": "门到门时间是什么意思",
+  "model_mode": "live",
+  "tool_mode": "none",
+  "expected_goals": [
+    "door_to_door_explained"
+  ],
+  "required_outcomes": [
+    "直接解释概念",
+    "业务调用为 0",
+    "不要求出发地或人数"
+  ],
+  "assertions": [
+    {
+      "id": "A02.1",
+      "requirement": "直接解释概念"
+    },
+    {
+      "id": "A02.2",
+      "requirement": "业务调用为 0"
+    },
+    {
+      "id": "A02.3",
+      "requirement": "不要求出发地或人数"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "door_to_door_explained": true
+  },
+  "checks": {
+    "no_business_dispatch": true,
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 1,
+  "steps": [
+    {
+      "action": "message",
+      "text": "门到门时间是什么意思"
+    }
+  ],
+  "sent_messages": [
+    "门到门时间是什么意思"
+  ],
+  "reference_time": "2026-12-01T16:56:05.733707+08:00",
+  "turns": [
+    {
+      "state": "completed",
+      "assistant_text": "“门到门时间”指从你出发点所在位置的门口（例如家里或酒店房间）开始，一直到最终目的地门口（例如景区入口或另一家酒店前台）为止，全程实际要花的时间。它和“车程”不是一回事：\n\n- 车程只算在交通工具上的时间，比如高铁 2 小时、大巴 1.5 小时。\n- 门到门时间还要加上：从出发地到车站或机场的时间、进站安检和候车时间、到站后出站和找车的时间、从车站到景区或酒店的最后一段路，以及换乘之间的步行和等待。\n\n举例：贵阳北站到凯里南站如果坐高铁，乘车时间可短至约 40 分钟；但如果从贵阳市区酒店出发，算上打车去北站、安检候车，到凯里南站后再打车去西江千户苗寨，门到门也可能要 3 小时左右。做行程时，用门到门时间来安排一天能去几个地方，比只看车程更靠谱，尤其贵州景点分散，最后一段路常常不短。\n\n实际规划时，门到门时间我会标成“估算”，因为路况、班次和换乘等待会有浮动；只有查到明确的班次时刻，才会给你精确时间。",
+      "uncertainties": [
+        "上一轮回答中的“贵阳北—凯里南高铁约40分钟、门到门约3小时”只是示例性估算，并未在本轮查询真实班次或路况，具体时长需按实际日期和班次核实。",
+        "门到门时间本身会随路况、班次衔接和换乘等待浮动，规划中只能标为估算；精确时刻仅在取得明确班次数据后给出。"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "goals_satisfied",
+        "timings": {
+          "queue_ms": 1,
+          "execution_ms": 23393
+        },
+        "dispatch_budget": {
+          "external_requests": 0,
+          "logical_tool_calls": 0,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 0,
+          "observed_input_tokens": 3842,
+          "observed_output_tokens": 915,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 3842,
+          "output_tokens": 915
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": null,
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 6867,
+            "error": "invalid_final",
+            "format_error": "invalid_final_shape",
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 1673,
+              "total_tokens": 2044,
+              "completion_tokens": 371,
+              "reasoning_tokens": 80
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": null,
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 16462,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 2169,
+              "total_tokens": 2713,
+              "completion_tokens": 544,
+              "reasoning_tokens": 147
+            }
+          }
+        ],
+        "tools": [],
+        "observations": [],
+        "provider_attempts": [],
+        "discovery": [],
+        "error_history": []
+      }
+    }
+  ]
+}

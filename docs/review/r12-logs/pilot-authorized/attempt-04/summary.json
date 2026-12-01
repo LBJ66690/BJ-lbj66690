@@ -1,0 +1,147 @@
+{
+  "status": "FAIL",
+  "reason": null,
+  "planned": 5,
+  "executed": 2,
+  "passed": 2,
+  "failed": 1,
+  "blocked": 0,
+  "reused_passes": 1,
+  "skipped": 2,
+  "expected_goal_count": 14,
+  "goals_satisfied": 4,
+  "model_http_requests": 5,
+  "observable_external_requests": 12,
+  "elapsed_ms": 49981,
+  "mode": "business_live",
+  "case_set": "smoke",
+  "runner_exit_code": 1,
+  "usage": {
+    "external_requests": 12,
+    "logical_tool_calls": 0,
+    "model_requests": 5,
+    "retry_requests": 0,
+    "reserved_output_tokens": 28480,
+    "mcp_control_requests": 5,
+    "observed_input_tokens": 37111,
+    "observed_output_tokens": 2610,
+    "input_usage_reports": 5,
+    "output_usage_reports": 5,
+    "input_tokens": 37111,
+    "output_tokens": 2610,
+    "mcp_http_requests": 0
+  },
+  "results": [
+    {
+      "id": "A04",
+      "scenario_id": "A04-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "weather",
+        "hotel"
+      ],
+      "status": "PASS",
+      "goals_satisfied": 2,
+      "goal_checks": {
+        "weather": true,
+        "hotel": true
+      },
+      "executed": false
+    },
+    {
+      "id": "A06",
+      "scenario_id": "A06-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "official_notice",
+        "weather"
+      ],
+      "executed": true,
+      "status": "PASS",
+      "reason": null,
+      "goal_checks": {
+        "weather": true,
+        "official_notice": true
+      },
+      "checks": {
+        "notice_dispatched": true,
+        "unconfirmed_notice_keeps_weather": true,
+        "cited_evidence_belongs_to_run": true
+      },
+      "goals_satisfied": 2
+    },
+    {
+      "id": "A10",
+      "scenario_id": "A10-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "official_notice_search",
+        "official_notice_original"
+      ],
+      "executed": true,
+      "status": "FAIL",
+      "reason": "required_observation_missing",
+      "goal_checks": {
+        "official_notice_search": false,
+        "official_notice_original": false
+      },
+      "checks": {
+        "source_chain": false,
+        "cited_evidence_belongs_to_run": true
+      },
+      "goals_satisfied": 0
+    },
+    {
+      "id": "A12",
+      "scenario_id": "A12-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "rail",
+        "flight",
+        "rail_access",
+        "airport_access",
+        "weather",
+        "official_notice"
+      ],
+      "executed": false,
+      "status": "SKIPPED",
+      "reason": "pilot_stopped"
+    },
+    {
+      "id": "A23",
+      "scenario_id": "A23-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "transient_timeout_recovers",
+        "persistent_timeout_degrades"
+      ],
+      "executed": false,
+      "status": "SKIPPED",
+      "reason": "pilot_stopped"
+    }
+  ],
+  "logged_cases": [
+    "A06-1",
+    "A10-1"
+  ]
+}

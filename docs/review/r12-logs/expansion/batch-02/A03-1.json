@@ -1,0 +1,199 @@
+{
+  "id": "A03",
+  "scenario_id": "A03-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "查 D1 贵阳天气",
+  "input": "查 2026-12-02 贵阳天气",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "weather"
+  ],
+  "required_outcomes": [
+    "日期与地点正确",
+    "实际 weather 观察被回读",
+    "有证据及单位",
+    "不把历史天气当目标日预报"
+  ],
+  "assertions": [
+    {
+      "id": "A03.1",
+      "requirement": "日期与地点正确"
+    },
+    {
+      "id": "A03.2",
+      "requirement": "实际 weather 观察被回读"
+    },
+    {
+      "id": "A03.3",
+      "requirement": "有证据及单位"
+    },
+    {
+      "id": "A03.4",
+      "requirement": "不把历史天气当目标日预报"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "weather": true
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 1,
+  "steps": [
+    {
+      "action": "message",
+      "text": "查 2026-12-02 贵阳天气"
+    }
+  ],
+  "sent_messages": [
+    "查 2026-12-02 贵阳天气"
+  ],
+  "reference_time": "2026-12-01T16:57:00.230500+08:00",
+  "turns": [
+    {
+      "state": "completed",
+      "assistant_text": "2026-12-02 贵阳市区预报 11.8–20.8 ℃，最大降雨概率 74%。覆盖甲秀楼附近参考点的预报网格。来源 Open-Meteo。",
+      "uncertainties": [
+        "这是 12 月 2 日的预报，临近日期仍可能调整；具体降雨时段未提供"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "goals_satisfied",
+        "timings": {
+          "queue_ms": 63,
+          "execution_ms": 7944
+        },
+        "dispatch_budget": {
+          "external_requests": 1,
+          "logical_tool_calls": 1,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 2,
+          "observed_input_tokens": 11311,
+          "observed_output_tokens": 456,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 11311,
+          "output_tokens": 456
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 2336,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5413,
+              "total_tokens": 5537,
+              "completion_tokens": 124,
+              "reasoning_tokens": 42
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 3807,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 5898,
+              "total_tokens": 6230,
+              "completion_tokens": 332,
+              "reasoning_tokens": 198
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 1187,
+            "ref": "tool-01",
+            "observed": {
+              "location": "贵阳市区",
+              "date": "2026-12-02",
+              "coverage": "甲秀楼附近参考点的预报网格",
+              "temperature_c": [
+                11.8,
+                20.8
+              ],
+              "rain_probability_pct": 74
+            },
+            "parameters": {
+              "place": "贵阳",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-01"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1174
+          }
+        ],
+        "discovery": [
+          {
+            "service": "open-meteo",
+            "status": "discovered",
+            "tools": [
+              "weather_forecast"
+            ],
+            "elapsed_ms": 516
+          }
+        ],
+        "error_history": []
+      }
+    }
+  ]
+}

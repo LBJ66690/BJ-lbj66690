@@ -1,0 +1,302 @@
+{
+  "id": "A05",
+  "scenario_id": "A05-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "D1 贵阳住一晚 两大一小8岁 一间房 看两家酒店详情",
+  "input": "2026-12-02 贵阳住一晚 两大一小8岁 一间房 看两家酒店详情",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "hotel_details"
+  ],
+  "required_outcomes": [
+    "搜索与详情条件一致",
+    "读取两个候选详情或说明实际不足",
+    "税费及未知总价不编造"
+  ],
+  "assertions": [
+    {
+      "id": "A05.1",
+      "requirement": "搜索与详情条件一致"
+    },
+    {
+      "id": "A05.2",
+      "requirement": "读取两个候选详情或说明实际不足"
+    },
+    {
+      "id": "A05.3",
+      "requirement": "税费及未知总价不编造"
+    }
+  ],
+  "executed": true,
+  "status": "FAIL",
+  "reason": "required_observation_missing",
+  "goal_checks": {
+    "hotel_details": false
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 0,
+  "steps": [
+    {
+      "action": "message",
+      "text": "2026-12-02 贵阳住一晚 两大一小8岁 一间房 看两家酒店详情"
+    }
+  ],
+  "sent_messages": [
+    "2026-12-02 贵阳住一晚 两大一小8岁 一间房 看两家酒店详情"
+  ],
+  "reference_time": "2026-12-01T16:57:00.230500+08:00",
+  "turns": [
+    {
+      "state": "partial",
+      "assistant_text": "按2 位成人、1 位儿童（8 岁）、1 间房住 1 晚查到以下住宿候选。\n2026-12-02 起 1 晚：中濠国际酒店(贵阳喷水池甲秀楼店)，轻奢静谧房；每晚参考 288 元，入住总价待核实，供应商退改条款为「免费取消截止至酒店当地时间 2026-12-01 18:00:00」。\n2026-12-02 起 1 晚：尚客优品酒店(清镇职教城店)；每晚参考待核实，入住总价待核实，退改条款待核实。\n候选为可分别选择的报价。税费、库存与家庭入住政策须另行确认，未订房。",
+      "uncertainties": [
+        "中濠国际酒店一晚入住总价未返回，¥288 仅为每晚参考价",
+        "免费取消截止时间为 2026-12-01 18:00，临近截止，需在预订页自行确认",
+        "两家酒店库存均未核实",
+        "两大一小（8 岁）同住一间是否需加床或加收儿童费用待核实",
+        "尚客优品（清镇职教城店）未返回房型与价格",
+        "酒店到次日第一站的车程未计算（未确定下一站）"
+      ],
+      "result": {
+        "kind": "hotel_candidates",
+        "booking_status": "not_booked"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "no_available_capability",
+        "timings": {
+          "queue_ms": 1,
+          "execution_ms": 27816
+        },
+        "dispatch_budget": {
+          "external_requests": 3,
+          "logical_tool_calls": 1,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 6,
+          "observed_input_tokens": 10998,
+          "observed_output_tokens": 1413,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 10998,
+          "output_tokens": 1413
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "required",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 8369,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5478,
+              "total_tokens": 5841,
+              "completion_tokens": 363,
+              "reasoning_tokens": 214
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "none",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 14537,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 5520,
+              "total_tokens": 6570,
+              "completion_tokens": 1050,
+              "reasoning_tokens": 456
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "hotel_search",
+            "capability_id": "hotel.search",
+            "goal_capability_id": "hotel.search",
+            "status": "PASS",
+            "elapsed_ms": 3884,
+            "ref": "tool-01",
+            "observed": {
+              "detail_status": "partial",
+              "missing_requested_fields": [],
+              "check_in": "2026-12-02",
+              "check_out": "2026-12-03",
+              "nights": 1,
+              "adults": 2,
+              "rooms": 1,
+              "children": 1,
+              "child_ages": [
+                8
+              ],
+              "place_id": "guiyang",
+              "booking_status": "not_booked",
+              "inventory_status": "unverified",
+              "candidates": [
+                {
+                  "label": "中濠国际酒店(贵阳喷水池甲秀楼店)",
+                  "room_name": "轻奢静谧房",
+                  "currency": "CNY",
+                  "nightly_reference_fen": 28800,
+                  "stay_total_fen": null,
+                  "cancellation": {
+                    "status": "free",
+                    "terms": "免费取消截止至酒店当地时间 2026-12-01 18:00:00"
+                  },
+                  "inventory_detail": "unverified",
+                  "price_scope": "每晚参考和整段入住总价分列。不同币种分别展示，库存须另行确认。",
+                  "missing_costs": [
+                    "入住总价"
+                  ]
+                },
+                {
+                  "label": "尚客优品酒店(清镇职教城店)",
+                  "room_name": null,
+                  "currency": "CNY",
+                  "nightly_reference_fen": null,
+                  "stay_total_fen": null,
+                  "cancellation": {
+                    "status": "unconfirmed"
+                  },
+                  "inventory_detail": "unverified",
+                  "price_scope": "每晚参考和整段入住总价分列。不同币种分别展示，库存须另行确认。",
+                  "missing_costs": [
+                    "入住总价"
+                  ]
+                }
+              ],
+              "provider_calls": [
+                {
+                  "service": "rollinggo",
+                  "tool": "searchHotels",
+                  "transport_status": "returned",
+                  "elapsed_ms": 1389
+                },
+                {
+                  "service": "rollinggo",
+                  "tool": "getHotelDetail",
+                  "transport_status": "returned",
+                  "elapsed_ms": 825
+                },
+                {
+                  "service": "rollinggo",
+                  "tool": "getHotelDetail",
+                  "transport_status": "returned",
+                  "elapsed_ms": 1656
+                }
+              ]
+            },
+            "parameters": {
+              "place_id": "guiyang",
+              "check_in": "2026-12-02",
+              "nights": 1,
+              "adults": 2,
+              "rooms": 1,
+              "children": 1,
+              "child_ages": [
+                8
+              ]
+            },
+            "evidence_ref": "evidence-01"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "hotel_search",
+            "data_mode": "provider_observation",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "rollinggo",
+            "tool": "searchHotels",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1389
+          },
+          {
+            "service": "rollinggo",
+            "tool": "getHotelDetail",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 825
+          },
+          {
+            "service": "rollinggo",
+            "tool": "getHotelDetail",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1656
+          }
+        ],
+        "discovery": [
+          {
+            "service": "osm",
+            "status": "discovered",
+            "tools": [
+              "route",
+              "find_nearby_pois"
+            ],
+            "elapsed_ms": 219
+          },
+          {
+            "service": "rollinggo",
+            "status": "discovered",
+            "tools": [
+              "getHotelDetail",
+              "searchHotels"
+            ],
+            "elapsed_ms": 760
+          },
+          {
+            "service": "travel-search",
+            "status": "discovered",
+            "tools": [
+              "search_travel_sources"
+            ],
+            "elapsed_ms": 926
+          }
+        ],
+        "error_history": []
+      }
+    }
+  ]
+}

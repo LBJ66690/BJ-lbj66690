@@ -1,0 +1,26 @@
+{
+  "url": "https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+  "status": "success",
+  "reason": null,
+  "elapsed_ms": 679,
+  "observable_external_requests": 2,
+  "model_http_requests": 0,
+  "usage": {
+    "external_requests": 2,
+    "logical_tool_calls": 0,
+    "model_requests": 0,
+    "retry_requests": 0,
+    "reserved_output_tokens": 0,
+    "mcp_control_requests": 0,
+    "observed_input_tokens": 0,
+    "observed_output_tokens": 0,
+    "input_usage_reports": 0,
+    "output_usage_reports": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "mcp_http_requests": 0
+  },
+  "result_counts": {
+    "blocks": 1
+  }
+}

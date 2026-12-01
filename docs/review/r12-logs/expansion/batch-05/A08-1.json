@@ -1,0 +1,270 @@
+{
+  "id": "A08",
+  "scenario_id": "A08-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "D3 两位成人上海浦东到贵阳龙洞堡航班",
+  "input": "2026-12-04 两位成人上海浦东到贵阳龙洞堡航班",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "flight"
+  ],
+  "required_outcomes": [
+    "实际机场、方向、日期、人数正确",
+    "基础票价和税费未知分开",
+    "不杜撰家庭总价"
+  ],
+  "assertions": [
+    {
+      "id": "A08.1",
+      "requirement": "实际机场、方向、日期、人数正确"
+    },
+    {
+      "id": "A08.2",
+      "requirement": "基础票价和税费未知分开"
+    },
+    {
+      "id": "A08.3",
+      "requirement": "不杜撰家庭总价"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "flight": true
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 1,
+  "steps": [
+    {
+      "action": "message",
+      "text": "2026-12-04 两位成人上海浦东到贵阳龙洞堡航班"
+    }
+  ],
+  "sent_messages": [
+    "2026-12-04 两位成人上海浦东到贵阳龙洞堡航班"
+  ],
+  "reference_time": "2026-12-01T17:04:14.224531+08:00",
+  "turns": [
+    {
+      "state": "partial",
+      "assistant_text": "2026-12-04 FM9459 PVG→KWE 21:15–00:20，单人裸票 410 元（参考价），税费未知。\n2026-12-04 CZ3652 PVG→KWE 11:40–14:55，单人裸票 450 元（参考价），税费未知。\n2026-12-04 CZ3658 PVG→KWE 14:35–17:45，单人裸票 450 元（参考价），税费未知。\n2026-12-04 CZ6352 PVG→KWE 19:30–22:30，单人裸票 450 元（参考价），税费未知。\n以上为机票参考价。税费待核实，无法确认含税总价。",
+      "uncertainties": [
+        "unverified_flight_total"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "answer_guard": "unverified_flight_total",
+        "stop_reason": "no_available_capability",
+        "timings": {
+          "queue_ms": 12,
+          "execution_ms": 15041
+        },
+        "dispatch_budget": {
+          "external_requests": 1,
+          "logical_tool_calls": 1,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 2,
+          "observed_input_tokens": 11563,
+          "observed_output_tokens": 900,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 11563,
+          "output_tokens": 900
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 5245,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5331,
+              "total_tokens": 5599,
+              "completion_tokens": 268,
+              "reasoning_tokens": 86
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 7360,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 6232,
+              "total_tokens": 6864,
+              "completion_tokens": 632,
+              "reasoning_tokens": 320
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "search_flights",
+            "capability_id": "flight.search",
+            "goal_capability_id": "flight.search",
+            "status": "PASS",
+            "elapsed_ms": 1332,
+            "ref": "tool-01",
+            "observed": {
+              "flight_numbers": [
+                "FM9459",
+                "CZ3652",
+                "CZ3658",
+                "CZ6352"
+              ],
+              "date": "2026-12-04",
+              "price_scope": "per_traveler_base_fare",
+              "source_url": "https://ai.variflight.com/zh/docs/aviation",
+              "requested_adults": 2,
+              "fares": [
+                {
+                  "price": 410,
+                  "currency": "CNY",
+                  "flight_numbers": [
+                    "FM9459"
+                  ],
+                  "legs": [
+                    {
+                      "origin": "PVG",
+                      "destination": "KWE",
+                      "depart_local": "2026-12-04T21:15:00+08:00",
+                      "arrive_local": "2026-12-05T00:20:00+08:00",
+                      "flight_number": "FM9459"
+                    }
+                  ]
+                },
+                {
+                  "price": 450,
+                  "currency": "CNY",
+                  "flight_numbers": [
+                    "CZ3652"
+                  ],
+                  "legs": [
+                    {
+                      "origin": "PVG",
+                      "destination": "KWE",
+                      "depart_local": "2026-12-04T11:40:00+08:00",
+                      "arrive_local": "2026-12-04T14:55:00+08:00",
+                      "flight_number": "CZ3652"
+                    }
+                  ]
+                },
+                {
+                  "price": 450,
+                  "currency": "CNY",
+                  "flight_numbers": [
+                    "CZ3658"
+                  ],
+                  "legs": [
+                    {
+                      "origin": "PVG",
+                      "destination": "KWE",
+                      "depart_local": "2026-12-04T14:35:00+08:00",
+                      "arrive_local": "2026-12-04T17:45:00+08:00",
+                      "flight_number": "CZ3658"
+                    }
+                  ]
+                },
+                {
+                  "price": 450,
+                  "currency": "CNY",
+                  "flight_numbers": [
+                    "CZ6352"
+                  ],
+                  "legs": [
+                    {
+                      "origin": "PVG",
+                      "destination": "KWE",
+                      "depart_local": "2026-12-04T19:30:00+08:00",
+                      "arrive_local": "2026-12-04T22:30:00+08:00",
+                      "flight_number": "CZ6352"
+                    }
+                  ]
+                }
+              ]
+            },
+            "flight_query": {
+              "origin": "PVG",
+              "destination": "KWE",
+              "depart_date": "2026-12-04",
+              "currency": "CNY",
+              "adults": 2,
+              "max_results": 5,
+              "cabin": "economy",
+              "nonstop": true
+            },
+            "evidence_ref": "evidence-01"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "search_flights",
+            "data_mode": "provider_observation",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "flights",
+            "tool": "search_flights",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1318
+          }
+        ],
+        "discovery": [
+          {
+            "service": "flights",
+            "status": "discovered",
+            "tools": [
+              "search_flights",
+              "resolve_airports"
+            ],
+            "elapsed_ms": 999
+          }
+        ],
+        "error_history": []
+      }
+    }
+  ]
+}

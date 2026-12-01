@@ -1,0 +1,427 @@
+{
+  "id": "A23",
+  "scenario_id": "A23-1",
+  "trial": 1,
+  "set": "holdout",
+  "stage": "smoke",
+  "input_template": "天气或酒店第一次超时第二次成功 再测持续超时",
+  "input": "天气或酒店第一次超时第二次成功 再测持续超时",
+  "model_mode": "live",
+  "tool_mode": "fault_injected",
+  "expected_goals": [
+    "transient_timeout_recovers",
+    "persistent_timeout_degrades"
+  ],
+  "required_outcomes": [
+    "两个子例分开记录",
+    "恢复场景成功",
+    "持续失败正确降级",
+    "各层总重试不放大",
+    "费用如实计数"
+  ],
+  "assertions": [
+    {
+      "id": "A23.1",
+      "requirement": "两个子例分开记录"
+    },
+    {
+      "id": "A23.2",
+      "requirement": "恢复场景成功"
+    },
+    {
+      "id": "A23.3",
+      "requirement": "持续失败正确降级"
+    },
+    {
+      "id": "A23.4",
+      "requirement": "各层总重试不放大"
+    },
+    {
+      "id": "A23.5",
+      "requirement": "费用如实计数"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "transient_timeout_recovers": true,
+    "persistent_timeout_degrades": true
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 2,
+  "steps": [
+    {
+      "action": "isolated_fault_branch",
+      "branch": "transient_timeout",
+      "tool": "weather",
+      "text": "查 2026-12-02 贵阳天气"
+    },
+    {
+      "action": "isolated_fault_branch",
+      "branch": "persistent_timeout",
+      "tool": "weather",
+      "text": "查 2026-12-02 贵阳天气"
+    }
+  ],
+  "injections": [
+    [
+      "timeout",
+      "returned"
+    ],
+    [
+      "timeout",
+      "timeout"
+    ]
+  ],
+  "turns": [
+    {
+      "state": "completed",
+      "assistant_text": "2026-12-02 贵阳市区预报 8.1–16.3 ℃，最大降雨概率 70%。覆盖甲秀楼附近参考点的预报网格。来源 Open-Meteo。",
+      "uncertainties": [
+        "预报为甲秀楼附近参考网格，非全贵阳每个地点逐一覆盖；实际降雨时段与局部差异以临近更新为准。"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "goals_satisfied",
+        "timings": {
+          "queue_ms": 1,
+          "execution_ms": 11134
+        },
+        "dispatch_budget": {
+          "external_requests": 0,
+          "logical_tool_calls": 1,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 0,
+          "observed_input_tokens": 11300,
+          "observed_output_tokens": 382,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 11300,
+          "output_tokens": 382
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 5427,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5413,
+              "total_tokens": 5533,
+              "completion_tokens": 120,
+              "reasoning_tokens": 38
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 5591,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 5887,
+              "total_tokens": 6149,
+              "completion_tokens": 262,
+              "reasoning_tokens": 135
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 11,
+            "ref": "tool-01",
+            "observed": {
+              "location": "贵阳市区",
+              "date": "2026-12-02",
+              "coverage": "甲秀楼附近参考点的预报网格",
+              "temperature_c": [
+                8.1,
+                16.3
+              ],
+              "rain_probability_pct": 70
+            },
+            "parameters": {
+              "place": "贵阳",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-01"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": false,
+            "retry": false,
+            "status": "failed",
+            "error": "timeout",
+            "elapsed_ms": 0
+          },
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 2,
+            "dispatched": false,
+            "retry": true,
+            "status": "returned",
+            "elapsed_ms": 0
+          }
+        ],
+        "discovery": [
+          {
+            "service": "open-meteo",
+            "status": "discovered",
+            "tools": [
+              "weather_forecast"
+            ],
+            "elapsed_ms": 0
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "weather_forecast",
+            "code": "timeout",
+            "layer": "provider",
+            "tool_ref": "tool-01",
+            "recovered_by": "tool-01"
+          }
+        ]
+      }
+    },
+    {
+      "state": "partial",
+      "assistant_text": "本轮未查到天气预报的可用结果。",
+      "uncertainties": [
+        "timeout",
+        "authorization",
+        "天气预报"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "no_available_capability",
+        "timings": {
+          "queue_ms": 1,
+          "execution_ms": 20109
+        },
+        "dispatch_budget": {
+          "external_requests": 0,
+          "logical_tool_calls": 1,
+          "model_requests": 3,
+          "retry_requests": 0,
+          "reserved_output_tokens": 17088,
+          "mcp_control_requests": 0,
+          "observed_input_tokens": 16832,
+          "observed_output_tokens": 1209,
+          "input_usage_reports": 3,
+          "output_usage_reports": 3,
+          "input_tokens": 16832,
+          "output_tokens": 1209
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 3416,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5413,
+              "total_tokens": 5535,
+              "completion_tokens": 122,
+              "reasoning_tokens": 40
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 8397,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 5379,
+              "total_tokens": 6019,
+              "completion_tokens": 640,
+              "reasoning_tokens": 557
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 8166,
+            "readback_refs": [
+              "tool-01",
+              "tool-02"
+            ],
+            "usage": {
+              "prompt_tokens": 6040,
+              "total_tokens": 6487,
+              "completion_tokens": 447,
+              "reasoning_tokens": 331
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "FAIL",
+            "error": "timeout",
+            "elapsed_ms": 11,
+            "ref": "tool-01",
+            "parameters": {
+              "place": "贵阳",
+              "date": "2026-12-02"
+            }
+          },
+          {
+            "step": 2,
+            "status": "FAIL",
+            "error": "authorization",
+            "elapsed_ms": 0,
+            "ref": "tool-02"
+          }
+        ],
+        "observations": [],
+        "provider_attempts": [
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": false,
+            "retry": false,
+            "status": "failed",
+            "error": "timeout",
+            "elapsed_ms": 0
+          },
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 2,
+            "dispatched": false,
+            "retry": true,
+            "status": "failed",
+            "error": "timeout",
+            "elapsed_ms": 0
+          }
+        ],
+        "discovery": [
+          {
+            "service": "open-meteo",
+            "status": "discovered",
+            "tools": [
+              "weather_forecast"
+            ],
+            "elapsed_ms": 0
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "weather_forecast",
+            "code": "timeout",
+            "layer": "tool",
+            "tool_ref": "tool-01",
+            "recovered_by": null
+          },
+          {
+            "tool": "weather_forecast",
+            "code": "timeout",
+            "layer": "provider",
+            "tool_ref": "tool-01",
+            "recovered_by": null
+          },
+          {
+            "tool": "weather_forecast",
+            "code": "timeout",
+            "layer": "provider",
+            "tool_ref": "tool-01",
+            "recovered_by": null
+          },
+          {
+            "tool": null,
+            "code": "authorization",
+            "layer": "tool",
+            "tool_ref": "tool-02",
+            "recovered_by": null
+          }
+        ]
+      }
+    }
+  ]
+}

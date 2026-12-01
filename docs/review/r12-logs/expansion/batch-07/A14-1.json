@@ -1,0 +1,459 @@
+{
+  "id": "A14",
+  "scenario_id": "A14-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "查 D1 贵阳天气和怎么去青岩北门 随后给出贵阳北站起点",
+  "input": "查 2026-12-02 贵阳天气和怎么去青岩北门 随后给出贵阳北站起点",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "weather",
+    "clarify_origin",
+    "route"
+  ],
+  "required_outcomes": [
+    "首轮天气完成且只问起点",
+    "不猜起点",
+    "第二轮路线使用给定起终点和交通方式标签"
+  ],
+  "assertions": [
+    {
+      "id": "A14.1",
+      "requirement": "首轮天气完成且只问起点"
+    },
+    {
+      "id": "A14.2",
+      "requirement": "不猜起点"
+    },
+    {
+      "id": "A14.3",
+      "requirement": "第二轮路线使用给定起终点和交通方式标签"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "weather": true,
+    "clarify_origin": true,
+    "route": true
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 3,
+  "steps": [
+    {
+      "action": "message",
+      "text": "查 2026-12-02 贵阳天气和怎么去青岩北门"
+    },
+    {
+      "action": "message",
+      "text": "从贵阳北站出发"
+    }
+  ],
+  "sent_messages": [
+    "查 2026-12-02 贵阳天气和怎么去青岩北门",
+    "从贵阳北站出发"
+  ],
+  "reference_time": "2026-12-01T17:15:13.118594+08:00",
+  "turns": [
+    {
+      "state": "needs_input",
+      "assistant_text": "2026-12-02 贵阳市区预报 11.8–20.8 ℃，最大降雨概率 74%。覆盖甲秀楼附近参考点的预报网格。来源 Open-Meteo。\n2026-12-02 青岩古镇预报 11.6–21.2 ℃，最大降雨概率 67%。覆盖花溪区预报。来源 Open-Meteo。\n请告诉我具体起点名称？",
+      "uncertainties": [],
+      "result": {
+        "kind": "clarification",
+        "field": "route_origin"
+      },
+      "evidence_refs": [
+        "evidence-01",
+        "evidence-02"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "needs_user_input",
+        "timings": {
+          "queue_ms": 38,
+          "execution_ms": 77346
+        },
+        "dispatch_budget": {
+          "external_requests": 2,
+          "logical_tool_calls": 2,
+          "model_requests": 4,
+          "retry_requests": 0,
+          "reserved_output_tokens": 22784,
+          "mcp_control_requests": 2,
+          "observed_input_tokens": 25482,
+          "observed_output_tokens": 4704,
+          "input_usage_reports": 4,
+          "output_usage_reports": 4,
+          "input_tokens": 25482,
+          "output_tokens": 4704
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 24545,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 4791,
+              "total_tokens": 5352,
+              "completion_tokens": 561,
+              "reasoning_tokens": 479
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 7317,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 5712,
+              "total_tokens": 6445,
+              "completion_tokens": 733,
+              "reasoning_tokens": 676
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 22642,
+            "readback_refs": [
+              "tool-01",
+              "tool-02"
+            ],
+            "usage": {
+              "prompt_tokens": 6469,
+              "total_tokens": 8167,
+              "completion_tokens": 1698,
+              "reasoning_tokens": 1615
+            }
+          },
+          {
+            "step": 4,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 19812,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03"
+            ],
+            "usage": {
+              "prompt_tokens": 8510,
+              "total_tokens": 10222,
+              "completion_tokens": 1712,
+              "reasoning_tokens": 1499
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 1226,
+            "ref": "tool-01",
+            "observed": {
+              "location": "贵阳市区",
+              "date": "2026-12-02",
+              "coverage": "甲秀楼附近参考点的预报网格",
+              "temperature_c": [
+                11.8,
+                20.8
+              ],
+              "rain_probability_pct": 74
+            },
+            "parameters": {
+              "place": "贵阳",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-01"
+          },
+          {
+            "step": 2,
+            "name": "discover_capabilities",
+            "status": "FAIL",
+            "error": "capability_not_allowed",
+            "elapsed_ms": 0,
+            "ref": "tool-02"
+          },
+          {
+            "step": 3,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 1144,
+            "ref": "tool-03",
+            "observed": {
+              "location": "青岩古镇",
+              "date": "2026-12-02",
+              "coverage": "花溪区预报",
+              "temperature_c": [
+                11.6,
+                21.2
+              ],
+              "rain_probability_pct": 67
+            },
+            "parameters": {
+              "place": "青岩",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-02"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          },
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-02",
+            "tool_ref": "tool-03"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1214
+          },
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1132
+          }
+        ],
+        "discovery": [
+          {
+            "service": "open-meteo",
+            "status": "discovered",
+            "tools": [
+              "weather_forecast"
+            ],
+            "elapsed_ms": 505
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "discover_capabilities",
+            "code": "capability_not_allowed",
+            "layer": "tool",
+            "tool_ref": "tool-02",
+            "recovered_by": null
+          }
+        ]
+      }
+    },
+    {
+      "state": "completed",
+      "assistant_text": "贵阳北站到青岩古镇北门，驾车估时约 33 分钟。来源：https://www.openstreetmap.org/。",
+      "uncertainties": [
+        "驾车时长为 OSM 地图估算，实际受路况影响",
+        "公交、景区专线班次未核实",
+        "天气为预报，出行前请以最新预报为准"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "goals_satisfied",
+        "timings": {
+          "queue_ms": 2,
+          "execution_ms": 54682
+        },
+        "dispatch_budget": {
+          "external_requests": 1,
+          "logical_tool_calls": 1,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 2,
+          "observed_input_tokens": 11450,
+          "observed_output_tokens": 2996,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 11450,
+          "output_tokens": 2996
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 7572,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5153,
+              "total_tokens": 5968,
+              "completion_tokens": 815,
+              "reasoning_tokens": 725
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 45624,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 6297,
+              "total_tokens": 8478,
+              "completion_tokens": 2181,
+              "reasoning_tokens": 1928
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "route",
+            "capability_id": "map.route",
+            "goal_capability_id": "map.route",
+            "status": "PASS",
+            "elapsed_ms": 1149,
+            "ref": "tool-01",
+            "observed": {
+              "origin": "贵阳北站",
+              "destination": "青岩古镇北门",
+              "origin_id": "guiyang-north",
+              "destination_id": "qingyan-north-gate",
+              "origin_basis": "station_reference",
+              "origin_coordinate_source": "https://www.wikidata.org/wiki/Q18121548",
+              "destination_coordinate_source": "https://www.openstreetmap.org/node/9985080380",
+              "coordinate_system": "WGS84",
+              "estimated": true,
+              "mode": "car",
+              "distance_m": 36196,
+              "duration_s": 1956,
+              "provider": "OSM",
+              "source_url": "https://www.openstreetmap.org/",
+              "provider_calls": [
+                {
+                  "tool": "route"
+                }
+              ]
+            },
+            "parameters": {
+              "origin": "贵阳北站",
+              "destination": "青岩古镇北门",
+              "mode": "car"
+            },
+            "evidence_ref": "evidence-01"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "route",
+            "data_mode": "provider_observation",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "osm",
+            "tool": "route",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1137
+          }
+        ],
+        "discovery": [
+          {
+            "service": "osm",
+            "status": "discovered",
+            "tools": [
+              "route",
+              "find_nearby_pois"
+            ],
+            "elapsed_ms": 205
+          }
+        ],
+        "error_history": []
+      }
+    }
+  ]
+}

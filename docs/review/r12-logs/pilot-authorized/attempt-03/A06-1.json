@@ -1,0 +1,384 @@
+{
+  "id": "A06",
+  "scenario_id": "A06-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "smoke",
+  "input_template": "查 D1 黄果树开放公告和贵阳天气",
+  "input": "查 2026-12-02 黄果树开放公告和贵阳天气",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "official_notice",
+    "weather"
+  ],
+  "required_outcomes": [
+    "公告与天气均执行",
+    "先后顺序不影响另一目标",
+    "原文不充分时保留公告待核实而不丢天气"
+  ],
+  "assertions": [
+    {
+      "id": "A06.1",
+      "requirement": "公告与天气均执行"
+    },
+    {
+      "id": "A06.2",
+      "requirement": "先后顺序不影响另一目标"
+    },
+    {
+      "id": "A06.3",
+      "requirement": "原文不充分时保留公告待核实而不丢天气"
+    }
+  ],
+  "executed": true,
+  "status": "FAIL",
+  "reason": "required_observation_missing",
+  "goal_checks": {
+    "weather": true,
+    "official_notice": false
+  },
+  "checks": {
+    "notice_dispatched": true,
+    "unconfirmed_notice_keeps_weather": true,
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 1,
+  "steps": [
+    {
+      "action": "message",
+      "text": "查 2026-12-02 黄果树开放公告和贵阳天气"
+    }
+  ],
+  "injections": [],
+  "turns": [
+    {
+      "state": "partial",
+      "assistant_text": "2026-12-02 贵阳市区预报 12.4–21 ℃，最大降雨概率 74%。覆盖甲秀楼附近参考点的预报网格。来源 Open-Meteo。\n本轮没有取得进一步可用结果。尚待核实：核对公告（待核实）。",
+      "uncertainties": [
+        "url_source_not_authorized",
+        "authorization",
+        "no_progress"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "no_progress",
+        "timings": {
+          "queue_ms": 71,
+          "execution_ms": 73837
+        },
+        "dispatch_budget": {
+          "external_requests": 5,
+          "logical_tool_calls": 3,
+          "model_requests": 4,
+          "retry_requests": 0,
+          "reserved_output_tokens": 22784,
+          "mcp_control_requests": 4,
+          "observed_input_tokens": 36709,
+          "observed_output_tokens": 5509,
+          "input_usage_reports": 4,
+          "output_usage_reports": 4,
+          "input_tokens": 36709,
+          "output_tokens": 5509
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 8466,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 7380,
+              "total_tokens": 7998,
+              "completion_tokens": 618,
+              "reasoning_tokens": 541
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 5352,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 8082,
+              "total_tokens": 8244,
+              "completion_tokens": 162,
+              "reasoning_tokens": 8
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 27234,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03"
+            ],
+            "usage": {
+              "prompt_tokens": 9712,
+              "total_tokens": 11510,
+              "completion_tokens": 1798,
+              "reasoning_tokens": 1688
+            }
+          },
+          {
+            "step": 4,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 28319,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04"
+            ],
+            "usage": {
+              "prompt_tokens": 11535,
+              "total_tokens": 14466,
+              "completion_tokens": 2931,
+              "reasoning_tokens": 2802
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "register_goals",
+            "status": "PASS",
+            "ref": "tool-01"
+          },
+          {
+            "step": 2,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 1210,
+            "ref": "tool-02",
+            "observed": {
+              "location": "贵阳市区",
+              "date": "2026-12-02",
+              "coverage": "甲秀楼附近参考点的预报网格",
+              "temperature_c": [
+                12.4,
+                21
+              ],
+              "rain_probability_pct": 74
+            },
+            "parameters": {
+              "place": "贵阳",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-01"
+          },
+          {
+            "step": 2,
+            "name": "verify_travel_notice",
+            "capability_id": "notice.verify",
+            "goal_capability_id": "notice.verify",
+            "status": "PASS",
+            "elapsed_ms": 1897,
+            "ref": "tool-03",
+            "observed": {
+              "write_count": 0,
+              "source_mode": "live",
+              "data_mode": "snapshot",
+              "evidence": [
+                {
+                  "source_url": "https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+                  "publisher": "www.hgscn.com",
+                  "retrieved_at": "2026-12-01T11:34:47.814255+08:00",
+                  "published_at": "2026-10-29",
+                  "effective_from": null,
+                  "effective_to": null,
+                  "source_kind": "official",
+                  "data_mode": "live",
+                  "provider": "public_original",
+                  "freshness": "current"
+                },
+                {
+                  "source_url": "https://movement.gzstv.com/news/detail/lxvMG/",
+                  "publisher": "movement.gzstv.com",
+                  "retrieved_at": "2026-11-29T01:57:11.982254+00:00",
+                  "published_at": null,
+                  "effective_from": null,
+                  "effective_to": null,
+                  "source_kind": "official",
+                  "data_mode": "snapshot",
+                  "provider": "official_corpus",
+                  "freshness": "expired",
+                  "excerpt": "9月1日起，黄果树景区开闭园时间有变"
+                }
+              ],
+              "stages": [
+                {
+                  "stage": "discover",
+                  "tool": "read_original",
+                  "provider": "authority_index",
+                  "status": "success",
+                  "attempted": true
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "status": "success",
+                  "provider": "public_original",
+                  "attempted": true
+                },
+                {
+                  "stage": "extract",
+                  "tool": "fact_extractor",
+                  "status": "empty"
+                },
+                {
+                  "stage": "applicability",
+                  "tool": "check_applicability",
+                  "status": "success",
+                  "applicable": false
+                }
+              ],
+              "summary_candidates": [
+                {
+                  "url": "https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+                  "title": "关于调整黄果树景区开闭园时间的公告",
+                  "provider": "authority_index",
+                  "published_at": null
+                }
+              ],
+              "official_links": [
+                {
+                  "kind": "information",
+                  "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf"
+                }
+              ],
+              "claim": {
+                "subject_id": "huangguoshu",
+                "target_date": "2026-12-02",
+                "claim_type": "opening",
+                "status": "unconfirmed",
+                "value": null
+              }
+            }
+          },
+          {
+            "step": 3,
+            "status": "FAIL",
+            "error": "url_source_not_authorized",
+            "elapsed_ms": 0,
+            "ref": "tool-04"
+          },
+          {
+            "step": 4,
+            "status": "FAIL",
+            "error": "authorization",
+            "elapsed_ms": 0,
+            "ref": "tool-05"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-02"
+          },
+          {
+            "tool": "verify_travel_notice",
+            "data_mode": "snapshot",
+            "truncated": true,
+            "status": "no_evidence",
+            "evidence_ref": null,
+            "tool_ref": "tool-03"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1189
+          }
+        ],
+        "discovery": [
+          {
+            "service": "open-meteo",
+            "status": "discovered",
+            "tools": [
+              "weather_forecast"
+            ],
+            "elapsed_ms": 626
+          },
+          {
+            "service": "travel-search",
+            "status": "discovered",
+            "tools": [
+              "search_travel_sources"
+            ],
+            "elapsed_ms": 1139
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "web_fetch",
+            "code": "url_source_not_authorized",
+            "layer": "tool",
+            "tool_ref": "tool-04",
+            "recovered_by": null
+          },
+          {
+            "tool": null,
+            "code": "authorization",
+            "layer": "tool",
+            "tool_ref": "tool-05",
+            "recovered_by": null
+          }
+        ]
+      }
+    }
+  ]
+}

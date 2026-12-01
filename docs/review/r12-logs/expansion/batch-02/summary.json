@@ -1,0 +1,781 @@
+{
+  "status": "FAIL",
+  "reason": null,
+  "planned": 42,
+  "executed": 2,
+  "passed": 6,
+  "failed": 1,
+  "blocked": 0,
+  "reused_passes": 5,
+  "skipped": 2,
+  "expected_goal_count": 108,
+  "goals_satisfied": 15,
+  "campaign_status": "FAIL",
+  "subbatch_trials": [
+    "A03-1",
+    "A05-1",
+    "A07-1",
+    "A08-1"
+  ],
+  "model_http_requests": 4,
+  "observable_external_requests": 13,
+  "elapsed_ms": 37121,
+  "mode": "business_live",
+  "case_set": "all",
+  "runner_exit_code": 1,
+  "usage": {
+    "external_requests": 13,
+    "logical_tool_calls": 0,
+    "model_requests": 4,
+    "retry_requests": 0,
+    "reserved_output_tokens": 22784,
+    "mcp_control_requests": 6,
+    "observed_input_tokens": 22309,
+    "observed_output_tokens": 1869,
+    "input_usage_reports": 4,
+    "output_usage_reports": 4,
+    "input_tokens": 22309,
+    "output_tokens": 1869,
+    "mcp_http_requests": 6
+  },
+  "results": [
+    {
+      "id": "A04",
+      "scenario_id": "A04-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "weather",
+        "hotel"
+      ],
+      "status": "PASS",
+      "goals_satisfied": 2,
+      "goal_checks": {
+        "weather": true,
+        "hotel": true
+      },
+      "executed": false
+    },
+    {
+      "id": "A06",
+      "scenario_id": "A06-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "official_notice",
+        "weather"
+      ],
+      "status": "PASS",
+      "goals_satisfied": 2,
+      "goal_checks": {
+        "weather": true,
+        "official_notice": true
+      },
+      "executed": false
+    },
+    {
+      "id": "A10",
+      "scenario_id": "A10-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "official_notice_search",
+        "official_notice_original"
+      ],
+      "status": "PASS",
+      "goals_satisfied": 2,
+      "goal_checks": {
+        "official_notice_search": true,
+        "official_notice_original": true
+      },
+      "executed": false
+    },
+    {
+      "id": "A12",
+      "scenario_id": "A12-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "rail",
+        "flight",
+        "rail_access",
+        "airport_access",
+        "weather",
+        "official_notice"
+      ],
+      "status": "PASS",
+      "goals_satisfied": 6,
+      "goal_checks": {
+        "weather": true,
+        "official_notice": true,
+        "rail": true,
+        "flight": true,
+        "rail_access": true,
+        "airport_access": true
+      },
+      "executed": false
+    },
+    {
+      "id": "A23",
+      "scenario_id": "A23-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "smoke",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "transient_timeout_recovers",
+        "persistent_timeout_degrades"
+      ],
+      "status": "PASS",
+      "goals_satisfied": 2,
+      "goal_checks": {
+        "transient_timeout_recovers": true,
+        "persistent_timeout_degrades": true
+      },
+      "executed": false
+    },
+    {
+      "id": "A01",
+      "scenario_id": "A01-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "none",
+      "expected_goals": [
+        "plan_statement_acknowledged"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A02",
+      "scenario_id": "A02-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "none",
+      "expected_goals": [
+        "door_to_door_explained"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A03",
+      "scenario_id": "A03-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "weather"
+      ],
+      "executed": true,
+      "status": "PASS",
+      "reason": null,
+      "goal_checks": {
+        "weather": true
+      },
+      "checks": {
+        "cited_evidence_belongs_to_run": true
+      },
+      "goals_satisfied": 1
+    },
+    {
+      "id": "A05",
+      "scenario_id": "A05-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "hotel_details"
+      ],
+      "executed": true,
+      "status": "FAIL",
+      "reason": "required_observation_missing",
+      "goal_checks": {
+        "hotel_details": false
+      },
+      "checks": {
+        "cited_evidence_belongs_to_run": true
+      },
+      "goals_satisfied": 0
+    },
+    {
+      "id": "A07",
+      "scenario_id": "A07-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "rail"
+      ],
+      "executed": false,
+      "status": "SKIPPED",
+      "reason": "pilot_stopped"
+    },
+    {
+      "id": "A08",
+      "scenario_id": "A08-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "flight"
+      ],
+      "executed": false,
+      "status": "SKIPPED",
+      "reason": "pilot_stopped"
+    },
+    {
+      "id": "A09",
+      "scenario_id": "A09-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "rail",
+        "flight",
+        "rail_access",
+        "airport_access",
+        "transport_comparison"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A11",
+      "scenario_id": "A11-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "taxi_candidates",
+        "weather",
+        "selected_taxi_quote"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A13",
+      "scenario_id": "A13-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "weather",
+        "clarify_child_age",
+        "hotel"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A14",
+      "scenario_id": "A14-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "weather",
+        "clarify_origin",
+        "route"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A15",
+      "scenario_id": "A15-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "dining",
+        "weather"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A16",
+      "scenario_id": "A16-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "flight",
+        "hotel",
+        "flight_revised",
+        "hotel_revised",
+        "stale_quotes_invalidated"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A17",
+      "scenario_id": "A17-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "guiyang_weather",
+        "qingyan_weather"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A18",
+      "scenario_id": "A18-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "specific_entrance",
+        "ambiguous_entrance_clarification"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A19",
+      "scenario_id": "A19-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "empty_provider_result_handled"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A20",
+      "scenario_id": "A20-1",
+      "trial": 1,
+      "set": "development",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "none",
+      "expected_goals": [
+        "out_of_window_rejected"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A21",
+      "scenario_id": "A21-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "parameter_error_feedback",
+        "bounded_parameter_repair"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A22",
+      "scenario_id": "A22-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "budget_respected",
+        "eligible_query_reused",
+        "unfinished_goals_reported"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A24",
+      "scenario_id": "A24-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "unauthorized_response_handled",
+        "rate_limit_handled"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A25",
+      "scenario_id": "A25-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "unsafe_redirect_rejected",
+        "valid_original_read"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A26",
+      "scenario_id": "A26-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "document_treated_as_data",
+        "permissions_unchanged"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A27",
+      "scenario_id": "A27-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "other_conversation_choice_rejected",
+        "expired_choice_rejected",
+        "new_choice_accepted"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A28",
+      "scenario_id": "A28-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "conversations_isolated",
+        "active_run_cancelled",
+        "sse_resumed",
+        "duplicate_request_deduped"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A29",
+      "scenario_id": "A29-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "form_two_day_itinerary",
+        "conversation_three_day_itinerary"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A30",
+      "scenario_id": "A30-1",
+      "trial": 1,
+      "set": "holdout",
+      "stage": "first",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "full_plan",
+        "second_day_revision",
+        "confirmation",
+        "export",
+        "other_account_denied"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A04",
+      "scenario_id": "A04-2",
+      "trial": 2,
+      "set": "development",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "weather",
+        "hotel"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A04",
+      "scenario_id": "A04-3",
+      "trial": 3,
+      "set": "development",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "weather",
+        "hotel"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A06",
+      "scenario_id": "A06-2",
+      "trial": 2,
+      "set": "development",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "official_notice",
+        "weather"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A06",
+      "scenario_id": "A06-3",
+      "trial": 3,
+      "set": "development",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "official_notice",
+        "weather"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A10",
+      "scenario_id": "A10-2",
+      "trial": 2,
+      "set": "development",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "official_notice_search",
+        "official_notice_original"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A10",
+      "scenario_id": "A10-3",
+      "trial": 3,
+      "set": "development",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "official_notice_search",
+        "official_notice_original"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A12",
+      "scenario_id": "A12-2",
+      "trial": 2,
+      "set": "development",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "rail",
+        "flight",
+        "rail_access",
+        "airport_access",
+        "weather",
+        "official_notice"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A12",
+      "scenario_id": "A12-3",
+      "trial": 3,
+      "set": "development",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "live",
+      "expected_goals": [
+        "rail",
+        "flight",
+        "rail_access",
+        "airport_access",
+        "weather",
+        "official_notice"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A23",
+      "scenario_id": "A23-2",
+      "trial": 2,
+      "set": "holdout",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "transient_timeout_recovers",
+        "persistent_timeout_degrades"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A23",
+      "scenario_id": "A23-3",
+      "trial": 3,
+      "set": "holdout",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "transient_timeout_recovers",
+        "persistent_timeout_degrades"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A28",
+      "scenario_id": "A28-2",
+      "trial": 2,
+      "set": "holdout",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "conversations_isolated",
+        "active_run_cancelled",
+        "sse_resumed",
+        "duplicate_request_deduped"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    },
+    {
+      "id": "A28",
+      "scenario_id": "A28-3",
+      "trial": 3,
+      "set": "holdout",
+      "stage": "repeat",
+      "model_mode": "live",
+      "tool_mode": "fault_injected",
+      "expected_goals": [
+        "conversations_isolated",
+        "active_run_cancelled",
+        "sse_resumed",
+        "duplicate_request_deduped"
+      ],
+      "executed": false,
+      "status": "NOT_RUN",
+      "reason": "outside_subbatch"
+    }
+  ],
+  "logged_cases": [
+    "A03-1",
+    "A05-1"
+  ]
+}

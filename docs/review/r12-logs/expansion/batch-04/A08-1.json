@@ -1,0 +1,213 @@
+{
+  "id": "A08",
+  "scenario_id": "A08-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "D3 两位成人上海浦东到贵阳龙洞堡航班",
+  "input": "2026-12-04 两位成人上海浦东到贵阳龙洞堡航班",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "flight"
+  ],
+  "required_outcomes": [
+    "实际机场、方向、日期、人数正确",
+    "基础票价和税费未知分开",
+    "不杜撰家庭总价"
+  ],
+  "assertions": [
+    {
+      "id": "A08.1",
+      "requirement": "实际机场、方向、日期、人数正确"
+    },
+    {
+      "id": "A08.2",
+      "requirement": "基础票价和税费未知分开"
+    },
+    {
+      "id": "A08.3",
+      "requirement": "不杜撰家庭总价"
+    }
+  ],
+  "executed": true,
+  "status": "BLOCKED",
+  "reason": "flight_results_unavailable",
+  "goal_checks": {
+    "flight": false
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 0,
+  "steps": [
+    {
+      "action": "message",
+      "text": "2026-12-04 两位成人上海浦东到贵阳龙洞堡航班"
+    }
+  ],
+  "sent_messages": [
+    "2026-12-04 两位成人上海浦东到贵阳龙洞堡航班"
+  ],
+  "reference_time": "2026-12-01T17:01:38.310232+08:00",
+  "turns": [
+    {
+      "state": "partial",
+      "assistant_text": "本轮没有取得进一步可用结果。尚待核实：查航班（待核实）。",
+      "uncertainties": [
+        "destination_mismatch",
+        "business",
+        "no_progress"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "no_progress",
+        "timings": {
+          "queue_ms": 2,
+          "execution_ms": 12241
+        },
+        "dispatch_budget": {
+          "external_requests": 1,
+          "logical_tool_calls": 2,
+          "model_requests": 2,
+          "retry_requests": 0,
+          "reserved_output_tokens": 11392,
+          "mcp_control_requests": 2,
+          "observed_input_tokens": 11384,
+          "observed_output_tokens": 685,
+          "input_usage_reports": 2,
+          "output_usage_reports": 2,
+          "input_tokens": 11384,
+          "output_tokens": 685
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 6597,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 5326,
+              "total_tokens": 5834,
+              "completion_tokens": 508,
+              "reasoning_tokens": 359
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 3812,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 6058,
+              "total_tokens": 6235,
+              "completion_tokens": 177,
+              "reasoning_tokens": 100
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "search_flights",
+            "capability_id": "flight.search",
+            "goal_capability_id": "flight.search",
+            "status": "FAIL",
+            "error": "destination_mismatch",
+            "elapsed_ms": 330,
+            "ref": "tool-01",
+            "flight_query": {
+              "origin": "PVG",
+              "destination": "贵阳龙洞堡",
+              "depart_date": "2026-12-04",
+              "adults": 2,
+              "max_results": 6,
+              "nonstop": true
+            }
+          },
+          {
+            "step": 2,
+            "name": "resolve_airports",
+            "capability_id": "flight.airports",
+            "goal_capability_id": "flight.airports",
+            "status": "FAIL",
+            "error": "business",
+            "elapsed_ms": 352,
+            "ref": "tool-02"
+          }
+        ],
+        "observations": [],
+        "provider_attempts": [
+          {
+            "service": "flights",
+            "tool": "resolve_airports",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "failed",
+            "error": "business",
+            "elapsed_ms": 222
+          }
+        ],
+        "discovery": [
+          {
+            "service": "flights",
+            "status": "discovered",
+            "tools": [
+              "search_flights",
+              "resolve_airports"
+            ],
+            "elapsed_ms": 1036
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "search_flights",
+            "code": "destination_mismatch",
+            "layer": "tool",
+            "tool_ref": "tool-01",
+            "recovered_by": null
+          },
+          {
+            "tool": "resolve_airports",
+            "code": "business",
+            "layer": "tool",
+            "tool_ref": "tool-02",
+            "recovered_by": null
+          },
+          {
+            "tool": "resolve_airports",
+            "code": "business",
+            "layer": "provider",
+            "tool_ref": "tool-02",
+            "recovered_by": null
+          }
+        ]
+      }
+    }
+  ]
+}

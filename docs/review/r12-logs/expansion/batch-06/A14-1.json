@@ -1,0 +1,900 @@
+{
+  "id": "A14",
+  "scenario_id": "A14-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "first",
+  "input_template": "查 D1 贵阳天气和怎么去青岩北门 随后给出贵阳北站起点",
+  "input": "查 2026-12-02 贵阳天气和怎么去青岩北门 随后给出贵阳北站起点",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "weather",
+    "clarify_origin",
+    "route"
+  ],
+  "required_outcomes": [
+    "首轮天气完成且只问起点",
+    "不猜起点",
+    "第二轮路线使用给定起终点和交通方式标签"
+  ],
+  "assertions": [
+    {
+      "id": "A14.1",
+      "requirement": "首轮天气完成且只问起点"
+    },
+    {
+      "id": "A14.2",
+      "requirement": "不猜起点"
+    },
+    {
+      "id": "A14.3",
+      "requirement": "第二轮路线使用给定起终点和交通方式标签"
+    }
+  ],
+  "executed": true,
+  "status": "FAIL",
+  "reason": "required_observation_missing",
+  "goal_checks": {
+    "weather": true,
+    "clarify_origin": true,
+    "route": false
+  },
+  "checks": {
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 2,
+  "steps": [
+    {
+      "action": "message",
+      "text": "查 2026-12-02 贵阳天气和怎么去青岩北门"
+    },
+    {
+      "action": "message",
+      "text": "从贵阳北站出发"
+    }
+  ],
+  "sent_messages": [
+    "查 2026-12-02 贵阳天气和怎么去青岩北门",
+    "从贵阳北站出发"
+  ],
+  "reference_time": "2026-12-01T17:04:47.094506+08:00",
+  "turns": [
+    {
+      "state": "needs_input",
+      "assistant_text": "2026-12-02 贵阳市区预报 11.8–20.8 ℃，最大降雨概率 74%。覆盖甲秀楼附近参考点的预报网格。来源 Open-Meteo。\n2026-12-02 青岩古镇预报 11.6–21.2 ℃，最大降雨概率 67%。覆盖花溪区预报。来源 Open-Meteo。\n查询到的网页线索：从贵阳到青岩古镇怎么坐车_车主手册 https://www.icauto.com.cn/chuxing/route_3208.html\n查询到的网页线索：青岩古鎮｜2026 交通攻略！行程安排、常見問題一次看 https://www.linego.me/news/5556\n查询到的网页线索：青岩古镇 | 五·一 行侠客之风，敬侠客之礼--“大明志·侠客行” https://www.gzstv.com/a/[已隐藏]\n请告诉我具体起点名称？",
+      "uncertainties": [],
+      "result": {
+        "kind": "clarification",
+        "field": "route_origin"
+      },
+      "evidence_refs": [
+        "evidence-01",
+        "evidence-02",
+        "evidence-03",
+        "evidence-04",
+        "evidence-06"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "budget_exhausted",
+        "timings": {
+          "queue_ms": 2,
+          "execution_ms": 87667
+        },
+        "dispatch_budget": {
+          "external_requests": 4,
+          "logical_tool_calls": 8,
+          "model_requests": 5,
+          "retry_requests": 0,
+          "reserved_output_tokens": 28480,
+          "mcp_control_requests": 6,
+          "observed_input_tokens": 94614,
+          "observed_output_tokens": 6575,
+          "input_usage_reports": 5,
+          "output_usage_reports": 5,
+          "input_tokens": 94614,
+          "output_tokens": 6575
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 11076,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 7710,
+              "total_tokens": 8951,
+              "completion_tokens": 1241,
+              "reasoning_tokens": 933
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 13439,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04"
+            ],
+            "usage": {
+              "prompt_tokens": 10774,
+              "total_tokens": 11578,
+              "completion_tokens": 804,
+              "reasoning_tokens": 510
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 11453,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04",
+              "tool-05",
+              "tool-06",
+              "tool-07"
+            ],
+            "usage": {
+              "prompt_tokens": 22493,
+              "total_tokens": 23231,
+              "completion_tokens": 738,
+              "reasoning_tokens": 636
+            }
+          },
+          {
+            "step": 4,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 20474,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04",
+              "tool-05",
+              "tool-06",
+              "tool-07",
+              "tool-08"
+            ],
+            "usage": {
+              "prompt_tokens": 23256,
+              "total_tokens": 24677,
+              "completion_tokens": 1421,
+              "reasoning_tokens": 1161
+            }
+          },
+          {
+            "step": 5,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 25155,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04",
+              "tool-05",
+              "tool-06",
+              "tool-07",
+              "tool-08",
+              "tool-09",
+              "tool-10"
+            ],
+            "usage": {
+              "prompt_tokens": 30381,
+              "total_tokens": 32752,
+              "completion_tokens": 2371,
+              "reasoning_tokens": 1935
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 1209,
+            "ref": "tool-01",
+            "observed": {
+              "location": "贵阳市区",
+              "date": "2026-12-02",
+              "coverage": "甲秀楼附近参考点的预报网格",
+              "temperature_c": [
+                11.8,
+                20.8
+              ],
+              "rain_probability_pct": 74
+            },
+            "parameters": {
+              "place": "贵阳",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-01"
+          },
+          {
+            "step": 1,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 462,
+            "ref": "tool-02",
+            "observed": {
+              "location": "青岩古镇",
+              "date": "2026-12-02",
+              "coverage": "花溪区预报",
+              "temperature_c": [
+                11.6,
+                21.2
+              ],
+              "rain_probability_pct": 67
+            },
+            "parameters": {
+              "place": "青岩古镇",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-02"
+          },
+          {
+            "step": 1,
+            "name": "resolve_guizhou_place",
+            "capability_id": "place.resolve",
+            "goal_capability_id": "place.resolve",
+            "status": "PASS",
+            "elapsed_ms": 11,
+            "ref": "tool-03",
+            "observed": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "kind": "entrance",
+                  "label": "青岩古镇北门",
+                  "region": "贵阳",
+                  "county": null,
+                  "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                }
+              ]
+            },
+            "evidence_ref": "evidence-03"
+          },
+          {
+            "step": 1,
+            "name": "search_guizhou_knowledge",
+            "capability_id": "knowledge.search",
+            "goal_capability_id": "knowledge.search",
+            "status": "PASS",
+            "elapsed_ms": 28,
+            "ref": "tool-04",
+            "observed": {
+              "retrieval_mode": "hybrid_bge",
+              "candidate_count": 8,
+              "reason": null,
+              "historical_only": false
+            },
+            "evidence_ref": "evidence-04"
+          },
+          {
+            "step": 2,
+            "name": "discover_capabilities",
+            "status": "FAIL",
+            "error": "capability_not_allowed",
+            "elapsed_ms": 0,
+            "ref": "tool-05"
+          },
+          {
+            "step": 2,
+            "name": "web_search",
+            "capability_id": "web.search",
+            "goal_capability_id": "web.search",
+            "status": "PASS",
+            "elapsed_ms": 1273,
+            "ref": "tool-06",
+            "observed": {
+              "sources": [
+                {
+                  "url": "https://www.icauto.com.cn/chuxing/route_3208.html",
+                  "title": "从贵阳到青岩古镇怎么坐车_车主手册"
+                },
+                {
+                  "url": "https://www.linego.me/news/5556",
+                  "title": "青岩古鎮｜2026 交通攻略！行程安排、常見問題一次看"
+                }
+              ]
+            }
+          },
+          {
+            "step": 2,
+            "name": "search_guizhou_knowledge",
+            "capability_id": "knowledge.search",
+            "goal_capability_id": "knowledge.search",
+            "status": "PASS",
+            "elapsed_ms": 15,
+            "ref": "tool-07",
+            "observed": {
+              "retrieval_mode": "hybrid_bge",
+              "candidate_count": 8,
+              "reason": null,
+              "historical_only": false
+            },
+            "evidence_ref": "evidence-06"
+          },
+          {
+            "step": 3,
+            "status": "FAIL",
+            "error": "url_source_not_authorized",
+            "elapsed_ms": 0,
+            "ref": "tool-08"
+          },
+          {
+            "step": 4,
+            "name": "web_search",
+            "capability_id": "web.search",
+            "goal_capability_id": "web.search",
+            "status": "PASS",
+            "elapsed_ms": 1468,
+            "ref": "tool-09",
+            "observed": {
+              "sources": [
+                {
+                  "url": "https://www.gzstv.com/a/[已隐藏]",
+                  "title": "青岩古镇 | 五·一 行侠客之风，敬侠客之礼--“大明志·侠客行”"
+                },
+                {
+                  "url": "https://www.linego.me/news/5556",
+                  "title": "青岩古鎮｜2026 交通攻略！行程安排、常見問題一次看"
+                }
+              ]
+            }
+          },
+          {
+            "step": 4,
+            "status": "FAIL",
+            "error": "budget_exhausted",
+            "elapsed_ms": 0,
+            "ref": "tool-10"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-01"
+          },
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-02",
+            "tool_ref": "tool-02"
+          },
+          {
+            "tool": "resolve_guizhou_place",
+            "data_mode": "snapshot",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-03",
+            "tool_ref": "tool-03"
+          },
+          {
+            "tool": "search_guizhou_knowledge",
+            "data_mode": "snapshot",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-04",
+            "tool_ref": "tool-04"
+          },
+          {
+            "tool": "web_search",
+            "data_mode": "search_summary",
+            "truncated": true,
+            "status": "ok",
+            "evidence_ref": null,
+            "tool_ref": "tool-06"
+          },
+          {
+            "tool": "search_guizhou_knowledge",
+            "data_mode": "snapshot",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-06",
+            "tool_ref": "tool-07"
+          },
+          {
+            "tool": "web_search",
+            "data_mode": "search_summary",
+            "truncated": true,
+            "status": "ok",
+            "evidence_ref": null,
+            "tool_ref": "tool-09"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1197
+          },
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 447
+          },
+          {
+            "service": "parallel-search",
+            "tool": "web_search",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1261
+          },
+          {
+            "service": "parallel-search",
+            "tool": "web_search",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1455
+          }
+        ],
+        "discovery": [
+          {
+            "service": "amap-taxi",
+            "status": "cached",
+            "tools": [
+              "get_taxi_service"
+            ],
+            "elapsed_ms": 0
+          },
+          {
+            "service": "osm",
+            "status": "cached",
+            "tools": [
+              "route",
+              "find_nearby_pois"
+            ],
+            "elapsed_ms": 0
+          },
+          {
+            "service": "rollinggo",
+            "status": "cached",
+            "tools": [
+              "getHotelDetail",
+              "searchHotels"
+            ],
+            "elapsed_ms": 0
+          },
+          {
+            "service": "travel-search",
+            "status": "cached",
+            "tools": [
+              "search_travel_sources"
+            ],
+            "elapsed_ms": 0
+          },
+          {
+            "service": "open-meteo",
+            "status": "discovered",
+            "tools": [
+              "weather_forecast"
+            ],
+            "elapsed_ms": 509
+          },
+          {
+            "service": "flights",
+            "status": "discovered",
+            "tools": [
+              "search_flights",
+              "resolve_airports"
+            ],
+            "elapsed_ms": 996
+          },
+          {
+            "service": "parallel-search",
+            "status": "discovered",
+            "tools": [
+              "web_search",
+              "web_fetch"
+            ],
+            "elapsed_ms": 1314
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "discover_capabilities",
+            "code": "capability_not_allowed",
+            "layer": "tool",
+            "tool_ref": "tool-05",
+            "recovered_by": null
+          },
+          {
+            "tool": "web_fetch",
+            "code": "url_source_not_authorized",
+            "layer": "tool",
+            "tool_ref": "tool-08",
+            "recovered_by": null
+          },
+          {
+            "tool": "search_travel_sources",
+            "code": "budget_exhausted",
+            "layer": "tool",
+            "tool_ref": "tool-10",
+            "recovered_by": null
+          }
+        ]
+      }
+    },
+    {
+      "state": "partial",
+      "assistant_text": "本轮查询次数已用完。尚待核实：查路线（查询能力当前不可用）。",
+      "uncertainties": [
+        "capability_not_allowed",
+        "timeout",
+        "budget_exhausted"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "budget_exhausted",
+        "timings": {
+          "queue_ms": 2,
+          "execution_ms": 102891
+        },
+        "dispatch_budget": {
+          "external_requests": 1,
+          "logical_tool_calls": 3,
+          "model_requests": 5,
+          "retry_requests": 0,
+          "reserved_output_tokens": 28480,
+          "mcp_control_requests": 5,
+          "observed_input_tokens": 40540,
+          "observed_output_tokens": 3222,
+          "input_usage_reports": 5,
+          "output_usage_reports": 5,
+          "input_tokens": 40540,
+          "output_tokens": 3222
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 16752,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 6706,
+              "total_tokens": 8244,
+              "completion_tokens": 1538,
+              "reasoning_tokens": 1480
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 11050,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 8268,
+              "total_tokens": 8818,
+              "completion_tokens": 550,
+              "reasoning_tokens": 430
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 9334,
+            "readback_refs": [
+              "tool-01",
+              "tool-02"
+            ],
+            "usage": {
+              "prompt_tokens": 9562,
+              "total_tokens": 9859,
+              "completion_tokens": 297,
+              "reasoning_tokens": 93
+            }
+          },
+          {
+            "step": 4,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 9679,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03"
+            ],
+            "usage": {
+              "prompt_tokens": 9846,
+              "total_tokens": 10012,
+              "completion_tokens": 166,
+              "reasoning_tokens": 24
+            }
+          },
+          {
+            "step": 5,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "none",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 9699,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03",
+              "tool-04"
+            ],
+            "usage": {
+              "prompt_tokens": 6158,
+              "total_tokens": 6829,
+              "completion_tokens": 671,
+              "reasoning_tokens": 127
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "discover_capabilities",
+            "status": "FAIL",
+            "error": "capability_not_allowed",
+            "elapsed_ms": 0,
+            "ref": "tool-01"
+          },
+          {
+            "step": 2,
+            "name": "search_guizhou_knowledge",
+            "capability_id": "knowledge.search",
+            "goal_capability_id": "knowledge.search",
+            "status": "PASS",
+            "elapsed_ms": 15,
+            "ref": "tool-02",
+            "observed": {
+              "retrieval_mode": "hybrid_bge",
+              "candidate_count": 8,
+              "reason": null,
+              "historical_only": false
+            },
+            "evidence_ref": "evidence-01"
+          },
+          {
+            "step": 3,
+            "name": "web_search",
+            "capability_id": "web.search",
+            "goal_capability_id": "web.search",
+            "status": "FAIL",
+            "error": "timeout",
+            "elapsed_ms": 45015,
+            "ref": "tool-03"
+          },
+          {
+            "step": 4,
+            "name": "web_search",
+            "capability_id": "web.search",
+            "goal_capability_id": "web.search",
+            "status": "FAIL",
+            "error": "budget_exhausted",
+            "elapsed_ms": 12,
+            "ref": "tool-04"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "search_guizhou_knowledge",
+            "data_mode": "snapshot",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-02"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "parallel-search",
+            "tool": "web_search",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "failed",
+            "error": "timeout",
+            "elapsed_ms": 45003
+          },
+          {
+            "service": "parallel-search",
+            "tool": "web_search",
+            "attempt": 1,
+            "dispatched": false,
+            "retry": false,
+            "status": "failed",
+            "error": "budget_exhausted",
+            "elapsed_ms": 2
+          }
+        ],
+        "discovery": [
+          {
+            "service": "rollinggo",
+            "status": "failed",
+            "error": "budget_exhausted",
+            "elapsed_ms": 50
+          },
+          {
+            "service": "osm",
+            "status": "failed",
+            "error": "budget_exhausted",
+            "elapsed_ms": 242
+          },
+          {
+            "service": "amap-taxi",
+            "status": "failed",
+            "error": "protocol",
+            "elapsed_ms": 459
+          },
+          {
+            "service": "open-meteo",
+            "status": "failed",
+            "error": "budget_exhausted",
+            "elapsed_ms": 544
+          },
+          {
+            "service": "parallel-search",
+            "status": "discovered",
+            "tools": [
+              "web_search",
+              "web_fetch"
+            ],
+            "elapsed_ms": 598
+          },
+          {
+            "service": "travel-search",
+            "status": "failed",
+            "error": "budget_exhausted",
+            "elapsed_ms": 1066
+          },
+          {
+            "service": "flights",
+            "status": "failed",
+            "error": "budget_exhausted",
+            "elapsed_ms": 1130
+          }
+        ],
+        "error_history": [
+          {
+            "tool": "discover_capabilities",
+            "code": "capability_not_allowed",
+            "layer": "tool",
+            "tool_ref": "tool-01",
+            "recovered_by": null
+          },
+          {
+            "tool": "web_search",
+            "code": "timeout",
+            "layer": "tool",
+            "tool_ref": "tool-03",
+            "recovered_by": null
+          },
+          {
+            "tool": "web_search",
+            "code": "timeout",
+            "layer": "provider",
+            "tool_ref": "tool-03",
+            "recovered_by": null
+          },
+          {
+            "tool": "web_search",
+            "code": "budget_exhausted",
+            "layer": "tool",
+            "tool_ref": "tool-04",
+            "recovered_by": null
+          },
+          {
+            "tool": "web_search",
+            "code": "budget_exhausted",
+            "layer": "provider",
+            "tool_ref": "tool-04",
+            "recovered_by": null
+          }
+        ]
+      }
+    }
+  ]
+}

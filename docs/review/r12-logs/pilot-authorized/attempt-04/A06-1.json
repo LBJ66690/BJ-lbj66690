@@ -1,0 +1,320 @@
+{
+  "id": "A06",
+  "scenario_id": "A06-1",
+  "trial": 1,
+  "set": "development",
+  "stage": "smoke",
+  "input_template": "查 D1 黄果树开放公告和贵阳天气",
+  "input": "查 2026-12-02 黄果树开放公告和贵阳天气",
+  "model_mode": "live",
+  "tool_mode": "live",
+  "expected_goals": [
+    "official_notice",
+    "weather"
+  ],
+  "required_outcomes": [
+    "公告与天气均执行",
+    "先后顺序不影响另一目标",
+    "原文不充分时保留公告待核实而不丢天气"
+  ],
+  "assertions": [
+    {
+      "id": "A06.1",
+      "requirement": "公告与天气均执行"
+    },
+    {
+      "id": "A06.2",
+      "requirement": "先后顺序不影响另一目标"
+    },
+    {
+      "id": "A06.3",
+      "requirement": "原文不充分时保留公告待核实而不丢天气"
+    }
+  ],
+  "executed": true,
+  "status": "PASS",
+  "reason": null,
+  "goal_checks": {
+    "weather": true,
+    "official_notice": true
+  },
+  "checks": {
+    "notice_dispatched": true,
+    "unconfirmed_notice_keeps_weather": true,
+    "cited_evidence_belongs_to_run": true
+  },
+  "goals_satisfied": 2,
+  "steps": [
+    {
+      "action": "message",
+      "text": "查 2026-12-02 黄果树开放公告和贵阳天气"
+    }
+  ],
+  "injections": [],
+  "turns": [
+    {
+      "state": "completed",
+      "assistant_text": "2026-12-02 黄果树风景名胜区 在所查公告的适用范围内。景区开园时间： 大瀑布、天星桥、陡坡塘统一为早上07:30。\n\n公告原文「（一）景区开园时间： 大瀑布、天星桥、陡坡塘统一为早上07:30；」。该段注明从 2026-11-01 至 2027-02-28。\n来源 https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml\n2026-12-02 贵阳市区预报 12.4–21 ℃，最大降雨概率 74%。覆盖甲秀楼附近参考点的预报网格。来源 Open-Meteo。",
+      "uncertainties": [
+        "贵阳12月2日天气为2026-12-01获取的预报（甲秀楼附近参考网格），临近当天可能变化",
+        "黄果树公告核验摘要仅含07:30开园时间，未包含闭园时间"
+      ],
+      "result": {
+        "kind": "answer"
+      },
+      "evidence_refs": [
+        "evidence-01",
+        "evidence-02"
+      ],
+      "trace": {
+        "skill_ids": [],
+        "loaded_skill_ids": [],
+        "selected_skill_ids": [],
+        "query_cache_hits": 0,
+        "no_progress_limit": 2,
+        "stop_reason": "goals_satisfied",
+        "timings": {
+          "queue_ms": 66,
+          "execution_ms": 31993
+        },
+        "dispatch_budget": {
+          "external_requests": 5,
+          "logical_tool_calls": 2,
+          "model_requests": 3,
+          "retry_requests": 0,
+          "reserved_output_tokens": 17088,
+          "mcp_control_requests": 4,
+          "observed_input_tokens": 24949,
+          "observed_output_tokens": 2074,
+          "input_usage_reports": 3,
+          "output_usage_reports": 3,
+          "input_tokens": 24949,
+          "output_tokens": 2074
+        },
+        "model": [
+          {
+            "step": 1,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 7949,
+            "readback_refs": [],
+            "usage": {
+              "prompt_tokens": 7380,
+              "total_tokens": 7874,
+              "completion_tokens": 494,
+              "reasoning_tokens": 417
+            }
+          },
+          {
+            "step": 2,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "tool_calls",
+            "elapsed_ms": 4819,
+            "readback_refs": [
+              "tool-01"
+            ],
+            "usage": {
+              "prompt_tokens": 7947,
+              "total_tokens": 8113,
+              "completion_tokens": 166,
+              "reasoning_tokens": 11
+            }
+          },
+          {
+            "step": 3,
+            "attempt": 1,
+            "provider": "modelarts",
+            "model_id": "deepseek-v4.1-flash-1017",
+            "reasoning_effort": "max",
+            "tool_choice": "auto",
+            "http_status": 200,
+            "model": "deepseek-v4.1-flash-1017",
+            "finish_reason": "stop",
+            "elapsed_ms": 15690,
+            "readback_refs": [
+              "tool-01",
+              "tool-02",
+              "tool-03"
+            ],
+            "usage": {
+              "prompt_tokens": 9622,
+              "total_tokens": 11036,
+              "completion_tokens": 1414,
+              "reasoning_tokens": 1097
+            }
+          }
+        ],
+        "tools": [
+          {
+            "step": 1,
+            "name": "register_goals",
+            "status": "PASS",
+            "ref": "tool-01"
+          },
+          {
+            "step": 2,
+            "name": "verify_travel_notice",
+            "capability_id": "notice.verify",
+            "goal_capability_id": "notice.verify",
+            "status": "PASS",
+            "elapsed_ms": 1269,
+            "ref": "tool-02",
+            "observed": {
+              "write_count": 0,
+              "source_mode": "live",
+              "data_mode": "live",
+              "evidence": [
+                {
+                  "source_url": "https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+                  "publisher": "www.hgscn.com",
+                  "retrieved_at": "2026-12-01T11:40:17.902599+08:00",
+                  "published_at": "2026-10-29",
+                  "effective_from": "2026-11-01",
+                  "effective_to": "2027-02-28",
+                  "source_kind": "official",
+                  "data_mode": "live",
+                  "provider": "public_original",
+                  "freshness": "current",
+                  "excerpt": "（一）景区开园时间： 大瀑布、天星桥、陡坡塘统一为早上07:30；"
+                }
+              ],
+              "stages": [
+                {
+                  "stage": "discover",
+                  "tool": "read_original",
+                  "provider": "authority_index",
+                  "status": "success",
+                  "attempted": true
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "status": "success",
+                  "provider": "public_original",
+                  "attempted": true
+                },
+                {
+                  "stage": "extract",
+                  "tool": "fact_extractor",
+                  "status": "success"
+                },
+                {
+                  "stage": "applicability",
+                  "tool": "check_applicability",
+                  "status": "success",
+                  "applicable": true
+                }
+              ],
+              "summary_candidates": [
+                {
+                  "url": "https://www.hgscn.com/hgs/jqgg/202610/20261029_35162467.shtml",
+                  "title": "关于调整黄果树景区开闭园时间的公告",
+                  "provider": "authority_index",
+                  "published_at": null
+                }
+              ],
+              "official_links": [
+                {
+                  "kind": "information",
+                  "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf"
+                }
+              ],
+              "claim": {
+                "subject_id": "huangguoshu",
+                "target_date": "2026-12-02",
+                "claim_type": "opening",
+                "status": "confirmed",
+                "value": "景区开园时间： 大瀑布、天星桥、陡坡塘统一为早上07:30"
+              }
+            },
+            "evidence_ref": "evidence-01"
+          },
+          {
+            "step": 2,
+            "name": "weather_forecast",
+            "capability_id": "weather.forecast",
+            "goal_capability_id": "weather.forecast",
+            "status": "PASS",
+            "elapsed_ms": 1159,
+            "ref": "tool-03",
+            "observed": {
+              "location": "贵阳市区",
+              "date": "2026-12-02",
+              "coverage": "甲秀楼附近参考点的预报网格",
+              "temperature_c": [
+                12.4,
+                21
+              ],
+              "rain_probability_pct": 74
+            },
+            "parameters": {
+              "place": "贵阳",
+              "date": "2026-12-02"
+            },
+            "evidence_ref": "evidence-02"
+          }
+        ],
+        "observations": [
+          {
+            "tool": "verify_travel_notice",
+            "data_mode": "live",
+            "truncated": true,
+            "status": "ok",
+            "evidence_ref": "evidence-01",
+            "tool_ref": "tool-02"
+          },
+          {
+            "tool": "weather_forecast",
+            "data_mode": "live",
+            "truncated": false,
+            "status": "ok",
+            "evidence_ref": "evidence-02",
+            "tool_ref": "tool-03"
+          }
+        ],
+        "provider_attempts": [
+          {
+            "service": "open-meteo",
+            "tool": "weather_forecast",
+            "attempt": 1,
+            "dispatched": true,
+            "retry": false,
+            "status": "returned",
+            "elapsed_ms": 1147
+          }
+        ],
+        "discovery": [
+          {
+            "service": "open-meteo",
+            "status": "discovered",
+            "tools": [
+              "weather_forecast"
+            ],
+            "elapsed_ms": 517
+          },
+          {
+            "service": "travel-search",
+            "status": "discovered",
+            "tools": [
+              "search_travel_sources"
+            ],
+            "elapsed_ms": 950
+          }
+        ],
+        "error_history": []
+      }
+    }
+  ]
+}
