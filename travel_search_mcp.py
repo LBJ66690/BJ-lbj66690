@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 import httpx2
+from backend.dispatch_budget import batch_mcp_http_hooks, dispatch
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from mcp.server.mcpserver import MCPServer
@@ -77,11 +78,14 @@ def exa_rows(result):
 
 
 async def search_exa(query, count):
-    async with httpx2.AsyncClient(timeout=TIMEOUT, follow_redirects=False) as http:
+    async with httpx2.AsyncClient(timeout=TIMEOUT, follow_redirects=False,
+                                  event_hooks=batch_mcp_http_hooks()) as http:
         async with streamable_http_client("https://mcp.exa.ai/mcp", http_client=http) as streams:
             async with ClientSession(*streams) as session:
-                await session.initialize()
-                result = await session.call_tool("web_search_exa", {"query": query, "numResults": count})
+                with dispatch("control", remote_mcp=True):
+                    await session.initialize()
+                with dispatch("exa_mcp", remote_mcp=True):
+                    result = await session.call_tool("web_search_exa", {"query": query, "numResults": count})
                 return exa_rows(result)
 
 
@@ -93,8 +97,9 @@ async def search_anysearch(query, count):
             raise ValueError("missing_api_key")
         headers["Authorization"] = f"Bearer {key}"
     async with httpx2.AsyncClient(timeout=TIMEOUT, follow_redirects=False) as http:
-        reply = await http.post("https://api.anysearch.com/v1/search", headers=headers,
-                                json={"query": query, "max_results": count})
+        with dispatch("anysearch_http"):
+            reply = await http.post("https://api.anysearch.com/v1/search", headers=headers,
+                                    json={"query": query, "max_results": count})
         reply.raise_for_status()
         payload = reply.json()
         if payload.get("code") != 0 or not isinstance((payload.get("data") or {}).get("results"), list):

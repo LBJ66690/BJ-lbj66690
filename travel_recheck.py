@@ -1,6 +1,7 @@
 """Read-only rechecks against an owned, immutable trip revision."""
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from copy import deepcopy
 from datetime import timedelta
 import json
@@ -140,7 +141,7 @@ class RecheckService:
                     created = True
             if created:
                 self.jobs = {key:job for key,job in self.jobs.items() if not job.done()}
-                self.jobs[run_id] = self.executor.submit(self.run,run_id,version,facts,recent,deadline,trace,fresh)
+                self.jobs[run_id] = self.executor.submit(copy_context().run,self.run,run_id,version,facts,recent,deadline,trace,fresh)
         event(trace,"m10_task_started" if created else "m10_task_reused",run_id=run_id,
               base_revision=base_revision,fact_count=len(facts),trip_writes=0)
         return self.get(token,trip_id,run_id)

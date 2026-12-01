@@ -1,21 +1,23 @@
 """Catalog-grounded weather and route tools backed by the discovered M07 providers."""
 import re
 import time
-from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
+from dataclasses import asdict
+from datetime import date
 
 from jsonschema import Draft202012Validator
 
+from backend.dispatch_budget import DispatchLimit, retry_dispatch_scope
+from backend.retry_policy import RetryPolicy, retry_chain, retry_chain_active
 from backend.tools.registry import MCPRegistryError
 from travel_catalog import public_catalog
 from travel_transport import FlightAdapter, RailAdapter, WeatherAdapter, hash_payload, read
 from .airport_arguments import normalize_airport
+from .dates import clock as travel_clock, date_spans
 from .journey import location, parse_route, route_matches, route_point
 from .memory import NUMBER, number
 from .notice_verification import question_dates
 from travel_transport_skills import route_waypoints
 
-BEIJING = ZoneInfo("Asia/Shanghai")
 RAIL_SERVICE = "12306"
 RAIL_TICKETS = "get-tickets"
 RAIL_STATION_CODES = "get-station-code-by-names"
@@ -53,9 +55,10 @@ def requested_adults(question):
 
 
 def rail_intent(question):
-    if re.search(r"(?:不用|不要|别|无需)\s*(?:查|查询)\s*(?:高铁|动车|火车|列车|12306)", question, re.I):
+    if re.search(r"(?:不用|不要|别|无需)\s*(?:查|查询)\s*(?:高铁|动车|火车|列车|铁路|12306|二等座|一等座)", question, re.I):
         return False
-    return bool(re.search(r"高铁(?!站)|动车|火车|列车|12306", question, re.I) or public_transport_intent(question))
+    return bool(re.search(r"高铁(?!站)|动车|火车|列车|铁路(?!局|集团|公司|博物馆|历史|文化)|12306|[一二]等座",
+                          question, re.I) or public_transport_intent(question))
 
 
 def flight_only_intent(question):
@@ -113,13 +116,14 @@ def adapt_catalog(entries):
 
 
 class TransportCalls:
-    def __init__(self, registry, user_messages, catalog=(), *, route=None, party=None, dates=None):
+    def __init__(self, registry, user_messages, catalog=(), *, route=None, party=None, dates=None,
+                 weather_reference=None):
         self.registry = registry
         self.directory = public_catalog()
         self.user_text = "\n".join(user_messages).casefold()
         self.question = user_messages[-1]
-        self.weather_reference = next((message for message in reversed(user_messages[:-1])
-                                       if re.search(r"天气|预报|下雨|降雨", message)), "")
+        self.weather_reference = weather_reference if weather_reference is not None else next(
+            (message for message in reversed(user_messages[:-1]) if re.search(r"天气|预报|下雨|降雨", message)), "")
         self.route = parse_route(self.question, self.directory) if route is None else route
         self.origin = location(self.directory, self.route, "origin")
         self.destination = location(self.directory, self.route, "destination")
@@ -151,7 +155,7 @@ class TransportCalls:
             raise
 
     def clock(self):
-        return datetime.now(BEIJING)
+        return travel_clock()
 
     def point(self, requested, kinds):
         matches = [point for point in self.directory.resolve(requested)
@@ -256,21 +260,35 @@ class TransportCalls:
                                    "elapsed_ms": round((time.monotonic() - started) * 1000)})
             return raw
 
-        try:
-            result = await FlightAdapter(self.directory, primary, None, self.clock, mode="live").query(
-                points[0].id, points[1].id, day, adults=adults, currency=arguments.get("currency", "CNY"))
-            if result.status == "timeout":
-                # One bounded business retry preserves the model step budget; no other error is retried.
-                result = await FlightAdapter(self.directory, primary, None, self.clock, mode="live").query(
-                    points[0].id, points[1].id, day, adults=adults, currency=arguments.get("currency", "CNY"))
-        except MCPRegistryError as error:
-            error.provider_calls = list(provider_calls)
-            raise
+        policy = RetryPolicy(read_only=True, max_attempts=1 if retry_chain_active() else 2)
+        adapter = FlightAdapter(self.directory, primary, None, self.clock, mode="live")
+        for attempt in range(1, policy.max_attempts + 1):
+            try:
+                with retry_chain(), retry_dispatch_scope(enabled=attempt > 1):
+                    result = await adapter.query(
+                        points[0].id, points[1].id, day, adults=adults, currency=arguments.get("currency", "CNY"))
+            except MCPRegistryError as error:
+                decision = policy.decide(error.code, attempt, error.retry_after)
+                if not decision.retryable:
+                    error.provider_calls = list(provider_calls)
+                    raise
+            else:
+                decision = policy.decide(result.status, attempt)
+                if not decision.retryable:
+                    break
+            if provider_calls:
+                provider_calls[-1]["retry_policy"] = asdict(decision)
+            try:
+                await policy.wait(decision, kind="mcp")
+            except DispatchLimit as stop:
+                error = MCPRegistryError(stop.code)
+                error.provider_calls = list(provider_calls)
+                raise error from None
         if result.status != "success":
             error = MCPRegistryError(result.reason or result.status)
             error.provider_calls = list(provider_calls)
             raise error
-        options = result.data["options"][:4]
+        options = result.data["options"]
         for option in options:
             for leg in option["legs"]:
                 self.flight_airports.update((leg["from_id"].lower(), leg["to_id"].lower()))
@@ -318,22 +336,32 @@ class TransportCalls:
 
         async def invoke(name, params):
             alias = tool["station_alias"] if name == RAIL_STATION_CODES else tool["alias"]
-            for attempt in (1, 2):
+            policy = RetryPolicy(read_only=True, max_attempts=1 if retry_chain_active() else 2)
+            for attempt in range(1, policy.max_attempts + 1):
                 started = time.monotonic()
                 entry = {"tool": name, "parameters": params, "attempt": attempt}
                 provider_calls.append(entry)
                 try:
-                    data = await self.registry.call(alias, params)
+                    with retry_chain(), retry_dispatch_scope(enabled=attempt > 1):
+                        data = await self.registry.call(alias, params)
                     raw = data.get("result", data) if isinstance(data, dict) else data
                     entry.update(status="returned", response_sha256=hash_payload(raw))
                     return raw
                 except MCPRegistryError as error:
                     entry.update(status="failed", error=error.code)
-                    if error.code != "timeout" or attempt == 2:
+                    decision = policy.decide(error.code, attempt, error.retry_after)
+                    entry["retry_policy"] = asdict(decision)
+                    if not decision.retryable:
                         error.provider_calls = provider_calls
                         raise
                 finally:
                     entry["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+                try:
+                    await policy.wait(decision, kind="mcp")
+                except DispatchLimit as stop:
+                    error = MCPRegistryError(stop.code)
+                    error.provider_calls = provider_calls
+                    raise error from None
 
         result = await RailAdapter(self.directory, invoke, self.clock, mode="live").query(
             stations[0].id, stations[1].id, day, adults=adults, children=children)
@@ -342,7 +370,7 @@ class TransportCalls:
             error.provider_calls = provider_calls
             raise error
         fields = ("number", "depart_at", "arrive_at", "seats", "reference_fen", "currency")
-        options = [{key: row[key] for key in fields} for row in result.data["options"][:4]]
+        options = [{key: row[key] for key in fields} for row in result.data["options"]]
         return {"origin": stations[0].label, "destination": stations[1].label, "date": day,
                 "adults": adults, "children": children, "currency": "CNY", "trains": options,
                 "source_url": "https://www.12306.cn/", "checked_at": result.data["evidence"][0]["collected_at"],
@@ -369,11 +397,13 @@ class TransportCalls:
                 target = date.fromisoformat(arguments["date"])
             except ValueError:
                 raise MCPRegistryError("invalid_arguments") from None
-            dates = question_dates(self.question)
-            if not dates and re.search(r"刚才|接着|那|户外.*调整", self.question):
-                dates = question_dates(self.weather_reference)
-            if len(dates) == 1:
-                target = date.fromisoformat(next(iter(dates)))
+            spans = date_spans(self.question, now=self.clock())
+            if not spans and re.search(r"刚才|接着|那|户外.*调整", self.question):
+                spans = date_spans(self.weather_reference, now=self.clock())
+            if len(spans) == 1 and spans[0].start == spans[0].end:
+                target = spans[0].start
+            elif spans and not any(span.includes(target) for span in spans):
+                raise MCPRegistryError("unverified_target_date")
             if not 0 <= (target - self.clock().date()).days < 16:
                 raise MCPRegistryError("out_of_window")
             point = self.weather_point(arguments["place"])
@@ -382,9 +412,12 @@ class TransportCalls:
             )
             if result.status != "success":
                 raise MCPRegistryError(result.reason or result.status)
-            return {"location": point.label, "date": target.isoformat(),
-                    "coverage": point.weather_area or f"{point.label}坐标周边",
-                    **result.data}
+            cities = self.directory.resolve(arguments["place"].strip(), kind="city")
+            city_reference = (point.id == "jiaxiu-entry" and len(cities) == 1 and cities[0].id == "guiyang")
+            label = "贵阳市区" if city_reference else point.label
+            coverage = ("甲秀楼附近参考点的预报网格" if city_reference
+                        else point.weather_area or f"{point.label}坐标周边")
+            return {"location": label, "date": target.isoformat(), "coverage": coverage, **result.data}
 
         origin = self.route_origin
         if origin is None:

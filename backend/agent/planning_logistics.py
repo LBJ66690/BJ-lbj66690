@@ -11,6 +11,7 @@ import httpx2
 from backend.agent.notice_verification import NoticeVerifier
 from backend.agent.quotes import QuoteCalls
 from backend.agent.transport import RAIL_SERVICE, RAIL_STATION_CODES, RAIL_TICKETS
+from backend.dispatch_budget import DispatchLimit, bounded_timeout, dispatch
 from backend.tools.registry import MCPRegistryError
 from travel_candidates import HotelAdapter
 from travel_candidates_live import setting
@@ -65,7 +66,7 @@ class DailyLogistics:
     def __init__(self, planner, owner, draft, catalog, evidence, trace, text):
         self.planner, self.owner, self.draft = planner, owner, draft
         self.evidence, self.trace = evidence, trace
-        self.chat, self.clock = planner.chat, planner.application.clock
+        self.chat, self.clock = planner.chat, planner.clock
         self.rows = {row["original_name"]: row for row in catalog}
         self.quotes = QuoteCalls(self.chat.registry, catalog, owner=owner, conversation=draft.draft_id,
                                  store=self.chat.candidate_store, limits=self.chat.limits, clock=self.clock)
@@ -173,7 +174,8 @@ class DailyLogistics:
             call = dict(service="amap", tool=path, status="FAIL")
             try:
                 async with self.chat.limits["amap-taxi"]:
-                    response = await client.get(path, params=dict(key=key, **params))
+                    with dispatch("amap_route_http"):
+                        response = await client.get(path, params=dict(key=key, **params), timeout=bounded_timeout(6))
                 response.raise_for_status()
                 payload = response.json()
                 call.update(sha256=hash_payload(payload), infocode=payload.get("infocode"))
@@ -230,7 +232,7 @@ class DailyLogistics:
             detail.update(status="PASS" if transit or result["price_fen"] is not None else "partial",evidence_id=ref)
             return dict(result,kind=purpose,from_label=origin_name,to_label=destination_name,
                         evidence_ids=[ref],status="estimate")
-        except (httpx2.HTTPError, ProviderFailure, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+        except (httpx2.HTTPError, DispatchLimit, ProviderFailure, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
             detail["error"] = getattr(exc,"reason",None) or type(exc).__name__
             return None
         finally:
@@ -306,7 +308,7 @@ class DailyLogistics:
         notice = None
         libo_to_park = b.id=="libo-station" and point.id=="xiaoqikong"
         if libo_to_park and self.chat.official_corpus:
-            verifier = NoticeVerifier([],None,owner=self.owner,official=self.chat.official_corpus)
+            verifier = NoticeVerifier([],None,owner=self.owner,official=self.chat.official_corpus, evidence_mode="offline")
             ask = "请核对从荔波站到小七孔东门的接驳班次和运营时间。"
             try:
                 checked = await verifier.verify({"subject":"荔波站","claim_type":"research"},ask)
@@ -352,9 +354,10 @@ class DailyLogistics:
         trace = {"name":"amap_hotel_district","status":"FAIL"}
         try:
             async with self.chat.limits["amap-taxi"]:
-                async with httpx2.AsyncClient(timeout=8,follow_redirects=False) as client:
-                    response = await client.get("https://restapi.amap.com/v5/place/text",params={
-                        "key":key,"region":area,"city_limit":"true","keywords":label,"page_size":"10"})
+                async with httpx2.AsyncClient(timeout=bounded_timeout(8),follow_redirects=False) as client:
+                    with dispatch("amap_place_http"):
+                        response = await client.get("https://restapi.amap.com/v5/place/text",params={
+                            "key":key,"region":area,"city_limit":"true","keywords":label,"page_size":"10"})
             response.raise_for_status()
             body = response.json()
             trace["sha256"] = hash_payload(body)
@@ -363,7 +366,7 @@ class DailyLogistics:
                 district = districts.pop()
                 trace.update(status="PASS",district=district)
                 return district
-        except (httpx2.HTTPError,ValueError,KeyError,TypeError,AttributeError):
+        except (httpx2.HTTPError,DispatchLimit,ValueError,KeyError,TypeError,AttributeError):
             return None
         finally:
             self.trace["tools"].append(dict(trace,elapsed_ms=round((time.monotonic()-started)*1000)))

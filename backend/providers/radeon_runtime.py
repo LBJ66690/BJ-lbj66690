@@ -1,10 +1,13 @@
 import asyncio
 import json
 import math
+import re
 
 import httpx2
 
 from .radeon import RadeonError
+from backend.dispatch_budget import bounded_timeout, dispatch
+from backend.retry_policy import RetryPolicy, http_retry_code, retry_after_seconds, retry_chain_active
 from travel_radeon import RADEON_ENDPOINT, RADEON_MODEL
 
 
@@ -26,7 +29,7 @@ class RadeonRuntime:
 
     def __init__(self, key, *, max_concurrency=2, max_attempts=2,
                  max_output_tokens=4096, connect_timeout=8, idle_timeout=45,
-                 total_timeout=120, transport=None, reasoning_effort=None):
+                 total_timeout=120, transport=None, reasoning_effort=None, reserve_request=None):
         if not isinstance(key, str) or not key:
             raise ValueError("key is required")
         for name, value in (("max_concurrency", max_concurrency),
@@ -51,6 +54,7 @@ class RadeonRuntime:
         self._idle_timeout = idle_timeout
         self._total_timeout = total_timeout
         self._transport = transport
+        self._reserve_request = reserve_request
         self._client = None
         self._semaphore = None
 
@@ -77,7 +81,7 @@ class RadeonRuntime:
             self._client = None
 
     def _deadline(self):
-        return asyncio.get_running_loop().time() + self._total_timeout
+        return asyncio.get_running_loop().time() + bounded_timeout(self._total_timeout)
 
     def _body(self, messages, max_tokens, *, stream, reasoning_effort=None):
         if type(max_tokens) is not int or not 1 <= max_tokens <= self._max_output_tokens:
@@ -93,6 +97,13 @@ class RadeonRuntime:
         if effort is not None:
             body["reasoning_effort"] = effort
         return body
+
+    def effective_max_tokens(self, requested, *, reasoning_effort=None):
+        return self._body([], requested, stream=False, reasoning_effort=reasoning_effort)["max_tokens"]
+
+    def _reserve(self, body, retry=False):
+        if self._reserve_request is not None:
+            self._reserve_request(body["max_tokens"], retry)
 
     def _headers(self):
         return {"Authorization": f"Bearer {self._key}"}
@@ -121,12 +132,36 @@ class RadeonRuntime:
             raise _error("transport_error")
         await self._wait(self._semaphore.acquire(), deadline, "total_timeout")
 
-    @staticmethod
-    def _retry_delay(response):
+    def _http_error(self, response):
+        status = response.status_code
         try:
-            return min(5.0, max(0.0, float(response.headers.get("Retry-After", "1"))))
+            payload = response.json()
         except (TypeError, ValueError):
-            return 1.0
+            payload = {}
+        item = payload.get("error", payload) if isinstance(payload, dict) else {}
+        item = item if isinstance(item, dict) else {}
+        detail = " ".join(str(item.get(field, ""))[:512] for field in ("code", "type", "message", "param")).casefold()
+        code, message = {
+            400: ("bad_request", "模型服务拒绝了请求参数。"),
+            401: ("auth_failed", "模型服务鉴权失败。"),
+            403: ("forbidden", "模型服务拒绝了访问。"),
+            429: ("rate_limited", "模型服务达到限流。"),
+        }.get(status, ("service_unavailable", "模型服务暂不可用。") if status >= 500
+              else ("model_http", "模型服务未能处理请求。"))
+        if status == 400 and any(term in detail for term in ("response_format", "json_schema")):
+            code, message = "unsupported_response_format", "模型服务未接受本次结构化输出格式。"
+        request_id = response.headers.get("x-request-id") or response.headers.get("request-id")
+        if not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", request_id) or self._key in request_id:
+            request_id = None
+        error_type = item.get("type")
+        if error_type not in ("invalid_request_error", "authentication_error", "rate_limit_error", "server_error"):
+            error_type = None
+        return {"error": {"code": code, "status": status, "message": message, "provider_error_type": error_type,
+                          "request_id": request_id, "retry_after": self._retry_after(response)}}
+
+    @staticmethod
+    def _retry_after(response):
+        return retry_after_seconds(response.headers.get("Retry-After"))
 
     async def turn(self, messages, *, max_tokens=400, tools=None,
                    tool_choice=None, response_format=None, reasoning_effort=None):
@@ -140,23 +175,37 @@ class RadeonRuntime:
                                 ("response_format", response_format)):
                 if value is not None:
                     body[name] = value
-            attempts = min(2, max(1, self._max_attempts))
-            for attempt in range(attempts):
-                response = await self._wait(
-                    self._client.post(self.endpoint, json=body, headers=self._headers()),
-                    deadline, "first_byte_timeout")
-                if response.status_code == 429 and attempt + 1 < attempts:
-                    await self._wait(asyncio.sleep(self._retry_delay(response)),
-                                     deadline, "total_timeout")
+            attempts = 1 if retry_chain_active() else min(2, self._max_attempts)
+            policy = RetryPolicy(read_only=True, max_attempts=attempts)
+            clock = asyncio.get_running_loop().time
+            for attempt in range(1, policy.max_attempts + 1):
+                self._reserve(body, retry=attempt > 1)
+                try:
+                    with dispatch("model", tokens=body["max_tokens"], retry=attempt > 1) as budget:
+                        response = await self._wait(
+                            self._client.post(self.endpoint, json=body, headers=self._headers()),
+                            deadline, "first_byte_timeout")
+                except RadeonError as error:
+                    decision = policy.decide(error.code, attempt, remaining=deadline-clock())
+                    if not decision.retryable:
+                        raise
+                    await self._wait(policy.wait(decision), deadline, "total_timeout")
+                    continue
+                decision = policy.decide(http_retry_code(response.status_code), attempt,
+                                         self._retry_after(response), remaining=deadline-clock())
+                if decision.retryable:
+                    await self._wait(policy.wait(decision), deadline, "total_timeout")
                     continue
                 if not 200 <= response.status_code < 300:
-                    return response.status_code, {}
+                    return response.status_code, self._http_error(response)
                 try:
                     payload = response.json()
                 except (TypeError, ValueError):
                     raise _error("invalid_response") from None
                 if not isinstance(payload, dict):
                     raise _error("invalid_response")
+                if budget is not None:
+                    budget.record_model_usage(body["max_tokens"], payload.get("usage"))
                 return response.status_code, payload
         finally:
             self._semaphore.release()
@@ -167,14 +216,18 @@ class RadeonRuntime:
         await self._acquire(deadline)
         stream = None
         try:
-            stream = self._client.stream(
-                "POST", self.endpoint,
-                json=body, headers=self._headers())
-            response = await self._wait(stream.__aenter__(), deadline,
-                                        "first_byte_timeout", self._idle_timeout)
+            self._reserve(body)
+            with dispatch("model", tokens=body["max_tokens"]) as budget:
+                candidate = self._client.stream(
+                    "POST", self.endpoint,
+                    json=body, headers=self._headers())
+                response = await self._wait(candidate.__aenter__(), deadline,
+                                            "first_byte_timeout", self._idle_timeout)
+                stream = candidate
             if not 200 <= response.status_code < 300:
                 raise _error("transport_error")
             lines = response.aiter_lines().__aiter__()
+            usage = None
             while True:
                 try:
                     line = await self._wait(lines.__anext__(), deadline,
@@ -187,6 +240,8 @@ class RadeonRuntime:
                 if not data:
                     continue
                 if data == "[DONE]":
+                    if budget is not None:
+                        budget.record_model_usage(body["max_tokens"], usage)
                     yield "[DONE]"
                     return
                 try:
@@ -195,6 +250,8 @@ class RadeonRuntime:
                     raise _error("invalid_response") from None
                 if not isinstance(payload, dict):
                     raise _error("invalid_response")
+                if isinstance(payload.get("usage"), dict) and payload["usage"]:
+                    usage = payload["usage"]
                 yield payload
             raise _error("stream_incomplete")
         finally:

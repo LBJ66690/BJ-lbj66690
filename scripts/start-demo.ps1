@@ -9,10 +9,9 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $url = "http://127.0.0.1:$Port"
-$env:TRAVEL_MODEL_PROVIDER = "modelarts"
-$env:TRAVEL_M19_QUOTES = "1"
-$env:TRAVEL_M10_NETWORK = "1"
-$env:TRAVEL_M10_NOTICES = "1"
+if ($null -eq $env:TRAVEL_DEMO_DEFAULTS) {
+    $env:TRAVEL_DEMO_DEFAULTS = "1"
+}
 
 $mcp = (Get-Content -LiteralPath (Join-Path $root ".mcp.json") -Raw -Encoding UTF8 | ConvertFrom-Json).mcpServers
 if (-not $env:TRAVEL_M07_WEATHER_ENTRY) {

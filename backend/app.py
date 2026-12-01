@@ -21,6 +21,7 @@ from travel_state_app import AuthRequired, Conflict, NotFound, TravelApplication
 from . import agent_storage, repository
 from .agent_service import ChatService
 from .agent import memory
+from .agent.dates import clock as travel_clock, use_time
 from .config import MAX_BODY, ROOT, load_data_dir, parse_args
 from .exports import ExportStore, list_trips
 from .providers.radeon_runtime import CHAT_REASONING_EFFORTS
@@ -667,11 +668,18 @@ def create_service(data_dir, port):
     @route("/api/v2/chat/capabilities", "GET")
     async def chat_capabilities(request):
         _, chat = await chat_owner(request)
-        from backend.skills.registry import load_registry
-        registry = await run_in_threadpool(load_registry)
-        skills = [{"name": row["name"], "binding_status": row["binding_status"]}
+        from backend.skills.registry import load_runtime_registry
+        registry = await run_in_threadpool(load_runtime_registry, include_documents=True)
+        skills = [{"id": row["id"], "name": row["name"], "binding_status": row["binding_status"],
+                   "readable": row["readable"], "executable": False,
+                   **({"failure_code": row["failure_code"]} if "failure_code" in row else {}),
+                   "content_hash": row["content_hash"], "required_capabilities": row["allowed_capabilities"]}
                   for row in registry.values()]
-        return {"services": sorted(chat.limits), "skills": skills}
+        states = chat.capability_status()
+        degraded = not skills or any(not row["readable"] for row in skills) or chat.mcp_config["status"] == "degraded" or any(
+            row["enabled"] and row["failure_code"] for row in states.values())
+        return {"services": sorted(chat.limits), "skills": skills, "capabilities": states,
+                "mcp_config": chat.mcp_config, "degraded": bool(degraded)}
 
     @route("/api/v2/conversations/{conversation_id}/messages", "POST")
     async def post_message(request):
@@ -797,9 +805,10 @@ def create_service(data_dir, port):
                 raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
             trace = {"model": [], "tools": []}
             try:
-                async with chat.run_slots:
-                    draft = await asyncio.wait_for(TripPlanner(chat, application).draft(
-                        token, owner, "按表单安排行程。", [], {**(form or {}), **current}, trace), timeout=180)
+                with use_time(travel_clock(application.clock)):
+                    async with chat.run_slots:
+                        draft = await asyncio.wait_for(TripPlanner(chat, application).draft(
+                            token, owner, "按表单安排行程。", [], {**(form or {}), **current}, trace), timeout=180)
             except PlanInput as error:
                 return {"next_question": str(error), "field": error.field, "trace": trace}
             return {**_draft_response(owner, draft), "trace": trace}

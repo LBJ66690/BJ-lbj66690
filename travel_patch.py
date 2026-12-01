@@ -48,6 +48,7 @@ class Proposal:
     candidate_fingerprint: str
     plan: dict
     prepared: bool = False
+    conversation_id: str | None = None
 
 
 def fingerprint(value):
@@ -81,7 +82,8 @@ class PatchService:
             owner=self.app._owner(db,token)
             return self.app.repository.version(db,owner,trip_id)
 
-    async def preview(self,token,trip_id,*,scope_dates,instruction,base_revision,trace=None,plan_factory=None):
+    async def preview(self,token,trip_id,*,scope_dates,instruction,base_revision,trace=None,plan_factory=None,
+                      conversation_id=None):
         check_request("preview",dict(scope_dates=scope_dates,instruction=instruction,base_revision=base_revision))
         current=self.recent_version(token,trip_id)
         if current.revision!=base_revision:
@@ -121,16 +123,18 @@ class PatchService:
         except (OSError,RuntimeError):
             return self.preview_failure(self.clock(),mode,"provider_error",trace,"暂时没有拿到可用的修改候选，原行程仍可查看。")
 
-        return self.stage(current,dates,expiry,checked,candidate,details,new_evidence,plan,trace=trace)
+        return self.stage(current,dates,expiry,checked,candidate,details,new_evidence,plan,trace=trace,
+                          conversation_id=conversation_id)
 
-    def stage(self,current,dates,expiry,checked,candidate,details,new_evidence,plan,*,trace=None,prepared=False):
+    def stage(self,current,dates,expiry,checked,candidate,details,new_evidence,plan,*,trace=None,prepared=False,
+              conversation_id=None):
         identity=uuid4().hex
         trip_id,base_revision=current.trip_id,current.revision
         result=current.timeline["result"]
         mode=result["data_mode"]
         now=self.clock()
         proposal=Proposal(current.owner_id,trip_id,base_revision,identity,dates,expiry,checked,
-                          revision_identity(current),fingerprint(candidate),deepcopy(plan),prepared)
+                          revision_identity(current),fingerprint(candidate),deepcopy(plan),prepared,conversation_id)
         data=dict(kind="patch_preview",data_mode=mode,proposal_id=identity,trip_id=trip_id,base_revision=base_revision,
                   expires_at=format_time(expiry),scope={"dates":list(dates),"day_ids":[day_id(d) for d in result["days"] if d["date"] in dates]},
                   save_status="awaiting_confirmation",needs_user_choice=True,
@@ -146,12 +150,14 @@ class PatchService:
                   row["stop_id"] for row in details["changes"]],trip_writes=0)
         return packet
 
-    async def preview_retime(self,token,trip_id,*,date,stop_id,arrival,departure,base_revision,trace=None):
+    async def preview_retime(self,token,trip_id,*,date,stop_id,arrival,departure,base_revision,trace=None,
+                             conversation_id=None):
         async def plan(*_):
             return dict(operations=[dict(op="retime",date=date,stop_id=stop_id,arrive=arrival,leave=departure)],
                         points=[],routes=[],unknown_cost_ids=[])
         return await self.preview(token,trip_id,scope_dates=[date],instruction="调整这一站的时间",
-                                  base_revision=base_revision,trace=trace,plan_factory=plan)
+                                  base_revision=base_revision,trace=trace,plan_factory=plan,
+                                  conversation_id=conversation_id)
 
     @staticmethod
     def preview_failure(now,mode,reason,trace,help_text):
@@ -159,11 +165,12 @@ class PatchService:
         return reply(dict(kind="unavailable",requested_kind="patch_preview",reason=reason,action=help_text),
                      now,"partial",fixture=mode=="fixture")
 
-    def proposal_for(self,version,proposal_id,base_revision):
+    def proposal_for(self,version,proposal_id,base_revision,conversation_id=None):
         proposal=self.proposals.get(proposal_id)
         if proposal is None:
             raise PatchError("proposal_unavailable",410,"draft")
-        if proposal.owner!=version.owner_id or proposal.trip_id!=version.trip_id:
+        if (proposal.owner!=version.owner_id or proposal.trip_id!=version.trip_id
+                or proposal.conversation_id!=conversation_id):
             raise NotFound()
         if proposal.base_revision!=base_revision or version.revision!=base_revision:
             raise PatchError("version_conflict",409)
@@ -171,23 +178,42 @@ class PatchService:
             raise PatchError("expired",410,"draft")
         return proposal
 
-    def pending_for(self,version,proposal_ids):
+    def pending_for(self,version,proposal_ids,conversation_id=None):
         with self.lock:
             pending = []
             for key in proposal_ids:
                 try:
-                    self.proposal_for(version,key,version.revision)
+                    self.proposal_for(version,key,version.revision,conversation_id)
                 except (PatchError,NotFound):
                     continue
                 pending.append(key)
             return pending
 
     @staticmethod
+    def check_conversation(db, proposal):
+        if proposal.conversation_id is None:
+            return
+        record = db.execute(
+            """SELECT s.state_json FROM conversation_state AS s
+               JOIN conversations AS c ON s.conversation_id=c.id
+               WHERE c.id=? AND c.owner_id=? AND c.deleted_at IS NULL""",
+            (proposal.conversation_id, proposal.owner),
+        ).fetchone()
+        state = json.loads(record["state_json"]) if record else {}
+        trip_ref = state.get("trip_ref") or {}
+        pending = (state.get("revision_flow") or {}).get("pending", ())
+        if trip_ref.get("trip_id") != proposal.trip_id or trip_ref.get("revision") != proposal.base_revision:
+            raise NotFound()
+        if proposal.proposal_id not in pending:
+            raise PatchError("proposal_unavailable", 410, "draft")
+
+    @staticmethod
     def receipt(record,trip_id):
         return dict(save_status="saved",trip_id=trip_id,revision=record["revision"],
                     proposal_id=record["draft_id"][len(KEY_PREFIX):],base_revision=record["revision"]-1)
 
-    def commit(self,token,trip_id,*,proposal_id,base_revision,idempotency_key,confirmed,trace=None,active_run_id=None):
+    def commit(self,token,trip_id,*,proposal_id,base_revision,idempotency_key,confirmed,trace=None,active_run_id=None,
+               conversation_id=None):
         if confirmed is not True:
             raise PatchError("confirmation_required",422,"awaiting_confirmation")
         check_request("commit",dict(proposal_id=proposal_id,base_revision=base_revision,idempotency_key=idempotency_key,
@@ -198,6 +224,10 @@ class PatchService:
             current=guard.version(db,owner,trip_id)
             record=db.execute("SELECT * FROM save_keys WHERE owner_id=? AND request_key=?",(owner,idempotency_key)).fetchone()
             if record:
+                with self.lock:
+                    proposal = self.proposals.get(proposal_id)
+                    if proposal and proposal.conversation_id != conversation_id:
+                        raise NotFound()
                 if (record["trip_id"]!=trip_id or record["draft_id"]!=KEY_PREFIX+proposal_id
                         or record["revision"]!=base_revision+1):
                     raise PatchError("idempotency_conflict",409)
@@ -209,14 +239,17 @@ class PatchService:
                       current_revision=current.revision,trip_writes=0)
                 raise PatchError("version_conflict",409)
             if active_run_id and not db.execute(
-                "SELECT 1 FROM runs WHERE owner_id=? AND id=? AND state='running'", (owner,active_run_id)
+                """SELECT 1 FROM runs WHERE owner_id=? AND id=? AND state='running'
+                   AND (? IS NULL OR conversation_id=?)""",
+                (owner,active_run_id,conversation_id,conversation_id),
             ).fetchone():
                 raise PatchError("confirmation_required",409)
             if (os.getenv("TRAVEL_M09_COMMIT","enabled")!="enabled"
                     or os.getenv("TRAVEL_RULES_POLICY_VERSION",POLICY_VERSION)!=POLICY_VERSION):
                 raise PatchError("commit_disabled",503,"awaiting_confirmation")
             with self.lock:
-                proposal=self.proposal_for(current,proposal_id,base_revision)
+                proposal=self.proposal_for(current,proposal_id,base_revision,conversation_id)
+                self.check_conversation(db, proposal)
                 if revision_identity(current)!=proposal.base_fingerprint:
                     raise PatchError("version_conflict",409)
                 try:
@@ -252,13 +285,14 @@ class PatchService:
         event(trace,"m09_operation_status",status=result["save_status"],operation_hash=digest(idempotency_key),trip_writes=0)
         return result
 
-    def discard(self,token,trip_id,*,proposal_id,base_revision,trace=None):
+    def discard(self,token,trip_id,*,proposal_id,base_revision,trace=None,conversation_id=None):
         check_request("discard",dict(proposal_id=proposal_id,base_revision=base_revision))
         with self.app.repository.transaction() as db:
             owner=self.app._owner(db,token)
             version=self.app.repository.version(db,owner,trip_id)
             with self.lock:
-                self.proposal_for(version,proposal_id,base_revision)
+                proposal = self.proposal_for(version,proposal_id,base_revision,conversation_id)
+                self.check_conversation(db, proposal)
                 del self.proposals[proposal_id]
         event(trace,"m09_proposal_discarded",base_revision=base_revision,proposal_hash=digest(proposal_id),trip_writes=0)
         return dict(save_status="discarded",trip_id=trip_id,base_revision=base_revision)

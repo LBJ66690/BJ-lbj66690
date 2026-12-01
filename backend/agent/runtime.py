@@ -4,21 +4,40 @@ import json
 import re
 import time
 from jsonschema import Draft202012Validator
+from dataclasses import asdict
 from datetime import date
 from uuid import uuid4
 from urllib.parse import urlsplit
 
 from backend.tools.model_probe import ProbeError, _check_observation, build_catalog, validate_call
-from backend.tools.registry import MCPRegistryError
+from travel_evidence_reader import PublicOriginalReader
+from .url_policy import (FETCH, FETCH_SPEC, UrlSources, normalize_url, search_result_read_requested,
+                         web_read_declined)
+from backend.tools.registry import MCPRegistryError, PROVIDER_TRACE
+from .observations import ObservationStore, READ_OBSERVATION, READ_OBSERVATION_SPEC
+from .query_cache import QueryCache, ToolErrorHistory, query_fingerprint
+from backend.skills.registry import RegistryError, load_runtime_registry
+from backend.skills.runtime import CAPABILITY_NAMES, READ, READ_SPEC, read_skill, skill_index
+from backend.agent.task_state import REGISTER, empty_goal_result, notice_gap_reason
+from backend.dispatch_budget import DispatchLimit, model_dispatch_scope
+from backend.retry_policy import RetryPolicy, http_retry_code, retry_chain
+from backend.agent.run_completion import (
+    DEFAULT_NO_PROGRESS_LIMIT, HARD_STOPS, DecisionProgress, missing_goal_text, unfinished_goals,
+)
+from backend.tools.capabilities import CapabilityDirectory, DISCOVER, DISCOVERY_SPEC
 from travel_catalog import public_catalog
 
 from .airport_arguments import normalize_airport
-from .context import context
+from .context import context, lookup_promise
 from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE
 from .knowledge import PLACE_DESCRIPTION, PLACE_NAME, historical_comparison
 from .notice_verification import DESCRIPTION as NOTICE_DESCRIPTION, NAME as NOTICE_NAME, SERVICE as NOTICE_SERVICE
-from .notice_verification import clock as notice_clock, notice_intent, question_dates, safe_reply, station_route
-from .protocol import MEMORY_RESPONSE_FORMAT, decode_final, reply
+from .notice_verification import (
+    clock as notice_clock, notice_action_scopes, notice_intent, question_dates, resolve_subject, safe_reply,
+    select_notice_scope, station_route,
+)
+from .policy_research import discover_index, profile as notice_profile
+from .protocol import FINAL_TEXT_LIMIT, MEMORY_RESPONSE_FORMAT, decode_final, final_repair_instruction, reply
 from .quotes import DESCRIPTIONS as QUOTE_DESCRIPTIONS, QUOTE_SERVICE
 from .transport import (DESCRIPTIONS, RAIL_TICKETS, has_numeric_door_to_door_total, public_transport_intent,
                         rail_intent, rail_only_intent, requested_adults, transport_comparison_intent)
@@ -26,11 +45,59 @@ from .journey import location, parse_route
 
 MAX_STEPS = 5
 MAX_TOOLS = 4
+MAX_SKILL_READS = 2
+WEB_SEARCH_TOOLS = {"web_search", "search_travel_sources"}
+PARAMETER_REPAIR_LIMIT = 1
+DATE_FIELDS = {RAIL_TICKETS: "date", "weather_forecast": "date", "search_flights": "depart_date",
+               "hotel_search": "check_in", NOTICE_NAME: "target_date", "family_fare": "date"}
+PARAMETER_ERRORS = {
+    "invalid_arguments", "invalid_arguments_json", "invalid_arguments_object",
+    "location_missing_or_ambiguous", "origin_mismatch", "unverified_target_date",
+    "destination_mismatch", "mode_mismatch",
+}
+
+
+def parameter_feedback(schema, arguments, reason, name, confirmed):
+    allowed_keys = ("type", "format", "pattern", "minimum", "maximum", "minItems", "maxItems")
+    properties = {name: {key: value for key, value in rule.items() if key in allowed_keys}
+                  for name, rule in schema.get("properties", {}).items() if isinstance(rule, dict)}
+    feedback = {"expected_schema": {"type": "object", "properties": properties,
+                                    "required": schema.get("required", [])},
+                "confirmed": confirmed}
+    if reason in {"invalid_arguments_json", "invalid_arguments_object"}:
+        feedback.update(field="arguments", expected="JSON object")
+        return feedback
+    issue = next(Draft202012Validator(schema).iter_errors(arguments), None)
+    if issue is not None:
+        path = list(issue.path)
+        if issue.validator == "required":
+            path.append(next((key for key in issue.validator_value if key not in issue.instance), ""))
+        expected = issue.validator_value if issue.validator in allowed_keys else "schema"
+        feedback.update(field=".".join(map(str, path)), expected=expected)
+    if field := DATE_FIELDS.get(name):
+        raw_date = arguments.get(field)
+        if reason == "unverified_target_date" or (raw_date is not None and not valid_calendar_date(raw_date)):
+            feedback.update(field=field, expected="YYYY-MM-DD")
+    if reason in {"origin_mismatch", "destination_mismatch", "mode_mismatch"}:
+        feedback.update(field=reason.removesuffix("_mismatch"), expected="confirmed")
+    if "field" not in feedback:
+        feedback.update(field="arguments", expected="schema")
+    return feedback
+
+
+def valid_calendar_date(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 TOOL_PURPOSES = {
     "web_search": "上网核实一般事实、行政区或省会并返回来源链接。查询词需为字符串数组。",
-    "web_fetch": "读取用户给出的明确 HTTPS 网址，取支持结论的原文摘录。",
+    "web_fetch": "读取用户或本轮及会话内已登记的公开 HTTPS 原文。搜索摘要只是待核对的线索。",
     "search_travel_sources": "寻找某地的景点、旅游介绍或攻略线索。主题填单一地名，避免额外过滤。",
     "resolve_airports": "机场三字码与机场实体解析。用简短拉丁文地名或机场名。",
     "search_flights": "查指定日期的真实航班号和票价。飞常准价格按单人、不含税费，不能当作多人总价。只查询，不订票。",
@@ -57,7 +124,7 @@ def with_search_source(text, tools):
     sources = [source["url"] for result in tools if result.get("name") == "web_search"
                for source in result.get("observed", {}).get("sources", [])]
     if sources and not any(url in text for url in sources):
-        text += "\n\n网页来源：" + sources[0]
+        text += "\n\n搜索线索：" + sources[0]
     return text
 
 
@@ -127,12 +194,34 @@ def with_knowledge_source(text, tools):
     return text
 
 
+ANSWER_FACT_GAPS = {
+    "unverified_flight_total": "以上为机票参考价。税费待核实，无法确认含税总价。",
+    "unverified_stay_total": "供应商未返回结构化入住总价。每晚参考价已列出，入住总价待核实。",
+    "unverified_family_total": "票价分项已列出。缺失的资格或价格待核实，合计不按 0 计算。",
+    "unverified_free_claim": "只有官方条款明确免费的项目才按 0 计算，其余费用待核实。",
+    "per_person_vehicle_quote": "打车费用指整车预估区间，不按人数乘算。",
+    "unverified_transit_duration": "公交或地铁耗时待核实。地图估时仅适用于所列出行方式。",
+}
+
+
 def quote_answer_guard(text, tools, question):
     """Reject whole-stay, whole-trip or free claims that the quote observations do not support."""
     observed = [row.get("observed", {}) for row in tools if row.get("status") == "PASS"]
-    if any(row.get("price_scope") == "per_traveler_base_fare" for row in observed) and re.search(
-            r"(?:[两二2三3四4五5六6七7八8九9]\s*(?:位|名)?(?:人|成人)|全组|多人|合计)[^。；\n]{0,32}(?:倍|乘|[¥￥]\s*\d|\d+\s*元)", text):
-        return "unverified_flight_total"
+    flights = [row for row in observed if row.get("price_scope") == "per_traveler_base_fare"
+               or row.get("tax_status") == "unknown" and row.get("options")]
+    if any(row.get("price_scope") == "per_traveler_base_fare" or row.get("tax_status") == "unknown"
+           for row in flights):
+        tax_confirmed = re.search(
+            r"(?<!不)含税(?:总价|价|票价|费用)[^。；\n]{0,8}[¥￥\d]|"
+            r"税费(?:已经?|均已|都已)?(?:包含在|计入在?|全包|已含)|(?:已|都)含税", text)
+        party_total = re.search(
+            r"(?:[两二2三3四4五5六6七7八8九9]\s*(?:位|名)?(?:人|成人)|全家|全组|多人|合计)"
+            r"[^。；\n]{0,32}(?:倍|乘|[¥￥]\s*\d|\d+\s*元)", text)
+        base_only = any(row.get("price_scope") == "per_traveler_base_fare" or
+                        any(option.get("per_traveler_base_fen") is not None for option in row.get("options", []))
+                        for row in flights)
+        if tax_confirmed or (base_only and party_total):
+            return "unverified_flight_total"
     if any(row.get("kind") == "hotel_candidates" and any(
             candidate.get("stay_total_fen") is None for candidate in row.get("candidates", []))
             for row in observed) and re.search(
@@ -152,22 +241,48 @@ def quote_answer_guard(text, tools, question):
     return None
 
 
+def unverified_transit_duration(question, text, tools):
+    transit = r"(?:公交(?:车)?|地铁|公共交通|接驳车|摆渡车)"
+    return (
+        re.search(transit, question) is not None
+        and re.search(rf"{transit}[^，。；！？\n]{{0,14}}(?:约\s*)?[一二两三四五六七八九十百\d]+\s*(?:分钟|小时)", text)
+        is not None
+        and any(row.get("name") == "route" and row.get("status") == "PASS"
+                and row.get("observed", {}).get("mode") in {"car", "walk"} for row in tools)
+    )
+
+
+def notice_delivery_text(report, directory):
+    text = safe_reply(report, directory)
+    if report["claim"]["status"] not in {"confirmed", "contradicted"} and notice_gap_reason(report) == "notice_timeout":
+        return text + "\n公告来源查询超时，本次未确认目标日情况。"
+    return text
+
+
 def partial_from_observations(tools, *, ending="其余内容本轮未能完成核对。"):
     lines = []
     for result in tools:
-        data = result.get("observed")
+        data = result.get("observed") if result.get("status", "PASS") == "PASS" else None
         if not data:
+            if result.get("name") == NOTICE_NAME and result.get("status") == "FAIL":
+                query = result.get("notice_query", {})
+                scope = " ".join(filter(None, (query.get("target_date"), query.get("subject"))))
+                reason = "公告核验超时" if result.get("error") == "timeout" else "公告原文核验未完成"
+                lines.append(f"{scope} {reason}，目标日情况待核实。".strip())
             continue
         if result["name"] == "weather_forecast":
             low, high = data["temperature_c"]
+            coverage = f"覆盖{data['coverage']}。" if data.get("coverage") else ""
             lines.append(f"{data['date']} {data['location']}预报 {low}–{high} ℃，"
-                         f"最大降雨概率 {data['rain_probability_pct']}%。")
+                         f"最大降雨概率 {data['rain_probability_pct']}%。{coverage}来源 Open-Meteo。")
         elif result["name"] == "route":
             minutes = (data["duration_s"] + 59) // 60
             mode = {"car": "驾车", "walk": "步行"}[data["mode"]]
+            origin_basis = data.get("origin_basis")
+            origin = "上海人民广场（城市参考点）" if origin_basis == "city_reference_people_square" else data["origin"]
             basis = {"poi_nearby_reference_not_exact_user_location": "；起点是附近参考点，并非用户精确位置",
-                     "station_reference_point": "；起点采用地图中的车站参考点"}.get(data.get("origin_basis"), "")
-            lines.append(f"{data['origin']}到{data['destination']}，{mode}估时约 {minutes} 分钟{basis}。"
+                     "station_reference_point": "；起点采用地图中的车站参考点"}.get(origin_basis, "")
+            lines.append(f"{origin}到{data['destination']}，{mode}估时约 {minutes} 分钟{basis}。"
                          f"来源：{data.get('source_url', 'https://www.openstreetmap.org/')}。")
         elif result["name"] == RAIL_TICKETS and data.get("trains"):
             train = data["trains"][0]
@@ -190,8 +305,9 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                          if data.get("party_status") == "known" and option.get("reference_fen") is not None
                          else "票价人数口径待核实")
                 if option.get("per_traveler_base_fen") is not None:
-                    price = f"单人裸票参考 {option['per_traveler_base_fen']/100:g} 元，多人总价待核实"
-                tax = "税费未计" if option.get("per_traveler_base_fen") is not None else "税费未知"
+                    currency = "元" if option["currency"] == "CNY" else option["currency"]
+                    price = f"单人裸票参考 {option['per_traveler_base_fen']/100:g} {currency}，多人总价待核实"
+                tax = "税费未知"
                 lines.append(f"{data['date']} {first['from_id']}至{last['to_id']} 航班 {option['number']}："
                              f"{option['depart_at'][:16].replace('T', ' ')} 出发、"
                              f"{option['arrive_at'][:16].replace('T', ' ')} 到达；{price}，"
@@ -201,8 +317,15 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
         elif result["name"] == "search_flights" and data.get("fares"):
             for fare in data["fares"]:
                 leg = fare["legs"][0]
+                departure, arrival = leg["depart_local"], leg["arrive_local"]
+                depart_day, arrive_day = departure[:10], arrival[:10]
+                arrival_label = arrival[11:16]
+                if depart_day != arrive_day and all(map(valid_calendar_date, (depart_day, arrive_day))):
+                    days_later = (date.fromisoformat(arrive_day) - date.fromisoformat(depart_day)).days
+                    arrival_label = (f"次日（{arrive_day}）{arrival_label}" if days_later == 1
+                                     else f"{arrive_day} {arrival_label}")
                 lines.append(f"{data['date']} {leg['flight_number']} {leg['origin']}→{leg['destination']} "
-                             f"{leg['depart_local'][11:16]}–{leg['arrive_local'][11:16]}，单人裸票 {fare['price']} 元。")
+                             f"{departure[11:16]}–{arrival_label}，单人裸票 {fare['price']} 元（参考价），税费未知。")
         elif result["name"] == "search_flights" and data.get("flight_numbers"):
             lines.append("查询到的航班：" + "、".join(data["flight_numbers"])
                          + "。机场接驳与门到门耗时待核实。")
@@ -220,18 +343,27 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
             if data.get("children"):
                 ages = "、".join(f"{age} 岁" for age in data.get("child_ages", []))
                 guests += f"、{data['children']} 位儿童" + (f"（{ages}）" if ages else "")
-            lines.append(f"按{guests}、{data['rooms']} 间房住 {data['nights']} 晚查到以下房型。")
+            lines.append(f"按{guests}、{data['rooms']} 间房住 {data['nights']} 晚查到以下住宿候选。")
+            if data.get("detail_status") in {"partial", "missing"}:
+                count = sum(bool(row.get("room_name")) for row in data["candidates"])
+                lines.append(f"这次仅查到 {count} 家酒店的房型详情。" if count
+                             else "供应商未返回可核实的房型详情。")
             for row in data["candidates"][:2]:
                 currency = "元" if row["currency"] == "CNY" else row["currency"]
+                if not row.get("room_name"):
+                    lines.append(f"{row['label']}未返回可核实的房型详情。")
+                    continue
                 price = (f"入住总价 {row['stay_total_fen']/100:g} {currency}"
                          if row.get("stay_total_fen") is not None else "入住总价待核实")
                 nightly = (f"每晚参考 {row['nightly_reference_fen']/100:g} {currency}"
                            if row.get("nightly_reference_fen") is not None else "每晚参考待核实")
+                terms = (row.get("cancellation") or {}).get("terms")
+                cancellation = f"供应商退改条款为「{terms}」" if terms else "退改条款待核实"
                 leg = row.get("next_stop_leg") or {}
                 minutes = f"，到次日首站约 {leg['travel_min']} 分钟" if leg.get("travel_min") is not None else ""
-                lines.append(f"{data['check_in']} 起 {data['nights']} 晚：{row['label']}"
-                             f"{'，' + row['room_name'] if row.get('room_name') else ''}；{nightly}，{price}{minutes}。")
-            lines.append("库存、家庭入住政策与退改须另行确认，未订房。")
+                lines.append(f"{data['check_in']} 起 {data['nights']} 晚：{row['label']}，{row['room_name']}；"
+                             f"{nightly}，{price}，{cancellation}{minutes}。")
+            lines.append("税费、库存与家庭入住政策须另行确认，未订房。")
         elif result["name"] == "family_fare" and data.get("lines"):
             parts = []
             for row in data["lines"]:
@@ -246,6 +378,9 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                          + "；".join(parts) + f"。合计 {'待核实' if total is None else f'{total/100:g} 元'}。")
             if data.get("conditions"):
                 lines.append("资格说明：" + "；".join(data["conditions"][:3]))
+            for alternative in data.get("alternatives", []):
+                if (conditional_total := alternative.get("total_fen")) is not None:
+                    lines.append(f"{alternative['condition']}，参考合计 {conditional_total/100:g} 元。")
             if data.get("sources"):
                 lines.append("票价依据：" + data["sources"][0]["url"])
         elif result["name"] == "dining_search" and data.get("candidates"):
@@ -262,49 +397,202 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
             total = data.get("total_fen")
             ranges = data.get("range_items") or []
             missing = data.get("missing_items") or []
+            for item in data.get("alternative_items", ()):
+                currency = "元" if item["currency"] == "CNY" else item["currency"]
+                price = f"{item['amount_fen']/100:g} {currency}" if item["amount_fen"] is not None else "价格待核实"
+                lines.append(f"{item['label']}：{price}。")
             lines.append(f"已查确定金额合计 {known}；单一总额"
                          + ("待核实" if total is None else f" {total/100:g} 元")
                          + (f"；区间价 {len(ranges)} 项未计入总额" if ranges else "")
                          + (f"；缺项 {'、'.join(missing[:3])}" if missing else "") + "。")
         elif result["name"] == NOTICE_NAME:
-            lines.append(safe_reply(data, public_catalog()))
-        elif result["name"] == "web_search":
+            lines.append(notice_delivery_text(data, public_catalog()))
+        elif result["name"] == "web_fetch":
+            for source in data.get("sources", ()):
+                excerpt = " ".join(" ".join(source["excerpts"]).split())[:360]
+                lines.append(f"网页原文摘录：「{excerpt}」\n原文地址：{source['url']}")
+        elif result["name"] in WEB_SEARCH_TOOLS:
             for item in data.get("sources", [])[:2]:
-                lines.append(f"查询到的网页线索：{item['title']} {item['url']}")
+                lines.append(f"查询到的网页线索：{item.get('title') or '候选网页'} {item['url']}")
     return "\n".join([*dict.fromkeys(lines), ending])
 
 
+def web_verification_reply(question, run_id, state, trace, uncertainties):
+    """Deliver the fetched originals and keep search leads out of fact citations."""
+    tools = [row for row in trace["tools"] if row.get("status") == "PASS"]
+    originals = [row for row in tools if row.get("name") == "web_fetch" and row.get("observation_evidence_id")]
+    searches = [row for row in tools if row.get("name") in WEB_SEARCH_TOOLS]
+    explicit_read = search_result_read_requested(question)
+    needs_original = re.search(r"原文|(?:打开|读取|阅读|查看|核对|核实)(?:.{0,6})?(?:网页|链接)", question)
+    if not originals and not (explicit_read or searches and needs_original):
+        return None
+    facts = [row for row in tools if row.get("name") not in WEB_SEARCH_TOOLS and row.get("observation_evidence_id")]
+    if originals:
+        if state == "needs_input":
+            state = "partial"
+        read_failed = any(row["observed"].get("read_failures") for row in originals)
+        if read_failed:
+            state = "partial"
+            uncertainties = [*uncertainties, "web_original_partial"]
+        ending = "部分网页未读到原文，相关结论待核实。" if read_failed else ""
+        text = partial_from_observations(facts, ending=ending).strip()
+    else:
+        state = "partial"
+        text = partial_from_observations(tools, ending="本轮未读到网页原文，相关结论待核实。").strip()
+        uncertainties = [*uncertainties, "web_original_unverified"]
+    return reply(run_id, state, text, "answer", trace, uncertainties,
+                 [row["observation_evidence_id"] for row in facts])
+
+
+async def search_authority_index(entity, index, question, domains):
+    reader = PublicOriginalReader(set(domains), clock=notice_clock, enabled=True, structured=True)
+    dates = question_dates(question)
+    target = next(iter(dates)) if len(dates) == 1 else None
+    candidates, stage = await discover_index(reader, entity, notice_profile(question), question, target_date=target)
+    accepted = []
+    for row in candidates:
+        url = normalize_url(row["url"])
+        if url and url != index and urlsplit(url).hostname in domains:
+            accepted.append({**row, "url": url, "excerpt": ""})
+    return accepted, {**stage, "accepted": len(accepted)} if stage else None
+
+
+async def read_web_originals(urls, sources, call_id, before_fetch):
+    results, failures = [], []
+    for url in urls:
+        if before_fetch:
+            await before_fetch()
+        host = urlsplit(url).hostname
+        reader = PublicOriginalReader({host}, clock=notice_clock, enabled=True, structured=True)
+        result = await reader(url)
+        if result.status != "success":
+            failures.append({"url": url, "status": result.status, "reason": result.reason})
+            continue
+        material = result.data
+        original = normalize_url(material.url)
+        if not original or urlsplit(original).hostname != host:
+            failures.append({"url": url, "status": "invalid_response"})
+            continue
+        sources.register((link for link, _ in material.page_links), "page_link", call_id, parent_url=url)
+        links = [{"url": row.url} for row in sources.added.values() if row.parent_url == url
+                 and row.source_tool_call_id == call_id]
+        results.append({"url": original, "requested_url": url, "excerpts": [material.text[:2600]],
+                        "page_links": links[:5], "retrieved_at": material.retrieved_at,
+                        "content_hash": material.content_hash, "source_kind": "web_original"})
+    if not results:
+        raise ProbeError(failures[0]["status"], "tool_execution")
+    return {"results": results, "read_failures": failures}
+
+
+def unfinished_notice_text(trace):
+    scopes = trace.get("notice_unfinished_scopes", ())
+    labels = {"opening": "开放", "booking": "预约", "last_service": "末班", "ticket_price": "门票",
+              "shuttle_price": "接驳票价"}
+    return ("待核实公告：" + "、".join(
+        scope["subject"] + labels[scope["claim_type"]] for scope in scopes) + "。") if scopes else ""
+
+
+def multiple_notice_reply(run_id, trace, directory, errors, *, partial=False):
+    rows = [row for row in trace["tools"] if row.get("notice_scope") and row.get("status") == "PASS"]
+    reports = [row["observed"] for row in rows]
+    complete = not partial and not errors and not trace.get("notice_unfinished_scopes") and all(
+        report["claim"]["status"] in {"confirmed", "contradicted"} for report in reports)
+    text = "\n".join(filter(None, [*(notice_delivery_text(report, directory) for report in reports),
+                                     unfinished_notice_text(trace)]))
+    return reply(run_id, "completed" if complete else "partial", text, "answer", trace,
+                 list(dict.fromkeys([*errors, *(issue for report in reports for issue in report["claim"]["uncertainties"])])),
+                 [row["observation_evidence_id"] for row in rows if row.get("observation_evidence_id")])
+
+
+def stopped_result(run_id, trace, task_state, reason, uncertainties=()):
+    trace["stop_reason"] = reason
+    pending = trace["unfinished_goals"] = unfinished_goals(task_state)
+    completed = [row for row in trace["tools"] if row.get("status") == "PASS"
+                 and row.get("observation_evidence_id")]
+    ending = {
+        "deadline_exceeded": "本轮查询已超时。",
+        "budget_exhausted": "本轮查询次数已用完。",
+        "no_progress": "本轮没有取得进一步可用结果。",
+        "cancelled": "本轮查询已停止。",
+    }[reason]
+    if pending:
+        ending += "尚待核实：" + missing_goal_text(pending) + "。"
+    ending += unfinished_notice_text(trace)
+    text = partial_from_observations(completed, ending=ending)
+    evidence_ids = [row["observation_evidence_id"] for row in completed]
+    partial = bool(completed) or (reason == "no_progress" and bool(pending))
+    return reply(run_id, "partial" if partial else "failed", text,
+                 "answer" if partial else "failure", trace,
+                 list(dict.fromkeys([*uncertainties, reason])), evidence_ids)
+
+
 async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messages=(), emit=None, route_origin=None,
-                    memory_state=None, preferences=None, local_notice=False, bound=None, parsed_route=None):
+                    memory_state=None, preferences=None, local_notice=False, bound=None, parsed_route=None, task_state=None,
+                    trace=None, conversation_id=None, current_user_text=None, check_running=None,
+                    budget=None, no_progress_limit=DEFAULT_NO_PROGRESS_LIMIT, permission_scope=None,
+                    observation_sanitizer=None, text_only=False, evidence_mode="live"):
     async def event(name, data):
         if emit is not None:
             await emit(name, data)
 
-    messages, prompt_hash, skills = context(question, prior_messages, memory_state, preferences)
+    prompt_memory = ({key: value for key, value in memory_state.items() if key not in {"task_state", "url_provenance"}}
+                     if memory_state else memory_state)
+    messages, prompt_hash, skills = context(question, prior_messages, prompt_memory, preferences)
     bound = bound or {}
-    required_tool = "route" if "route" in bound else bound.get("required_tool")
+    composite = task_state is not None and task_state.composite
+    required_tool = None if composite else "route" if "route" in bound else bound.get("required_tool")
     forced = next((entry["alias"] for entry in catalog if entry["original_name"] == required_tool), None)
     if bound:
         messages[0]["content"] += "\n已确认的任务条件（方向、人数、日期和报价口径均按此读取）：" + json.dumps(bound, ensure_ascii=False)
+    user_text = current_user_text if current_user_text is not None else question
+    skip_web_read = text_only or web_read_declined(user_text)
+    web_sources = UrlSources("" if skip_web_read else user_text, run_id, conversation_id,
+                             (memory_state or {}).get("url_provenance", ()))
     tools = build_catalog(catalog)
+    search_ready = any(entry["original_name"] in {"web_search", "search_travel_sources", FETCH}
+                       for entry in tools.values())
+    tools = {alias: entry for alias, entry in tools.items() if entry["original_name"] != FETCH}
+    if not skip_web_read and (search_ready or web_sources.entries):
+        tools[FETCH] = FETCH_SPEC
     tools.update((entry["alias"], entry) for entry in catalog if "provider_schema" in entry)
     tools.update((entry["alias"], entry) for entry in catalog
                  if entry["service_id"] == KB_SERVICE and entry["original_name"] in (KB_NAME, PLACE_NAME))
     tools.update((entry["alias"], entry) for entry in catalog
                  if (entry["service_id"], entry["original_name"]) == (NOTICE_SERVICE, NOTICE_NAME))
     tools.update((entry["alias"], entry) for entry in catalog if entry["service_id"] == QUOTE_SERVICE)
-    memory_only = bool(memory_state and re.search(
-        r"不用(?:查询|搜索)|不要(?:查询|搜索)|不搜索|不做查询|只记一下|先记一下|先记下来|先记住|只用于这趟", question
-    ))
+    from .memory import records_only
+    memory_only = bool(memory_state and records_only(question))
     knowledge_only = KB_NAME in tools and bool(re.search(
         r"只查(?:团队|贵州)?(?:贵州)?(?:知识库|资料)|仅查(?:团队|贵州)?(?:贵州)?(?:知识库|资料)", question
     ))
     historical_only = KB_NAME in tools and bool(historical_comparison(question))
     catalog_only = PLACE_NAME in tools and bool(re.search(r"地点目录(?:里|中)|(?:查|用|按|看)(?:贵州)?地点目录", question))
-    notice_only = (NOTICE_NAME in tools and not memory_only and not knowledge_only
-                   and not historical_only and not rail_intent(question) and (local_notice or notice_intent(question)))
+    explicit_notice = notice_intent(question)
+    read_search_result = not skip_web_read and search_result_read_requested(user_text)
+    notice_requested = (NOTICE_NAME in tools and not read_search_result and not memory_only and not knowledge_only
+                        and not historical_only and (not rail_intent(question) or (composite and explicit_notice))
+                        and (local_notice or explicit_notice))
+    notice_only = notice_requested and not composite
     directory = public_catalog()
+    source_subject = resolve_subject(directory, user_text, user_text) if read_search_result and explicit_notice else None
+    source_domains = sorted(source_subject.authority_hosts) if source_subject else []
+    authority_index = None
+    authority_index_checked = False
+    if source_subject and source_subject.discovery_index:
+        index = normalize_url(source_subject.discovery_index)
+        if index and (index_domain := urlsplit(index).hostname) in source_domains:
+            authority_index = index
+            source_domains = [index_domain]
+    if read_search_result:
+        messages[0]["content"] += (
+            "\n用户明确要求打开搜索结果。先使用搜索工具找到公开来源，再用 web_fetch 读取本轮回读中的链接。"
+            "搜索摘要只提供线索。原文不足时如实说明。"
+        )
     named_notice_route = station_route(directory, question) if notice_only else None
+    notice_scopes = notice_action_scopes(directory, question) if notice_requested else {}
+    notice_targets = {key: {"subject": directory.get(key[0]).label, "claim_type": key[1], "target_date": key[2]}
+                      for key in notice_scopes}
+    notice_seen = {}
     if knowledge_only or historical_only:
         tools = {KB_NAME: tools[KB_NAME]}
     elif notice_only:
@@ -315,9 +603,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         tools.clear()
     if forced:
         tools = {forced: tools[forced]} if forced in tools else {}
-    if not notice_only and not public_transport_intent(question):
+    if not notice_requested and not public_transport_intent(question):
         tools.pop(NOTICE_NAME, None)
-    weather_only = bool(re.search(r"天气|气温|下雨|降雨|预报|户外是否合适", question)
+    weather_only = not (composite or text_only) and bool(re.search(r"天气|气温|下雨|降雨|预报|户外是否合适", question)
                         and not re.search(r"怎么走|怎么去|路线|接驳|门票|航班|列车|酒店", question))
     weather_dates = question_dates(question) if weather_only else set()
     weather_outside = bool(weather_dates) and all(
@@ -331,14 +619,61 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     purposes = TOOL_PURPOSES | DESCRIPTIONS | QUOTE_DESCRIPTIONS | {
         KB_NAME: KB_DESCRIPTION, PLACE_NAME: PLACE_DESCRIPTION, NOTICE_NAME: NOTICE_DESCRIPTION,
     }
-    specs = [{"type": "function", "function": {"name": alias,
-                                             "description": purposes[tool["original_name"]] + "\n" + tool["description"],
-                                             "parameters": tool["input_schema"]}}
-             for alias, tool in tools.items()]
+    capability_directory = CapabilityDirectory(tools.values())
+    visible = set(tools)
+    if task_state is not None and not memory_only:
+        task_state.reconcile(capability_directory.entries)
+    if composite:
+        allowed = capability_directory.entries.keys()
+        tools[DISCOVER] = DISCOVERY_SPEC
+        purposes[DISCOVER] = DISCOVERY_SPEC["description"]
+        visible.add(DISCOVER)
+        if len(visible) > 10:
+            visible = {DISCOVER} | {entry["alias"] for key, entry in capability_directory.entries.items()
+                                    if key in task_state.goals}
+        if len(allowed & task_state.goals.keys()) > 1:
+            tools[REGISTER] = task_state.registration(allowed)
+            visible.add(REGISTER)
+            purposes[REGISTER] = tools[REGISTER]["description"]
+        goal_input = [{"capability": key, "task": goal.deliverable, "known": goal.known_slots,
+                       "missing": goal.missing_slots, "done": goal.status == "satisfied"}
+                      for key, goal in task_state.goals.items()]
+        messages[0]["content"] += "\n逐项处理本轮目标，优先完成条件齐全的目标：" + json.dumps(goal_input, ensure_ascii=False)
+    skill_registry = {} if memory_only or weather_outside or text_only else load_runtime_registry(include_documents=False)
+    goal_capabilities = {entry["alias"]: key for key, entry in capability_directory.entries.items()}
+    capability_by_alias = {entry["alias"]: ("taxi.points" if entry["original_name"] == "taxi_points" else key)
+                           for key, entry in capability_directory.entries.items()}
+    index = skill_index(skill_registry, set(capability_by_alias.values()))
+    if index:
+        messages[0]["content"] += "\nSkill 索引（复杂任务按需读取规程，简单问句直接处理）：\n" + json.dumps(
+            index, ensure_ascii=False, separators=(",", ":"))
+        tools[READ] = READ_SPEC
+        purposes[READ] = READ_SPEC["description"]
+        visible.add(READ)
+    tools[READ_OBSERVATION] = READ_OBSERVATION_SPEC
+    purposes[READ_OBSERVATION] = READ_OBSERVATION_SPEC["description"]
+    local_tools = {READ, REGISTER, DISCOVER, READ_OBSERVATION}
+    skill_reads = []
+    selected_skills = []
+    skill_capabilities = {
+        row["id"]: {CAPABILITY_NAMES.get(cap, cap) for cap in row["required_capabilities"]}
+        for row in index}
+    def local_available(alias):
+        return budget is None or alias not in local_tools or budget.can_dispatch(f"local.{alias}")
+
+    repair_counts = {}
+    exhausted_repairs = set()
+
+    def native_specs():
+        return [{"type": "function", "function": {"name": alias,
+                 "description": purposes[tool["original_name"]] + "\n" + tool["description"],
+                 "parameters": tool["input_schema"]}}
+                for alias, tool in tools.items() if alias in visible and local_available(alias) and alias not in exhausted_repairs
+                and (task_state is None or task_state.permits(tool["original_name"]))]
     capability_text = "\n".join(f"{alias}：{purposes[tool['original_name']]}"
-                                 for alias, tool in tools.items())
+                                 for alias, tool in tools.items() if alias in visible)
     messages[0]["content"] += "\n本轮已启用的工具如下：\n" + (capability_text or "无")
-    if notice_only:
+    if notice_requested:
         messages[0]["content"] += (
             "\n用户要核对公告。已给地点就调用 verify_travel_notice。用户只问公开常规规则时，无需追问日期。"
             "只使用工具回读的 claim 判定，未核实或冲突时保持待核实。"
@@ -351,9 +686,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             "查看官方公众号或现场公告）以及具体替代方案（改乘更早班次、打车或调整时间）。"
             "target_date 必须是 YYYY-MM-DD 字符串；不知道日期就省略该字段，禁止传空数组、空字符串或 null。"
         )
+    if notice_targets:
+        messages[0]["content"] += "\n分别核验这些已明确的公告范围：" + json.dumps(
+            list(notice_targets.values()), ensure_ascii=False)
     if notice_only and local_notice:
         messages[0]["content"] += (
-            "\n本轮必须先使用本地官方知识库核验，再根据工具注入的原文、适用范围和缺项回答。"
+            "\n本轮必须先通过公告工具按配置的数据源模式核验，再根据工具注入的原文、适用范围和缺项回答。"
             "没有匹配证据时如实说明，禁止用模型记忆补写班次、时间或现行规则。"
         )
     if named_notice_route:
@@ -478,7 +816,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         messages[0]["content"] += f"\n本轮路线的已知出发点：{route_origin}。"
     elif not notice_only:
         messages[0]["content"] += "\n未绑定有效路线出发点时，用户若问怎么走，先给可查询结果，再只问出发点。"
-    trace = {"prompt_sha256": prompt_hash, "skill_ids": skills, "model": [], "tools": []}
+    if trace is None:
+        trace = {}
+    trace.update({"prompt_sha256": prompt_hash, "skill_ids": skills, "skill_reads": skill_reads,
+             "loaded_skill_ids": skills, "selected_skill_ids": selected_skills, "skill_hashes": {}, "model": [], "tools": []})
     if memory_state:
         trace["memory_version"] = memory_state["version"]
         trace["summary_version"] = memory_state["summary_version"]
@@ -486,25 +827,58 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         trace["authorized_preference_count"] = len(preferences or {})
     await event("stage.changed", {"stage": "model", "prompt_sha256": prompt_hash})
 
+    observation_store = ObservationStore(run_id, trace, sanitize=observation_sanitizer)
     attempted, call_ids, evidence = set(), set(), set()
     observations, errors, repair = [], [], False
     validation_errors = {}
     successful_tools = set()
-    successful_reads = {}
-    trace["exposed_tools"] = {alias: item["original_name"] for alias, item in tools.items()}
+    successful_reads = QueryCache()
+    error_history = ToolErrorHistory(trace)
+    trace["query_cache_hits"] = 0
+    if notice_targets:
+        trace["notice_unfinished_scopes"] = list(notice_targets.values())
+    truncated_call_repair = False
+    lookup_followup = False
+    strict_format_rejected = False
+    trace["url_provenance"] = web_sources.new_records()
+    trace["exposed_tools"] = {alias: item["original_name"] for alias, item in tools.items() if alias in visible}
     missing_route_origin = route_origin is None and bool(
         re.search(r"怎么(?:走|去|到)|如何(?:走|去|到)|路线|驾车|步行", question)
     )
     # Rail, flight and both first legs must fit before the final answer.
-    max_steps = 6 if transport_comparison_intent(question) else MAX_STEPS
+    max_steps = (budget.max_model_requests if budget else None) or (
+        6 if transport_comparison_intent(question) else MAX_STEPS)
+    max_tools = (budget.max_logical_tool_calls if budget else None)
+    max_tools = MAX_TOOLS if max_tools is None else max_tools
+    effective_max = getattr(runtime, "effective_max_tokens", None)
+    model_tokens = effective_max(1600) if effective_max is not None else 1600
+    progress = DecisionProgress(task_state, visible, no_progress_limit)
+    trace["no_progress_limit"] = no_progress_limit
     provider_session = uuid4().hex
     for step in range(max_steps):
+        if budget is not None and budget.stop_reason:
+            trace["stop_reason"] = budget.stop_reason
+            break
+        tools_before = len(trace["tools"])
+        reads_before = len(skill_reads)
+        specs = native_specs()
         knowledge_read = (knowledge_only or historical_only) and KB_NAME in successful_tools
-        notice_read = NOTICE_NAME in successful_tools
+        notice_read = (len(notice_seen) == len(notice_targets) if notice_targets
+                       else NOTICE_NAME in successful_tools)
         catalog_read = catalog_only and PLACE_NAME in successful_tools
         catalog_ambiguous = any(row.get("name") == PLACE_NAME
                                 and row.get("observed", {}).get("status") == "ambiguous" for row in trace["tools"])
-        allow_tools = not repair and not knowledge_read and not notice_read and not (catalog_read and catalog_ambiguous) and step < max_steps - 1 and len(attempted) < MAX_TOOLS and bool(specs)
+        allow_tools = not repair and not knowledge_read and not (notice_only and notice_read) and not (catalog_read and catalog_ambiguous) and step < max_steps - 1 and len(attempted) < max_tools and bool(specs)
+        insufficient_budget = (step == max_steps - 1 or len(attempted) >= max_tools or
+                               budget is not None and (not budget.can_model(model_tokens) or
+                                                       not budget.can_dispatch("logical_tool")))
+        page_specs = [spec for spec in specs if spec["function"]["name"] == READ_OBSERVATION]
+        can_read_page = (not repair and step < max_steps - 1 and bool(page_specs)
+                         and (budget is None or budget.can_model(model_tokens)))
+        if insufficient_budget or trace.get("stop_reason") == "budget_exhausted":
+            allow_tools = False
+            if not can_read_page and task_state and any(task_state.actionable(capability_directory.entries)):
+                trace["stop_reason"] = "budget_exhausted"
         if (rail_only or forced) and attempted:
             allow_tools = False
         choice_mode = ("auto" if allow_tools else "none") if specs else None
@@ -518,59 +892,114 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if rail_only or forced:
             choice_mode = ({"type": "function", "function": {"name": rail_alias if rail_only else forced}}
                            if allow_tools and not attempted else "none")
+        if (rail_only or forced) and allow_tools and READ in visible and not skill_reads and not attempted:
+            # Require an action, allowing a procedure read before the single permitted business tool.
+            choice_mode = "required"
         quote_points_pending = (
             any(row.get("name") == "taxi_points" and row.get("status") == "PASS" for row in trace["tools"])
             and not any(row.get("name") == "taxi_quote" for row in trace["tools"]))
-        if quote_points_pending:
-            # The user must choose a pickup point in the next message; stop tools and answer as JSON.
+        if quote_points_pending and not (composite and any(task_state.actionable(capability_directory.entries))):
+            # The user must choose a pickup point. Other ready goals can run before asking.
             allow_tools = False
             choice_mode = "none"
+        if can_read_page and not allow_tools:
+            specs, allow_tools, choice_mode = page_specs, True, "auto"
+        if isinstance(choice_mode, dict):
+            required_alias = choice_mode["function"]["name"]
+            specs = [spec for spec in specs if spec["function"]["name"] == required_alias]
+            if not specs:
+                allow_tools, choice_mode = False, None
+        offered = {spec["function"]["name"] for spec in specs}
         readback = [message["tool_call_id"] for message in messages if message["role"] == "tool"]
         message = None
-        for attempt in (1, 2):
-            record = {"step": step + 1, "attempt": attempt, "readback_ids": readback}
+        model_policy = RetryPolicy(read_only=True)
+        for attempt in range(1, model_policy.max_attempts + 1):
+            if budget is not None and not budget.can_model(model_tokens, final=not allow_tools):
+                trace["stop_reason"] = budget.stop_reason or "budget_exhausted"
+                break
+            record = {"step": step + 1, "attempt": attempt, "readback_ids": readback,
+                      "provider": getattr(runtime, "provider", None), "model_id": getattr(runtime, "model_id", None),
+                      "reasoning_effort": getattr(runtime, "_reasoning_effort", None), "tool_choice": choice_mode,
+                      "tool_schema_hashes": {tool["function"]["name"]: digest(tool["function"]["parameters"]) for tool in specs}}
             await event("model.started", record.copy())
             trace["model"].append(record)
             started = time.monotonic()
+            requested_format = (
+                MEMORY_RESPONSE_FORMAT if not strict_format_rejected and
+                (memory_only or knowledge_read or catalog_read or (notice_only and notice_read))
+                else {"type": "json_object"} if not allow_tools else None
+            )
             try:
-                status, payload = await runtime.turn(
-                    messages, max_tokens=1600, tools=specs if specs else None,
-                    tool_choice=choice_mode,
-                    response_format=(MEMORY_RESPONSE_FORMAT if (memory_only or knowledge_read or catalog_read or notice_read) else
-                                     {"type": "json_object"} if not allow_tools else None),
-                )
+                if check_running:
+                    await check_running()
+                with retry_chain(), model_dispatch_scope(final=not allow_tools, retry=attempt > 1):
+                    status, payload = await runtime.turn(
+                        messages, max_tokens=1600, tools=specs if specs else None,
+                        tool_choice=choice_mode,
+                        response_format=requested_format,
+                    )
                 record["http_status"] = status
                 if status != 200:
-                    record["error"] = "model_http"
-                    if status in {502, 503, 504} and attempt == 1:
+                    diagnostic = payload.get("error", {}) if isinstance(payload, dict) else {}
+                    diagnostic = diagnostic if isinstance(diagnostic, dict) else {}
+                    record["error"] = diagnostic.get("code", "model_http")
+                    record["request_id"] = diagnostic.get("request_id")
+                    record["retry_after"] = diagnostic.get("retry_after")
+                    if (record["error"] == "unsupported_response_format"
+                            and requested_format is MEMORY_RESPONSE_FORMAT and attempt == 1):
+                        strict_format_rejected = True
                         continue
+                    retry_code = http_retry_code(status)
+                else:
+                    choice = payload["choices"][0]
+                    answer = choice["message"]
+                    if not isinstance(answer, dict):
+                        raise ValueError("model_message")
+                    record.update(id=payload.get("id"), model=payload.get("model"),
+                                  usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
+                    message = answer
                     break
-                choice = payload["choices"][0]
-                answer = choice["message"]
-                if not isinstance(answer, dict):
-                    raise ValueError("model_message")
-                record.update(id=payload.get("id"), model=payload.get("model"),
-                              usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
-                message = answer
-                break
             except (IndexError, KeyError, TypeError, ValueError, TimeoutError, RuntimeError) as error:
                 record["error"] = getattr(error, "code", "model_response_failed")
-                if attempt != 1 or record["error"] not in {
-                    "connect_timeout", "first_byte_timeout", "total_timeout", "transport_error"
-                }:
-                    break
+                if record["error"] in HARD_STOPS:
+                    trace["stop_reason"] = record["error"]
+                retry_code = record["error"]
             finally:
                 record["elapsed_ms"] = round((time.monotonic() - started)*1000)
+                await event("model.responded", record.copy())
+            decision = model_policy.decide(retry_code, attempt, record.get("retry_after"))
+            record["retry_policy"] = asdict(decision)
+            if not decision.retryable:
+                break
+            if budget is not None and not budget.can_model(model_tokens, final=not allow_tools):
+                trace["stop_reason"] = budget.stop_reason or "budget_exhausted"
+                break
+            try:
+                await model_policy.wait(decision)
+            except DispatchLimit as stop:
+                trace["stop_reason"] = stop.code
+                break
         if message is None:
+            trace.setdefault("stop_reason", "unrecoverable_error")
             errors.append("model_failed")
             break
         calls = message.get("tool_calls")
+        if calls and record.get("finish_reason") == "length":
+            record["error"] = "truncated_tool_call"
+            if truncated_call_repair or step >= max_steps - 2:
+                trace.setdefault("stop_reason", "unrecoverable_error")
+                errors.append("truncated_tool_call")
+                break
+            truncated_call_repair = True
+            messages.append({"role": "user", "content": "上一次工具参数被截断，未执行。请重新提交一条简洁且完整的工具调用。"})
+            continue
         if calls and allow_tools:
-            if (not isinstance(calls, list) or len(calls) > MAX_TOOLS
+            if (not isinstance(calls, list) or len(calls) > max(max_tools, MAX_TOOLS)
                     or any(not isinstance(call, dict) or not isinstance(call.get("id"), str)
                            or not call["id"] for call in calls)
                     or len({call["id"] for call in calls}) != len(calls)
                     or any(call["id"] in call_ids for call in calls)):
+                trace.setdefault("stop_reason", "unrecoverable_error")
                 errors.append("invalid_call_protocol")
                 break
             followup = {"role": "assistant", "content": message.get("content"), "tool_calls": calls}
@@ -584,15 +1013,23 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 call_ids.add(call_id)
                 function = call.get("function")
                 alias = function.get("name") if isinstance(function, dict) else None
-                tool = tools.get(alias) if isinstance(alias, str) else None
+                tool = tools.get(alias) if isinstance(alias, str) and alias in offered else None
                 original = tool["original_name"] if tool is not None else None
                 tool_trace = {"step": step + 1, "id": call_id, "alias": alias if tool is not None else None}
                 started = time.monotonic()
+                arguments, query_id, notice_key = {}, None, None
+                provider_rows = PROVIDER_TRACE.get()
+                provider_start = len(provider_rows) if provider_rows is not None else 0
                 try:
+                    if isinstance(alias, str) and alias in exhausted_repairs:
+                        raise ProbeError("parameter_repair_exhausted", "arguments")
                     if tool is None:
                         raise ProbeError("authorization", "tool")
+                    if budget is not None:
+                        budget.reserve(f"local.{original}" if original in local_tools else "logical_tool")
                     try:
-                        _, arguments = validate_call({"tool_calls": [call]}, alias, tool, question)
+                        _, arguments = validate_call({"tool_calls": [call]}, alias, tool, question,
+                                                     enforce_question_urls=False)
                     except ProbeError as error:
                         if (original != NOTICE_NAME or not public_notice_pending
                                 or error.code not in {"invalid_arguments_json", "invalid_arguments_object"}):
@@ -606,6 +1043,52 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             arguments["target_date"] = day
                         tool_trace["argument_repair"] = "catalog_public_transfer_parameters"
                     original = tool["original_name"]
+                    if task_state is not None and not task_state.permits(original):
+                        raise ProbeError("goal_blocked", "tool")
+                    if original in local_tools:
+                        if not Draft202012Validator(tool["input_schema"]).is_valid(arguments):
+                            raise ProbeError("invalid_arguments", "arguments")
+                        tool_trace["name"] = original
+                        if original == READ_OBSERVATION:
+                            page = observation_store.read(arguments["observation_id"], arguments["cursor"])
+                            if not observation_store.has_unread_pages():
+                                visible.discard(READ_OBSERVATION)
+                            raw = json.dumps(page, ensure_ascii=False, separators=(",", ":"))
+                            tool_trace.update(status="PASS", arguments_sha256=digest(arguments),
+                                              observation_id=page["observation_id"],
+                                              readback_sha256=hashlib.sha256(raw.encode()).hexdigest())
+                            messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
+                            trace["tools"].append(tool_trace)
+                            await event("tool.finished", tool_trace)
+                            continue
+                        if original == READ:
+                            if arguments["skill_id"] not in selected_skills:
+                                selected_skills.append(arguments["skill_id"])
+                            if len(skill_reads) >= MAX_SKILL_READS:
+                                raise ProbeError("skill_read_budget", "tool")
+                            data = read_skill(arguments["skill_id"], registry=skill_registry)
+                            skill_id = data["skill_id"]
+                            row = next(item for item in index if item["id"] == skill_id)
+                            data.update(missing_capabilities=row["missing_capabilities"], executable=row["executable"])
+                            if skill_id not in skills:
+                                skills.append(skill_id)
+                            trace["skill_hashes"][skill_id] = data["content_hash"]
+                            skill_reads.append({"skill_id": skill_id, "origin": "model_requested",
+                                                "tool_call_id": call_id, "content_hash": data["content_hash"]})
+                            if len(skill_reads) == MAX_SKILL_READS:
+                                visible.discard(READ)
+                        elif original == REGISTER:
+                            data = task_state.register(arguments["goals"])
+                        else:
+                            data = capability_directory.discover(arguments.get("capability_ids"))
+                            visible.update(data.values())
+                            trace["exposed_tools"].update({alias: tools[alias]["original_name"] for alias in data.values()})
+                        raw = json.dumps({"status": "ok", "data": data}, ensure_ascii=False)
+                        messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
+                        tool_trace.update(name=original, status="PASS")
+                        trace["tools"].append(tool_trace)
+                        await event("tool.finished", tool_trace)
+                        continue
                     if original == NOTICE_NAME:
                         repaired = sanitize_notice_arguments(arguments, question, directory)
                         if repaired != arguments:
@@ -626,53 +1109,101 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             arguments.pop("target_date", None)
                         tool_trace["argument_repair"] = "catalog_public_transfer_parameters"
                         call["function"]["arguments"] = json.dumps(arguments, ensure_ascii=False)
+                    if (field := DATE_FIELDS.get(original)) and len(bound.get("corrected_dates", ())) == 1:
+                        latest_date = bound["corrected_dates"][0]
+                        if arguments.get(field) != latest_date:
+                            arguments[field] = latest_date
+                            tool_trace["argument_repair"] = "confirmed_date_correction"
                     if original == "resolve_airports":
                         arguments["query"] = normalize_airport(arguments.get("query"), directory)
                     if original == "search_flights":
                         for field in ("origin", "destination"):
                             if field in arguments:
                                 arguments[field] = normalize_airport(arguments[field], directory)
-                    if original in {"web_search", "web_fetch"}:
+                    if original == FETCH:
+                        if not Draft202012Validator(FETCH_SPEC["input_schema"]).is_valid(arguments):
+                            raise ProbeError("invalid_arguments", "arguments")
+                        sources = web_sources.authorize(arguments["urls"], readback)
+                        if source_domains and any(urlsplit(row.url).hostname not in source_domains for row in sources):
+                            raise ProbeError("url_source_not_authorized", "url_policy")
+                        arguments["urls"] = [row.url for row in sources]
+                        tool_trace["url_sources"] = [asdict(row) for row in sources]
+                    if original == "search_travel_sources" and source_domains and isinstance(arguments.get("query"), str):
+                        query = re.sub(r"(?i)\bsite:\S+", "", arguments["query"]).strip()
+                        domain_scope = " OR ".join(f"site:{host}" for host in source_domains)
+                        arguments["query"] = f"{query[:max(1, 596 - len(domain_scope))]} ({domain_scope})"
+                        schema = tool["input_schema"]
+                        if schema.get("additionalProperties", True) or "source_domains" in schema.get("properties", {}):
+                            arguments["source_domains"] = source_domains
+                        if schema.get("additionalProperties", True) or "subject_aliases" in schema.get("properties", {}):
+                            arguments["subject_aliases"] = list(dict.fromkeys((source_subject.label, *source_subject.aliases)))[:12]
+                        tool_trace["source_domains"] = source_domains
+                    if original == "web_search":
                         arguments.pop("model_name", None)
                         if "session_id" in tool["input_schema"].get("properties", {}):
                             arguments["session_id"] = provider_session
-                        if original == "web_fetch":
-                            arguments["full_content"] = False
-                        elif isinstance(arguments.get("search_queries"), str):
+                        if isinstance(arguments.get("search_queries"), str):
                             arguments["search_queries"] = [arguments["search_queries"]]
                     # Keep only validated business arguments; credentials and provider context never enter the trace.
                     if "provider_schema" in tool or original in DESCRIPTIONS or tool["service_id"] == QUOTE_SERVICE:
                         tool_trace["parameters"] = bounded(arguments)
-                    # Notice arguments are hints; the verifier reads the original question itself.
-                    # Multiple model calls in the same turn must share one supplier budget.
-                    query_id = NOTICE_NAME if original == NOTICE_NAME else digest([alias, arguments])
-                    if query_id in successful_reads and original != NOTICE_NAME:
-                        messages.append({"role": "tool", "tool_call_id": call_id, "name": alias,
-                                         "content": successful_reads[query_id]})
-                        tool_trace.update(name=original, status="reused", parameters_sha256=digest(arguments))
+                    lookup = arguments
+                    if original == NOTICE_NAME and notice_targets:
+                        notice_key = select_notice_scope(directory, question, notice_scopes, arguments)
+                        lookup = {**arguments, **notice_targets[notice_key]}
+                        tool_trace["notice_scope"] = notice_targets[notice_key]
+                    capability = capability_by_alias.get(alias, original)
+                    query_id = query_fingerprint(capability, tool, lookup, bound,
+                                                 permission_scope or (conversation_id, run_id))
+                    cached_before = query_id in successful_reads.entries
+                    cached = successful_reads.get(query_id)
+                    if cached is not None:
+                        messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": cached.body})
+                        tool_trace.update(name=original, status="reused", parameters_sha256=digest(arguments),
+                                          query_fingerprint=query_id, cache=cached.trace())
+                        trace["query_cache_hits"] += 1
                         trace["tools"].append(tool_trace)
                         await event("tool.finished", tool_trace)
                         continue
+                    if cached_before:
+                        attempted.discard(query_id)
                     if query_id in attempted:
                         raise ProbeError("duplicate_call", "tool")
                     if original == "resolve_airports" and "search_flights" not in successful_tools:
                         resolution_count = sum(row.get("name") == "resolve_airports"
                                                for row in trace["tools"])
-                        if resolution_count >= 2 or len(attempted) >= MAX_TOOLS - 1:
+                        if resolution_count >= 2 or len(attempted) >= max_tools - 1:
                             raise ProbeError("airport_lookup_budget", "tool")
-                    if len(attempted) >= MAX_TOOLS:
+                    if len(attempted) >= max_tools:
                         raise ProbeError("tool_budget", "tool")
                     attempted.add(query_id)
                     call["function"]["arguments"] = json.dumps(arguments, ensure_ascii=False)
                     tool_trace.update(name=tool["original_name"], schema_sha256=digest(tool["input_schema"]),
-                                      arguments_sha256=digest(arguments))
+                                      arguments_sha256=digest(arguments), query_fingerprint=query_id)
                     if original == "search_flights":
                         keys = ("origin", "destination", "depart_date", "currency", "adults", "max_results", "cabin", "nonstop")
                         tool_trace["flight_query"] = {key: arguments[key] for key in keys if key in arguments}
-                    await event("tool.started", {"tool": tool["original_name"], "call_id": call_id})
+                    await event("tool.started", {"tool": tool["original_name"], "call_id": call_id,
+                                                 "schema_sha256": tool_trace["schema_sha256"]})
                     if original == NOTICE_NAME:
                         tool_trace["notice_query"] = {key: val for key, val in arguments.items() if key != "known_urls"}
-                    data = await registry.call(alias, arguments)
+                    cap = capability_by_alias.get(alias)
+                    if cap:
+                        tool_trace["capability_id"] = cap
+                        tool_trace["goal_capability_id"] = goal_capabilities[alias]
+                        tool_trace["skill_readback_ids"] = [
+                            row["tool_call_id"] for row in skill_reads if row["tool_call_id"] in readback
+                            and cap in skill_capabilities[row["skill_id"]]]
+                    if original == FETCH:
+                        data = await read_web_originals(arguments["urls"], web_sources, call_id, check_running)
+                        tool_trace["observed"] = {"sources": data["results"], "read_failures": data["read_failures"]}
+                        trace["url_provenance"] = web_sources.new_records()
+                    else:
+                        data = await registry.call(alias, arguments)
+                    if check_running:
+                        await check_running()
+                    if budget is not None and budget.stop_reason == "deadline_exceeded":
+                        raise TimeoutError()
                     if original == KB_NAME:
                         fields = ("corpus_version", "upstream_commit", "index_version",
                                   "retrieval_mode", "vector_index_version", "candidate_count", "reason",
@@ -697,8 +1228,24 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         field = {"resolve_airports": "airports", "search_flights": "flights",
                                  "search_travel_sources": "sources", "web_search": "results",
                                  "web_fetch": "results"}[original]
+                        if (not body[field] and original == "search_travel_sources" and authority_index
+                                and not authority_index_checked and evidence_mode != "offline"):
+                            authority_index_checked = True
+                            tool_trace["remote_search"] = {"status": body.get("status"), "returned": 0,
+                                                           "attempts": bounded(body.get("attempts", []))}
+                            candidates, stage = await search_authority_index(
+                                source_subject, authority_index, user_text, source_domains)
+                            if stage:
+                                tool_trace["authority_index"] = stage
+                            if candidates:
+                                body.update(status="candidates", sources=candidates)
+                                tool_trace["observed"] = {"sources": candidates}
                         if not body[field]:
                             raise ProbeError("empty_result", "tool")
+                        if original in {"web_search", "search_travel_sources"}:
+                            web_sources.register((item["url"] for item in body[field]), "search_result", call_id)
+                            trace["url_provenance"] = web_sources.new_records()
+                            body["source_kind"] = "search_summary"
                         if original == "search_flights":
                             flight_numbers = []
                             for option in body[field][:4]:
@@ -710,12 +1257,17 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                                           if isinstance(n, str) and re.fullmatch(r"[A-Z0-9]{3,8}", n))
                             tool_trace["observed"] = {"flight_numbers": list(dict.fromkeys(flight_numbers))}
                             if body.get("source") == "variflight":
-                                tool_trace["observed"].update(fares=body[field][:5], date=body.get("depart_date"), source="variflight", price_scope=body.get("price_scope"),
-                                                              source_url=body.get("source_url"))
+                                tool_trace["observed"].update(
+                                    fares=body[field][:5], date=body.get("depart_date"), source="variflight",
+                                    price_scope=body.get("price_scope"), source_url=body.get("source_url"),
+                                    requested_adults=body.get("requested_adults"),
+                                )
                     if "provider_schema" in tool:
                         tool_trace["provider_schema_sha256"] = digest(tool["provider_schema"])
-                        if original in {RAIL_TICKETS, "search_flights"}:
-                            tool_trace["observed"] = data
+                        if original == RAIL_TICKETS:
+                            tool_trace["observed"] = {**data, "trains": data["trains"][:4]}
+                        elif original == "search_flights":
+                            tool_trace["observed"] = {**data, "options": data["options"][:4]}
                         fields = ("location", "date", "coverage", "temperature_c", "rain_probability_pct",
                                   "origin", "destination", "origin_id", "destination_id", "origin_basis",
                                   "origin_coordinate_source", "destination_coordinate_source",
@@ -726,84 +1278,107 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     if original == "web_search":
                         links = []
                         for item in body["results"]:
-                            url = item["url"]
-                            if not isinstance(url, str) or len(url) >= 400 or any(c.isspace() for c in url):
-                                continue
-                            try:
-                                parsed = urlsplit(url)
-                            except ValueError:
-                                continue
-                            if parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password:
+                            if url := normalize_url(item["url"]):
                                 title = item.get("title")
-                                links.append({"url": url, "title": title[:120] if isinstance(title, str) else "网页来源"})
-                            if len(links) == 2:
-                                break
+                                links.append({"url": url, "title": title[:120] if isinstance(title, str) else "网页线索"})
+                                if len(links) == 2:
+                                    break
                         tool_trace["observed"] = {"sources": links}
+                    if empty_goal_result(original, data):
+                        raise ProbeError("empty_result", "tool_execution")
                     successful_tools.add(original)
                     validation_errors.pop(original, None)
-                    if ((original == KB_NAME and not data["hits"])
-                            or (original == PLACE_NAME and data["status"] == "not_found")):
-                        observation = {"status": "no_evidence", "data": bounded(data)}
-                    else:
-                        evidence_id = f"{run_id}-e{len(observations)+1}"
+                    repair_counts.pop(alias, None)
+                    status = "ok"
+                    if (original == KB_NAME and not data["hits"]
+                            or original == PLACE_NAME and data["status"] == "not_found"):
+                        status = "no_evidence"
+                    elif original == PLACE_NAME and data["status"] == "ambiguous":
+                        status = "ambiguous"
+                    observation = observation_store.accept(original, call_id, data, lookup, bound, status)
+                    observation_id = tool_trace["observation_id"] = observation["observation_id"]
+                    if observation.get("next_cursor"):
+                        visible.add(READ_OBSERVATION)
+                        trace["exposed_tools"][READ_OBSERVATION] = READ_OBSERVATION
+                    usable_data = observation_store.usable_data(observation_id)
+                    if original == NOTICE_NAME:
+                        data = tool_trace["observed"] = usable_data
+                    if evidence_id := observation.get("evidence_id"):
                         evidence.add(evidence_id)
-                        status = "ambiguous" if original == PLACE_NAME and data["status"] == "ambiguous" else "ok"
-                        observation = {"status": status, "evidence_id": evidence_id, "data": bounded(data)}
-                        if original == NOTICE_NAME:
-                            tool_trace["observation_evidence_id"] = evidence_id
+                        tool_trace["observation_evidence_id"] = evidence_id
                         observations.append(evidence_id)
+                    task_observation = {**observation, "data": usable_data}
+                    error_history.recover(original, query_id, call_id)
+                    if notice_key is not None:
+                        notice_seen[notice_key] = (data.get("claim", {}).get("status") in {"confirmed", "contradicted"}
+                                                   and bool(observation.get("evidence_id")))
+                        trace["notice_unfinished_scopes"] = [value for key, value in notice_targets.items()
+                                                               if key not in notice_seen]
+                        if task_state is not None:
+                            task_state.observe_notice_scope(task_observation, all_seen=len(notice_seen) == len(notice_targets),
+                                                            all_confirmed=all(notice_seen.values()))
+                    elif task_state is not None:
+                        task_state.observe(original, task_observation)
                     tool_trace["status"] = "PASS"
-                except (ProbeError, MCPRegistryError) as error:
+                except (ProbeError, MCPRegistryError, RegistryError, DispatchLimit) as error:
                     reason = getattr(error, "reason", None) or error.code
+                    if reason in HARD_STOPS:
+                        trace["stop_reason"] = reason
+                    if task_state and notice_key is None:
+                        if original == NOTICE_NAME and reason in {"timeout", "unbound", "provider_error"}:
+                            task_state.notice_unconfirmed("notice_" + reason)
+                        else:
+                            task_state.record_failure(original, reason)
                     observation = {"status": "error", "code": reason}
-                    if tool and reason in {
-                        "invalid_arguments", "location_missing_or_ambiguous", "origin_mismatch", "unverified_target_date",
-                        "invalid_arguments_json", "invalid_arguments_object", "destination_mismatch", "mode_mismatch",
-                    }:
-                        if tool_trace.get("arguments_sha256"):
-                            attempted.discard(query_id)
-                        feedback = {"expected_schema": tool["input_schema"], "confirmed": bound or {}}
-                        if reason == "invalid_arguments" and isinstance(arguments, dict):
-                            issue = next(Draft202012Validator(tool["input_schema"]).iter_errors(arguments), None)
-                            if issue is not None:
-                                path = list(issue.path)
-                                if issue.validator == "required":
-                                    path.append(next((key for key in issue.validator_value if key not in issue.instance), ""))
-                                feedback.update(field=".".join(map(str, path)), expected=issue.validator_value)
-                        if original == RAIL_TICKETS and reason in {"invalid_arguments", "unverified_target_date"}:
-                            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(arguments.get("date", ""))) or reason == "unverified_target_date":
-                                feedback.update(field="date", expected="YYYY-MM-DD")
-                        observation.update(feedback=feedback)
-                        tool_trace["feedback"] = feedback
+                    if tool and reason in PARAMETER_ERRORS:
+                        count = repair_counts.get(alias, 0) + 1
+                        repair_counts[alias] = count
+                        if count > PARAMETER_REPAIR_LIMIT:
+                            original_reason = reason
+                            reason = observation["code"] = "parameter_repair_exhausted"
+                            tool_trace["parameter_error"] = original_reason
+                            exhausted_repairs.add(alias)
+                            if task_state:
+                                task_state.record_failure(original, reason)
+                        else:
+                            if query_id is not None:
+                                attempted.discard(query_id)
+                            feedback = parameter_feedback(tool["input_schema"], arguments, reason, original, bound)
+                            feedback["remaining_repairs"] = PARAMETER_REPAIR_LIMIT
+                            observation["feedback"] = tool_trace["feedback"] = feedback
                         validation_errors[original] = reason
-                    else:
-                        errors.append(reason)
+                    error_history.fail(tool=original, key=query_id, call_id=call_id, code=reason,
+                                       validation=reason in PARAMETER_ERRORS or reason == "parameter_repair_exhausted")
                     tool_trace.update(status="FAIL", error=reason)
                     if isinstance(getattr(error, "provider_calls", None), list):
                         tool_trace["provider_calls"] = error.provider_calls
+                attempts = provider_rows[provider_start:] if provider_rows is not None else []
+                if not attempts:
+                    attempts = tool_trace.get("provider_calls") or tool_trace.get("observed", {}).get("provider_calls", ())
+                error_history.provider_attempts(original, call_id, attempts)
                 raw = json.dumps(observation, ensure_ascii=False, separators=(",", ":"))
-                if tool_trace.get("status") == "PASS":
-                    successful_reads[query_id] = raw
+                if (tool_trace.get("status") == "PASS" and observation.get("status") == "ok"
+                        and (original != NOTICE_NAME or tool_trace["observed"]["claim"]["status"] in {"confirmed", "contradicted"})):
+                    cached = successful_reads.store(query_id, original, raw, call_id)
+                    tool_trace["cache"] = cached.trace()
                 tool_trace.update(readback_sha256=hashlib.sha256(raw.encode()).hexdigest(),
                                   elapsed_ms=round((time.monotonic()-started)*1000))
                 trace["tools"].append(tool_trace)
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": raw,
                                  **({"name": alias} if tool is not None else {})})
                 await event("tool.finished", tool_trace)
+            if trace.get("stop_reason") in {"deadline_exceeded", "cancelled"}:
+                break
+            if progress.stalled(task_state, visible, trace["tools"][tools_before:], skill_reads[reads_before:]):
+                trace.setdefault("stop_reason", "no_progress")
+                if trace["stop_reason"] == "no_progress":
+                    break
             continue
         try:
             if calls or record.get("finish_reason") != "stop":
                 raise ValueError("invalid_final_finish")
-            if quote_points_pending and isinstance(message.get("content"), str):
-                try:
-                    payload = json.loads(message["content"])
-                    if (isinstance(payload, dict) and payload.get("kind") == "clarification"
-                            and isinstance(payload.get("text"), str) and "？" not in payload["text"]):
-                        payload["text"] = payload["text"].rstrip("。；; ") + "。你选哪一个？"
-                        message["content"] = json.dumps(payload, ensure_ascii=False)
-                except ValueError:
-                    pass
-            final = decode_final(message.get("content"), evidence)
+            final = decode_final(message.get("content"), evidence,
+                                 fallback_question="你选哪一个？" if quote_points_pending else None)
         except (TypeError, ValueError) as error:
             record["error"] = "invalid_final"
             record["format_error"] = (
@@ -812,19 +1387,43 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                             "empty_final"} else "invalid_json"
             )
             if repair or step == max_steps - 1:
+                trace.setdefault("stop_reason", "unrecoverable_error")
                 break
             repair = True
             previous = message.get("content")
             if isinstance(previous, str) and previous.strip():
-                messages.append({"role": "assistant", "content": previous[:6000]})
-            messages.append({"role": "user", "content": (
-                '把上一轮回答转换为此 JSON：{"kind":"answer","text":"简短中文正文",'
-                '"uncertainties":[],"evidence_ids":[]}。'
-                "只有明确请求缺关键输入时用 clarification，并只问一项。"
-                "已有部分结果时使用 partial，保留真实结果和缺口。"
-                f"允许使用的 evidence_ids 为 {json.dumps(sorted(evidence))}，也可用空数组。"
-            )})
+                messages.append({"role": "assistant", "content": previous[:FINAL_TEXT_LIMIT]})
+            messages.append({"role": "user", "content": final_repair_instruction(evidence)})
             continue
+        if text_only:
+            state = {"answer": "completed", "clarification": "needs_input", "partial": "partial"}[final["kind"]]
+            kind = "clarification" if final["kind"] == "clarification" else "answer"
+            return reply(run_id, state, final["text"], kind, trace, final["uncertainties"], final["evidence_ids"])
+        available = {key: tool for key, tool in capability_directory.entries.items() if tool["alias"] in offered}
+        pending = list(task_state.actionable(available)) if task_state and allow_tools and not repair else []
+        remaining_goal_ids = tuple(item["goal_id"] for item in pending)
+        pending_notices = trace.get("notice_unfinished_scopes", ()) if allow_tools and not repair else ()
+        if pending or pending_notices:
+            if progress.stalled(task_state, visible):
+                trace["stop_reason"] = "no_progress"
+                break
+            record["pending_goal_ids"] = list(remaining_goal_ids)
+            followup = list(pending)
+            followup.extend(pending_notices)
+            messages.append({"role": "user", "content": "未完成且可执行的目标：" + json.dumps(
+                followup, ensure_ascii=False) + "。继续查询可完成的目标，已完成的目标保留结果。有缺项或需要选择时不要猜测。"})
+            continue
+        if trace.get("stop_reason") in HARD_STOPS:
+            break
+        if final["kind"] == "answer" and not observations and lookup_promise(user_text, final["text"]):
+            if allow_tools and not lookup_followup:
+                lookup_followup = True
+                messages.append({"role": "user", "content": "请完成用户已请求的查询。先调用适用工具。"
+                                 "无法查询时说明缺口，已有信息需要核实时不要承诺之后查询。"})
+                continue
+            return reply(run_id, "partial", "本轮没有取得可用的查询结果，相关事实仍待核实。",
+                         "answer", trace, ["lookup_result_missing"])
+        errors = list(dict.fromkeys([*errors, *error_history.codes()]))
         buffer_match = re.search(
             r"(?:提前|预留|候车|候机|换乘缓冲|进出站)[^。；\n]{0,20}?([0-9０-９一二两三四五六七八九十]+)\s*(分钟|小时)",
             final["text"]) if public_transport_intent(question) or transport_comparison_intent(question) else None
@@ -877,17 +1476,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     trace["tools"], ending="到达端末段、进出站、候机和换乘缓冲待核实；门到门总时长与总价保持未知。")
                 return reply(run_id, "partial", text, "answer", trace,
                              list(dict.fromkeys(errors)), observations)
-        if guard := quote_answer_guard(final["text"], trace["tools"], question):
+        guard = quote_answer_guard(final["text"], trace["tools"], question)
+        if unverified_transit_duration(question, final["text"], trace["tools"]):
+            guard = "unverified_transit_duration"
+        if guard:
             trace["answer_guard"] = guard
-            endings = {
-                "unverified_flight_total": "这些是每个人的裸票参考价。两个人含税一共多少钱，这次没查到。",
-                "unverified_stay_total": "供应商未返回结构化入住总价；每晚参考价如上，入住总价待核实，不能按房晚乘算当作完整总价。",
-                "unverified_family_total": "票价分项如上；缺失资格或价格的项目保持待核实，合计不按 0 计算。",
-                "unverified_free_claim": "只有官方条款明确免费的项目才按 0 计算，其余费用待核实。",
-                "per_person_vehicle_quote": "打车报价是整车预估区间，不按人数乘算，也不是最终扣款。",
-            }
             return reply(run_id, "partial",
-                         partial_from_observations(trace["tools"], ending=endings[guard]),
+                         partial_from_observations(trace["tools"], ending=ANSWER_FACT_GAPS[guard]),
                          "answer", trace, [*errors, guard], observations)
         if catalog_read and catalog_ambiguous:
             # Only the user can choose among unresolved same-name candidates.
@@ -909,6 +1504,15 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if weather_outside or (weather_only and "weather_forecast" not in successful_tools and "out_of_window" in errors):
             return reply(run_id, "partial", "目标日期超出天气工具的预报窗口，具体温度和降雨时段需临近出发再查。",
                          "answer", trace, errors, observations)
+        if weather_only and not memory_only and final["kind"] in {"answer", "partial"}:
+            forecasts = [row for row in trace["tools"] if row.get("name") == "weather_forecast"
+                         and row.get("observation_evidence_id")]
+            if forecasts:
+                ending = "其余查询未完成。" if errors else ""
+                if "伞" in question and any(row["observed"]["rain_probability_pct"] > 0 for row in forecasts):
+                    ending = "有降雨可能，出门可以带把伞。" + ending
+                final["text"] = partial_from_observations(forecasts, ending=ending).strip()
+                final["evidence_ids"] = [row["observation_evidence_id"] for row in forecasts]
         if state == "completed" and not memory_only:
             required = {}
             if weather_only and (weather_dates or re.search(r"预报|查.*天气|现在.*气温", question)):
@@ -928,10 +1532,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                          "answer", trace, errors, observations)
         if errors:
             state = "partial" if observations else "failed"
+        if notice_only and notice_targets:
+            return multiple_notice_reply(run_id, trace, directory, errors)
         if notice_only and notice_read:
             verified = next(row for row in reversed(trace["tools"])
                             if row.get("name") == NOTICE_NAME and row.get("status") == "PASS")
-            observation_id = verified["observation_evidence_id"]
+            observation_id = verified.get("observation_evidence_id")
             verified["model_used_observation"] = observation_id in final["evidence_ids"]
             verified["model_answer_sha256"] = digest(final["text"])
             report = verified["observed"]
@@ -939,21 +1545,49 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 item["source_url"] in final["text"] for item in report["evidence"] if item["excerpt"]
             )
             state = "completed" if report["claim"]["status"] in {"confirmed", "contradicted"} else "partial"
-            return reply(run_id, state, safe_reply(report, directory), "answer", trace,
+            return reply(run_id, state, notice_delivery_text(report, directory), "answer", trace,
                          report["claim"]["uncertainties"],
-                         [observation_id] if report["claim"]["evidence_ids"] or
-                         (report.get("mode") == "research" and report["evidence"]) else [])
+                         [observation_id] if observation_id else [])
         if named_notice_route and not notice_read and not repair and step < max_steps - 1:
             messages.append({"role": "user", "content": "地点已给定。请调用公告核验工具查原文。"})
             continue
         if notice_only and (named_notice_route or final["kind"] != "clarification"):
             return reply(run_id, "partial", "待核实，本轮没有可用的公告原文核验结果。", "answer", trace, errors)
+        web_result = web_verification_reply(question, run_id, state, trace, list(dict.fromkeys(errors)))
+        if web_result is not None:
+            return web_result
+        structured_totals = [
+            row["observed"].get("totals", row["observed"]).get("total_fen")
+            for row in trace["tools"] if row.get("name") in {"cost_summary", "family_fare"}
+            and row.get("observation_evidence_id")
+        ]
+        recovered = (
+            final["kind"] != "clarification"
+            and any(row.get("recovered_by_tool_call_id") for row in error_history.rows)
+            and re.fullmatch(r"(?:本轮|这次|此次)?(?:查询|核验|核对)(?:未能完成|未完成|失败)[。！\s]*", final["text"])
+        )
+        if structured_totals or recovered:
+            facts = partial_from_observations(trace["tools"], ending="").strip()
+            if facts:
+                if recovered and not errors and (not task_state or all(
+                        goal.status == "satisfied" for goal in task_state.goals.values())):
+                    state = "completed"
+                if None in structured_totals:
+                    state = "partial"
+                return reply(run_id, state, facts, "answer", trace,
+                             list(dict.fromkeys(final["uncertainties"] + errors)), observations)
         text = with_search_source(final["text"], trace["tools"])
         text = with_notice_source(text, trace["tools"])
         text = with_quote_source(text, trace["tools"])
         text = with_knowledge_source(text, trace["tools"])
         return reply(run_id, state, text, kind, trace,
                      list(dict.fromkeys(final["uncertainties"] + errors)), final["evidence_ids"])
+    errors = list(dict.fromkeys([*errors, *error_history.codes()]))
+    if trace.get("stop_reason") in HARD_STOPS:
+        reason = trace["stop_reason"]
+        fallback = stopped_result(run_id, trace, task_state, reason, errors)
+        web_result = web_verification_reply(question, run_id, fallback["state"], trace, fallback["uncertainties"])
+        return web_result if web_result is not None else fallback
     if weather_outside:
         return reply(run_id, "partial", "目标日期超出天气工具的预报窗口，具体温度和降雨时段需临近出发再查。",
                      "answer", trace, errors, observations)
@@ -961,14 +1595,19 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         text = partial_from_observations(trace["tools"], ending="你打算从哪里出发？")
         return reply(run_id, "needs_input", text, "clarification", trace,
                      errors + list(validation_errors.values()), observations)
+    if notice_only and notice_targets:
+        return multiple_notice_reply(run_id, trace, directory, errors, partial=True)
     if notice_only:
-        verified = next((row.get("observed") for row in reversed(trace["tools"])
+        verified = next((row for row in reversed(trace["tools"])
                          if row.get("name") == NOTICE_NAME and row.get("status") == "PASS"), None)
-        if verified:
-            text = safe_reply(verified, directory)
-        else:
-            text = "待核实，本轮没有取得可用的公告原文核验结果。"
-        return reply(run_id, "partial", text, "answer", trace, errors or ["decision_limit"])
+        text = (notice_delivery_text(verified["observed"], directory) if verified else
+                "待核实，本轮没有取得可用的公告原文核验结果。")
+        evidence_id = verified.get("observation_evidence_id") if verified else None
+        return reply(run_id, "partial", text, "answer", trace, errors or ["decision_limit"],
+                     [evidence_id] if evidence_id else [])
+    web_result = web_verification_reply(question, run_id, "partial", trace, errors or ["decision_limit"])
+    if web_result is not None:
+        return web_result
     if observations:
         return reply(run_id, "partial", partial_from_observations(trace["tools"]), "answer",
                      trace, errors or ["decision_limit"], observations)

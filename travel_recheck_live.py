@@ -32,16 +32,20 @@ def observation(kind, value, source, day, *, until=None, valid_from=None, valid_
         source_url=source["source_url"],excerpt=source["excerpt"],data_mode=source["data_mode"])}
 
 
-def configured_providers(clock, *, weather_entry=None, enable_notice=None, enable_hotel=None):
-    if weather_entry is None and os.getenv("TRAVEL_M10_NETWORK")!="1":
+def configured_providers(clock, *, weather_entry=None, enable_notice=None, enable_hotel=None, settings=None):
+    get = settings.get if settings else os.getenv
+    def enabled(name):
+        return settings.flag(name) if settings else get(name) == "1"
+
+    if weather_entry is None and not enabled("TRAVEL_M10_NETWORK"):
         return {}
     clock = lambda source=clock: source().astimezone(BEIJING)
     catalog = public_catalog()
-    weather_entry = weather_entry or os.getenv("TRAVEL_M07_WEATHER_ENTRY")
+    weather_entry = weather_entry or get("TRAVEL_M07_WEATHER_ENTRY")
     weather_tool = node_tool("open-meteo",weather_entry,authorized=True)
-    enable_notice = os.getenv("TRAVEL_M10_NOTICES")=="1" if enable_notice is None else enable_notice
-    enable_hotel = os.getenv("TRAVEL_M10_HOTEL")=="1" if enable_hotel is None else enable_hotel
-    hotel_key = setting("ROLLINGGO_HOTEL_API_KEY") if enable_hotel else ""
+    enable_notice = enabled("TRAVEL_M10_NOTICES") if enable_notice is None else enable_notice
+    enable_hotel = enabled("TRAVEL_M10_HOTEL") if enable_hotel is None else enable_hotel
+    hotel_key = (get("ROLLINGGO_HOTEL_API_KEY") if settings else setting("ROLLINGGO_HOTEL_API_KEY")) if enable_hotel else ""
     hotel_tool = RemoteTool("rollinggo",hotel_key) if hotel_key else None
 
     async def weather(fact,budget):

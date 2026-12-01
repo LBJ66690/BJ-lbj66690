@@ -9,6 +9,7 @@ import shutil
 from jsonschema import Draft202012Validator
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from backend.dispatch_budget import dispatch
 
 from travel_catalog import public_catalog
 from travel_state import BEIJING
@@ -88,8 +89,10 @@ def stdio(provider, command, args, *, authorized, timeout=12, additional_read_on
                 with open(os.devnull,"w") as err:
                     async with stdio_client(params,errlog=err) as streams:
                         async with ClientSession(*streams) as session:
-                            await session.initialize()
-                            tools = await session.list_tools()
+                            with dispatch("control"):
+                                await session.initialize()
+                            with dispatch("control"):
+                                tools = await session.list_tools()
                             tool = next((tool for tool in tools.tools if tool.name==name),None)
                             if tool is None:
                                 raise ProviderFailure("unbound")
@@ -99,7 +102,8 @@ def stdio(provider, command, args, *, authorized, timeout=12, additional_read_on
                                 actual_args.pop("passengers",None)
                             if set(actual_args)-declared.keys() or not Draft202012Validator(tool.input_schema).is_valid(actual_args):
                                 raise ProviderFailure("invalid_response","provider_schema_mismatch")
-                            return unbox(await session.call_tool(name,actual_args))
+                            with dispatch("legacy_mcp"):
+                                return unbox(await session.call_tool(name,actual_args))
         except TimeoutError:
             raise
         except (ValueError,OSError,RuntimeError,ExceptionGroup) as exc:

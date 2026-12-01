@@ -11,11 +11,14 @@ from urllib.parse import quote as urlquote, urlsplit
 import httpx2
 from jsonschema import Draft202012Validator
 
+from backend.dispatch_budget import DispatchLimit, bounded_timeout, dispatch
 from backend.tools.registry import MCPRegistryError
+from .chat_conditions import dining_intent, hotel_intent
 from .journey import location, parse_route
 
 from travel_candidate_context import CandidateScope, ChoiceError
 from travel_candidates import CITY_POINTS, HOTEL_REGIONS, HotelAdapter, TaxiAdapter, distance_between, food_evidence
+from backend.config import RuntimeSettings
 from travel_candidates_live import PUBLIC_MEDIA, material_visit, setting
 from travel_transport_skills import gcj02
 from travel_catalog import public_catalog
@@ -23,6 +26,7 @@ from travel_evidence_reader import PublicOriginalReader
 from travel_fares import quote_family, summarize_costs
 from travel_rules import format_time
 from travel_state import BEIJING
+from .dates import clock as travel_clock
 from travel_transport import ProviderFailure, hash_payload
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,26 +46,27 @@ TAXI_ALIASES = {
 }
 TAXI_LABELS = {label: point for point, labels in TAXI_ALIASES.items() for label in labels}
 QUOTE_INTENT = re.compile(
-    r"打车|网约车|出租车|专车|酒店|住宿|住哪|房型|房晚|房价|门票|票价|免票|免费|学生票|儿童票|老人票|"
+    r"打车|网约车|出租车|专车|房价|门票|票价|免票|免费|学生票|儿童票|老人票|"
     r"观光车|景交|扶梯|身高|费用|花费|多少钱|合计|预算|上下车点|上车点|整车|预估价|报价|"
     r"吃饭|晚饭|午饭|早饭|餐饮|餐厅|餐馆|小吃|吃什么|吃啥|宵夜|夜宵|饭店|馆子|附近吃|营业时间|打烊|开门|"
     r"上下车(?:位置|地点)")
 
 
 def quote_intent(question):
-    return bool(QUOTE_INTENT.search(question))
+    return hotel_intent(question) or dining_intent(question) or bool(QUOTE_INTENT.search(question))
 
 
-def quote_services():
+def quote_services(settings=None):
     """Only explicit opt-in exposes paid providers; keys never leave the server env."""
-    if os.environ.get("TRAVEL_M19_QUOTES") != "1":
+    settings = settings or RuntimeSettings.load(ROOT)
+    if not settings.flag("TRAVEL_M19_QUOTES"):
         return {}
     services = {}
-    if key := setting("AMAP_KEY"):
+    if key := settings.get("AMAP_KEY"):
         services["amap-taxi"] = {
             "url": "https://mcp.amap.com/rest/amap_car/dev/mcp?key=" + urlquote(key, safe="")
         }
-    if key := setting("ROLLINGGO_HOTEL_API_KEY"):
+    if key := settings.get("ROLLINGGO_HOTEL_API_KEY"):
         services["rollinggo"] = {
             "url": "https://mcp.rollinggo.cn/mcp",
             "headers": {"Authorization": "Bearer " + key},
@@ -148,7 +153,7 @@ DESCRIPTIONS = {
     "hotel_search": "RollingGo 只读住宿查询。place_id 用 guiyang、qingyan 或 jiaxiulou；必须给入住日期、房晚、成人数和房间数，儿童需同时给年龄。服务端先搜索再查房型，并查酒店到 next_stop_id 的次日驾车估时。入住总价只在供应商返回 totalPrice 时给出。",
     "family_fare": "官方票价与观光车确定性计算。park_id 目前为 huangguoshu。按 2026 年贵州国有 A 级景区政策核对儿童、学生和老人资格；缺年龄或证件条件时该项金额保持 null，不按 0 计算。",
     "dining_search": "高德地点只读餐饮候选。place_id 用甲秀楼入口等有坐标的地点；meal_at 用 YYYY-MM-DDTHH:MM。返回步行距离、平台人均参考、营业时间快照和电话，最多 5 家。营业、口味、排队与过敏安全均须另行核实。",
-    "cost_summary": "汇总本轮已经查到的打车、酒店、门票与观光车费用。同币种相加，异币种分列；区间价和缺失必选项使单一总额保持 null，另给已知下界。",
+    "cost_summary": "汇总已经查到的打车、酒店、门票与观光车费用。同币种相加，异币种分列。区间价、缺项或尚未选择的多个住宿候选使单一总额保持 null。",
 }
 
 
@@ -177,7 +182,8 @@ def build_quote_tools(catalog, *, food=False):
 
 class QuoteCalls:
     def __init__(self, registry, catalog, *, owner, conversation, store, limits=None, clock=None,
-                 food=False, originals=None, state=None, ledger_state=None):
+                 food=False, originals=None, state=None, ledger_state=None, settings=None, quote_versions=None):
+        self.settings = settings
         self.registry = registry
         self.aliases = provider_aliases(catalog)
         self.owner = owner
@@ -187,10 +193,11 @@ class QuoteCalls:
         self.state = state if state is not None else {}
         self.state_key = (owner, conversation)
         self.limits = limits or {}
-        self.clock = clock or (lambda: datetime.now(BEIJING))
+        self.clock = clock or travel_clock
         self.directory = public_catalog()
         self.provider_calls = []
         self.ledger = ledger_state.setdefault(self.state_key, {}) if ledger_state is not None else {}
+        self.quote_versions = quote_versions or {}
         self.food = food
         self.originals = originals
         self.question = ""
@@ -387,8 +394,10 @@ class QuoteCalls:
                 next_stop = "jiaxiu-entry" if best.id == "jiaxiulou" else best.id
         if next_stop and self.directory.get(next_stop) is None:
             raise MCPRegistryError("location_missing_or_ambiguous")
+        compare_two = bool(re.search(r"[两二2]\s*家(?:不同的?)?\s*(?:酒店|宾馆|住宿)", self.question))
         adapter = HotelAdapter(self._call("rollinggo"), self.clock, mode="live", route=self._hotel_route,
-                               city_center=place_id == "guiyang" and bool(re.search(r"贵阳(?:市区|市内)|市中心", self.question)))
+                               city_center=place_id == "guiyang" and bool(re.search(r"贵阳(?:市区|市内)|市中心", self.question)),
+                               fill_details=compare_two)
         packet = await adapter.query({
             "place_id": place_id, "check_in": arguments["check_in"],
             "nights": arguments["nights"], "adults": arguments["adults"], "rooms": arguments["rooms"],
@@ -427,7 +436,17 @@ class QuoteCalls:
                     "category": "hotel", "label": f"住宿（{row['label']}）", "currency": row.get("currency", "CNY"),
                     "amount_fen": None,
                 })
-        return {"kind": "hotel_candidates", "check_in": arguments["check_in"],
+        details = sum(bool(row["room_name"]) for row in candidates)
+        detail_target = 2 if compare_two else len(candidates)
+        detail_status = "complete" if details == detail_target else "partial" if details else "missing"
+        missing_fields = []
+        if re.search(r"总价|总额|一共|合计", self.question) and any(row["stay_total_fen"] is None for row in candidates):
+            missing_fields.append("stay_total_fen")
+        if re.search(r"退订|退改|退费|取消|可退", self.question) and any(
+                not row["cancellation"].get("terms") for row in candidates):
+            missing_fields.append("cancellation")
+        return {"kind": "hotel_candidates", "detail_status": detail_status, "missing_requested_fields": missing_fields,
+                "check_in": arguments["check_in"],
                 "check_out": (check_in + timedelta(days=arguments["nights"])).isoformat(),
                 "nights": arguments["nights"], "adults": arguments["adults"], "rooms": arguments["rooms"],
                 "children": children, "child_ages": ages, "place_id": place_id,
@@ -532,20 +551,23 @@ class QuoteCalls:
                 "note": "门票与观光车分项；观光车属特许经营项目，不在 2026 年门票免费政策内。扶梯为可选，未计入。"}
 
     async def _amap_places(self, anchor, keywords, region="贵阳"):
-        key = setting("AMAP_KEY")
+        key = self.settings.get("AMAP_KEY") if self.settings else setting("AMAP_KEY")
         if not key:
             raise ProviderFailure("unbound", "amap_key")
         latitude, longitude = gcj02(anchor["latitude"], anchor["longitude"])
         started = clock_time.monotonic()
         try:
-            async with httpx2.AsyncClient(timeout=15, follow_redirects=False) as client:
-                response = await client.get("https://restapi.amap.com/v5/place/text", params={
-                    "key": key, "keywords": keywords, "region": region, "city_limit": "true",
-                    "page_size": "10", "show_fields": "business", "location": f"{longitude},{latitude}",
-                    "sortrule": "distance",
-                })
+            async with httpx2.AsyncClient(timeout=bounded_timeout(15), follow_redirects=False) as client:
+                with dispatch("amap_place_http"):
+                    response = await client.get("https://restapi.amap.com/v5/place/text", params={
+                        "key": key, "keywords": keywords, "region": region, "city_limit": "true",
+                        "page_size": "10", "show_fields": "business", "location": f"{longitude},{latitude}",
+                        "sortrule": "distance",
+                    })
                 response.raise_for_status()
                 payload = response.json()
+        except DispatchLimit as error:
+            raise ProviderFailure("unbound", error.code) from None
         except (httpx2.HTTPError, ValueError):
             self.provider_calls.append({"service": "amap-place", "tool": "place/text",
                                         "transport_status": "error", "error": "provider_error",
@@ -658,12 +680,16 @@ class QuoteCalls:
 
     def _record(self, kind, key, record_type, values):
         self.ledger[key] = {"kind": kind, "record": record_type,
+                            "condition_version": self.quote_versions.get(kind, 0),
                             "recorded_at": self.clock().isoformat(), **values}
 
     async def cost_summary(self, arguments):
-        totals, ranges, missing, items = {}, [], [], []
+        totals, ranges, missing, items, active = {}, [], [], [], []
         cutoff = self.clock().timestamp() - 30 * 60
         for key, item in list(self.ledger.items()):
+            if item.get("condition_version", 0) != self.quote_versions.get(item["kind"], 0):
+                self.ledger.pop(key, None)
+                continue
             try:
                 if datetime.fromisoformat(item.get("recorded_at", "")).timestamp() < cutoff:
                     self.ledger.pop(key, None)
@@ -671,9 +697,23 @@ class QuoteCalls:
             except ValueError:
                 self.ledger.pop(key, None)
                 continue
+            active.append(item)
+        hotels = [item for item in active if item["kind"] == "hotel"]
+        selection = re.match(r"\s*(?:我(?:们)?)?\s*(?:就选|(?:已经)?选定|已选|确定选)\s*([^，。；！？\n]+)",
+                             self.question)
+        selected = [item for item in hotels if selection and
+                    item.get("label", "").removeprefix("住宿（").removesuffix("）") == selection[1].strip()]
+        alternatives = len(hotels) > 1 and len(selected) != 1
+        alternative_items = []
+        if alternatives:
+            missing.append("住宿候选待选")
+        for item in active:
             record = item["record"]
-            entry = {key: value for key, value in item.items() if key not in {"record"}}
+            entry = {key: value for key, value in item.items() if key not in {"record", "condition_version"}}
             items.append(entry)
+            if item["kind"] == "hotel" and (alternatives or len(selected) == 1 and item != selected[0]):
+                alternative_items.append(entry)
+                continue
             if record == "range":
                 ranges.append(entry)
                 continue
@@ -683,10 +723,11 @@ class QuoteCalls:
             currency = entry.get("currency", "CNY")
             totals[currency] = totals.get(currency, 0) + entry["amount_fen"]
         known = totals.get("CNY", 0)
-        total = None if missing or ranges or not self.ledger else known
+        total = known if not missing and not ranges and set(totals) == {"CNY"} else None
         return {"kind": "cost_summary", "currency_totals": totals, "known_lower_fen": known,
-                "total_fen": total, "range_items": ranges, "missing_items": missing, "items": items,
-                "note": "只有全部必选项都有确定金额且无区间价时 total_fen 才为数值；区间价不计入单一总额，另给已知下界。"}
+                "total_fen": total, "range_items": ranges, "missing_items": missing,
+                "items": items, "alternative_items": alternative_items,
+                "note": "单一总额只汇总已确定的人民币项目。保留区间、缺项、住宿备选和其他币种。"}
 
     async def call(self, tool, arguments):
         name = tool["original_name"]

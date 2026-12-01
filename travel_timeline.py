@@ -154,8 +154,12 @@ def calc_feasibility(result, *, locked_items, checked_at, affected=None):
     inputs = dict(stops=stops, checked_at=checked_at, data_mode=result["data_mode"], locked_items=candidates,
                   return_leg=return_inputs, cost_lines=result["budget"]["items"],
                   budget={"original_budget_fen":result["budget"]["cap_fen"], "original_budget_scope":"group"})
+    previous_report = result.get("validation_report")
+    if affected is not None and previous_report:
+        # The rules retain only exact, unchanged cost lines from the validated saved version.
+        inputs["validated_provider_costs"] = previous_report["cost_summary"]["items"]
     report = validate_itinerary(inputs, (), locks, POLICY_VERSION, affected_stop_ids=affected,
-                                previous_report=result.get("validation_report"))
+                                previous_report=previous_report)
     if returning:
         returning["arrival_at"] = report["time_details"].get("_return", {}).get("arrival_at")
     result["validation_report"] = report

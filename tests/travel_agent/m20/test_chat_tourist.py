@@ -67,8 +67,13 @@ class TouristPhrasing(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0]["start_date"], fixture.DAY)
         self.assertEqual(run["result"]["trace"]["tools"][0]["status"], "PASS")
-        self.assertNotIn("Skill 索引", self.prompt)
-        self.assertNotIn("加载相应 Skill 正文", self.prompt)
+        trace = run["result"]["trace"]
+        self.assertEqual(trace["skill_reads"], [])
+        self.assertEqual(trace["skill_ids"], [])
+        self.assertIn(trace["tools"][0]["id"], trace["model"][-1]["readback_ids"])
+        self.assertIn("8.1–16.3 ℃", run["result"]["assistant_text"])
+        self.assertIn("70%", run["result"]["assistant_text"])
+        self.assertIn(trace["tools"][0]["observation_evidence_id"], run["result"]["evidence_ids"])
 
     def test_plan(self):
         run = self.ask(f"{fixture.DAY}开始，在贵阳玩两天，我们两个人，必去甲秀楼，全团预算1500元，安排一下行程。")

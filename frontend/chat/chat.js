@@ -14,6 +14,7 @@ const state = {
   running: false, activeRun: null, lastSeq: 0, source: null, streamDone: false,
   placeholder: null, renaming: null, schema: null, trips: [], openTrip: null,
   formVersion: null, formSlots: {}, formDirty: new Set(),
+  waitingChoice: null, choiceExpiryTimer: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -72,6 +73,8 @@ function showAuth(message) {
   closeStream();
   state.running = false;
   state.conversation = null;
+  state.waitingChoice = null;
+  clearTimeout(state.choiceExpiryTimer);
   $("app").hidden = true;
   $("auth").hidden = false;
   $("fatal").hidden = true;
@@ -154,7 +157,8 @@ function assistantNode({ text, run, runState }) {
     const taxi = typed.task === "taxi_quote";
     if (typed.reference) body.append(el("p", typed.reference));
     body.append(el("p", taxi ? "打车候选点" : "地点候选"));
-    const list = el("ol");
+    const list = el("ol", null, "candidate-options");
+    list.hidden = true;
     for (const option of typed.options) {
       const detail = option.role === "pickup" ? "（上车点）" :
         option.role === "dropoff" ? "（下车点）" : option.region ? "（" + option.region + "）" : "";
@@ -162,7 +166,7 @@ function assistantNode({ text, run, runState }) {
       item.dataset.candidateId = option.id;
       list.append(item);
     }
-    body.append(list, el("p", "请回复候选序号。", "candidate-prompt"));
+    body.append(list, el("p", "正在核对候选状态。", "candidate-prompt"));
   } else {
     appendParagraphs(body, text);
   }
@@ -216,6 +220,7 @@ function safeRenderCard(packet, actions) {
 }
 
 function patchControls(typed) {
+  const conversationId = state.conversation?.id;
   const controls = el("div", null, "msg-actions");
   controls.dataset.proposalId = typed.proposal_id;
   const status = el("span", null, "hint");
@@ -223,9 +228,11 @@ function patchControls(typed) {
   const key = crypto.randomUUID();
   const apply = async (action) => {
     if (state.running) { status.textContent = "请等当前聊天结束。"; return; }
+    if (!conversationId || state.conversation?.id !== conversationId) return;
     for (const item of controls.querySelectorAll("button")) item.disabled = true;
     const path = `/trips/${encodeURIComponent(typed.trip_id)}/patch`;
-    const body = { proposal_id: typed.proposal_id, base_revision: typed.base_revision };
+    const body = { proposal_id: typed.proposal_id, base_revision: typed.base_revision,
+      conversation_id: conversationId };
     if (action === "commit") Object.assign(body, { confirmed: true, idempotency_key: key });
     try {
       const receipt = await api(path + "/" + action, { method: "POST", body });
@@ -573,6 +580,8 @@ async function selectConversation(id) {
   state.activeRun = null;
   updateComposer();
   state.conversation = conversation;
+  state.waitingChoice = null;
+  clearTimeout(state.choiceExpiryTimer);
   localStorage.setItem("travel.conversation", id);
   $("conversation-title").textContent = conversation.title;
   $("conversation-meta").textContent = "创建于 " + timeLabel(conversation.created_at);
@@ -647,8 +656,15 @@ function renderHistory(messages, runs) {
 }
 
 function refreshChoicePrompts() {
+  clearTimeout(state.choiceExpiryTimer);
+  const waiting = state.waitingChoice;
+  const remaining = Date.parse(waiting?.expires_at) - Date.now();
+  if (remaining > 0) state.choiceExpiryTimer = setTimeout(refreshChoicePrompts, remaining);
+  else state.waitingChoice = null;
   for (const hint of log.querySelectorAll(".candidate-prompt")) {
-    const available = hint.closest("[data-run-id]").dataset.runId === state.waitingChoice?.run_id;
+    const card = hint.closest("[data-run-id]");
+    const available = card.dataset.runId === state.waitingChoice?.run_id;
+    card.querySelector(".candidate-options").hidden = !available;
     hint.textContent = available ? "请回复候选序号。" : "这组候选已结束。";
   }
 }
@@ -657,7 +673,7 @@ async function refreshConditions(id) {
   const snapshot = await api("/conversations/" + encodeURIComponent(id) + "/state");
   if (state.conversation?.id !== id) return;
   const waiting = snapshot.waiting_choice;
-  state.waitingChoice = waiting?.status === "waiting" && Date.parse(waiting.expires_at) > Date.now() ? waiting : null;
+  state.waitingChoice = waiting?.status === "waiting" ? waiting : null;
   refreshChoicePrompts();
   if (!state.formDirty.size) {
     state.formVersion = snapshot.version;
@@ -703,10 +719,12 @@ function connect(runId, after, placeholder) {
   const source = new EventSource(`${API}/runs/${encodeURIComponent(runId)}/events?after_seq=${state.lastSeq}`);
   state.source = source;
   for (const type of EVENT_TYPES) {
-    source.addEventListener(type, (event) => onEvent(runId, type, event));
+    source.addEventListener(type, (event) => {
+      if (state.source === source && state.activeRun === runId) onEvent(runId, type, event);
+    });
   }
   source.onerror = () => {
-    if (state.activeRun !== runId || state.streamDone) return;
+    if (state.source !== source || state.activeRun !== runId || state.streamDone) return;
     setStatus("连接中断，正在自动重连；已收到的内容不会重复。");
   };
 }
@@ -891,13 +909,14 @@ async function regenerate(runId) {
 }
 
 async function stop() {
-  if (!state.activeRun) return;
+  const runId = state.activeRun;
+  if (!runId) return;
   $("stop").disabled = true;
+  setStatus("正在停止…");
   try {
-    await api(`/runs/${encodeURIComponent(state.activeRun)}/cancel`, { method: "POST" });
-    setStatus("正在停止…");
+    await api(`/runs/${encodeURIComponent(runId)}/cancel`, { method: "POST" });
   } catch (error) {
-    setStatus("停止失败：" + error.message);
+    if (state.activeRun === runId) setStatus("停止失败：" + error.message);
   } finally {
     $("stop").disabled = false;
   }
@@ -1103,7 +1122,13 @@ async function boot() {
       const { services, skills } = await api("/chat/capabilities");
       $("mcp-services").textContent = services.length ? "已配置 · " + services.join("、") : "本次启动没有配置 MCP 服务。";
       skillItems.replaceChildren(...(skills
-        ? skills.map(row => el("li", row.name + (row.binding_status === "unbound" ? " · 清单未绑定" : " · 清单已绑定")))
+        ? skills.map(row => {
+          const labels = [row.name];
+          if (typeof row.readable === "boolean") labels.push(row.readable ? "规程可读" : "规程不可读");
+          const binding = { bound: "清单已绑定", unbound: "清单未绑定", disabled: "已停用" };
+          labels.push(Object.hasOwn(binding, row.binding_status) ? binding[row.binding_status] : "绑定状态未知");
+          return el("li", labels.join(" · "));
+        })
         : [el("li", "当前服务版本未返回 Skill 清单，请重启后刷新。")]));
     } catch {
       $("mcp-services").textContent = "本次未能读取 MCP 配置。";

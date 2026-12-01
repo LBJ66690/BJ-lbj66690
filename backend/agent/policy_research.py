@@ -226,11 +226,13 @@ INDEX_TITLES = {
 }
 
 
-async def discover_index(reader, entity, topic, question):
+async def discover_index(reader, entity, topic, question, *, target_date=None):
     index = entity.discovery_index
     pattern = INDEX_TITLES.get(topic)
     if not index or not pattern:
         return [], None
+    if target_date and topic == "opening":
+        pattern += r"|(?:正常|暂缓|暂停|临时|恢复|停止)(?:开放|开园|入园)|停止检票"
     result = await reader(index)
     links = result.data.page_links if result.status == "success" else ()
     focus = next((name for name in ("天星桥", "水帘洞", "翠微园") if name in question), "")
@@ -240,8 +242,10 @@ async def discover_index(reader, entity, topic, question):
         url, title = entry
         dated_path = re.search(r"/(20\d{6})(?!\d)|/(20\d{6})_", url)
         date_key = next((value for value in dated_path.groups() if value), "") if dated_path else ""
-        return (bool(focus and focus in title), bool(re.search(r"开闭园|开放时间|预定中心|参观须知|购票须知", title)),
-                date_key)
+        period = notice_period(title) if target_date else None
+        can_apply = bool(period and period[0] <= target_date and (not period[1] or target_date <= period[1]))
+        return (can_apply, bool(focus and focus in title),
+                bool(re.search(r"开闭园|开放时间|预定中心|参观须知|购票须知", title)), date_key)
 
     matches = sorted(picked, key=rank, reverse=True)[:2]
     return [{"url": url, "title": title, "provider": "authority_index"} for url, title in matches], {
@@ -250,14 +254,15 @@ async def discover_index(reader, entity, topic, question):
     }
 
 
-async def read_policy(verifier, entity, question, known_urls, clock, *, route=None):
-    topic = profile(question)
+async def read_policy(verifier, entity, question, known_urls, clock, *, route=None, target_dates=(), topic=None):
+    topic = topic or profile(question)
     hosts = frozenset(entity.authority_hosts)
     candidates, stages, documents = [], [], []
     fields = requested_fields(question, topic)
     if route and "公共交通" in question and topic == "transport":
         fields = [(name, pattern) for _, name, pattern in FIELD_RULES["transport"]]
-    reader = PublicOriginalReader(hosts, clock=clock, enabled=True, structured=True, allow_pdf=True)
+    reader = (PublicOriginalReader(hosts, clock=clock, enabled=True, structured=True, allow_pdf=True)
+              if verifier.evidence_mode != "offline" else None)
     attempted = set()
 
     async def read_urls(urls, limit):
@@ -283,20 +288,34 @@ async def read_policy(verifier, entity, question, known_urls, clock, *, route=No
         best = max(coverage, key=len, default=set())
         return [name for name, _ in fields if name not in best]
 
-    if verifier.official is not None:
-        documents.extend(verifier.official.documents(entity, known_urls))
+    local = verifier.local_documents(entity, known_urls)
+    def applicable(document):
+        blocks = select_blocks(document, question, entity, topic, route[2] if route else None)
+        targets = target_dates or (clock().date().isoformat(),)
+        scoped = []
+        for _, block in blocks:
+            period = policy_period(block["text"])
+            if period and all(period[0] <= target and (not period[1] or target <= period[1]) for target in targets):
+                scoped.append({"excerpt": block["text"], "effective_start": period[0]})
+        return bool(scoped) and all(name in matched_fields(scoped, fields) for name, _ in fields)
+
+    local_only = verifier.prefer_local(question, local, applicable) and (
+        verifier.evidence_mode == "offline" or not known_urls or set(known_urls) <= {doc.url for doc in local})
+    if local_only:
+        documents.extend(local)
         candidates.extend({"url": doc.url, "provider": "official_corpus"} for doc in documents)
         stages.append({"stage": "discover", "provider": "official_corpus", "status": "success",
-                       "accepted": len(documents), "version": verifier.official.version})
+                       "accepted": len(documents), "version": getattr(verifier.official, "version", None)})
         stages.extend({"stage": "read", "tool": "read_original", "provider": "official_corpus",
                        "status": "success", "url": doc.url} for doc in documents)
-        if route and "公共交通" in question:
-            transfer_urls = [link["url"] for link in entity.links if link.get("kind") == "transfer"]
-            candidates.extend({"url": url, "provider": "registered_transfer_source"} for url in transfer_urls)
-            await read_urls(transfer_urls, 4)
+
     elif known_urls:
         await read_urls(known_urls, 4)
     elif hosts:
+        if route and "公共交通" in question:
+            transfers = [link["url"] for link in entity.links if link.get("kind") == "transfer"]
+            candidates.extend({"url": url, "provider": "registered_transfer_source"} for url in transfers)
+            await read_urls(transfers, 2)
         index_rows, index_stage = await discover_index(reader, entity, topic, question)
         if index_stage:
             stages.append(index_stage)
@@ -324,6 +343,13 @@ async def read_policy(verifier, entity, question, known_urls, clock, *, route=No
             missing = missing_fields()
             if documents and not missing and topic != "booking":
                 break
+    if not local_only:
+        seen_documents = {(doc.url, doc.content_hash) for doc in documents}
+        for doc in local:
+            if (doc.url, doc.content_hash) not in seen_documents:
+                documents.append(doc)
+                stages.append({"stage": "read", "tool": "read_original", "provider": "official_corpus",
+                               "status": "success", "url": doc.url})
     sources = []
     for material, group in zip(documents, group_sources(documents)):
         excerpts = []
@@ -344,9 +370,12 @@ async def read_policy(verifier, entity, question, known_urls, clock, *, route=No
     evidence = []
     seen = set()
     for _, excerpts in sorted(sources, key=lambda pair: pair[0], reverse=True):
-        if not excerpts or excerpts[0]["source_group_id"] in seen:
+        if not excerpts:
             continue
-        seen.add(excerpts[0]["source_group_id"])
+        signature = (excerpts[0]["source_group_id"], excerpts[0]["content_hash"])
+        if signature in seen:
+            continue
+        seen.add(signature)
         evidence.extend(excerpts)
     scope = f"{entity.label}至{route[1].label}" if route else entity.label
     booking_conflict = booking_hours_conflict(evidence) if topic == "booking" else []
@@ -356,13 +385,14 @@ async def read_policy(verifier, entity, question, known_urls, clock, *, route=No
             if result["field"] == "预约时段或放票":
                 result.update(evidence_ids=[], values=[])
     missing = [item["field"] for item in field_results if not item["evidence_ids"]]
-    return {"mode": "research", "claim": {
-                "status": "unconfirmed", "subject_id": entity.id, "claim_type": topic, "evidence_ids": [],
+    report = {"mode": "research", "claim": {
+                "status": "conflicted" if booking_conflict else "unconfirmed", "subject_id": entity.id, "claim_type": topic, "evidence_ids": [],
                 "subject_label": scope,
                 "uncertainties": [*(f"{field}待核实。" for field in missing), "当日实际执行情况待核实。"],
             },
             "evidence": evidence, "fields": field_results, "booking_conflict": booking_conflict,
             "summary_candidates": candidates, "stages": stages, "write_count": 0}
+    return verifier.source_report(report, local)
 
 
 def booking_hours_conflict(evidence):
@@ -383,7 +413,9 @@ def policy_reply(report, entity):
     if not report["evidence"]:
         missing = "、".join(f["field"] for f in report.get("fields", [])) or "这项规则"
         return f"{label}的{missing}待核实。本轮没有找到可引用的官方原文段落。"
-    if any(item["data_mode"] == "snapshot" for item in report["evidence"]):
+    if report.get("data_mode") == "mixed":
+        text = [f"{label}的在线原文与历史快照如下。当日实际执行情况待核实。"]
+    elif any(item["data_mode"] == "snapshot" for item in report["evidence"]):
         text = [f"{label}的本地官方原文快照如下。当日实际执行情况待核实。"]
     else:
         text = [f"{label}的公告原文如下。当日实际执行情况待核实。"]
@@ -403,7 +435,8 @@ def policy_reply(report, entity):
         prefix = (f"公告适用期 {effective} 至 {end}。\n" if end else f"公告自 {effective} 起。\n") if effective else ""
         published = evidence.get("published_at")
         date_note = f"发布时间 {published}。\n" if published and evidence["data_mode"] == "snapshot" else ""
-        text.append(f"{date_note}{prefix}原文「{excerpt}」\n来源 {evidence['source_url']}")
+        captured = f"历史快照采集于 {evidence['retrieved_at']}。\n" if evidence["data_mode"] == "snapshot" else ""
+        text.append(f"{date_note}{captured}{prefix}原文「{excerpt}」\n来源 {evidence['source_url']}")
     missing = [f["field"] for f in report.get("fields", []) if not f["evidence_ids"]]
     if missing:
         text.append("仍待核实：" + "、".join(missing) + "。")

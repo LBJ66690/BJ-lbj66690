@@ -204,7 +204,10 @@ def _validate_timeline(result):
                ("items", "cap_fen", "total_fen", "known_lower_fen", "budget_status", "missing_costs")):
             raise ContractError("timeline_cost_report_mismatch")
     if "return_leg" in result:
-        _validate_timeline_slice(result)
+        if all("day_id" in day for day in result["days"]):
+            _validate_planned_return(result)
+        else:
+            _validate_timeline_slice(result)
     dates = [day["date"] for day in result["days"]]
     if dates != sorted(set(dates)) or (result["budget"]["missing_costs"] and result["budget"]["total_fen"] is not None):
         raise ContractError("invalid_schedule")
@@ -241,7 +244,29 @@ def _validate_timeline(result):
                     raise ContractError("overlapping_stops")
                 previous = departure
 
-    
+
+
+def _validate_planned_return(result):
+    connection = result["return_leg"]
+    points = {point["id"] for point in result.get("map_points", [])}
+    last = result["days"][-1]["stops"][-1]
+    locks = result["locked_items"]
+    timing = (result.get("validation_report") or {}).get("time_details", {}).get("_return", {})
+    if (connection["from_id"] != last["entrance_id"] or connection["to_id"] not in points
+            or len(locks) != 1 or locks[0]["kind"] not in {"rail", "flight", "other"} or connection["mode"] != "car"
+            or connection["profile"] != "car" or connection["leave_at"] != last["departure_local"]
+            or connection["arrival_at"] != timing.get("arrival_at")):
+        raise ContractError("invalid_return_leg")
+    values = (connection["distance_m"], connection["duration_s"], connection["travel_min"])
+    if connection["status"] == "unknown":
+        if any(value is not None for value in values) or connection["arrival_at"] or not connection["reason"]:
+            raise ContractError("invalid_unknown_route")
+    elif (connection["from_id"] not in points or connection["from_id"] == connection["to_id"]
+          or not connection["evidence_ids"] or any(value is None or value <= 0 for value in values)
+          or connection["reason"] or connection["travel_min"] != ceil(connection["duration_s"] / 60)):
+        raise ContractError("invalid_route_units")
+
+
 def _validate_timeline_slice(result):
     budget = result["budget"]
     expected_categories = {"hotel", "meal", "transport", "ticket"}

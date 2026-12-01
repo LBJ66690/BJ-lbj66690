@@ -79,13 +79,19 @@ def blocks_from_html(html):
 
 def notice_period(text):
     """Recognize a dated rule, including a shortened end date inside its range."""
+    publication = r"(?:发布时间|发布日期|发布于|更新时间|发稿时间)\s*[:：]?\s*"
+    text = re.sub(publication + DATE, "", text)
+    text = re.sub(DATE + r"\s*(?=(?:发布|印发|公布|刊发|转载|更新))", "", text)
     first = re.search(DATE, text)
-    if not first or re.search(r"(?:发布时间|发布日期|发布于|更新时间)\s*[:：]?\s*$", text[:first.start()]):
+    if not first:
         return None
     start = date_value(first.groups())
     rest = text[first.end():]
-    end_match = re.match(r"\s*(?:至|到|[~～—–-])\s*(?:(20\d{2})[-年])?(\d{1,2})[-月](\d{1,2})日?", rest)
-    if end_match:
+    connector = re.match(r"\s*(?:起\s*)?(?:至|到|[~～—–-])\s*", rest)
+    if connector:
+        end_match = re.match(r"(?:(20\d{2})[-年])?(\d{1,2})[-月](\d{1,2})日?", rest[connector.end():])
+        if not end_match:
+            return None
         end = date_value((end_match[1] or first[1], end_match[2], end_match[3]))
         return (start, end) if start and end and start <= end else None
     if start and re.match(r"\s*(?:起|施行|执行|生效)", rest):
@@ -104,7 +110,8 @@ def value_for(text, kind, *, table=False):
     if kind == "opening":
         if LIMITED_FEATURE.search(text):
             return None
-        if CLOSED.search(text):
+        closure = re.sub(r"(?:开闭园|闭园|闭馆)(?:时间|时刻)", "", text)
+        if CLOSED.search(closure):
             return "closed"
         match = RANGE.search(text)
         if match and (OPEN.search(text) or table):
@@ -129,6 +136,47 @@ def value_for(text, kind, *, table=False):
         if match:
             return match[1]
     return None
+
+
+OPENING_CLOCK = re.compile(
+    r"(?:[（(][一二三四五六七八九十\d]+[）)]\s*)?"
+    r"(?P<schedule>景区开园(?:时间|时刻)\s*[:：]\s*"
+    r"(?:[一-鿿]{2,12}(?:[、及和][一-鿿]{2,12}){1,6}\s*统一为\s*)?"
+    r"(?:早上|上午)?\s*(?:[01]?\d|2[0-3])[:：][0-5]\d)[。；;]?"
+)
+
+
+def opening_clock_facts(material, names, target):
+    # Some authority pages put the entire body in div/span/br, leaving only
+    # navigation paragraphs and the title in the structured HTML projection.
+    condition = None
+    facts = []
+    for index, line in enumerate(material.text.splitlines(), 1):
+        text = line.strip()
+        if re.match(r"(?:上一篇|下一篇|相关阅读|相关链接)\s*[:：]", text):
+            condition = None
+            continue
+        if len(text) > 2600 or INJECTION.search(text) or INDEFINITE.search(text):
+            condition = None
+            continue
+        period = notice_period(text)
+        row = {"block": index, "kind": "paragraph", "text": text}
+        if period:
+            notice_scope = (any(name in text for name in names)
+                            and re.search(r"(?:开闭园|开园)(?:时间|时刻)", text)
+                            and re.search(r"以下|如下|下列|具体安排", text))
+            condition = (row, period) if notice_scope else None
+            continue
+        if not condition or index - condition[0]["block"] > 6:
+            continue
+        match = OPENING_CLOCK.fullmatch(text)
+        if match:
+            start, end = condition[1]
+            value = " ".join(match["schedule"].split())
+            facts.append({"value": value, "excerpt": text, "effective_from": start, "effective_to": end,
+                          "applicable": start <= target and (end is None or target <= end),
+                          "support": [condition[0], row]})
+    return facts
 
 
 def scoped_facts(material, entity, kind, direction, target):
@@ -205,6 +253,8 @@ def scoped_facts(material, entity, kind, direction, target):
         if period and not SIDES.search(text) and (re.search(r"以下|如下|下列|具体安排|具体如下", text)
                     or (block["kind"] == "table_row" and text.startswith(("执行时间", "生效日期")))):
             condition = (block, period)
+    if kind == "opening" and not direction and not any(fact["applicable"] for fact in facts):
+        facts.extend(opening_clock_facts(material, names, target))
     # Keep bounded relevant evidence without suppressing genuine contradictory values.
     facts.sort(key=lambda item: item["applicable"], reverse=True)
     unique = {}

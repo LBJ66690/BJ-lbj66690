@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from starlette.concurrency import run_in_threadpool
 
-from backend.agent.planning import TripPlanner
+from backend.agent.planning import TripPlanner, model_http_failure
 from backend.agent.planning_logistics import DailyLogistics, travel_area
 from backend.agent.protocol import reply
 from travel_contract import validate_reply
@@ -81,7 +81,13 @@ async def model_choice(chat, trace, effort, question, action, choices, recheck_f
                    else {"response_format":{"type":"json_object"}})
         try:
             status, body = await chat.model.turn(messages,max_tokens=4096,reasoning_effort=effort,**options)
-            call.update(http_status=status, model=body.get("model"), usage=body.get("usage"))
+            call["http_status"] = status
+            if not 200 <= status < 300:
+                call["error"] = model_http_failure(status, body)
+                if attempt == 1 and call["error"] == "unsupported_response_format":
+                    continue
+                break
+            call.update(model=body.get("model"), usage=body.get("usage"))
             choice = body["choices"][0]
             call["finish_reason"] = choice.get("finish_reason")
             message = choice["message"]
@@ -101,6 +107,8 @@ async def model_choice(chat, trace, effort, question, action, choices, recheck_f
             return value
         except (RuntimeError, TimeoutError, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
             call["error"] = getattr(exc,"code",None) or "invalid_revision_choice"
+            if isinstance(exc, (RuntimeError, TimeoutError)):
+                break
         finally:
             call["elapsed_ms"] = round((time.monotonic()-started)*1000)
     return None
@@ -147,7 +155,7 @@ def requested_business(question):
 
 
 async def prepared_preview(chat, patch, owner, current, day, target, choices, selected, action, question, trace,
-                           source_recheck_id=None):
+                           source_recheck_id=None, *, conversation_id):
     planner = TripPlanner(chat,chat.application)
     candidate = deepcopy(current.timeline)
     base = current.timeline["result"]
@@ -310,11 +318,12 @@ async def prepared_preview(chat, patch, owner, current, day, target, choices, se
         details["source_recheck_id"] = source_recheck_id
     return patch.stage(current,dates,stamp+PROPOSAL_TTL,format_time(stamp),candidate,details,
                        [r for k,r in evidence.items() if k not in original_refs],
-                       {"candidate":candidate,"details":details},prepared=True)
+                       {"candidate":candidate,"details":details},prepared=True,conversation_id=conversation_id)
 
 
 async def run_revision(chat, owner, run_id, question, snapshot, token, action):
     state = snapshot["state"]
+    conversation_id = snapshot["conversation_id"]
     attached = state.get("trip_ref")
     trace = {"model":[],"tools":[]}
     flow = deepcopy(state.get("revision_flow") or {"pending":[]})
@@ -378,7 +387,7 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
     if action=="stale":
         return answer("这条消息提到了一个旧预览编号。请重新打开当前行程，确认最新预览后再保存。")
     if action in {"confirm","discard"}:
-        pending = patch.pending_for(current,flow.get("pending",[]))
+        pending = patch.pending_for(current,flow.get("pending",[]),conversation_id)
         flow["pending"] = pending
         if len(pending)!=1:
             return ask("有多份修改预览，请先在预览卡片上选一份。你想确认哪一份？") if pending else answer(
@@ -386,12 +395,14 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
         proposal = pending[0]
         try:
             if action=="discard":
-                result = await run_in_threadpool(patch.discard,token,trip_id,proposal_id=proposal,base_revision=revision)
+                result = await run_in_threadpool(patch.discard,token,trip_id,proposal_id=proposal,
+                                                 base_revision=revision,conversation_id=conversation_id)
                 flow["pending"] = []
                 return answer("已取消这次修改，原行程保持原样。","patch_receipt",result | {"proposal_id":proposal})
             key = sha256(f"chat:{trip_id}:{proposal}".encode()).hexdigest()[:32]
             result = await run_in_threadpool(patch.commit,token,trip_id,proposal_id=proposal,base_revision=revision,
-                                             idempotency_key=key,confirmed=True,active_run_id=run_id)
+                                             idempotency_key=key,confirmed=True,active_run_id=run_id,
+                                             conversation_id=conversation_id)
             flow.update(pending=[],revision=result["revision"],recheck=None)
             return answer(f"已保存这次修改。现在是第 {result['revision']} 版，其他安排保持原样。",
                           "patch_receipt",result | {"operation_key":key})
@@ -446,11 +457,13 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
                        for clock in (arrival,departure)):
                 return ask("请告诉我改后的到达和离开时间，分别是几点？")
             packet = await patch.preview_retime(token,trip_id,date=day["date"],stop_id=target["stop_id"],
-                                                 arrival=arrival,departure=departure,base_revision=revision)
+                                                 arrival=arrival,departure=departure,base_revision=revision,
+                                                 conversation_id=conversation_id)
         else:
             packet = await prepared_preview(chat,patch,owner,current,day,target,choices,decision,
                                             "attraction" if action=="alternative" else action,question,trace,
-                                            flow["recheck"]["id"] if action=="alternative" else None)
+                                            flow["recheck"]["id"] if action=="alternative" else None,
+                                            conversation_id=conversation_id)
     except (PatchError, ValueError, KeyError, TypeError) as exc:
         trace["tools"].append(dict(name="patch_preview",status="FAIL",reason=getattr(exc,"code",type(exc).__name__)))
         return answer("这次修改没有通过行程核对，原行程保持原样。",status="partial")
@@ -461,7 +474,7 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
         return answer(card["action"],status="partial")
     card = dict(card)
     if card["rule_status"]!="conflict":
-        flow.setdefault("pending",[]).append(card["proposal_id"])
+        flow["pending"] = [card["proposal_id"]]
         action_text = "原行程还没改。确认这份预览后才会保存。"
     else:
         action_text = "这个时段有冲突，原行程还没改。"

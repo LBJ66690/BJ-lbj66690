@@ -11,6 +11,7 @@ import httpx2
 from jsonschema import Draft202012Validator
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+from backend.dispatch_budget import batch_mcp_http_hooks, dispatch
 
 from travel_candidates import CandidateSkills, FoodAdapter, FoodOriginal, HotelAdapter, TaxiAdapter, distance_between
 from travel_catalog import public_catalog
@@ -122,14 +123,17 @@ class RemoteTool:
             headers={"Authorization":"Bearer "+self.key}
         try:
             async with asyncio.timeout(19):
-                async with httpx2.AsyncClient(headers=headers,follow_redirects=False) as client:
+                async with httpx2.AsyncClient(headers=headers,follow_redirects=False,
+                                              event_hooks=batch_mcp_http_hooks()) as client:
                     async with streamable_http_client(url,http_client=client,terminate_on_close=False) as (r,w):
                         async with ClientSession(r,w) as session:
                             self.counts["initialize_attempts"]+=1
-                            await session.initialize()
+                            with dispatch("control", remote_mcp=True):
+                                await session.initialize()
                             self.counts["initialize_success"]+=1
                             self.counts["list_attempts"]+=1
-                            listing=await session.list_tools()
+                            with dispatch("control", remote_mcp=True):
+                                listing=await session.list_tools()
                             self.counts["list_success"]+=1
                             spec=next((tool for tool in listing.tools if tool.name==name),None)
                             if spec is None:
@@ -137,7 +141,8 @@ class RemoteTool:
                             if not Draft202012Validator(spec.input_schema).is_valid(args):
                                 raise ProviderFailure("invalid_response","provider_schema_mismatch")
                             self.counts["business_attempts"]+=1
-                            raw=await session.call_tool(name,args)
+                            with dispatch("legacy_quote_mcp", remote_mcp=True):
+                                raw=await session.call_tool(name,args)
                             payload=response_payload(raw,self.vendor)
                             self.last_status=("success",None)
                             return payload

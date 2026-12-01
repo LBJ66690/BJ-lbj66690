@@ -6,6 +6,8 @@ from uuid import uuid4
 from travel_state_app import Conflict, NotFound
 
 from .agent import memory
+from .agent.chat_conditions import quote_changes
+from .agent.dates import clock as travel_clock
 
 
 def now():
@@ -102,6 +104,8 @@ def conversation_snapshot(repo, owner, conversation):
         state["candidate_context_refs"] = [row for row in state["candidate_context_refs"] if datetime.fromisoformat(row["expires_at"]) > datetime.now(timezone.utc)]
         if state.get("selected_candidate") not in {row["id"] for row in state["candidate_context_refs"]}:
             state["selected_candidate"] = None
+        state.pop("task_state", None)
+        state.pop("url_provenance", None)
         return {"version": version, **state}
 
 
@@ -154,12 +158,12 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                       (owner, conversation)).fetchone():
             raise Conflict()
         previous = db.execute("""
-            SELECT role, content FROM messages WHERE conversation_id=? AND uses_preferences=0
+            SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
               AND NOT EXISTS (SELECT 1 FROM runs WHERE runs.message_id=messages.id AND runs.state='cancelled')
             ORDER BY created_at DESC, id DESC LIMIT 12
         """, (conversation,)).fetchall()
         message_id, run_id = "m_" + uuid4().hex, "r_" + uuid4().hex
-        stamp = now()
+        stamp = travel_clock().astimezone(timezone.utc).isoformat()
         version, state = _read_state(db, conversation)
         if trip_ref is not None:
             item = memory.attached_trip(repo, db, owner, trip_ref)
@@ -168,12 +172,24 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                 state["candidate_context_refs"] = []
                 state.pop("revision_flow",None)
             state["trip_ref"] = item
-        previous_question = state.get('pending_question')
+        previous_question = state.get("pending_question")
         waiting_choice = state.get("waiting_choice")
+        previous_slots = memory.slot_values(state)
+        memory.update(state, version, text, message_id, stamp, patch)
+        clock = datetime.fromisoformat(stamp)
+        changed_quotes = quote_changes(text, state, previous_question, clock, previous_slots)
+        if changed_quotes:
+            versions = state.setdefault("quote_context_versions", {})
+            for kind in changed_quotes:
+                versions[kind] = version + 1
         if waiting_choice and waiting_choice.get("status") == "waiting":
             index = memory.selection_index(text)
-            expired = datetime.fromisoformat(waiting_choice["expires_at"]) <= datetime.fromisoformat(stamp)
-            if expired:
+            expired = datetime.fromisoformat(waiting_choice["expires_at"]) <= clock
+            if "taxi" in changed_quotes and waiting_choice["task"] == "taxi_quote":
+                state["waiting_choice"] = {"task": waiting_choice["task"], "status": "invalidated"}
+                db.execute("DELETE FROM taxi_choice_contexts WHERE id=? AND owner_id=? AND conversation_id=?",
+                           (waiting_choice["context_id"], owner, conversation))
+            elif expired:
                 state["waiting_choice"] = {**waiting_choice, "status": "expired"}
             elif index is None:
                 state["waiting_choice"] = {**waiting_choice, "status": "dismissed"}
@@ -181,7 +197,6 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                 state["waiting_choice"] = {**waiting_choice, "status": "consumed",
                                            "selected_id": waiting_choice["options"][index - 1]["id"],
                                            "consumed_by": run_id}
-        memory.update(state, version, text, message_id, stamp, patch)
         _persist_state(db, conversation, version, state)
         db.execute("INSERT INTO messages(id,conversation_id,role,content,created_at) VALUES (?, ?, 'user', ?, ?)",
                    (message_id, conversation, text, stamp))
@@ -192,7 +207,8 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         _event(db, run_id, "run.started", {"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {})
         return run_id, message_id, {"previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
                                     "state": {"version": version+1, **state}, "reasoning_effort": reasoning_effort,
-                                    "skill": skill, "previous_choice": waiting_choice}
+                                    "skill": skill, "previous_choice": waiting_choice, "turn_at": stamp,
+                                    "conversation_id": conversation}
 
 
 def regenerate(repo, owner, run_id, request_id):
@@ -216,7 +232,7 @@ def regenerate(repo, owner, run_id, request_id):
         if question is None:
             raise NotFound()
         previous = db.execute("""
-            SELECT role, content FROM messages WHERE conversation_id=? AND uses_preferences=0
+            SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
               AND NOT EXISTS (SELECT 1 FROM runs WHERE runs.message_id=messages.id AND runs.state='cancelled')
               AND (created_at < ? OR (created_at = ? AND id < ?))
             ORDER BY created_at DESC, id DESC LIMIT 12
@@ -225,11 +241,12 @@ def regenerate(repo, owner, run_id, request_id):
         version, state = _read_state(db, conversation)
         state.pop("pending_question", None)
         new_id = "r_" + uuid4().hex
+        stamp = travel_clock().astimezone(timezone.utc).isoformat()
         db.execute("""INSERT INTO runs (id, conversation_id, owner_id, message_id, client_request_id,
                    request_text, state, created_at, result_json, request_options, memory_version)
                    VALUES (?, ?, ?, ?, ?, ?, 'running', ?, NULL, ?, ?)""",
                    (new_id, conversation, owner, source["message_id"], request_id,
-                    source["request_text"], now(), source["request_options"], version))
+                    source["request_text"], stamp, source["request_options"], version))
         _event(db, new_id, "run.started",
                {"regenerated_from": run_id, **({"reasoning_effort": options["reasoning_effort"]}
                                                if options.get("reasoning_effort") is not None else {})})
@@ -237,7 +254,16 @@ def regenerate(repo, owner, run_id, request_id):
                         "message_id": source["message_id"],
                         "history": [dict(row) for row in reversed(previous)],
                         "state": {"version": version, **state},
-                        "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill")}
+                        "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill"), "turn_at": stamp}
+
+
+def _public_result(encoded):
+    if not encoded:
+        return None
+    result = json.loads(encoded)
+    if isinstance(result, dict):
+        result.pop("_observation_archive", None)
+    return result
 
 
 def runs(repo, owner, conversation, limit=20):
@@ -250,7 +276,7 @@ def runs(repo, owner, conversation, limit=20):
         """, (owner, conversation, limit)).fetchall()
     return {"items": [{"run_id": row["id"], "message_id": row["message_id"], "state": row["state"],
                        "created_at": row["created_at"],
-                       "result": json.loads(row["result_json"]) if row["result_json"] else None}
+                       "result": _public_result(row["result_json"])}
                       for row in rows]}
 
 
@@ -270,6 +296,28 @@ def _owned_run(db, owner, run_id):
     return row
 
 
+def _cancel_trace(db, run_id):
+    model_turns = {}
+    tools = {}
+    rows = db.execute("""SELECT type, payload FROM run_events WHERE run_id=? AND type IN
+                         ('model.started', 'model.responded', 'tool.started', 'tool.finished') ORDER BY seq""", (run_id,))
+    for row in rows:
+        payload = json.loads(row["payload"])
+        event_type = row["type"]
+        if event_type == "tool.started":
+            tools[payload["call_id"]] = None
+        elif event_type == "tool.finished":
+            tools.pop(payload.get("id"), None)
+        else:
+            key = payload.get("step"), payload.get("attempt")
+            if event_type == "model.started":
+                model_turns[key] = {"step": key[0], "attempt": key[1]}
+            else:
+                model_turns.pop(key, None)
+    return {"stop_reason": "cancelled", "in_flight_cancelled": {
+        "tool_call_ids": list(tools), "model_decisions": list(model_turns.values())}}
+
+
 def finish(repo, owner, run_id, state, result=None):
     with repo.transaction() as db:
         row = _owned_run(db, owner, run_id)
@@ -278,8 +326,12 @@ def finish(repo, owner, run_id, state, result=None):
         revision_flow = result.pop("_revision_flow",None) if isinstance(result,dict) else None
         travel_query = result.pop("_travel_query", None) if isinstance(result, dict) else None
         waiting_choice = result.pop("_waiting_choice", None) if isinstance(result, dict) else None
+        task_state = result.pop("_task_state", None) if isinstance(result, dict) else None
+        web_sources = result.pop("_url_provenance", None) if isinstance(result, dict) else None
+        archive = result.pop("_observation_archive", None) if isinstance(result, dict) else None
+        stored = {**result, "_observation_archive": archive} if archive else result
         db.execute("UPDATE runs SET state=?, result_json=? WHERE owner_id=? AND id=?",
-                   (state, encode(result) if result is not None else None, owner, run_id))
+                   (state, encode(stored) if stored is not None else None, owner, run_id))
         if result and result.get("assistant_text"):
             db.execute("""INSERT INTO messages(id,conversation_id,role,content,created_at,uses_preferences)
                        VALUES (?, ?, 'assistant', ?, ?, ?)""",
@@ -290,8 +342,14 @@ def finish(repo, owner, run_id, state, result=None):
             if version == row["memory_version"]:
                 if travel_query is not None:
                     snapshot["travel_query"] = travel_query
+                    if reference := travel_query.get("weather_reference"):
+                        snapshot["weather_reference"] = reference
                     if travel_query.get("kind") == "plan":
                         snapshot["has_plan_context"] = True
+                if task_state is not None and task_state["version"] == version:
+                    snapshot["task_state"] = task_state
+                if web_sources is not None:
+                    snapshot["url_provenance"] = web_sources
                 if waiting_choice is not None:
                     snapshot["waiting_choice"] = waiting_choice
                 if revision_flow is not None:
@@ -304,7 +362,10 @@ def finish(repo, owner, run_id, state, result=None):
                                                 if state == "needs_input" and not result.get("trace", {}).get("authorized_preference_count") else None)
                 db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
                            (encode(snapshot), row["conversation_id"], version))
-        _event(db, run_id, "run." + state, {"result": result} if result is not None else {})
+        terminal = {"result": result} if result is not None else {}
+        if state == "cancelled":
+            terminal["trace"] = _cancel_trace(db, run_id)
+        _event(db, run_id, "run." + state, terminal)
         return state
 
 
@@ -328,7 +389,7 @@ def run_snapshot(repo, owner, run_id, after=0):
             WHERE run_id=? AND seq>? ORDER BY seq
         """, (run_id, after)).fetchall()
     return ({"run_id": run_id, "state": row["state"], "message_id": row["message_id"],
-             "result": json.loads(row["result_json"]) if row["result_json"] else None},
+             "result": _public_result(row["result_json"])},
             [{**dict(event), "run_id": run_id, "payload": json.loads(event["payload"])} for event in events])
 
 

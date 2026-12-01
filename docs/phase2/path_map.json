@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "gate": "M13A",
+  "requirements": [
+    {
+      "id": "M13A-01",
+      "requirement": "脱敏配置检查与缺配置非零退出",
+      "implementation": "scripts/phase2/doctor.py",
+      "assertions": [
+        "M13A-T01",
+        "M13A-T02",
+        "M13A-T03"
+      ]
+    },
+    {
+      "id": "M13A-02",
+      "requirement": "本机程序、SQLite、包锁和 Git 静态探针",
+      "implementation": "scripts/phase2/doctor.py",
+      "assertions": [
+        "M13A-T04",
+        "M13A-T05"
+      ]
+    },
+    {
+      "id": "M13A-03",
+      "requirement": "MCP 声明与安装、发现、握手分离，未绑定路径可见",
+      "implementation": "scripts/phase2/doctor.py",
+      "assertions": [
+        "M13A-T06",
+        "M13A-T07"
+      ]
+    },
+    {
+      "id": "M13A-04",
+      "requirement": "基线、配置示例和一期源码映射",
+      "implementation": [
+        ".env.example",
+        "docs/phase2/baseline.json",
+        "docs/phase2/path_map.json"
+      ],
+      "assertions": [
+        "M13A-T08"
+      ]
+    }
+  ],
+  "runtime_sources": {
+    "main_entry": "travel_state_app.py",
+    "legacy_model_adapter": "travel_agent.py",
+    "radeon_adapter": "travel_radeon.py",
+    "state_and_schema": [
+      "travel_state.py",
+      "contracts/travel_agent/v1/state.sql"
+    ],
+    "guidebook": "travel_guidebook.py",
+    "m11_demo": "scripts/travel_agent/demo_m11.py",
+    "m07_live_bindings": "travel_transport_live.py",
+    "m08_live_bindings": "travel_candidates_live.py",
+    "search_adapter": "travel_search_mcp.py"
+  },
+  "configuration_bindings": {
+    "RADEON_API_KEY": "travel_radeon.py:RADEON_KEY_ENV",
+    "TRAVEL_DATA_DIR": "task-input/00C_后端接口数据与并发契约.md:SQLite 和重启",
+    "TRAVEL_M07_WEATHER_ENTRY": "travel_transport_live.py:configured_skills",
+    "TRAVEL_M07_RAIL_ENTRY": "travel_transport_live.py:configured_skills",
+    "TRAVEL_M07_OSM_ENTRY": "travel_transport_live.py:configured_skills; expects dist/index.js",
+    "TRAVEL_M08_OSM_ENTRY": "travel_candidates_live.py:osm_binding; expects osm-mcp/dist/index.js",
+    "TRAVEL_M11_PDF_BROWSER": "travel_state_app.py:guidebook; travel_guidebook.py:ChromePdf"
+  },
+  "mcp_declaration": {
+    "path": ".mcp.json",
+    "present_in_isolated_copy": false,
+    "declared_services_in_source_snapshot": [
+      "flights",
+      "travel-search",
+      "parallel-search"
+    ],
+    "declaration_is_not_installation": true,
+    "handshake_performed_by_doctor": false
+  },
+  "phase1_sources": {
+    "architecture": "task-input/phase1-diagram.md",
+    "M01": [
+      "travel_agent.py",
+      "tests/travel_agent/m01"
+    ],
+    "M03": [
+      "travel_state_app.py",
+      "travel_state.py",
+      "tests/travel_agent/m03"
+    ],
+    "M11": [
+      "travel_guidebook.py",
+      "scripts/travel_agent/demo_m11.py",
+      "tests/travel_agent/m11"
+    ]
+  },
+  "read_only_references": {
+    "samples-1124": {
+      "required_by_current_runtime": false,
+      "modification_allowed": false
+    },
+    "task-input": {
+      "modification_allowed": false
+    }
+  },
+  "authorized_deliverables": [
+    "scripts/phase2/doctor.py",
+    ".env.example",
+    "docs/phase2/baseline.json",
+    "docs/phase2/path_map.json",
+    "docs/phase2/evidence/M13A-worker.md"
+  ],
+  "m13b": {
+    "entrypoint": "backend/app.py",
+    "runtime": "Starlette + Uvicorn single worker loopback",
+    "configuration": "backend/config.py",
+    "migration_and_conversations": "backend/repository.py",
+    "accounts_and_trips": "travel_state_app.py",
+    "acceptance": "docs/phase2/reviews/M13B-acceptance.md"
+  },
+  "m13c": {
+    "windows_entrypoints": [
+      "scripts/start-local.ps1",
+      "scripts/stop-local.ps1",
+      "scripts/doctor.ps1"
+    ],
+    "managed_runtime": "backend/app.py:ServiceRuntime",
+    "backup_restore": "scripts/phase2/database.py",
+    "automatic_backup_wiring": "backend/app.py:_open_application",
+    "documentation": "docs/phase2/M13C-local-service.md",
+    "real_windows_verification": "NOT_RUN"
+  },
+  "m19": {
+    "transport": [
+      "backend/agent/transport.py",
+      "backend/agent/notice_verification.py",
+      "backend/agent/runtime.py"
+    ],
+    "quotes": [
+      "backend/agent/quotes.py",
+      "backend/agent_service.py",
+      "backend/app.py"
+    ],
+    "fare_policy": {
+      "data": "data/fare_policy_guizhou_v1.json",
+      "contract": "contracts/travel_agent/v1/fare_policy.schema.json",
+      "arithmetic": "travel_fares.py"
+    },
+    "tests": [
+      "tests/travel_agent/m19",
+      "tests/travel_agent/m19b",
+      "tests/travel_agent/m19c"
+    ],
+    "evidence_runners": [
+      "docs/phase2/evidence/M19/probe-scenarios.py",
+      "docs/phase2/evidence/M19/probe-quotes.py",
+      "docs/phase2/evidence/M19/probe-food.py"
+    ],
+    "acceptance": [
+      "docs/phase2/reviews/M19A-acceptance.md",
+      "docs/phase2/reviews/M19B-acceptance.md",
+      "docs/phase2/reviews/M19C-acceptance.md"
+    ],
+    "configuration": [
+      "TRAVEL_12306_MCP_ENTRY",
+      "TRAVEL_M19_QUOTES",
+      "TRAVEL_M19_FOOD"
+    ]
+  },
+  "M20": {
+    "planner": [
+      "backend/agent/planning.py",
+      "backend/agent/planning_logistics.py",
+      "backend/agent_service.py",
+      "backend/app.py"
+    ],
+    "validation": [
+      "travel_rules.py",
+      "travel_fares.py",
+      "travel_contract.py"
+    ],
+    "persistence": [
+      "travel_state.py",
+      "travel_state_app.py",
+      "contracts/travel_agent/v1/state.sql"
+    ],
+    "tests": [
+      "tests/travel_agent/m20"
+    ],
+    "acceptance": [
+      "docs/phase2/reviews/M20-acceptance.md"
+    ]
+  },
+  "M22": {
+    "status": "M22A PASS; M22B BLOCKED (M21/M19 cards); M22C PASS",
+    "chat_page": [
+      "frontend/chat/index.html",
+      "frontend/chat/chat.css",
+      "frontend/chat/chat.js"
+    ],
+    "shared_renderer": [
+      "frontend/travel_result.js",
+      "contracts/travel_agent/v1/reply.schema.json"
+    ],
+    "http": [
+      "backend/app.py:/",
+      "backend/app.py:/chat",
+      "backend/app.py:/static/{path}",
+      "backend/app.py:/static/shared/{path}",
+      "backend/app.py:GET /api/v2/ui/reply-schema",
+      "backend/app.py:PATCH /api/v2/conversations/{id}",
+      "backend/app.py:GET /api/v2/conversations/{id}/runs",
+      "backend/app.py:POST /api/v2/runs/{id}/regenerate",
+      "backend/app.py:GET /api/v2/trips",
+      "backend/app.py:POST /api/v2/trips/{id}/exports",
+      "backend/app.py:GET /api/v2/exports/{id}"
+    ],
+    "exports": [
+      "backend/exports.py",
+      "travel_guidebook.py"
+    ],
+    "storage": [
+      "backend/agent_storage.py:regenerate",
+      "backend/agent_storage.py:runs",
+      "backend/repository.py:rename_conversation",
+      "backend/repository.py:account"
+    ],
+    "tests": [
+      "tests/travel_agent/m22/test_m22a.py",
+      "docs/phase2/evidence/M22/probe-m22a.py",
+      "docs/phase2/evidence/M22/probe-m22a-security.py",
+      "docs/phase2/evidence/M22/probe-m22bc.py",
+      "docs/phase2/evidence/M22/probe-m22bc-security.py",
+      "docs/phase2/evidence/M22/verify_pdf.py"
+    ],
+    "evidence": [
+      "docs/phase2/evidence/M22/m22a-live-694837fa5c.json",
+      "docs/phase2/evidence/M22/m22a-security-6afec31e62.json",
+      "docs/phase2/evidence/M22/m22bc-live-e89ccbf2c8.json",
+      "docs/phase2/evidence/M22/m22bc-security-e3ab1d87df.json"
+    ],
+    "acceptance": [
+      "docs/phase2/reviews/M22A-acceptance.md",
+      "docs/phase2/reviews/M22B-acceptance.md",
+      "docs/phase2/reviews/M22C-acceptance.md"
+    ]
+  }
+}

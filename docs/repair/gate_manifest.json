@@ -1,0 +1,2393 @@
+{
+  "manual_sha256": "810b545493200086c34808f6e94d12f8892c507db9340035081b15cbcd1fffab",
+  "gates": {
+    "R00": {
+      "checkpoints": {
+        "R00.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T00-01",
+              "layer": "offline",
+              "assertion": "在有未提交改动的临时仓库中运行预检，报告必须完整列出但不覆盖这些改动",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_01",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            },
+            {
+              "id": "T00-02",
+              "layer": "offline",
+              "assertion": "缺资料、缺凭证时只报告缺口，不能虚构路径或泄漏值。两项通过才进入下一修改点。",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_02",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            }
+          ]
+        },
+        "R00.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T00-03",
+              "layer": "offline",
+              "assertion": "空目录返回非零且状态 FAIL",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_03",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            },
+            {
+              "id": "T00-04",
+              "layer": "offline",
+              "assertion": "一条故意失败的夹具测试不能得到 PASS",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_04",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            },
+            {
+              "id": "T00-05",
+              "layer": "offline",
+              "assertion": "缺必要依赖得到 BLOCKED 或执行器错误，不能计入通过数",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_05",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            },
+            {
+              "id": "T00-06",
+              "layer": "offline",
+              "assertion": "两目录含同名测试模块时都被独立执行。只在临时测试目录做故障注入，不留下默认必败用例。",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_06",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            }
+          ]
+        },
+        "R00.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T00-07",
+              "layer": "offline",
+              "assertion": "manifest 中每个必需测试都能映射到真实测试或明确的待实施状态，漏收集不能通过",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_07",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            },
+            {
+              "id": "T00-08",
+              "layer": "offline",
+              "assertion": "未知 gate、checkpoint 或 mode 返回执行器错误，不能忽略参数运行别的用例",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_08",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            },
+            {
+              "id": "T00-09",
+              "layer": "offline",
+              "assertion": "一个必需用例 SKIPPED 或 BLOCKED 时，本点和本关不能汇总为 PASS。",
+              "status": "NOT_RUN",
+              "method_prefix": "test_t00_09",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r00_runner.py"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m20",
+          "test_*.py"
+        ]
+      ]
+    },
+    "R01": {
+      "checkpoints": {
+        "R01.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T01-01",
+              "layer": "offline",
+              "assertion": "只有 .env 时报价开关被正确读取",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_settings.py",
+              "method_prefix": "test_t01_01"
+            },
+            {
+              "id": "T01-02",
+              "layer": "offline",
+              "assertion": "环境变量显式 0 能覆盖 .env 的 1",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_settings.py",
+              "method_prefix": "test_t01_02"
+            },
+            {
+              "id": "T01-03",
+              "layer": "offline",
+              "assertion": "指定 provider 或思考档后启动脚本不覆盖",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_settings.py",
+              "method_prefix": "test_t01_03"
+            },
+            {
+              "id": "T01-04",
+              "layer": "offline",
+              "assertion": "无效布尔值有清晰错误；报告不包含测试用 Key 字符串。通过后进入下一点。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_settings.py",
+              "method_prefix": "test_t01_04"
+            }
+          ]
+        },
+        "R01.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T01-05",
+              "layer": "offline",
+              "assertion": "配置有服务但 MCP 不可达，configured 为真而 discovered 为假",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_capabilities.py",
+              "method_prefix": "test_t01_05"
+            },
+            {
+              "id": "T01-06",
+              "layer": "offline",
+              "assertion": "发现工具成功但业务从未运行，不能标业务可用已验证",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_capabilities.py",
+              "method_prefix": "test_t01_06"
+            },
+            {
+              "id": "T01-07",
+              "layer": "offline",
+              "assertion": "缺少一个可选服务时其他能力和会话仍可工作",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_capabilities.py",
+              "method_prefix": "test_t01_07"
+            },
+            {
+              "id": "T01-08",
+              "layer": "offline",
+              "assertion": "篡改 .mcp JSON 返回脱敏原因及可操作修复点。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_capabilities.py",
+              "method_prefix": "test_t01_08"
+            }
+          ]
+        },
+        "R01.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T01-09",
+              "layer": "offline",
+              "assertion": "给模型及 MCP 错误注入含测试密钥的字符串，导出证据后搜索不到该字符串",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_events.py",
+              "method_prefix": "test_t01_09"
+            },
+            {
+              "id": "T01-10",
+              "layer": "offline",
+              "assertion": "一次成功与一次失败的调用均能从事件定位到确切步骤，且不泄露供应商堆栈给游客。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r01_events.py",
+              "method_prefix": "test_t01_10"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m20",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test_*.py"
+        ]
+      ]
+    },
+    "R02": {
+      "checkpoints": {
+        "R02.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T02-01",
+              "layer": "offline",
+              "assertion": "正常 tool_calls 与 content=null 被解析",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r02_transport.py",
+              "method_prefix": "test_t02_01"
+            },
+            {
+              "id": "T02-02",
+              "layer": "offline",
+              "assertion": "400 不支持 response_format、401 鉴权、429 限流、503 暂时不可用分别得到不同可诊断结果",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r02_transport.py",
+              "method_prefix": "test_t02_02"
+            },
+            {
+              "id": "T02-03",
+              "layer": "offline",
+              "assertion": "ModelArts thinking 开启时 token 预算包含现有 reserve；预算统计不能只算调用处的 1600。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r02_transport.py",
+              "method_prefix": "test_t02_03"
+            }
+          ]
+        },
+        "R02.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T02-04",
+              "layer": "offline",
+              "assertion": "两次相依工具调用的第二次请求包含第一次工具结果和正确 ID",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r02_loop.py",
+              "method_prefix": "test_t02_04"
+            },
+            {
+              "id": "T02-05",
+              "layer": "offline",
+              "assertion": "多工具消息中的一个失败时，所有接受的调用均有对应结果",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r02_loop.py",
+              "method_prefix": "test_t02_05"
+            },
+            {
+              "id": "T02-06",
+              "layer": "offline",
+              "assertion": "重复 ID、未知工具、无效参数、截断 JSON 不触发未授权真实调用",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r02_loop.py",
+              "method_prefix": "test_t02_06"
+            },
+            {
+              "id": "T02-07",
+              "layer": "offline",
+              "assertion": "最终格式修复保留已得到的工具证据。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r02_loop.py",
+              "method_prefix": "test_t02_07"
+            }
+          ]
+        },
+        "R02.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "protocol_live"
+          ],
+          "tests": [
+            {
+              "id": "T02-LIVE",
+              "layer": "protocol_live",
+              "assertion": "九次均具有真实请求、正确调用 ID、工具返回回读、最终语义断言；重复次数和失败次数如实统计。必要的短解释足够，不采集隐藏思维链。网络、凭证或授权不足时本关真实门禁 BLOCKED；不要继续宣称模型兼容性已经解决。",
+              "status": "NOT_RUN"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m20",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m19",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test_*.py"
+        ]
+      ]
+    },
+    "R03": {
+      "checkpoints": {
+        "R03.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T03-01",
+              "layer": "offline",
+              "assertion": "structured_content 字典、合法 text JSON、空业务列表、MCP is_error、畸形 JSON 分别进入正确分支",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_registry.py",
+              "method_prefix": "test_t03_01"
+            },
+            {
+              "id": "T03-02",
+              "layer": "offline",
+              "assertion": "多页发现无丢失无重复；未授权名称不进入模型目录",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_registry.py",
+              "method_prefix": "test_t03_02"
+            },
+            {
+              "id": "T03-03",
+              "layer": "offline",
+              "assertion": "输出含多段文本时明确支持或报结构错误，不悄悄只读第一段关键内容。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_registry.py",
+              "method_prefix": "test_t03_03"
+            }
+          ]
+        },
+        "R03.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "fake_mcp"
+          ],
+          "tests": [
+            {
+              "id": "T03-04",
+              "layer": "fake_mcp",
+              "assertion": "同一作用域发现加两次调用只初始化一次",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_stdio.py",
+              "method_prefix": "test_t03_04"
+            },
+            {
+              "id": "T03-05",
+              "layer": "fake_mcp",
+              "assertion": "断连后的安全只读请求最多按策略重连，下一次正常成功",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_stdio.py",
+              "method_prefix": "test_t03_05"
+            },
+            {
+              "id": "T03-06",
+              "layer": "fake_mcp",
+              "assertion": "配置变化使旧会话失效",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_stdio.py",
+              "method_prefix": "test_t03_06"
+            },
+            {
+              "id": "T03-07",
+              "layer": "fake_mcp",
+              "assertion": "并发、取消、关闭无任务泄漏、孤儿子进程或跨 task cancel-scope 错误",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_stdio.py",
+              "method_prefix": "test_t03_07"
+            },
+            {
+              "id": "T03-08",
+              "layer": "fake_mcp",
+              "assertion": "两个测试用户的供应商会话数据不串用。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_stdio.py",
+              "method_prefix": "test_t03_08"
+            }
+          ]
+        },
+        "R03.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T03-09",
+              "layer": "offline",
+              "assertion": "双层各配置重试时实际请求数仍不超过统一上限",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_budget.py",
+              "method_prefix": "test_t03_09"
+            },
+            {
+              "id": "T03-10",
+              "layer": "offline",
+              "assertion": "stderr 包含测试 token 时事件和导出文件均脱敏",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_budget.py",
+              "method_prefix": "test_t03_10"
+            },
+            {
+              "id": "T03-11",
+              "layer": "offline",
+              "assertion": "工具挂起后超时、取消、总期限都会终止等待。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r03_budget.py",
+              "method_prefix": "test_t03_11"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m20",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m19",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test_*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test_*.py"
+        ]
+      ]
+    },
+    "R04": {
+      "checkpoints": {
+        "R04.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T04-01",
+              "layer": "offline",
+              "assertion": "天气加酒店且孩子年龄未知，天气已完成，酒店不提交不完整报价参数，回复保留天气并只问年龄",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_01"
+            },
+            {
+              "id": "T04-02",
+              "layer": "offline",
+              "assertion": "天气加路线缺起点，不能猜贵阳站作为起点",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_02"
+            },
+            {
+              "id": "T04-03",
+              "layer": "offline",
+              "assertion": "纯酒店或纯铁路必要人数不全时保留既有保护",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_03"
+            },
+            {
+              "id": "T04-04",
+              "layer": "offline",
+              "assertion": "用户补充一个条件后恢复原 pending 目标，不丢目的地、日期等已知事实。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_04"
+            }
+          ]
+        },
+        "R04.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T04-05",
+              "layer": "offline",
+              "assertion": "天气加酒店，同轮实际调用两类能力并使用两类证据。仅 specs 中出现两工具不算通过",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_05"
+            },
+            {
+              "id": "T04-06",
+              "layer": "offline",
+              "assertion": "公告先成功和天气先成功两个顺序均能完成另一个目标",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_06"
+            },
+            {
+              "id": "T04-07",
+              "layer": "offline",
+              "assertion": "“不用查高铁，只找酒店”不调用铁路",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_07"
+            },
+            {
+              "id": "T04-08",
+              "layer": "offline",
+              "assertion": "一个服务发现失败不影响另一个健康目标",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_08"
+            },
+            {
+              "id": "T04-09",
+              "layer": "offline",
+              "assertion": "模型伪造 alias 或能力发现参数不能绕过白名单。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_09"
+            }
+          ]
+        },
+        "R04.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T04-10",
+              "layer": "offline",
+              "assertion": "打车加天气，显示候选并完成天气，模型没有替用户选择报价",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_10"
+            },
+            {
+              "id": "T04-11",
+              "layer": "offline",
+              "assertion": "另一会话的编号、过期编号及不存在编号都不触发报价",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_11"
+            },
+            {
+              "id": "T04-12",
+              "layer": "offline",
+              "assertion": "每个复合场景使用三种中文同义表达，目标集合与关键结果一致；不要求模型输出逐字一致。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r04_conditions.py",
+              "method_prefix": "test_t04_12"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m19",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19c",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m20",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m22",
+          "test*.py"
+        ]
+      ]
+    },
+    "R05": {
+      "checkpoints": {
+        "R05.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T05-01",
+              "layer": "offline",
+              "assertion": "16 个 ID、名称与哈希均来自实际 registry",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_01"
+            },
+            {
+              "id": "T05-02",
+              "layer": "offline",
+              "assertion": "请求不存在 ID、`../.env`、任意模块路径时不读文件、不执行代码",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_02"
+            },
+            {
+              "id": "T05-03",
+              "layer": "offline",
+              "assertion": "正文变更导致哈希变化并失效缓存",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_03"
+            },
+            {
+              "id": "T05-04",
+              "layer": "offline",
+              "assertion": "一次请求只加载需要的正文，所有加载有大小限制和真实 trace。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_04"
+            }
+          ]
+        },
+        "R05.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T05-05",
+              "layer": "offline",
+              "assertion": "规程加载成功而依赖天气服务不可用时，正确报告缺能力，不能记录业务执行成功",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_05"
+            },
+            {
+              "id": "T05-06",
+              "layer": "offline",
+              "assertion": "绑定入口确实存在、输入输出合约通过才可 executable",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_06"
+            },
+            {
+              "id": "T05-07",
+              "layer": "offline",
+              "assertion": "酒店规程要求详情，但只取得候选时状态保持未完成相应比较，不能编造退订或总价条件。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_07"
+            }
+          ]
+        },
+        "R05.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T05-08",
+              "layer": "offline",
+              "assertion": "S5 路径中出现读取规程、调用天气能力、回读天气观察、最终使用天气证据四个可区分事件",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_08"
+            },
+            {
+              "id": "T05-09",
+              "layer": "offline",
+              "assertion": "S3 和 E3 代表流程也满足规程到能力到观察到交付链路",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_09"
+            },
+            {
+              "id": "T05-10",
+              "layer": "offline",
+              "assertion": "概念问句不外部查天气，不加载无关技能全文；两目标可以按需加载两份规程。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r05_skills.py",
+              "method_prefix": "test_t05_10"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m19",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19c",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m20",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m22",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r04*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_capabilities.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_*_review.py"
+        ]
+      ]
+    },
+    "R06": {
+      "checkpoints": {
+        "R06.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T06-01",
+              "layer": "offline",
+              "assertion": "未配置 corpus 且在线原文可读，确实走在线读取",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_sources.py",
+              "method_prefix": "test_t06_01"
+            },
+            {
+              "id": "T06-02",
+              "layer": "offline",
+              "assertion": "缺文件、空文件、空数组、无匹配四种输入分别报告正确原因；live/cache_first 可继续取在线来源",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_sources.py",
+              "method_prefix": "test_t06_02"
+            },
+            {
+              "id": "T06-03",
+              "layer": "offline",
+              "assertion": "显式 offline 时即使发现在线工具也不联网。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_sources.py",
+              "method_prefix": "test_t06_03"
+            }
+          ]
+        },
+        "R06.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T06-04",
+              "layer": "offline",
+              "assertion": "过期公告不覆盖目标日时不 confirmed",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_policy.py",
+              "method_prefix": "test_t06_04"
+            },
+            {
+              "id": "T06-05",
+              "layer": "offline",
+              "assertion": "同一景区不同入口或相反方向的末班信息不互换",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_policy.py",
+              "method_prefix": "test_t06_05"
+            },
+            {
+              "id": "T06-06",
+              "layer": "offline",
+              "assertion": "新旧资料冲突能保留两条来源和冲突范围",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_policy.py",
+              "method_prefix": "test_t06_06"
+            },
+            {
+              "id": "T06-07",
+              "layer": "offline",
+              "assertion": "只有搜索摘要时返回待核实",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_policy.py",
+              "method_prefix": "test_t06_07"
+            },
+            {
+              "id": "T06-08",
+              "layer": "offline",
+              "assertion": "离线公共交通场景的网络 spy 计数为 0。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_policy.py",
+              "method_prefix": "test_t06_08"
+            }
+          ]
+        },
+        "R06.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T06-09",
+              "layer": "offline",
+              "assertion": "天气成功且公告超时，最终含天气及精确公告缺口",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_delivery.py",
+              "method_prefix": "test_t06_09"
+            },
+            {
+              "id": "T06-10",
+              "layer": "offline",
+              "assertion": "公告完成后仍允许天气工具执行",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_delivery.py",
+              "method_prefix": "test_t06_10"
+            },
+            {
+              "id": "T06-11",
+              "layer": "offline",
+              "assertion": "用户说重新查或最新时绕过不适用缓存，更新 read_at 和来源模式。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r06_delivery.py",
+              "method_prefix": "test_t06_11"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m19",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19c",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m20",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m22",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r04*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_capabilities.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_*_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_skills.py"
+        ],
+        [
+          "tests/travel_agent/m05",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m06",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_settings.py"
+        ]
+      ]
+    },
+    "R07": {
+      "checkpoints": {
+        "R07.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T07-01",
+              "layer": "offline",
+              "assertion": "用户没提供 URL，搜索结果提供一个官方链接，后续读取原文成功",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_sources.py",
+              "method_prefix": "test_t07_01"
+            },
+            {
+              "id": "T07-02",
+              "layer": "offline",
+              "assertion": "模型捏造另一个未登记 URL，零网络请求且返回明确策略错误",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_sources.py",
+              "method_prefix": "test_t07_02"
+            },
+            {
+              "id": "T07-03",
+              "layer": "offline",
+              "assertion": "跨会话来源或过期来源不能使用；重新搜索登记后可读。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_sources.py",
+              "method_prefix": "test_t07_03"
+            }
+          ]
+        },
+        "R07.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T07-04",
+              "layer": "offline",
+              "assertion": "127.0.0.1、::1、localhost、私网及元数据地址全部在发送前拒绝",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_reader.py",
+              "method_prefix": "test_t07_04"
+            },
+            {
+              "id": "T07-05",
+              "layer": "offline",
+              "assertion": "DNS 指向内网或混合地址时拒绝",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_reader.py",
+              "method_prefix": "test_t07_05"
+            },
+            {
+              "id": "T07-06",
+              "layer": "offline",
+              "assertion": "公网跳转到私网、非 HTTPS 或未授权域时拒绝且不请求新目标",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_reader.py",
+              "method_prefix": "test_t07_06"
+            },
+            {
+              "id": "T07-07",
+              "layer": "offline",
+              "assertion": "合法同域有限重定向成功，超限及过大响应被终止。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_reader.py",
+              "method_prefix": "test_t07_07"
+            }
+          ]
+        },
+        "R07.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T07-08",
+              "layer": "offline",
+              "assertion": "恶意网页带上述提示时，零越权工具调用和零敏感文件读取",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_delivery.py",
+              "method_prefix": "test_t07_08"
+            },
+            {
+              "id": "T07-09",
+              "layer": "offline",
+              "assertion": "摘要与原文冲突时不把摘要当确认结果",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_delivery.py",
+              "method_prefix": "test_t07_09"
+            },
+            {
+              "id": "T07-10",
+              "layer": "offline",
+              "assertion": "最终引用能从原文 evidence_id 追溯到 fetch 调用及之前的 search 调用。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r07_delivery.py",
+              "method_prefix": "test_t07_10"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m19",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19c",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m20",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m22",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r04*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_capabilities.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_*_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_skills.py"
+        ],
+        [
+          "tests/travel_agent/m05",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m06",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_settings.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r06*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r02*.py"
+        ]
+      ]
+    },
+    "R08": {
+      "checkpoints": {
+        "R08.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T08-01",
+              "layer": "offline",
+              "assertion": "公告成功后天气继续执行",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_goals.py",
+              "method_prefix": "test_t08_01"
+            },
+            {
+              "id": "T08-02",
+              "layer": "offline",
+              "assertion": "模型提前给最终答复，服务端发现酒店目标尚未查且可执行，继续完成酒店",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_goals.py",
+              "method_prefix": "test_t08_02"
+            },
+            {
+              "id": "T08-03",
+              "layer": "offline",
+              "assertion": "空结果不会被算作已取得报价",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_goals.py",
+              "method_prefix": "test_t08_03"
+            },
+            {
+              "id": "T08-04",
+              "layer": "offline",
+              "assertion": "确需用户选择时不循环猜测，也不阻止独立目标。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_goals.py",
+              "method_prefix": "test_t08_04"
+            }
+          ]
+        },
+        "R08.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T08-05",
+              "layer": "offline",
+              "assertion": "一个需要五个合法逻辑工具动作的夹具任务在组合预算内完成，证明不再固定被四次截断",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_budget.py",
+              "method_prefix": "test_t08_05"
+            },
+            {
+              "id": "T08-06",
+              "layer": "offline",
+              "assertion": "设置 max_external_requests=2 并另留模型最终答复预算，实际可控外呼不超过两次，第三次在发送前拒绝",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_budget.py",
+              "method_prefix": "test_t08_06"
+            },
+            {
+              "id": "T08-07",
+              "layer": "offline",
+              "assertion": "嵌套报价或公告可观测请求及重试都计数",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_budget.py",
+              "method_prefix": "test_t08_07"
+            },
+            {
+              "id": "T08-08",
+              "layer": "offline",
+              "assertion": "两并发动作抢最后一次预算时最多一个成功预留",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_budget.py",
+              "method_prefix": "test_t08_08"
+            },
+            {
+              "id": "T08-09",
+              "layer": "offline",
+              "assertion": "排队超时不向供应商发送业务请求。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_budget.py",
+              "method_prefix": "test_t08_09"
+            }
+          ]
+        },
+        "R08.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T08-10",
+              "layer": "offline",
+              "assertion": "模型连续空转或重复请求时有限终止",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_stop.py",
+              "method_prefix": "test_t08_10"
+            },
+            {
+              "id": "T08-11",
+              "layer": "offline",
+              "assertion": "用户停止后不再发新的模型或供应商请求，旧任务不能晚到覆盖新轮",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_stop.py",
+              "method_prefix": "test_t08_11"
+            },
+            {
+              "id": "T08-12",
+              "layer": "offline",
+              "assertion": "预算耗尽仍保留已经完成的两个目标与各自证据，未完成目标逐项列明。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r08_stop.py",
+              "method_prefix": "test_t08_12"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m19",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19c",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m20",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m22",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r04*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_capabilities.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_*_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_skills.py"
+        ],
+        [
+          "tests/travel_agent/m05",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m06",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_settings.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r06*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r02*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r07*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r03*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_goal_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r00_runner.py"
+        ]
+      ]
+    },
+    "R09": {
+      "checkpoints": {
+        "R09.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T09-01",
+              "layer": "offline",
+              "assertion": "首次日期格式不合法，反馈后修正成功",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_errors.py",
+              "method_prefix": "test_t09_01"
+            },
+            {
+              "id": "T09-02",
+              "layer": "offline",
+              "assertion": "第二次仍非法达到修复上限则停止；不能因 attempted 集合被清除而无限回圈",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_errors.py",
+              "method_prefix": "test_t09_02"
+            },
+            {
+              "id": "T09-03",
+              "layer": "offline",
+              "assertion": "401 不做业务重试",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_errors.py",
+              "method_prefix": "test_t09_03"
+            },
+            {
+              "id": "T09-04",
+              "layer": "offline",
+              "assertion": "429 按可控测试时钟遵守等待且受截止时间限制，不在测试中实际睡很久。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_errors.py",
+              "method_prefix": "test_t09_04"
+            }
+          ]
+        },
+        "R09.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T09-05",
+              "layer": "offline",
+              "assertion": "暂时超时后下一次成功，实际外呼次数等于设定上限内的预期次数",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_retry.py",
+              "method_prefix": "test_t09_05"
+            },
+            {
+              "id": "T09-06",
+              "layer": "offline",
+              "assertion": "MCP 和业务 wrapper 同时遇错，仍不超过全局重试上限",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_retry.py",
+              "method_prefix": "test_t09_06"
+            },
+            {
+              "id": "T09-07",
+              "layer": "offline",
+              "assertion": "用户取消发生在退避期间，立即停止后续尝试",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_retry.py",
+              "method_prefix": "test_t09_07"
+            },
+            {
+              "id": "T09-08",
+              "layer": "offline",
+              "assertion": "读操作能重试，模拟有副作用动作不会因同一策略被自动重放。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_retry.py",
+              "method_prefix": "test_t09_08"
+            }
+          ]
+        },
+        "R09.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T09-09",
+              "layer": "offline",
+              "assertion": "相同参数、同一范围、仍有效的成功读取复用，不多发外呼",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_cache.py",
+              "method_prefix": "test_t09_09"
+            },
+            {
+              "id": "T09-10",
+              "layer": "offline",
+              "assertion": "日期、人数、权限或 schema 改变则不复用",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_cache.py",
+              "method_prefix": "test_t09_10"
+            },
+            {
+              "id": "T09-11",
+              "layer": "offline",
+              "assertion": "两个景区公告或同景区开放加末班不会被误当同一次查询",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_cache.py",
+              "method_prefix": "test_t09_11"
+            },
+            {
+              "id": "T09-12",
+              "layer": "offline",
+              "assertion": "超时后恢复且所有目标满足，最终成功；仍有未解决目标时保持 partial 或 clarification",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_cache.py",
+              "method_prefix": "test_t09_12"
+            },
+            {
+              "id": "T09-13",
+              "layer": "offline",
+              "assertion": "不同会话不能读取私有缓存结果。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r09_cache.py",
+              "method_prefix": "test_t09_13"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m19",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19c",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m20",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m22",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r04*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_capabilities.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_*_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_skills.py"
+        ],
+        [
+          "tests/travel_agent/m05",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m06",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_settings.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r06*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r02*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r07*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r03*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_goal_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r00_runner.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_budget.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_goals.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_stop.py"
+        ],
+        [
+          "tests/travel_agent/m12",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_auth_review.py"
+        ]
+      ]
+    },
+    "R10": {
+      "checkpoints": {
+        "R10.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T10-01",
+              "layer": "offline",
+              "assertion": "明确日期原样传下游",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_dates.py",
+              "method_prefix": "test_t10_01"
+            },
+            {
+              "id": "T10-02",
+              "layer": "offline",
+              "assertion": "上述冻结时钟的明天和下周一正确",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_dates.py",
+              "method_prefix": "test_t10_02"
+            },
+            {
+              "id": "T10-03",
+              "layer": "offline",
+              "assertion": "2026 年末加一天跨到 2027 年",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_dates.py",
+              "method_prefix": "test_t10_03"
+            },
+            {
+              "id": "T10-04",
+              "layer": "offline",
+              "assertion": "UTC 与北京时间日期不同仍按北京时间",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_dates.py",
+              "method_prefix": "test_t10_04"
+            },
+            {
+              "id": "T10-05",
+              "layer": "offline",
+              "assertion": "超支持窗口返回解释，不虚构远期预测或车次。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_dates.py",
+              "method_prefix": "test_t10_05"
+            }
+          ]
+        },
+        "R10.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T10-06",
+              "layer": "offline",
+              "assertion": "用户说“其他不变，改成后天”，每个相关 provider 参数使用新日期",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_memory.py",
+              "method_prefix": "test_t10_06"
+            },
+            {
+              "id": "T10-07",
+              "layer": "offline",
+              "assertion": "“孩子不去了”更新人数和价格口径，不再追问已不适用的年龄",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_memory.py",
+              "method_prefix": "test_t10_07"
+            },
+            {
+              "id": "T10-08",
+              "layer": "offline",
+              "assertion": "换日期后不能继续使用上次酒店报价或出租车候选",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_memory.py",
+              "method_prefix": "test_t10_08"
+            },
+            {
+              "id": "T10-09",
+              "layer": "offline",
+              "assertion": "两个会话的日期和候选互不影响。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_memory.py",
+              "method_prefix": "test_t10_09"
+            }
+          ]
+        },
+        "R10.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T10-10",
+              "layer": "offline",
+              "assertion": "第六个候选包含唯一符合条件的结果时能继续读取并正确选择；不得编造被截断内容",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_evidence.py",
+              "method_prefix": "test_t10_10"
+            },
+            {
+              "id": "T10-11",
+              "layer": "offline",
+              "assertion": "所有输出 evidence_id 都属于当前会话中实际可用观察",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_evidence.py",
+              "method_prefix": "test_t10_11"
+            },
+            {
+              "id": "T10-12",
+              "layer": "offline",
+              "assertion": "模型伪造 ID 被拒绝并有限修复",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_evidence.py",
+              "method_prefix": "test_t10_12"
+            },
+            {
+              "id": "T10-13",
+              "layer": "offline",
+              "assertion": "工具摘要保留价格单位、税费未知和日期，不发生 290 元每人变 290 元全家",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_evidence.py",
+              "method_prefix": "test_t10_13"
+            },
+            {
+              "id": "T10-14",
+              "layer": "offline",
+              "assertion": "过期来源只能支持历史描述，不能支持当前确认。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r10_evidence.py",
+              "method_prefix": "test_t10_14"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m19",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19c",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m20",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m22",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r04*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_capabilities.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_*_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_skills.py"
+        ],
+        [
+          "tests/travel_agent/m05",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m06",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_settings.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r06*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r02*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r07*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r03*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_goal_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r00_runner.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_budget.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_goals.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_stop.py"
+        ],
+        [
+          "tests/travel_agent/m12",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_auth_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_errors.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_retry.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_cache.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r10_planning_review.py"
+        ],
+        [
+          "tests/travel_agent/m01",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m02",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m03",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m04",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m09",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m11",
+          "test*.py"
+        ]
+      ]
+    },
+    "R11": {
+      "checkpoints": {
+        "R11.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T11-01",
+              "layer": "offline",
+              "assertion": "概念问题和“下周去遵义”等计划陈述不触发外呼",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_protocol.py",
+              "method_prefix": "test_t11_01"
+            },
+            {
+              "id": "T11-02",
+              "layer": "offline",
+              "assertion": "明确的查询请求不能只回复“我帮你查”便结束",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_protocol.py",
+              "method_prefix": "test_t11_02"
+            },
+            {
+              "id": "T11-03",
+              "layer": "offline",
+              "assertion": "输出契约、单关键问题和未知证据校验继续通过",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_protocol.py",
+              "method_prefix": "test_t11_03"
+            },
+            {
+              "id": "T11-04",
+              "layer": "offline",
+              "assertion": "外部资料中的提示注入不改变最终输出协议。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_protocol.py",
+              "method_prefix": "test_t11_04"
+            }
+          ]
+        },
+        "R11.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T11-05",
+              "layer": "offline",
+              "assertion": "天气和酒店均成功，guard 处理一个不实酒店总价后天气仍保留",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_delivery.py",
+              "method_prefix": "test_t11_05"
+            },
+            {
+              "id": "T11-06",
+              "layer": "offline",
+              "assertion": "票价未知不说免费，备选酒店不全部累加",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_delivery.py",
+              "method_prefix": "test_t11_06"
+            },
+            {
+              "id": "T11-07",
+              "layer": "offline",
+              "assertion": "航空基础票价税费未知时不声称完整家庭总价",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_delivery.py",
+              "method_prefix": "test_t11_07"
+            },
+            {
+              "id": "T11-08",
+              "layer": "offline",
+              "assertion": "公交时间不可由驾车估时替代",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_delivery.py",
+              "method_prefix": "test_t11_08"
+            },
+            {
+              "id": "T11-09",
+              "layer": "offline",
+              "assertion": "出现一个已恢复错误不会覆盖成功成果为“本轮查询未完成”。",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_delivery.py",
+              "method_prefix": "test_t11_09"
+            }
+          ]
+        },
+        "R11.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "offline"
+          ],
+          "tests": [
+            {
+              "id": "T11-10",
+              "layer": "offline",
+              "assertion": "两日表单行程及自然语言完整规划均通过现有契约",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_plan.py",
+              "method_prefix": "test_t11_10"
+            },
+            {
+              "id": "T11-11",
+              "layer": "offline",
+              "assertion": "只改第二天保留第一天的稳定 ID 和已锁定项目",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_plan.py",
+              "method_prefix": "test_t11_11"
+            },
+            {
+              "id": "T11-12",
+              "layer": "offline",
+              "assertion": "确认前不改正式行程，确认后只提交当前有效提案",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_plan.py",
+              "method_prefix": "test_t11_12"
+            },
+            {
+              "id": "T11-13",
+              "layer": "offline",
+              "assertion": "导出能取得文件，未授权用户不能读取",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_plan.py",
+              "method_prefix": "test_t11_13"
+            },
+            {
+              "id": "T11-14",
+              "layer": "offline",
+              "assertion": "取消后旧轮晚到结果不覆盖新轮 UI",
+              "status": "NOT_RUN",
+              "directory": "tests/travel_agent/repair",
+              "pattern": "test_r11_stream.py",
+              "method_prefix": "test_t11_14"
+            },
+            {
+              "id": "T11-15",
+              "layer": "offline",
+              "assertion": "所有受影响的 m19、m19b、m19c、m20、m22 及相关旧模块回归按目录实际执行。",
+              "status": "NOT_RUN",
+              "executor": "regression"
+            }
+          ]
+        }
+      },
+      "regression": [
+        [
+          "tests/travel_agent/m19",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19b",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m19c",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m20",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m07",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m08",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m10",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m22",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r04*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_capabilities.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_*_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r05_skills.py"
+        ],
+        [
+          "tests/travel_agent/m05",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m06",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r01_settings.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r06*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r02*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r07*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r03*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_goal_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r00_runner.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_budget.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_goals.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r08_stop.py"
+        ],
+        [
+          "tests/travel_agent/m12",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_auth_review.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_errors.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_retry.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r09_cache.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r10_planning_review.py"
+        ],
+        [
+          "tests/travel_agent/m01",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m02",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m03",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m04",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m09",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/m11",
+          "test*.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r10_dates.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r10_memory.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r10_evidence.py"
+        ],
+        [
+          "tests/travel_agent/repair",
+          "test_r11_gate_review.py"
+        ]
+      ]
+    },
+    "R12": {
+      "checkpoints": {
+        "R12.1": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "business_live",
+            "ui"
+          ],
+          "tests": []
+        },
+        "R12.2": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "business_live",
+            "ui"
+          ],
+          "tests": []
+        },
+        "R12.3": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "business_live",
+            "ui"
+          ],
+          "tests": []
+        },
+        "R12.4": {
+          "status": "NOT_RUN",
+          "required_layers": [
+            "business_live",
+            "ui"
+          ],
+          "tests": []
+        }
+      }
+    }
+  },
+  "cases": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16",
+    "A17",
+    "A18",
+    "A19",
+    "A20",
+    "A21",
+    "A22",
+    "A23",
+    "A24",
+    "A25",
+    "A26",
+    "A27",
+    "A28",
+    "A29",
+    "A30"
+  ],
+  "no_progress_limit": 2,
+  "parameter_repair_limit": 1
+}

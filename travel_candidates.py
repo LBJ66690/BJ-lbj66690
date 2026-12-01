@@ -296,9 +296,10 @@ async def next_leg(route,hotel_id,target,hotel):
 
 class HotelAdapter:
     def __init__(self,call,clock,*,mode,route=None,details=2,children_supported=True,locations=None,
-                 eligible=None, city_center=False):
+                 eligible=None, city_center=False, fill_details=False):
         self.call,self.clock,self.mode,self.route=call,clock,mode,route
         self.details=max(1,min(details,2))
+        self.fill_details=fill_details and self.details==2
         self.children_supported=children_supported
         self.eligible=eligible
         self.city_center=city_center
@@ -325,8 +326,9 @@ class HotelAdapter:
         if children:
             occupancy.update(childCount=children,childAgeDetails=ages)
         search_text = "贵阳市区住宿（云岩区、南明区、观山湖区）" if self.city_center else location[0]+"附近住宿"
+        candidate_limit=3 if self.fill_details else 2
         request=dict(originQuery=search_text,place=location[0],placeType=location[1],
-                     checkInParam=criteria,size=5 if self.eligible or self.city_center else 2)
+                     checkInParam=criteria,size=5 if self.eligible or self.city_center else candidate_limit)
         search=await provider(self.call,"searchHotels",request,"rollinggo",trace)
         if search.status!="success":
             return failure(self.clock(),self.mode,"candidates",search.status)
@@ -344,7 +346,7 @@ class HotelAdapter:
                 if self.eligible and not await self.eligible(label(row["name"])):
                     continue
                 places.setdefault(row["hotelId"],row)
-                if len(places)==2:
+                if len(places)==candidate_limit:
                     break
         if not places:
             return failure(self.clock(),self.mode,"candidates","invalid_response")
@@ -354,11 +356,11 @@ class HotelAdapter:
         stop_detail=False
         target=args.get("next_stop_id")
         for i,(hotel_id,hotel) in enumerate(places.items()):
-            if i>=2:
+            if i>=2 and (stop_detail or all(row["room_name"] for row in rows)):
                 break
             rate=None
             refs=[evidence[0]["evidence_id"]]
-            if not stop_detail and i<self.details:
+            if not stop_detail and (i<self.details or self.fill_details):
                 detail_args=dict(hotelId=hotel_id,dateParam={"checkInDate":start,"checkOutDate":end},
                                  occupancyParam=occupancy)
                 detail=await provider(self.call,"getHotelDetail",detail_args,"rollinggo",trace)
@@ -394,27 +396,34 @@ class HotelAdapter:
             if nightly is None and code==search_code:
                 nightly=lodging_money(price.get("lowestPrice"),search_code,"search-nightly")
             total=lodging_money(rate.get("totalPrice") if rate.get("hasPrice") is not False else None,rate_code,"stay")
-            leg=dict(await next_leg(self.route,hotel_id,target,hotel))
+            rows.append(dict(id=f"hotel-{hotel_id}",label=label(hotel["name"]),room_name=label(rate.get("roomName")) or None,
+                             address=label(hotel.get("address"),250) or None,currency=code,
+                             nightly_reference_fen=nightly,stay_total_fen=total,cancellation=cancellation(rate),
+                             missing_costs=["入住总价"] if total is None else [],
+                             inventory_detail="on_request" if rate.get("isOnRequest") is True else "unverified",
+                             evidence_ids=refs,reason="先核对房型、价格和退改再选择。"))
+        if self.fill_details:
+            rows=sorted(rows,key=lambda row: not row["room_name"])[:2]
+        detail_count=sum(bool(row["room_name"]) for row in rows)
+        partial=detail_count<self.details if self.fill_details else bool(problems)
+        for row in rows:
+            hotel_id=int(row["id"].removeprefix("hotel-"))
+            leg=dict(await next_leg(self.route,hotel_id,target,places[hotel_id]))
             if route_data:=leg.pop("source_data",None):
                 route_proof=proof("osm",route_data,self.clock(),end,self.mode,"酒店到次日首站的驾车估算。",
                                   scope=str(hotel_id))
                 evidence.append(route_proof)
-                refs.append(route_proof["evidence_id"])
-            rows.append(dict(id=f"hotel-{hotel_id}",label=label(hotel["name"]),room_name=label(rate.get("roomName")) or None,
-                             address=label(hotel.get("address"),250) or None,currency=code,
-                             nightly_reference_fen=nightly,stay_total_fen=total,cancellation=cancellation(rate),
-                             next_stop_leg=leg,missing_costs=["入住总价"] if total is None else [],
-                             inventory_detail="on_request" if rate.get("isOnRequest") is True else "unverified",
-                             evidence_ids=refs,reason="先核对房型、价格和退改再选择。"))
+                row["evidence_ids"].append(route_proof["evidence_id"])
+            row["next_stop_leg"]=leg
         primary=describe_hotels(rows)
         basis={name:args[name] for name in ("check_in","nights","adults","rooms")}
         basis.update(check_out=end,children=children,place_id=args["place_id"])
         data=card("hotel",self.mode,rows,primary,basis,evidence,
                   "每晚参考和整段入住总价分列。不同币种分别展示，库存须另行确认。",
-                  code=primary["currency"],quote_status="partial" if problems else "current")
+                  code=primary["currency"],quote_status="partial" if partial else "current")
         event(trace,"m08_hotel_result",stay_nights=args["nights"],adults=args["adults"],children=children,
               rooms=args["rooms"],candidate_ids=[r["id"] for r in rows],detail_statuses=problems,write_count=0)
-        return reply(data,self.clock(),"partial" if problems else "completed",evidence,fixture=mode_for_reply(self.mode))
+        return reply(data,self.clock(),"partial" if partial else "completed",evidence,fixture=mode_for_reply(self.mode))
 
 
 def describe_hotels(rows):

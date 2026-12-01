@@ -10,8 +10,9 @@ from uuid import uuid4
 
 from starlette.concurrency import run_in_threadpool
 
-from backend.agent.notice_verification import NoticeVerifier, question_dates
-from backend.agent.memory import duration_text
+from backend.agent.dates import clock, date_spans
+from backend.agent.notice_verification import NoticeVerifier
+from backend.agent.memory import NUMBER, duration_text, number
 from backend.agent.planning_logistics import DailyLogistics, travel_area, xiaoqikong_slot
 from backend.agent.protocol import reply
 from backend.tools.registry import MCPRegistryError
@@ -28,6 +29,10 @@ PLAN_WORDS = re.compile(r"安排|规划|行程|怎么玩|怎么玩儿|玩.{0,5}�
 DURATION = re.compile(r"(?:[1-7一二两三四五六七]|半)\s*(?:个)?\s*(?:天|日|晚)")
 REGIONS = frozenset({"贵阳", "安顺", "黔南", "黔东南", "铜仁", "遵义", "毕节"})
 LIBO_POIS = frozenset({"xiaoqikong", "yaoshan-village"})
+RETURN_WORD = re.compile(r"返程|回程|返回|回去|回来")
+BOOKED = re.compile(r"已(?:经)?(?:订|买|购|定|确定)|(?:订|买)(?:好|了)|(?:请|要)锁定")
+RETURN_CLOCK = re.compile(r"(?<!\d)([01]?\d|2[0-3])(?:[:：]([0-5]\d)(?!\d)|点(?:(半)|([0-5]?\d)分)?)")
+RETURN_QUESTION = "这趟请确认已订返程的出发站或机场、日期和时间？"
 
 
 def location_terms(point):
@@ -36,24 +41,37 @@ def location_terms(point):
 
 
 def plan_intent(question, pending=None):
+    if isinstance(pending, dict) and pending.get("field") == "return_at" and RETURN_WORD.search(question):
+        return bool(date_spans(question) or RETURN_CLOCK.search(question) or BOOKED.search(question))
     if isinstance(pending, dict) and pending.get("field") in {
         "destination", "start_date", "adults", "travelers_total", "days", "budget_scope", "budget_fen",
     } and str(pending.get("text", "")).startswith("这趟"):
-        return bool(re.search(r"\d|一|二|两|三|四|五|六|明天|后天|元|预算|贵阳|安顺|黔南|铜仁|遵义|荔波|毕节", question))
+        return bool(date_spans(question) or re.search(
+            r"\d|一|二|两|三|四|五|六|元|预算|贵阳|安顺|黔南|铜仁|遵义|荔波|毕节", question))
     planning_request = PLAN_WORDS.search(question) or (
         DURATION.search(question) and re.search(
             r"想去|节奏|起玩|玩遍|喜欢|必去|旅行|全团预算|全组预算|不换酒店|回头路|顺路|主要景点|每天最多|室内|户外", question
         )
     )
-    return bool(planning_request
-                and (DURATION.search(question) or re.search(r"安排.{0,18}行程|规划.{0,18}行程|旅行计划|旅游计划", question))
-                and not re.search(r"(?:别|不要|不用)安排行程", question))
+    if not planning_request or re.search(r"(?:别|不要|不用)安排行程", question):
+        return False
+    return bool(DURATION.search(question)
+                or re.search(r"安排.{0,18}行程|规划.{0,18}行程|旅行计划|旅游计划", question)
+                or any(span.start != span.end for span in date_spans(question)))
 
 
 class PlanInput(ValueError):
     def __init__(self, field, message):
         self.field = field
         super().__init__(message)
+
+
+def model_http_failure(status, payload):
+    detail = payload.get("error") if isinstance(payload, dict) else None
+    if status == 400 and isinstance(detail, dict) and detail.get("code") == "unsupported_response_format":
+        return "unsupported_response_format"
+    return {400: "bad_request", 401: "auth_failed", 403: "forbidden", 429: "rate_limited"}.get(
+        status, "service_unavailable" if status >= 500 else "model_http")
 
 
 def counted_integer(data, key, low, high, message):
@@ -109,9 +127,13 @@ class TripPlanner:
     def __init__(self, chat, application):
         self.chat = chat
         self.application = application
+        self._reference_time = clock(getattr(application, "clock", None))
         self.catalog = public_catalog()
         self.points = {e.id: e for e in self.catalog.entities.values()
                        if e.kind == "poi" and e.parent_id is None and e.region in REGIONS}
+
+    def clock(self):
+        return self._reference_time
 
     def choices(self, hint):
         regions = {e.region for e in self.points.values()
@@ -123,7 +145,7 @@ class TripPlanner:
     async def select(self, text, prior, form, trace, effort):
         candidates = self.choices(text + str(form or "") + " ".join(
             row["content"] for row in prior[-6:] if row["role"] == "user"))
-        today = self.application.clock().astimezone(BEIJING).date()
+        today = self.clock().date()
         system = (
             "你负责给贵州旅行助手提取需求并挑选候选景点。只输出 JSON。"
             "字段 destination,start_date,days,adults,children,budget_fen,budget_scope,origin_id,return_at,return_id,plans。"
@@ -177,7 +199,13 @@ class TripPlanner:
                 status, payload = await self.chat.model.turn(
                     [{"role": "system", "content": system}, {"role": "user", "content": user}],
                     max_tokens=4096, **mode, **kwargs)
-                entry.update(http_status=status, usage=payload.get("usage"), model=payload.get("model"))
+                entry["http_status"] = status
+                if not 200 <= status < 300:
+                    entry["error"] = model_http_failure(status, payload)
+                    if attempt == 1 and entry["error"] == "unsupported_response_format":
+                        continue
+                    break
+                entry.update(usage=payload.get("usage"), model=payload.get("model"))
                 choice = payload["choices"][0]
                 entry["finish_reason"] = choice.get("finish_reason")
                 message = choice["message"]
@@ -204,8 +232,12 @@ class TripPlanner:
                 entry["error"] = getattr(exc, "code", "invalid_plan_response" if isinstance(
                     exc, (ValueError, KeyError, IndexError, TypeError)
                 ) else "plan_model_response_failed")
+                if isinstance(exc, (RuntimeError, TimeoutError)):
+                    break
             finally:
                 entry["elapsed_ms"] = round((time.monotonic()-started)*1000)
+        if trace["model"][-1].get("http_status", 200) >= 400:
+            raise PlanInput("planner", "模型服务暂未完成行程生成，刚才的安排还没保存。")
         raise PlanInput("planner", "这趟行程的生成超时了，刚才的安排还没保存。可以再试一次。")
 
     def validate_selection(self, selected, candidates, values, text):
@@ -264,6 +296,43 @@ class TripPlanner:
         return point if point and point.kind in {"station", "airport"} and any(
             name in text for name in (point.label, *point.aliases)) else None
 
+    def booked_return(self, text, prior, form, now):
+        sources = [(text, now)]
+        if form and form.get("return_constraint"):
+            sources.append((form["return_constraint"], now))
+        sources.extend((row["content"], datetime.fromisoformat(row["created_at"]) if row.get("created_at") else now)
+                       for row in reversed(prior) if row["role"] == "user")
+        for source, reference in sources:
+            facts = set()
+            for sentence in re.split(r"[。；;！!？?\n]", source):
+                if (not RETURN_WORD.search(sentence) or not BOOKED.search(sentence)
+                        or re.search(r"如果|假如|万一|是否|是不是|能否|尚未|没有订|没订|未订|不要锁定", sentence)):
+                    continue
+                clauses = [part for part in re.split(r"[，,]", sentence)
+                           if RETURN_WORD.search(part) and BOOKED.search(part)]
+                for clause in clauses or (sentence,):
+                    dates = date_spans(clause, now=reference)
+                    times = list(RETURN_CLOCK.finditer(clause))
+                    rail, air = re.search(r"高铁|火车|动车|铁路", clause), re.search(r"航班|飞机|机票", clause)
+                    kinds = {"station"} if rail and not air else {"airport"} if air and not rail else {"station", "airport"}
+                    places = [point for point in self.catalog.entities.values()
+                              if point.kind in kinds and point.coordinates
+                              and any(name in clause for name in (point.label, *point.aliases))]
+                    if len(dates) != 1 or dates[0].start != dates[0].end or len(times) != 1 or len(places) != 1:
+                        raise PlanInput("return_at", RETURN_QUESTION)
+                    hour, colon_minute, half, point_minute = times[0].groups()
+                    hour = int(hour)
+                    if hour < 12 and re.search(r"下午|晚上|傍晚", clause[:times[0].start()]):
+                        hour += 12
+                    minute = int(colon_minute or point_minute or (30 if half else 0))
+                    facts.add((places[0].id, stamp(dates[0].start.isoformat(), f"{hour:02d}:{minute:02d}")))
+            if len(facts) > 1:
+                raise PlanInput("return_at", RETURN_QUESTION)
+            if facts:
+                point, departure = facts.pop()
+                return self.catalog.get(point), departure, 30
+        return None
+
     def written_deadline(self, text, values):
         for clause in re.split(r"[，。！？；\n]",text):
             if not re.search(r"必须(?:先)?到|最晚(?:要)?到|之前到|前(?:要|须|必须)到|前抵达",clause):
@@ -279,7 +348,10 @@ class TripPlanner:
             if hour < 12 and re.search(r"下午|晚上|傍晚",clause):
                 hour += 12
             last_day = (date.fromisoformat(values["start_date"])+timedelta(days=values["days"]-1)).isoformat()
-            day = next(iter(question_dates(clause)),last_day)
+            dates = date_spans(clause, now=self.clock())
+            if len(dates) > 1 or dates and dates[0].start != dates[0].end:
+                return None
+            day = dates[0].start.isoformat() if dates else last_day
             return candidates[0],stamp(day,f"{hour:02d}:{int(clock[2] or clock[3] or 0):02d}"),0
         return None
 
@@ -297,13 +369,13 @@ class TripPlanner:
         coords = endpoint.coordinates
         key = "point-" + day + "-" + endpoint.id
         evidence[key] = dict(evidence_id=key, source_url=coords["source_url"], publisher="项目地点目录",
-                             source_group_id="directory-" + endpoint.id, collected_at=self.application.clock().isoformat(),
+                             source_group_id="directory-" + endpoint.id, collected_at=self.clock().isoformat(),
                              applies_to=[day], source_kind="provider", data_mode="snapshot",
                              excerpt=endpoint.label + ("（坐标参考点，入口待核实）" if endpoint.kind != "entrance" else ""))
         return key
 
     async def get_leg(self, start, end, mode, day, evidence, trace, alias):
-        checked = self.application.clock().isoformat()
+        checked = self.clock().isoformat()
         refs = [self.coordinate_source(evidence, e, day) for e in (start, end) if e]
         leg = dict(from_id=start.id if start else "start-unconfirmed",
                    to_id=end.id if end else "entrance-unconfirmed",
@@ -345,7 +417,7 @@ class TripPlanner:
     async def opening(self, owner, point, day, evidence, trace):
         if not self.chat.official_corpus or not point.authority_hosts:
             return ()
-        verifier = NoticeVerifier([], None, official=self.chat.official_corpus, owner=owner)
+        verifier = NoticeVerifier([], None, official=self.chat.official_corpus, owner=owner, evidence_mode="offline")
         try:
             result = await verifier.verify({"subject": point.label, "claim_type": "opening", "target_date": day},
                                            f"请核对{point.label}在{day}的开放时间。")
@@ -376,7 +448,7 @@ class TripPlanner:
                 result = await self.chat.registry.call(provider["alias"],args)
             return result.get("result",result)
 
-        adapter = WeatherAdapter(self.catalog,query,lambda:self.application.clock().astimezone(BEIJING),mode="live")
+        adapter = WeatherAdapter(self.catalog, query, self.clock, mode="live")
         window = []
         used = {key for day in plans for key in day}
         for i, day_plan in enumerate(plans):
@@ -403,7 +475,7 @@ class TripPlanner:
                             r"博物馆|纪念馆|美术馆|科技馆|展览馆",candidate.label):
                         continue
                     opening = await self.opening(owner,candidate,target,evidence,trace)
-                    value,_ = EvidenceIndex(opening,self.application.clock().isoformat(),"live").fact(
+                    value,_ = EvidenceIndex(opening,self.clock().isoformat(),"live").fact(
                         "opening",candidate.id,target)
                     if opening_status(value)=="pass":
                         indoors.append(candidate.id)
@@ -475,10 +547,22 @@ class TripPlanner:
                     break
 
     async def draft(self, token, owner, text, prior, form, trace, effort=None):
-        explicit_length = re.search(r"(?<!\d)(\d{1,2})\s*天", duration_text(text))
-        if explicit_length and int(explicit_length[1]) > 7:
+        now = self.clock()
+        booked = self.booked_return(text, prior, form, now)
+        spans = date_spans(text, now=now)
+        explicit_dates = {day.isoformat() for span in spans for day in (span.start, span.end)}
+        duration = re.search(rf"({NUMBER})\s*(?:个)?天", duration_text(text))
+        explicit_length = number(duration[1]) if duration else None
+        if len(spans) == 1 and spans[0].start != spans[0].end:
+            span = spans[0]
+            range_days = (span.end - span.start).days + 1
+            if explicit_length is not None and explicit_length != range_days:
+                raise PlanInput("days", f"这趟按日期区间是 {range_days} 天，你想安排 {range_days} 天还是 {explicit_length} 天？")
+            explicit_length = range_days
+            explicit_dates = {span.start.isoformat()}
+            form = {**(form or {}), "start_date": span.start.isoformat(), "days": range_days}
+        if explicit_length is not None and explicit_length > 7:
             raise PlanInput("days", "这趟超过 7 天了，可以先排前 7 天，再继续排后面几天吗？")
-        now = self.application.clock().astimezone(BEIJING)
         try:
             selected, candidates = await self.select(text, prior, form, trace, effort)
         except PlanInput as error:
@@ -493,7 +577,7 @@ class TripPlanner:
                 if confirmed:
                     fallback = self.directory_fallback(text, confirmed["days"], (), confirmed)
             if fallback is None and explicit_length:
-                fallback = self.directory_fallback(text, int(explicit_length[1]), question_dates(text))
+                fallback = self.directory_fallback(text, explicit_length, explicit_dates)
             if fallback is None:
                 raise
             selected, candidates = fallback
@@ -516,11 +600,10 @@ class TripPlanner:
                      if name and len(name) >= 2 and name in context}
             if named:
                 chosen["destination"] = "、".join(sorted(named, key=context.index))
-        explicit_dates = question_dates(text)
         if len(explicit_dates) == 1 and not (form or {}).get("start_date"):
             chosen["start_date"] = next(iter(explicit_dates))
         if explicit_length and (not form or "days" not in form):
-            chosen["days"] = int(explicit_length[1])
+            chosen["days"] = explicit_length
         values = requirements(chosen, now)
         try:
             plans = self.validate_selection(selected, candidates, values, visit_text)
@@ -541,23 +624,22 @@ class TripPlanner:
         origin = self.named_transport(selected.get("origin_id"), context)
         returning = self.named_transport(selected.get("return_id"), context)
         arrangement = None
-        hard_return = None
+        hard_return = booked
         raw_return = selected.get("return_at")
-        fixed = re.search(r"已订|已买|已确定|固定|锁定", context)
         deadline = re.search(r"必须(?:先)?到|最晚(?:要)?到|之前到|前(?:要|须|必须)到|前抵达", context)
-        if returning and isinstance(raw_return, str) and (fixed or deadline):
-            try:
-                depart = datetime.fromisoformat(raw_return)
-            except ValueError:
-                depart = None
-            if depart and depart.utcoffset() is not None:
-                hard_return = (returning, depart.astimezone(BEIJING).isoformat(), 0 if deadline and not fixed else 30)
-                if fixed:
-                    arrangement = {"kind":"rail" if returning.kind == "station" else "flight",
-                                   "fields":{"purpose":"return", "departure_at":hard_return[1],
-                                             "from_label":returning.label}}
-        if deadline and not fixed:
-            hard_return = self.written_deadline(context,values) or hard_return
+        if booked:
+            station, departure, _ = booked
+            arrangement = {"kind": "rail" if station.kind == "station" else "flight",
+                           "fields": {"purpose": "return", "departure_at": departure, "from_label": station.label}}
+        elif deadline:
+            hard_return = self.written_deadline(context, values)
+            if hard_return is None and returning and isinstance(raw_return, str):
+                try:
+                    depart = datetime.fromisoformat(raw_return)
+                except ValueError:
+                    depart = None
+                if depart and depart.utcoffset() is not None:
+                    hard_return = (returning, depart.astimezone(BEIJING).isoformat(), 0)
         if deadline and hard_return is None:
             raise PlanInput("return_at", "这趟最晚要几点到哪一站？我需要先把返程时间留出来。")
         draft = await run_in_threadpool(self.application.preview_trip, token, values,
@@ -576,7 +658,7 @@ class TripPlanner:
         return await run_in_threadpool(self.application.get_draft, token, draft.draft_id)
 
     async def build(self, draft, plans, owner, origin, returning, trace, text, weather, weather_evidence):
-        now = self.application.clock().astimezone(BEIJING).isoformat()
+        now = self.clock().isoformat()
         travel_services = {"osm", "rollinggo"}
         if len(plans) > 1:
             travel_services.add("12306")
@@ -723,7 +805,11 @@ class TripPlanner:
         if returning:
             point, deadline, buffer = returning
             leg = await self.get_leg(previous, point, "car", days[-1]["date"], evidence, trace, alias)
-            return_input = dict(leg,leave_at=days[-1]["stops"][-1]["departure_local"],
+            last_stop = days[-1]["stops"][-1]
+            leg["from_id"] = last_stop["entrance_id"]
+            map_points[point.id] = dict(id=point.id,label=point.label,latitude=point.coordinates["latitude"],
+                                        longitude=point.coordinates["longitude"])
+            return_input = dict(leg,leave_at=last_stop["departure_local"],
                                 departure_at=deadline,buffer_min=buffer,
                                 buffer_source="草稿预留 30 分钟，请核对站方要求" if buffer else "用户的到站截止时间")
         packet = dict(schema_version="1.0", trace_id=uuid4().hex, generated_at=now,timezone="Asia/Shanghai",
@@ -777,6 +863,10 @@ class TripPlanner:
                                          validated_provider_costs=verified_costs,
                                          budget={"original_budget_fen":result["budget"]["cap_fen"],
                                                  "original_budget_scope":"group"}), claims, locked, POLICY_VERSION)
+        if returning and locked:
+            result["return_leg"] = {key: value for key, value in returning.items()
+                                    if key not in {"departure_at", "buffer_source"}}
+            result["return_leg"]["arrival_at"] = report["time_details"].get("_return", {}).get("arrival_at")
         result["validation_report"] = report
         result["feasibility"] = report["feasibility"]
         summary = report["cost_summary"]
@@ -1078,14 +1168,17 @@ async def replace_stop(chat, application, save_lock, token, owner, draft_id, bod
         returning = altered["return_input"]
         target = planner.catalog.get(returning["to_id"])
         returning.update(await planner.get_leg(end,target,"car",day["date"],evidence,trace,alias))
+        returning["from_id"] = entry_id
     if end and all(item["id"]!=end.id for item in result["map_points"]):
         result["map_points"].append(dict(id=end.id,label=end.label,latitude=end.coordinates["latitude"],
                                          longitude=end.coordinates["longitude"]))
     used_points = {key for d in days for row in d["stops"] for key in
                    (row["incoming_leg"]["from_id"],row["entrance_id"])}
+    if altered["return_input"]:
+        used_points.add(altered["return_input"]["to_id"])
     result["map_points"] = [item for item in result["map_points"] if item["id"] in used_points]
     packet["evidence"] = list(evidence.values())
-    packet["generated_at"] = application.clock().astimezone(BEIJING).isoformat()
+    packet["generated_at"] = planner.clock().isoformat()
     if any(item.get("status")=="PASS" for item in trace["tools"]):
         result["data_mode"] = "live"
     altered["last_edit_tools"] = trace["tools"]

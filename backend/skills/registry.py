@@ -214,8 +214,7 @@ def _skills_directory(root):
     return (base / "skills").resolve()
 
 
-def load_registry(root=None):
-    skills_dir = _skills_directory(root)
+def _manifest_entries(skills_dir):
     manifest_path = skills_dir / "manifest.json"
     if not manifest_path.is_file():
         raise RegistryError("skills.manifest_missing", "Skill 清单不存在或不是普通文件", str(manifest_path))
@@ -243,32 +242,69 @@ def load_registry(root=None):
         raise RegistryError("skills.id_set_invalid", "；".join(details), str(manifest_path))
     if tuple(ids) != SKILL_IDS:
         raise RegistryError("skills.order_invalid", "Skill 顺序必须为 S1–S9、E1–E7", str(manifest_path))
+    return entries
+
+
+def _load_entry(entry, skills_dir, include_documents):
+    skill_id = entry["id"]
+    item = dict(entry)
+    _validate_common_fields(item, skill_id)
+    _validate_entrypoint(item, skill_id)
+    doc_path = _resolve_reference(skills_dir, item["doc"], skill_id, "doc")
+    input_path = _resolve_reference(skills_dir, item["input_schema"], skill_id, "input_schema")
+    output_path = _resolve_reference(skills_dir, item["output_schema"], skill_id, "output_schema")
+    if not include_documents:
+        try:
+            if doc_path.stat().st_size == 0:
+                raise RegistryError("skills.document_empty", "Skill 正文不能为空", skill_id)
+        except OSError as exc:
+            raise RegistryError("skills.document_unreadable", "Skill 正文不可访问", skill_id) from exc
+    document = _read_document(doc_path, skill_id) if include_documents else None
+    input_schema = _read_json(input_path, "skills.input_schema_invalid")
+    output_schema = _read_json(output_path, "skills.output_schema_invalid")
+    _validate_schema(input_schema, skill_id, "input_schema")
+    _validate_schema(output_schema, skill_id, "output_schema")
+    item["skills_root"] = str(skills_dir)
+    item["doc_path"] = str(doc_path)
+    item["input_schema_path"] = str(input_path)
+    item["output_schema_path"] = str(output_path)
+    item["readable"] = True if include_documents else None
+    item["document"] = document
+    item["body"] = document
+    item["input_schema"] = input_schema
+    item["output_schema"] = output_schema
+    item["content_hash"] = hashlib.sha256(document.encode("utf-8")).hexdigest() if document is not None else None
+    item["content_hash_algorithm"] = "sha256"
+    item["executable"] = item["binding_status"] == "bound"
+    return item
+
+
+def load_registry(root=None, *, include_documents=True):
+    skills_dir = _skills_directory(root)
+    return {entry["id"]: _load_entry(entry, skills_dir, include_documents)
+            for entry in _manifest_entries(skills_dir)}
+
+
+def load_runtime_registry(root=None, *, include_documents=False):
+    """Preserve independent chat tools when a registered procedure is unavailable."""
+    skills_dir = _skills_directory(root)
+    try:
+        entries = _manifest_entries(skills_dir)
+    except RegistryError:
+        return {}
     registry = {}
     for entry in entries:
         skill_id = entry["id"]
-        item = dict(entry)
-        _validate_common_fields(item, skill_id)
-        _validate_entrypoint(item, skill_id)
-        doc_path = _resolve_reference(skills_dir, item["doc"], skill_id, "doc")
-        input_path = _resolve_reference(skills_dir, item["input_schema"], skill_id, "input_schema")
-        output_path = _resolve_reference(skills_dir, item["output_schema"], skill_id, "output_schema")
-        document = _read_document(doc_path, skill_id)
-        input_schema = _read_json(input_path, "skills.input_schema_invalid")
-        output_schema = _read_json(output_path, "skills.output_schema_invalid")
-        _validate_schema(input_schema, skill_id, "input_schema")
-        _validate_schema(output_schema, skill_id, "output_schema")
-        item["doc_path"] = str(doc_path)
-        item["input_schema_path"] = str(input_path)
-        item["output_schema_path"] = str(output_path)
-        item["document"] = document
-        item["body"] = document
-        item["input_schema"] = input_schema
-        item["output_schema"] = output_schema
-        item["content_hash"] = hashlib.sha256(document.encode("utf-8")).hexdigest()
-        item["content_hash_algorithm"] = "sha256"
-        item["executable"] = item["binding_status"] == "bound"
-        registry[skill_id] = item
+        try:
+            registry[skill_id] = _load_entry(entry, skills_dir, include_documents)
+        except RegistryError as error:
+            registry[skill_id] = {
+                "id": skill_id, "name": entry.get("name") if isinstance(entry.get("name"), str) else skill_id,
+                "binding_status": "disabled", "readable": False, "executable": False,
+                "description": "", "trigger": [], "allowed_capabilities": [],
+                "content_hash": None, "failure_code": error.code,
+            }
     return registry
 
 
-__all__ = ["RegistryError", "SKILL_IDS", "load_registry"]
+__all__ = ["RegistryError", "SKILL_IDS", "load_registry", "load_runtime_registry"]

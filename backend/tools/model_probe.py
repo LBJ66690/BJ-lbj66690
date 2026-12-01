@@ -49,7 +49,7 @@ def build_catalog(catalog):
     }
 
 
-def validate_call(message, alias, tool, question):
+def validate_call(message, alias, tool, question, *, enforce_question_urls=True):
     calls = message.get("tool_calls") if isinstance(message, dict) else None
     if not isinstance(calls, list) or len(calls) != 1:
         raise ProbeError("invalid_tool_calls", "tool_call")
@@ -67,7 +67,7 @@ def validate_call(message, alias, tool, question):
         raise ProbeError("invalid_arguments_json", "arguments") from exc
     if not isinstance(args, dict):
         raise ProbeError("invalid_arguments_object", "arguments")
-    if tool.get("original_name") == "web_fetch":
+    if enforce_question_urls and tool.get("original_name") == "web_fetch":
         urls = args.get("urls")
         if not isinstance(urls, list) or not urls or not all(isinstance(url, str) for url in urls):
             raise ProbeError("invalid_fetch_urls", "url_policy")

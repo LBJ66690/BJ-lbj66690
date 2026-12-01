@@ -109,6 +109,7 @@ class TravelApplication:
         self.candidate_skills=candidate_skills
         self.patch_service=None
         self.recheck_service=None
+        self.runtime_settings=None
         self.guidebook_service=None
         self._sessions = {}
         self._drafts = {}
@@ -443,7 +444,7 @@ class TravelApplication:
             if self.recheck_service is None:
                 from travel_recheck import RecheckService
                 from travel_recheck_live import configured_providers
-                self.recheck_service = RecheckService(self,configured_providers(self.clock),
+                self.recheck_service = RecheckService(self,configured_providers(self.clock, settings=self.runtime_settings),
                                                         auto_open=os.getenv("TRAVEL_M10_AUTO_OPEN","1")=="1")
             return self.recheck_service
 

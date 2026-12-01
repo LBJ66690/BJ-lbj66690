@@ -1,39 +1,59 @@
 """Build a new request context from current conversation and the installed prompt."""
-from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
-from zoneinfo import ZoneInfo
+import re
+
+from travel_catalog import public_catalog
+
+from .dates import clock, without_dates
+from .protocol import FINAL_INSTRUCTIONS
 
 PROMPT_PATH = Path(__file__).resolve().parents[2] / "prompts" / "agent_system_v2.txt"
+
+
+# Definitions can be answered from general knowledge. Concrete facts and actions remain on the tool path.
+CONCEPT = re.compile(
+    r"(?:[^，,。.!！；;：:\n？?]+(?:是什么意思|是什么含义|指什么|是什么|有什么区别|有何区别)"
+    r"|(?:什么是|请解释(?:一下)?)[^，,。.!！；;：:\n？?]+)[？?。.!！]*"
+)
+LOOKUP = re.compile(r"查(?:找|询|看|一下)|核(?:实|对)|搜索|读取|https?://|帮我|推荐|规划|安排|对比|比较"
+                    r"|今天|明天|后天|现在|最新|当前|现行|政策|规定|规则|须知|公告|价目|营业时刻|价格")
+LOOKUP_REQUEST = re.compile(r"^(?:请|麻烦)?(?:帮我|替我|给我)?(?:查(?:询|找|看)?|搜索|核对|核实)")
+LOOKUP_PROMISE = re.compile(
+    r"(?:(?:好的?|稍等)[，,。]\s*)?我(?:现在|马上|这就|会|来)?(?:帮你|为你|替你)?"
+    r"(?:查(?:询|找|看)?|搜索|核对|核实)(?:一下|一查)?[。！.!]*"
+)
+TRIP_STATEMENT = re.compile(
+    r"(?:(?:我|我们|一家人)\s*)?(?:打算|计划|准备|想)?\s*"
+    r"(?:(?:本|这|下)(?:个)?(?:周|星期|月)(?:末)?\s*)?"
+    r"(?:去|到|前往)\s*(?P<place>[^，,。.!！；;：:\n？?]{2,24}?)(?:旅游|旅行|玩)?[。.!！]*"
+)
+
+
+def text_only_intent(question):
+    """Return a text-only category for a standalone definition or plan statement."""
+    text = question.strip()
+    if CONCEPT.fullmatch(text) and not LOOKUP.search(text) and without_dates(text) == text:
+        return "definition"
+    trip = TRIP_STATEMENT.fullmatch(without_dates(text).strip())
+    if trip and any(place.kind in {"city", "poi"} for place in public_catalog().resolve(trip["place"])):
+        return "trip_statement"
+    return None
+
+
+def lookup_promise(question, response):
+    return bool(LOOKUP_REQUEST.match(question.strip()) and LOOKUP_PROMISE.fullmatch(response.strip()))
 
 
 def context(question, prior, memory_state=None, preferences=None):
     source = PROMPT_PATH.read_bytes()
     prompt = source.decode("utf-8-sig")
-    now = datetime.now(ZoneInfo("Asia/Shanghai")).isoformat()
-    protocol = (
-        "本轮可调用能力以随请求提供的工具列表为准。先判断用户是否明确请求交付。"
-        "仅分享自己的安排时，只简短确认、用 answer、不查询、不追问。"
-        "例如用户说‘下周去遵义’，回复‘收到，下周去遵义。’即结束，不把出发地等缺项当澄清。"
-        "概念咨询直接答，不调用工具。"
-        "需要多项查询时每个模型决策只发一个原生工具调用，先读回结果，然后决定下一步。 "
-        "结束时只输出 JSON 对象，字段为 kind、text、uncertainties、evidence_ids。"
-        '示例：{"kind":"answer","text":"你的中文答复","uncertainties":[],"evidence_ids":[]}。'
-        "kind 为 answer、clarification 或 partial；text 是一段短中文。复合请求先完成可查的部分；"
-        "查询航班报价时优先调用 search_flights，城市名可直接提交，由服务端规范化。"
-        "只有遇到地点不明确才补查机场。"
-        "问天气和路线时，优先完成能做的查询。路线缺出发点时，只问出发点，禁止擅自替用户选择。"
-        "用户没有指定方式时，可用驾车估时并明确标签，不当成公交时刻。"
-        "只有亲自调用过的工具才能说已查过；有一项确实失败且另一项成功，返回 partial。"
-        "只要需要用户补充关键信息，"
-        "必须用 clarification。若没有出发日期且用户要求安排行程，本轮只问出发日期，"
-        "结尾用一个中文问号；不要列信息清单、同时问天数或代填日期。"
-        "只能介绍运行时列表中实际可用的工具；名单里没有的天气、地图、车次、酒店等不能说已接通。 "
-        "其余两个字段均为字符串数组。evidence_ids 只能使用工具观察中确实提供的 ID。"
-        "若用户要求假造来源、确认未查事实、修改锁定或直接完成交易，只能如实说明限制。"
-    )
-    messages = [{"role": "system", "content": f"{prompt}\n\n{protocol}\n北京时间：{now}"}]
+    now = clock().isoformat()
+    messages = [{
+        "role": "system",
+        "content": f"{prompt}\n\n{FINAL_INSTRUCTIONS}\n北京时间：{now}",
+    }]
     if memory_state:
         instructions = (
             "后面是服务端本次会话的事实快照。用最新结构化值复述日期、人数和预算，旧对话中的值已被替换。"

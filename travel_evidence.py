@@ -1,6 +1,6 @@
 """Read-only claim verification. Discovery, original material and conclusion are separate."""
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from hashlib import sha256
 from html.parser import HTMLParser
@@ -69,12 +69,12 @@ def digest(value):
 
 def public_url(raw):
     """Syntactic URL guard. The live reader additionally pins a public address."""
-    if not isinstance(raw, str) or len(raw) > 1400 or any(c.isspace() or c == "\\" for c in raw):
+    if not isinstance(raw, str) or len(raw) > 1400 or any(c.isspace() or c == "\\" or ord(c) < 32 or ord(c) == 127 for c in raw):
         return None
     try:
         parsed = urlsplit(raw)
         host = parsed.hostname
-        if (parsed.scheme == "https" and host and not parsed.username and not parsed.password
+        if (parsed.scheme == "https" and host and parsed.username is None and parsed.password is None
                 and parsed.port in {None, 443} and "." in host
                 and re.fullmatch(r"[a-z0-9.-]+",host)
                 and not host.endswith((".local",".localhost",".internal"))
@@ -245,7 +245,7 @@ def extract_fact(material, entity, kind, direction, target):
 class EvidenceService:
     def __init__(self, catalog, *, clock, reader=None, search=None, parallel_search=None, parallel_fetch=None,
                  kb=None, notice_reader=None, notice_auth_required=False, notice_credentials_available=False,
-                 cache=None, timeout=45, max_reads=3, extractor=extract_fact, allow_cached=True):
+                 cache=None, timeout=45, max_reads=3, extractor=extract_fact, allow_cached=True, cache_applicable=None):
         self.catalog = catalog
         self.clock = clock
         self.reader = reader
@@ -261,6 +261,7 @@ class EvidenceService:
         self.max_reads = max_reads
         self.extractor = extractor
         self.allow_cached = allow_cached
+        self.cache_applicable = cache_applicable
 
     async def discover_sources(self, subject, *, query=None):
         if self.search is None:
@@ -305,7 +306,8 @@ class EvidenceService:
                 result = ToolResult("invalid_response")
             except (OSError,RuntimeError):
                 result = ToolResult("provider_error")
-            event(stage,name,result.status,provider=result.provider,attempted=True)
+            details = {"reason": result.reason} if result.reason else {}
+            event(stage,name,result.status,provider=result.provider,attempted=True,**details)
             return result
 
         urls = list(dict.fromkeys(link for raw in known_urls if (link:=public_url(raw))))
@@ -373,7 +375,8 @@ class EvidenceService:
             for url in list(dict.fromkeys(urls))[:self.max_reads]:
                 cached = self.cache.get(url,owner=owner)
                 refresh = self.cache.requires_refresh(url, owner=owner)
-                if self.allow_cached and not refresh and cached is not None and now < datetime.fromisoformat(cached[1]):
+                if (self.allow_cached and not refresh and cached is not None and now < datetime.fromisoformat(cached[1])
+                        and (self.cache_applicable is None or self.cache_applicable(cached[0]))):
                     originals.append((cached[0],"cache","current",cached[1]))
                     event("read","original_cache","success",attempted=False)
                     continue
@@ -385,6 +388,9 @@ class EvidenceService:
                     self.cache.put(ret.data,expiry,owner=owner,request_url=url)
                     freshness = "current" if collected <= self.clock() < datetime.fromisoformat(expiry) else "expired"
                     originals.append((ret.data,ret.provider,freshness,expiry))
+                    if (self.cache_applicable and cached and cached[0].content_hash != ret.data.content_hash
+                            and self.cache_applicable(cached[0])):
+                        originals.append((replace(cached[0], data_mode="snapshot"), "previous_capture", "expired", cached[1]))
                 elif cached is not None:
                     originals.append((cached[0],"cache","expired",cached[1]))
                     uncertainties.append("原文需要刷新，本轮未成功。缓存保留原采集时间。")
@@ -401,6 +407,7 @@ class EvidenceService:
 
         groups = group_sources([row[0] for row in originals])
         evidence, supporting, values = [], [], {}
+        historical_values = {}
         for (material, origin, freshness, expiry), group in zip(originals,groups):
             facts_found = self.extractor(material,entity,claim_type,direction,day)
             if not facts_found:
@@ -426,6 +433,8 @@ class EvidenceService:
                       evidence_id=identifier)
                 event("applicability","check_applicability","success",evidence_id=identifier,applicable=bool(applies),
                       confidence_basis="official_original" if trusted else "unverified")
+                if origin == "previous_capture" and facts["applicable"] and trusted and complete_scope:
+                    historical_values[identifier] = facts["value"]
                 if applies:
                     supporting.append(row)
                     values[identifier] = facts["value"]
@@ -433,6 +442,9 @@ class EvidenceService:
         if live:
             supporting = live
             values = {row["evidence_id"]:values[row["evidence_id"]] for row in live}
+        if live and len({repr(value) for value in [*values.values(), *historical_values.values()]}) > 1:
+            values.update(historical_values)
+            supporting.extend(row for row in evidence if row["evidence_id"] in historical_values)
         distinct = {repr(value) for value in values.values()}
         outcome = "unconfirmed"
         simulation = None

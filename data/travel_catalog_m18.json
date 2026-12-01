@@ -1,5 +1,5 @@
 {
-  "version": "m18c.4",
+  "version": "m18c.5",
   "entities": [
     {
       "id": "guiyang-east",
@@ -22,8 +22,21 @@
       "aliases": ["青岩北门", "青岩古镇北入口"],
       "region": "贵阳",
       "parent_id": "qingyan",
-      "source_url": "https://www.guizhou.gov.cn/ztzl/gzsswgh/szsswgh/gys/202209/P020250515376387075756.pdf",
-      "collected_at": "2026-11-30"
+      "source_url": "https://www.amap.com/place/B0KKTPUPYZ",
+      "collected_at": "2026-12-01",
+      "coordinates": {
+        "latitude": 26.3373344,
+        "longitude": 106.684632,
+        "system": "WGS84",
+        "precision": "mapped_entrance",
+        "source_url": "https://www.openstreetmap.org/node/9985080380",
+        "cross_check": {
+          "latitude": 26.333910,
+          "longitude": 106.688341,
+          "system": "GCJ02",
+          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+        }
+      }
     },
     {
       "id": "jiaxiulou",

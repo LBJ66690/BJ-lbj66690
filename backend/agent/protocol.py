@@ -4,6 +4,28 @@ import re
 
 FINAL_KINDS = {"answer", "clarification", "partial"}
 FINAL_KEYS = {"kind", "text", "uncertainties", "evidence_ids"}
+FINAL_TEXT_LIMIT = 6000
+FINAL_LIST_LIMIT = 16
+FINAL_ITEM_LIMIT = 400
+FINAL_EXAMPLE = {"kind": "answer", "text": "给游客的中文答复", "uncertainties": [], "evidence_ids": []}
+FINAL_INSTRUCTIONS = (
+    "只输出一个 JSON 对象，字段为 kind、text、uncertainties、evidence_ids。"
+    f"格式示例：{json.dumps(FINAL_EXAMPLE, ensure_ascii=False, separators=(',', ':'))}。"
+    "kind 只能是 answer、clarification 或 partial。任务已完成或直接回答时用 answer；"
+    "有可交付结果但仍有待核实项时用 partial；确实缺少关键输入时用 clarification。"
+    f"text 用自然中文，简单问题简短，复合任务逐项交付，最多 {FINAL_TEXT_LIMIT} 字符。"
+    "最多问一个会影响决定的问题，clarification 必须恰好包含一个问号。"
+    f"uncertainties 和 evidence_ids 是字符串数组，各最多 {FINAL_LIST_LIMIT} 项，"
+    f"每项 1 至 {FINAL_ITEM_LIMIT} 字符；没有内容时写空数组。"
+    "evidence_ids 只引用本轮工具摘要外层可用的 evidence_id。"
+)
+
+
+def final_repair_instruction(evidence):
+    return (
+        "把上一轮回答转换为此 JSON。保留真实结果和待核实项。"
+        f"{FINAL_INSTRUCTIONS}本轮可引用 ID：{json.dumps(sorted(evidence), ensure_ascii=False)}。"
+    )
 
 
 MEMORY_RESPONSE_FORMAT = {
@@ -26,20 +48,28 @@ MEMORY_RESPONSE_FORMAT = {
 }
 
 
-def decode_final(text, known_evidence):
+def _unique_object(pairs):
+    item = dict(pairs)
+    if len(item) != len(pairs):
+        raise ValueError("invalid_final_shape")
+    return item
+
+
+def decode_final(text, known_evidence, *, fallback_question=None):
     if not isinstance(text, str):
         raise ValueError("empty_final")
     block = re.fullmatch(r"\s*```(?:json)?\s*(.*?)\s*```\s*", text, re.DOTALL | re.IGNORECASE)
-    item = json.loads(block.group(1) if block else text)
-    if not isinstance(item, dict) or set(item) != FINAL_KEYS or item.get("kind") not in FINAL_KINDS:
+    item = json.loads(block.group(1) if block else text, object_pairs_hook=_unique_object)
+    if (not isinstance(item, dict) or set(item) != FINAL_KEYS
+            or not isinstance(item["kind"], str) or item["kind"] not in FINAL_KINDS):
         raise ValueError("invalid_final_shape")
     message = item["text"]
-    if not isinstance(message, str) or not message.strip() or len(message) > 6000:
+    if not isinstance(message, str) or not message.strip() or len(message) > FINAL_TEXT_LIMIT:
         raise ValueError("invalid_final_text")
     for name in ("uncertainties", "evidence_ids"):
         values = item[name]
-        if not isinstance(values, list) or len(values) > 16 or any(
-            not isinstance(v, str) or not 1 <= len(v) <= 400 for v in values
+        if not isinstance(values, list) or len(values) > FINAL_LIST_LIMIT or any(
+            not isinstance(v, str) or not 1 <= len(v) <= FINAL_ITEM_LIMIT for v in values
         ):
             raise ValueError("invalid_final_list")
     if set(item["evidence_ids"]) - known_evidence:
@@ -48,8 +78,12 @@ def decode_final(text, known_evidence):
     questions = prose.count("？") + prose.count("?")
     if questions > 1:
         raise ValueError("multiple_questions")
-    if item["kind"] == "clarification" and questions != 1:
-        raise ValueError("missing_question")
+    if item["kind"] == "clarification" and not questions:
+        if fallback_question is None:
+            raise ValueError("missing_question")
+        item["text"] = message.rstrip("。；; ") + "。" + fallback_question
+        if len(item["text"]) > FINAL_TEXT_LIMIT:
+            raise ValueError("invalid_final_text")
     return item
 
 

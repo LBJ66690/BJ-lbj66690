@@ -3,7 +3,6 @@ from datetime import date, datetime, timedelta
 import re
 from urllib.parse import urlsplit
 from uuid import uuid4
-from zoneinfo import ZoneInfo
 
 from jsonschema import Draft202012Validator
 
@@ -12,7 +11,8 @@ from travel_catalog import public_catalog
 from travel_evidence import CLAIM_TYPES, EvidenceService, Material, ToolResult, public_url
 from travel_evidence_reader import PublicOriginalReader
 from travel_evidence_structure import direction_side, scoped_facts
-from .policy_research import read_policy, policy_reply
+from .policy_research import discover_index, read_policy, policy_reply
+from .dates import clock as beijing_clock, date_spans, question_dates as parse_question_dates
 
 NAME = "verify_travel_notice"
 SERVICE = "travel-evidence"
@@ -42,9 +42,8 @@ CLAIM_PATTERNS = {
     "shuttle_price": r"(?:接驳车|观光车).{0,12}(?:价|元|收费|钱)",
     "ticket_price": r"门票.{0,12}(?:价|元|收费|钱)|(?:成人票|价格|票价|多少钱)",
     "booking": r"预约|实名|购票须知",
-    "opening": r"开放|停运|营业|入园|开园|闭园|关门|运营时间|几点进",
+    "opening": r"开放|停运|营业|入园|开园|闭园|关门|开门时间|运营时间|几点进",
 }
-DATE_PATTERN = re.compile(r"(?:(20\d{2})[年/-])?(\d{1,2})[月/-](\d{1,2})日?")
 URL_PATTERN = re.compile(r"https://[^\s，。；、）】「」<>\"']+")
 NOTICE = re.compile(r"公告|通告|原文|通知|公示|官网|官方")
 POLICY_INTENT = re.compile(r"预约|实名|开放|入园|入馆|闭馆|票价|门票|接驳|方向|末班|限制|入口|东门|西门|观光车")
@@ -81,19 +80,14 @@ def discovery_services(question):
 
 
 def clock():
-    return datetime.now(ZoneInfo("Asia/Shanghai"))
+    return beijing_clock()
 
 
 def target_tail(question, target):
     text = URL_PATTERN.sub("", question)
-    for match in DATE_PATTERN.finditer(text):
-        year, month, day = match.groups()
-        try:
-            parsed = date(int(year or clock().year), int(month), int(day)).isoformat()
-        except ValueError:
-            continue
-        if parsed == target:
-            return re.split(r"[？?。；;]", text[match.end():], maxsplit=1)[0]
+    for span in date_spans(text, now=clock()):
+        if span.start.isoformat() <= target <= span.end.isoformat():
+            return re.split(r"[？?。；;]", text[span.stop:], maxsplit=1)[0]
     return text
 
 
@@ -152,22 +146,82 @@ def resolve_subject(directory, raw, question):
     return next(iter(entities.values())) if len(entities) == 1 else None
 
 
-def question_dates(question):
-    now = clock().date()
-    days = set()
-    for year, month, day in DATE_PATTERN.findall(URL_PATTERN.sub("", question)):
-        try:
-            days.add(date(int(year or now.year), int(month), int(day)).isoformat())
-        except ValueError:
-            continue
-    for pattern, offset in ((r"今天|今日", 0), (r"明天|明日", 1), (r"后天", 2), (r"昨天|昨日", -1)):
-        if re.search(pattern, question):
-            days.add((now + timedelta(days=offset)).isoformat())
-    return days
+def question_dates(question, *, now=None):
+    return parse_question_dates(question, now=clock() if now is None else now)
+
+
+def notice_action_scopes(directory, question):
+    """Resolve only independently named locations and claim types from the user's turns."""
+    if station_route(directory, question):
+        return {}
+    known_entities = [entity for entity in directory.entities.values()
+                      if entity.kind in {"poi", "station", "line_direction", "entrance"}]
+    names = {}
+    for entity in known_entities:
+        parent_id = entity.parent_id or entity.id
+        for name in (entity.label, *entity.aliases):
+            names.setdefault(name, set()).add(parent_id)
+    shared_dates = question_dates(question)
+    scopes = {}
+    for clause in re.split(r"[；。！？\n]+", question):
+        plain = URL_PATTERN.sub("", clause)
+        matches = sorted((match.start(), -len(name), next(iter(ids)))
+                         for name, ids in names.items() if len(ids) == 1 and name in plain
+                         for match in re.finditer(re.escape(name), plain))
+        mentions = []
+        for start, width, entity_id in matches:
+            if not mentions or start >= mentions[-1][1]:
+                mentions.append((start, start - width, entity_id))
+        all_kinds = [kind for kind, pattern in CLAIM_PATTERNS.items() if re.search(pattern, plain)]
+        for index, (start, end, entity_id) in enumerate(mentions):
+            limit = mentions[index + 1][0] if index + 1 < len(mentions) else len(plain)
+            fragment = plain[end:limit]
+            kinds = [kind for kind in all_kinds if re.search(CLAIM_PATTERNS[kind], fragment)]
+            if not kinds and len(all_kinds) == 1:
+                kinds = all_kinds
+            for kind in kinds:
+                if re.search(r"(?:不要|别|无需|不用|不必)(?:再)?(?:查|核对|核验)?\s*$", plain[max(0, start-12):start]):
+                    continue
+                scoped = clause
+                urls = [raw for raw in URL_PATTERN.findall(clause)]
+                # Where two locations share a clause, an explicit URL can only be assigned
+                # to the owning authority. Across separate clauses normal comparison applies.
+                if len({item[2] for item in mentions}) > 1 and urls:
+                    hosts = directory.get(entity_id).authority_hosts
+                    kept = [url for url in urls if (valid := public_url(url.rstrip(")!?，。")))
+                            and urlsplit(valid).hostname in hosts]
+                    if not kept:
+                        continue
+                    scoped = directory.get(entity_id).label + fragment + " " + " ".join(kept)
+                if not question_dates(scoped) and len(shared_dates) == 1:
+                    scoped = " " + next(iter(shared_dates)) + " " + scoped
+                if explicitly_parallel(question) and not explicitly_parallel(scoped):
+                    scoped = "使用 Parallel 核验。" + scoped
+                days = question_dates(scoped)
+                scope_day = next(iter(days)) if len(days) == 1 else None
+                scopes.setdefault((entity_id, kind, scope_day), scoped)
+    return scopes if len(scopes) > 1 else {}
+
+
+def select_notice_scope(directory, question, scopes, arguments):
+    subject = arguments.get("subject")
+    entity = resolve_subject(directory, subject, question) if isinstance(subject, str) and subject else None
+    matches = [key for key in scopes if entity and key[0] == entity.id]
+    wanted = arguments.get("claim_type")
+    if wanted and wanted != "research":
+        matches = [key for key in matches if key[1] == wanted]
+    if len(matches) > 1 and arguments.get("target_date"):
+        matches = [key for key in matches if key[2] == arguments["target_date"]]
+    if len(matches) != 1:
+        raise MCPRegistryError("unverified_notice_scope")
+    key, = matches
+    if key[2] and arguments.get("target_date") not in {None, key[2]}:
+        raise MCPRegistryError("unverified_target_date")
+    return key
 
 
 class NoticeVerifier:
-    def __init__(self, catalog, limited_call, *, cache=None, owner=None, official=None):
+    def __init__(self, catalog, limited_call, *, cache=None, owner=None, official=None, evidence_mode="live", corpus_status=None):
         self.catalog = public_catalog()
         self.tools = {t["original_name"]: t for t in catalog
                       if (t["service_id"], t["original_name"]) in {
@@ -177,10 +231,49 @@ class NoticeVerifier:
         self.limited_call = limited_call
         self.cache = cache
         self.owner = owner
+        if evidence_mode not in {"live", "cache_first", "offline"}:
+            raise ValueError("Invalid evidence mode")
+        self.evidence_mode = evidence_mode
+        self.corpus_status = corpus_status or ("ready" if official is not None else "not_configured")
         self.official = official
         self.session = uuid4().hex
 
+    def local_documents(self, entity, urls):
+        return self.official.documents(entity, urls) if self.official is not None else []
+
+    def prefer_local(self, question, documents, applicable):
+        if self.evidence_mode == "offline":
+            return True
+        if self.evidence_mode != "cache_first" or re.search(r"重查|刷新|重新|最新", question) or not documents:
+            return False
+        now = clock()
+        for doc in documents:
+            try:
+                stamp = datetime.fromisoformat(doc.retrieved_at)
+                if stamp.utcoffset() is None or not timedelta(0) <= now - stamp < timedelta(minutes=30):
+                    return False
+            except (ValueError, TypeError):
+                return False
+            if not applicable(doc):
+                return False
+        return True
+
+    def source_report(self, report, documents):
+        rows = report["evidence"]
+        for row in rows:
+            row["read_at"] = row["retrieved_at"]
+            if row.get("provider") == "cache" and row.get("freshness") == "expired":
+                row["data_mode"] = "snapshot"
+        usable = [row for row in rows if row.get("excerpt")]
+        report["source_mode"] = self.evidence_mode
+        report["corpus_status"] = "no_match" if self.corpus_status == "ready" and not documents else self.corpus_status
+        modes = {row["data_mode"] for row in usable}
+        report["data_mode"] = ("mixed" if len(modes) > 1 else next(iter(modes), "unavailable"))
+        return report
+
     async def invoke(self, name, arguments):
+        if self.evidence_mode == "offline":
+            raise MCPRegistryError("offline")
         tool = self.tools.get(name)
         if not tool:
             raise MCPRegistryError("unbound")
@@ -218,6 +311,11 @@ class NoticeVerifier:
     async def verify(self, args, question):
         if not VALIDATE.is_valid(args):
             raise MCPRegistryError("invalid_arguments")
+        scopes = notice_action_scopes(self.catalog, question)
+        scoped_kind = None
+        if scopes:
+            key = select_notice_scope(self.catalog, question, scopes, args)
+            question, scoped_kind = scopes[key], key[1]
         dates = question_dates(question)
         route = station_route(self.catalog, question)
         entity = route[0] if route else resolve_subject(self.catalog, args["subject"], question)
@@ -225,14 +323,15 @@ class NoticeVerifier:
             raise MCPRegistryError("ambiguous_or_unverified_subject")
         raw_urls = tuple(sorted({link for raw in URL_PATTERN.findall(question)
                                  if (link := public_url(raw.rstrip(")!?，。")))}))[:2]
-        if route and "公共交通" in question and (self.official is not None or not explicitly_parallel(question)):
-            return await read_policy(self, entity, question, raw_urls, clock, route=route)
-        if not dates and (self.official is not None or not explicitly_parallel(question)):
-            return await read_policy(self, entity, question, raw_urls, clock, route=route)
+        if route and "公共交通" in question and not explicitly_parallel(question):
+            return await read_policy(self, entity, question, raw_urls, clock, route=route, target_dates=dates)
+        if not dates and (self.evidence_mode == "offline" or not explicitly_parallel(question)):
+            topic = {"last_service": "transport", "shuttle_price": "ticket_price"}.get(scoped_kind, scoped_kind)
+            return await read_policy(self, entity, question, raw_urls, clock, route=route, topic=topic)
         target = next(iter(dates)) if len(dates) == 1 else args.get("target_date")
         if target not in dates:
             raise MCPRegistryError("unverified_target_date")
-        kind = next((name for name, pattern in CLAIM_PATTERNS.items() if re.search(pattern, question)), None)
+        kind = scoped_kind or next((name for name, pattern in CLAIM_PATTERNS.items() if re.search(pattern, question)), None)
         if not kind:
             raise MCPRegistryError("unverified_claim_type")
         if re.search(r"步道|栈道|索道|游客中心|水帘洞|天星桥|红云金顶|老金顶", target_tail(question, target)):
@@ -261,17 +360,30 @@ class NoticeVerifier:
         if question_urls:
             # Explicit user URLs are the evidence scope, including safe-to-refuse off-domain links.
             selected = tuple(sorted(question_urls))[:2]
-        provider = "parallel" if self.official is None and explicitly_parallel(question) else "default"
+        provider = "parallel" if explicitly_parallel(question) else "default"
         hosts = frozenset(entity.authority_hosts)
+        index = public_url(entity.discovery_index) if entity.discovery_index else None
+        index_host = urlsplit(index).hostname if index and kind == "opening" else None
+        index_discovery = []
 
         async def search(query, subject, *, limit):
+            if index_host in hosts:
+                rows, stage = await discover_index(reader, entity, kind, question, target_date=target)
+                index_discovery.append({"stage": "discover", "tool": "read_original", "provider": "authority_index",
+                                        "status": stage["status"], "attempted": True})
+                source_rows = [row for row in rows if
+                               (link := public_url(row["url"])) and urlsplit(link).hostname == index_host]
+                if source_rows:
+                    return {"status": "candidates", "sources": source_rows, "attempts": []}
             if kind == "booking":
                 query = f"{subject} 购票须知 分时预约"
             elif kind == "shuttle_price":
                 query = f"{subject} 景区 观光车票价 公示"
             payload = {"query": query, "subject": subject, "limit": limit, "source_domains": sorted(hosts)}
             if hosts:
-                payload["query"] = query + " site:" + sorted(hosts)[0]
+                payload["query"] = query + " site:" + (index_host if index_host in hosts else min(hosts))
+            if index_host in hosts:
+                payload["subject_aliases"] = list(dict.fromkeys((entity.label, *entity.aliases)))[:12]
             try:
                 return await self.invoke("search_travel_sources", payload)
             except MCPRegistryError as error:
@@ -310,27 +422,73 @@ class NoticeVerifier:
                     return ToolResult("success", material, provider="parallel")
             return ToolResult("empty", provider="parallel")
 
-        if self.official is not None:
-            async def read_local(url):
-                return self.official.read(entity, url)
+        documents = self.local_documents(entity, selected)
+        direction_label = entity.directions.get(direction)
+        def applicable(doc):
+            return (doc.source_kind in {"official", "operator"} and urlsplit(doc.url).hostname in hosts
+                    and any(fact["applicable"] for fact in scoped_facts(doc, entity, kind, direction_label, target)))
 
-            urls = selected or tuple(doc.url for doc in self.official.documents(entity)
+        historical = None
+        if documents or self.evidence_mode == "offline":
+            async def read_local(url):
+                return self.official.read(entity, url) if self.official else ToolResult("empty", provider="official_corpus")
+
+            urls = selected or tuple(doc.url for doc in documents
                                      if re.search(CLAIM_PATTERNS[kind], doc.text))[:4]
             service = EvidenceService(self.catalog, clock=clock, reader=read_local,
                                       extractor=scoped_facts, max_reads=4)
-            return await service.verify_claim(entity.id, kind, target, line_direction=direction,
-                                              known_urls=urls, owner=self.owner,
-                                              require_all_sources=len(selected) > 1)
+            historical = await service.verify_claim(entity.id, kind, target, line_direction=direction,
+                                                    known_urls=urls, owner=self.owner)
+            complete = not selected or set(selected) <= {doc.url for doc in documents}
+            if self.evidence_mode == "offline" and not complete:
+                historical["claim"].update(status="unconfirmed", evidence_ids=[], simulation_status=None,
+                                           independent_source_count=0, confidence_basis="unconfirmed", value=None)
+                historical["claim"]["uncertainties"].append("部分指定原文没有本地快照，无法完成离线对照核验。")
+            if self.evidence_mode == "offline" or (
+                    complete and self.prefer_local(question, documents, applicable)
+                    and historical["claim"]["status"] != "conflicted"):
+                return self.source_report(historical, documents)
         reader = PublicOriginalReader(hosts, clock=clock, enabled=True, structured=True)
         service = EvidenceService(self.catalog, clock=clock, reader=reader, search=search if hosts else None,
                                   parallel_search=parallel_search if hosts else None, parallel_fetch=parallel_fetch,
                                   extractor=scoped_facts, cache=self.cache if provider == "default" else None,
-                                  allow_cached=bool(self.cache and provider == "default"
+                                  allow_cached=bool(self.evidence_mode == "cache_first" and self.cache and provider == "default"
                                                     and not re.search(r"重查|刷新|重新|最新", question)),
-                                  timeout=40, max_reads=2)
-        return await service.verify_claim(entity.id, kind, target, line_direction=direction,
+                                  cache_applicable=applicable, timeout=40, max_reads=2)
+        result = await service.verify_claim(entity.id, kind, target, line_direction=direction,
                                           known_urls=selected, provider=provider, owner=self.owner,
                                           require_all_sources=len(selected) > 1 and provider == "default")
+        if index_discovery:
+            result["stages"][:0] = index_discovery
+            result["tool_calls"] += len(index_discovery)
+        if historical:
+            merge_history(result, historical)
+        return self.source_report(result, documents)
+
+
+def merge_history(result, history):
+    """Carry older originals without granting them live confirmation."""
+    claim = result["claim"]
+    live_ids = set(claim["evidence_ids"])
+    rows = result["evidence"]
+    present = {row["evidence_id"] for row in rows}
+    prior = [row for row in history["evidence"] if row["excerpt"] and row["evidence_id"] not in present]
+    if not prior:
+        return
+    rows.extend(prior)
+    day = claim["target_date"]
+    historical_ids = {row["evidence_id"] for row in prior if row["source_kind"] in {"official", "operator"}
+                      and row.get("effective_from") and row["effective_from"] <= day
+                      and (not row.get("effective_to") or day <= row["effective_to"])}
+    supported = live_ids | historical_ids
+    comparable = [row for row in rows if row["evidence_id"] in supported and row.get("observed_value") is not None]
+    if len({repr(row["observed_value"]) for row in comparable}) > 1:
+        claim.update(status="conflicted", value=None, simulation_status=None, confidence_basis="unconfirmed",
+                     evidence_ids=[row["evidence_id"] for row in comparable],
+                     independent_source_count=len({row["source_group_id"] for row in comparable}))
+        claim["uncertainties"].append("覆盖同一目标日期、地点和方向的官方原文记录存在冲突。")
+    elif claim["status"] == "unconfirmed":
+        claim["uncertainties"].append("历史资料保留原采集时间，目标日情况待核实。")
 
 
 def safe_reply(report, catalog):
@@ -370,6 +528,8 @@ def safe_reply(report, catalog):
         else:
             period = "。该段未提供可核实的适用日期"
         label = "供应商返回的摘录" if row["source_kind"] == "provider_excerpt" else "公告原文"
+        if row["data_mode"] == "snapshot" and row["source_kind"] != "provider_excerpt":
+            label = f"历史原文（采集于{row['retrieved_at']}）"
         answer += f"\n\n{label}「{row['excerpt']}」{period}。\n来源 {row['source_url']}"
         if len(seen) >= 2:
             break

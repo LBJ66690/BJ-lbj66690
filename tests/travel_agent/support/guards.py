@@ -137,12 +137,16 @@ def _audit(event, args):
     raise NetworkBlocked(event)
 
 
-@contextmanager
-def offline_guard(trace):
+def install_guard_audit():
     global _hook_installed
     if not _hook_installed:
         sys.addaudithook(_audit)
         _hook_installed = True
+
+
+@contextmanager
+def offline_guard(trace):
+    install_guard_audit()
     original_pair = socket.socketpair
 
     def socketpair(*args, **kwargs):

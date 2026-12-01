@@ -32,11 +32,16 @@ def register_trip_revisions(route):
 
         return await apply(request, retime)
 
+    def check_proposal_body(body, fields):
+        scope = body.get("conversation_id")
+        if set(body) - {"conversation_id"} != fields or (
+                "conversation_id" in body and (not isinstance(scope, str) or not 1 <= len(scope) <= 64)):
+            raise ValueError("invalid proposal request")
+
     @route(prefix + "/discard", "POST")
     async def discard(request):
         body = await _json_body(request)
-        if set(body) != {"proposal_id", "base_revision"}:
-            raise ValueError("invalid proposal discard")
+        check_proposal_body(body, {"proposal_id", "base_revision"})
 
         async def reject(patch, token, trip):
             return await run_in_threadpool(patch.discard, token, trip, **body)
@@ -46,8 +51,7 @@ def register_trip_revisions(route):
     @route(prefix + "/commit", "POST")
     async def commit(request):
         body = await _json_body(request)
-        if set(body) != {"proposal_id", "base_revision", "confirmed", "idempotency_key"}:
-            raise ValueError("invalid proposal confirmation")
+        check_proposal_body(body, {"proposal_id", "base_revision", "confirmed", "idempotency_key"})
 
         async def save(patch, token, trip):
             return await run_in_threadpool(patch.commit, token, trip, **body)

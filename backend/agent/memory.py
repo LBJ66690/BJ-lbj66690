@@ -2,19 +2,26 @@
 import json
 import re
 from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from .journey import selection_index
+from .dates import DATE_TOKEN, day_value as civil_day
 
 from travel_state import PREFERENCE_FIELDS, build_context
 from travel_state_app import Conflict, TravelApplication
 
-BEIJING = ZoneInfo("Asia/Shanghai")
 NUMBER = r"[0-9一二两三四五六七八九十]+"
-DATE = r"\d{4}-\d{2}-\d{2}|\d{1,2}月\d{1,2}[日号]?|下?周[一二三四五六日天]|后天|明天|今天"
+DATE = DATE_TOKEN
 EDITABLE = {"start_date", "days", "adults", "children", "travelers_total",
             "child_ages", "budget_yuan", "budget_scope", "must_visit", "return_constraint", "pace", "origin", "destination"}
 LOCK_SENSITIVE = {"start_date", "days", "destination", "return_constraint"}
+NOTE_ONLY = re.compile(
+    r"不(?:用|要)(?:[再先])?(?:查(?:询)?|搜索)(?=\s*(?:[，。！？；,.!?;\n]|$))"
+    r"|不搜索|不做查询|(?:只|先)记(?:一下|下来|住)|只用于这趟"
+)
+
+
+def records_only(text):
+    return bool(NOTE_ONLY.search(text))
 
 
 def number(raw):
@@ -28,16 +35,7 @@ def number(raw):
 
 
 def day_value(raw, clock):
-    today = clock.astimezone(BEIJING).date()
-    if raw in {"今天", "明天", "后天"}:
-        return (today + timedelta(days={"今天": 0, "明天": 1, "后天": 2}[raw])).isoformat()
-    if "周" in raw:
-        off = "一二三四五六日".index(raw[-1].replace("天", "日"))
-        return (today + timedelta(days=off-today.weekday()+(7 if raw.startswith("下") else 0))).isoformat()
-    if "月" in raw:
-        month, day = map(int, re.findall(r"\d+", raw))
-        return date(today.year, month, day).isoformat()
-    return date.fromisoformat(raw).isoformat()
+    return civil_day(raw, clock).isoformat()
 
 
 def duration_text(text):
@@ -99,6 +97,10 @@ def values_from(text, clock):
         facts.update(adults=number(family[1]), children=number(family[2]))
     ages = [number(raw) for raw in re.findall(rf"({NUMBER})\s*岁\s*(?:的)?\s*(?:儿童|小孩|孩子)", text)]
     ages += [number(raw) for raw in re.findall(rf"(?:孩子|儿童|小孩)\s*(?:今年|现在|是)?\s*({NUMBER})\s*岁", text)]
+    if not ages and family and number(family[2]) == 1:
+        shorthand = re.match(rf"\s*[（(]?\s*({NUMBER})\s*岁", text[family.end():])
+        if shorthand:
+            ages.append(number(shorthand[1]))
     if ages and all(0 <= age <= 17 for age in ages):
         facts["child_ages"] = ages
         facts.setdefault("children", len(ages))
@@ -167,6 +169,7 @@ def update(state, version, text, message_id, stamp, patch):
         else:
             state["discarded_form_version"] = patch["form_version"]
     slots = state["slots"]
+    old_candidate_conditions = {key: slots.get(key, {}).get("value") for key in ("start_date", "origin", "destination")}
     move = re.search(r"(?:改|推迟|延到).{0,8}下周(?![一二三四五六日天])", text)
     if move and not re.search(r"\d{4}-\d{2}-\d{2}|\d{1,2}月\d{1,2}", text):
         weekday = re.search(r"(?:还是|仍是|仍然是)周([一二三四五六日天])", text)
@@ -237,7 +240,8 @@ def update(state, version, text, message_id, stamp, patch):
         state["candidate_context_refs"] = [{"id": f"{message_id}:{i}", "label": label,
             "source_message_id": message_id, "expires_at": (clock+timedelta(hours=24)).isoformat()}
             for i,label in enumerate(candidates,1)]
-    elif "start_date" in values or "destination" in values:
+    elif any(slots.get(key, {}).get("value") != old_candidate_conditions[key]
+             for key in old_candidate_conditions):
         state["candidate_context_refs"] = []
     state["candidate_context_refs"] = [item for item in state["candidate_context_refs"]
                                        if datetime.fromisoformat(item["expires_at"]) > clock]

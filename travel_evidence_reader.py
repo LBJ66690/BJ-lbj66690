@@ -10,12 +10,13 @@ import re
 import socket
 import ssl
 import subprocess
-from urllib.parse import urlencode, urljoin, urlsplit
-from urllib.request import urlopen
+from urllib.parse import quote, urlencode, urljoin, urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
 import json
 
 from time import monotonic
 
+from backend.dispatch_budget import DispatchLimit, batch_mcp_http_hooks, bounded_timeout, dispatch
 from travel_evidence import Material, ToolResult, parse_document, public_url
 from travel_evidence_structure import blocks_from_html
 
@@ -24,13 +25,52 @@ MAX_PDF = 5_000_000
 
 
 SYNTHETIC_RANGE = ipaddress.ip_network("198.18.0.0/15")
+# Keep names with percent-encoded UTF-8 while rejecting malformed and ambiguous path escapes.
+UNSAFE_ESCAPE = re.compile(r"%(?![0-9a-f]{2})|%(?:[01][0-9a-f]|7f|25|5c)", re.I)
+AMBIGUOUS_PATH_ESCAPE = re.compile(r"%(?:2e|2f|3b|3f|23)", re.I)
+
+
+def original_url(reference, *, base=None):
+    if (not isinstance(reference, str) or not reference
+            or any(ch.isspace() or ch == "\\" or ord(ch) < 32 or ord(ch) == 127 for ch in reference)
+            or UNSAFE_ESCAPE.search(reference)):
+        return None
+    try:
+        url = urljoin(base, reference) if base else reference
+        if AMBIGUOUS_PATH_ESCAPE.search(urlsplit(url).path):
+            return None
+    except ValueError:
+        return None
+    url = public_url(url)
+    if url is None:
+        return None
+    host = urlsplit(url).hostname
+    if (host.endswith((".localhost", ".localdomain", ".lan", ".")) or
+            all(re.fullmatch(r"0x[0-9a-f]+|[0-9]+", label) for label in host.split("."))):
+        return None
+    # http.client emits an ASCII request target. Preserve existing escapes and encode Unicode.
+    return re.sub(r"[^\x00-\x7f]+", lambda match: quote(match[0]), url)
+
+
+def request_timeout(cutoff):
+    remaining = cutoff - monotonic()
+    if remaining <= 0:
+        raise TimeoutError
+    return bounded_timeout(min(remaining, 5))
+
+
+class _NoDNSRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 def dns_public_addresses(host):
     """Resolve allowlisted website names when the local tunnel returns only placeholder IPs."""
     query = urlencode({"name": host, "type": "A"})
-    with urlopen("https://dns.google/resolve?" + query, timeout=3) as response:
-        data = json.loads(response.read(8192))
+    opener = build_opener(_NoDNSRedirect())
+    with dispatch("dns_http"):
+        with opener.open("https://dns.google/resolve?" + query, timeout=bounded_timeout(3)) as response:
+            data = json.loads(response.read(8192))
     if data.get("Status") != 0:
         raise ValueError("public DNS unavailable")
     return {item["data"] for item in data.get("Answer", ()) if item.get("type") == 1}
@@ -51,8 +91,8 @@ def address_allowed(value):
 
 
 class PinnedHTTPS(http.client.HTTPSConnection):
-    def __init__(self, host, address):
-        super().__init__(host, timeout=5, context=ssl.create_default_context())
+    def __init__(self, host, address, *, timeout=5):
+        super().__init__(host, timeout=timeout, context=ssl.create_default_context())
         self.address = address
 
     def connect(self):
@@ -142,7 +182,7 @@ class PublicOriginalReader:
             file_sha256=sha256(content).hexdigest()))
 
     def read(self, raw):
-        url = public_url(raw)
+        url = original_url(raw)
         request_url = url
         cutoff = monotonic()+10
         for hop in range(2):
@@ -150,22 +190,30 @@ class PublicOriginalReader:
                 return ToolResult("invalid_response")
             parsed = urlsplit(url)
             try:
-                addresses = (public_addresses(parsed.hostname, resolve_synthetic=True) if self.structured
-                             else public_addresses(parsed.hostname))
+                request_timeout(cutoff)
+                try:
+                    addresses = (public_addresses(parsed.hostname, resolve_synthetic=True) if self.structured
+                                 else public_addresses(parsed.hostname))
+                except socket.gaierror:
+                    return ToolResult("provider_error", reason="public_dns_lookup_failed")
+                except (LookupError, ValueError):
+                    return ToolResult("invalid_response", reason="public_dns_validation_failed")
                 address = addresses[0]
-                connection = PinnedHTTPS(parsed.hostname,address)
+                connection = PinnedHTTPS(parsed.hostname, address, timeout=request_timeout(cutoff))
+                response = None
                 try:
                     path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
                     if self.before_request:
                         self.before_request()
                     accept = "text/html,text/plain" + (",application/pdf" if self.allow_pdf else "")
-                    connection.request("GET",path,headers={"Accept":accept,"User-Agent":"GuizhouTravelEvidence/1.0"})
-                    response = connection.getresponse()
+                    with dispatch("public_original_http"):
+                        connection.request("GET",path,headers={"Accept":accept,"User-Agent":"GuizhouTravelEvidence/1.0"})
+                        response = connection.getresponse()
                     if response.status in {301,302,303,307,308}:
                         location = response.getheader("Location")
                         if hop or not location:
                             return ToolResult("invalid_response")
-                        url = public_url(urljoin(url,location))
+                        url = original_url(location, base=url)
                         continue
                     if response.status in {401,403}:
                         return ToolResult("auth_failed" if response.status == 401 else "provider_error")
@@ -181,11 +229,16 @@ class PublicOriginalReader:
                     if not pdf and kind not in {"text/html","text/plain","application/xhtml+xml"}:
                         return ToolResult("invalid_response", reason="image_only" if kind.startswith("image/") else "unsupported_media")
                     limit = MAX_PDF if pdf else MAX_ORIGINAL
+                    declared = getattr(response, "length", None)
+                    if type(declared) is int and declared > limit:
+                        return ToolResult("invalid_response", reason="file_too_large")
                     content = bytearray()
                     while len(content) <= limit:
-                        if monotonic() >= cutoff:
-                            return ToolResult("timeout")
+                        timeout = request_timeout(cutoff)
+                        if connection.sock is not None:
+                            connection.sock.settimeout(timeout)
                         chunk = response.read1(min(16_384,limit+1-len(content)))
+                        request_timeout(cutoff)
                         if not chunk:
                             break
                         content.extend(chunk)
@@ -219,13 +272,19 @@ class PublicOriginalReader:
                                       origin_url=request_url if request_url != url else None,
                                       blocks=blocks, page_links=tuple(links.links.items())))
                 finally:
-                    connection.close()
+                    try:
+                        if response is not None:
+                            response.close()
+                    finally:
+                        connection.close()
+            except DispatchLimit as error:
+                return ToolResult("timeout" if error.code == "deadline_exceeded" else "provider_error", reason=error.code)
             except TimeoutError:
                 return ToolResult("timeout")
             except (LookupError, ValueError):
-                return ToolResult("invalid_response")
+                return ToolResult("invalid_response", reason="original_response_invalid")
             except (OSError, http.client.HTTPException):
-                return ToolResult("provider_error")
+                return ToolResult("provider_error", reason="original_transport_failed")
         return ToolResult("invalid_response")
 
 
@@ -263,11 +322,14 @@ class ParallelOriginalReader:
         if public_url(url) not in self.allowed_urls or not public_url(url):
             return ToolResult("invalid_response",provider="parallel")
         try:
-            async with httpx2.AsyncClient(timeout=10,follow_redirects=False) as http:
+            async with httpx2.AsyncClient(timeout=10,follow_redirects=False,
+                                          event_hooks=batch_mcp_http_hooks()) as http:
                 async with streamable_http_client("https://search.parallel.ai/mcp",http_client=http) as channels:
                     async with ClientSession(*channels) as session:
-                        await session.initialize()
-                        result=await session.call_tool("web_fetch",{"urls":[url]})
+                        with dispatch("control", remote_mcp=True):
+                            await session.initialize()
+                        with dispatch("parallel_fetch_mcp", remote_mcp=True):
+                            result=await session.call_tool("web_fetch",{"urls":[url]})
             if result.is_error:
                 return ToolResult("provider_error",provider="parallel")
             packet=result.structured_content

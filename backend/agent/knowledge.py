@@ -153,7 +153,14 @@ class KnowledgeBase:
     def resolve_place(self, arguments):
         if not PLACE_VALIDATE.is_valid(arguments) or not arguments["query"].strip():
             raise MCPRegistryError("invalid_arguments")
-        entities = self.catalog.resolve(arguments["query"], kind=arguments.get("kind"), region=arguments.get("region"))
+        query = arguments["query"].strip()
+        kind = arguments.get("kind")
+        region = arguments.get("region")
+        entities = self.catalog.resolve(query, kind=kind, region=region)
+        # Generic pedestrian-entry wording can follow an established entrance alias.
+        # Keep every matching entrance and never broaden to the parent POI.
+        if not entities and (kind is None or kind == "entrance") and query.endswith("步行入口"):
+            entities = self.catalog.resolve(query.removesuffix("步行入口"), kind="entrance", region=region)
         matches = [
             {key: getattr(item, key) for key in ("id", "kind", "label", "region", "county", "parent_id",
                                                  "coordinates", "source_url", "collected_at")}
