@@ -83,6 +83,17 @@ class TaskRouting(unittest.TestCase):
                 self.discover.assert_not_awaited()
                 self.model.assert_not_awaited()
 
+    def test_tentative_conditions_are_left_for_form_confirmation(self):
+        result = self.ask(text="帮我查上海到贵阳的航班，日期可能是后天，还没定。")["result"]
+        self.assertEqual(result["prefill"], {"origin": "上海", "destination": "贵阳"})
+        self.assertIn("depart_date", result["missing_inputs"])
+        self.new_chat()
+        result = self.ask(text="帮我查酒店，可能住甲秀楼附近两晚，人数暂定两个成人。")["result"]
+        self.assertTrue({"place_id", "nights", "adults"}.isdisjoint(result["prefill"]), result)
+        following = self.ask(text="再帮我查一下上海到贵阳的航班。")["result"]
+        self.assertNotIn("adults", following["prefill"])
+        self.call.assert_not_awaited()
+
     def test_discussion_and_model_proposed_booking_tools_never_dispatch(self):
         blocked = {"searchHotels","getHotelDetail","hotel_search","search_flights","searchTrainTickets",
                    "get-tickets","get-station-code-by-names","resolve_airports"}

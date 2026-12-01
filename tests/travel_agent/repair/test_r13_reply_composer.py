@@ -66,6 +66,13 @@ class ComposerAPI(unittest.TestCase):
                 self.chat.registry.discover.assert_not_awaited()
                 self.assertEqual(len(result["trace"]["model"]), 1)
 
+    def test_qualitative_preference_does_not_set_a_departure_hour(self):
+        self.prose, self.calls = "行程会按不早起来安排，第一站尽量安排在 9 点以后。", ()
+        packet = self.ask("我们这趟旅行不想早起。")["result"]
+        self.assertNotIn("9 点", packet["assistant_text"])
+        self.assertIn("不想早起", packet["assistant_text"])
+        self.assertFalse(packet["trace"]["tools"])
+
     def test_weather_keeps_advice_with_bound_observation(self):
         result = self.check("查贵阳明天的天气预报。", "把户外活动安排得灵活一些。\n【资料1】",
                             "query", calls=[self.weather()], source="agent")

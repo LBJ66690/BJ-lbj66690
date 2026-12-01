@@ -249,6 +249,112 @@ class StructuredMessages(unittest.TestCase):
                                 for prompt in prompts))
             self.assertEqual(calls, ["get-station-code-by-names", "get-tickets"])
 
+    def test_selected_flight_guides_followups_and_survives_an_independent_hotel_query(self):
+        import asyncio
+        from datetime import datetime, timedelta
+        from backend.agent.dates import clock
+
+        chat = self.client.app.state.chat
+        chat.limits["flights"] = asyncio.Semaphore(1)
+        chat.limits["12306"] = asyncio.Semaphore(1)
+        day = clock().date().isoformat()
+        calls = []
+
+        async def discover(service):
+            if service == "12306":
+                return [dict(alias=n, original_name=n, service_id=service, input_schema={"type": "object"})
+                        for n in ("get-station-code-by-names", "get-tickets")]
+            if service != "flights":
+                return await self.fixtures.discover(service)
+            return [dict(alias=n, original_name=n, service_id=service, input_schema={"type": "object"})
+                    for n in ("resolve_airports", "search_flights")]
+
+        async def provider(name, args):
+            calls.append(name)
+            if name == "get-station-code-by-names":
+                return {"result": {"上海虹桥": {"station_code": "AAA"}, "贵阳北": {"station_code": "BBB"}}}
+            if name == "get-tickets":
+                return {"result": [{"start_train_code": "G1373", "start_date": day, "arrive_date": day,
+                                    "from_station": "上海虹桥", "to_station": "贵阳北", "start_time": "09:30",
+                                    "arrive_time": "18:45"}]}
+            if name == "resolve_airports":
+                return {"airports": [{"iata": args["query"], "country": "CN", "kind": "airport"}]}
+            if name == "search_flights":
+                options = [{"price": 490, "currency": "CNY", "legs": [{
+                    "origin": "PVG", "destination": "KWE", "flight_number": code,
+                    "depart_local": day + "T15:00:00+08:00", "arrive_local": day + "T18:05:00+08:00"}]}
+                    for code in ("MU5401", "MU5445", "MU5477")]
+                return {"source": "variflight", "price_scope": "per_traveler_base_fare",
+                        "requested_adults": 2, "currency": "CNY", "origin": "PVG", "destination": "KWE",
+                        "depart_date": day, "flights": options}
+            return await self.fixtures.call(name, args)
+
+        def ask(**body):
+            res = self.client.post(self.messages, json={"client_request_id": uuid4().hex, **body})
+            self.assertEqual(res.status_code, 202, res.text)
+            run = res.json()["run_id"]
+            self.client.get(f"/api/v2/runs/{run}/events")
+            return self.client.get(f"/api/v2/runs/{run}").json()["result"]
+
+        with patch.object(chat.registry, "discover", discover), patch.object(chat.registry, "call", provider):
+            flight = ask(task_request={"task_type": "flight_search", "parameters": {
+                "origin": "PVG", "destination": "KWE", "depart_date": day, "adults": 2, "cabin": "economy",
+                "max_results": 3, "currency": "CNY", "nonstop": True}})["result"]
+            uncertain = ask(text="这班时间合适吗？")
+            self.assertEqual(uncertain["state"], "needs_input")
+            chosen = next(c for c in flight["cards"] if c["title"] == "MU5445")
+            key = dict(query_id=flight["query_id"], candidate_id=chosen["candidate_id"])
+            ask(text="选择这班", result_action=dict(action="select", **key))
+            for text in ("这班时间合适吗？", "到贵阳后怎么去酒店？", "这班和高铁相比呢？", "如果带父母呢？"):
+                answer = ask(text=text)
+                self.assertIn("MU5445", answer["assistant_text"], text)
+                self.assertEqual(answer["evidence_ids"], flight["evidence_ids"], text)
+                self.assertEqual(answer["trace"]["selected_query_candidate"], key)
+            different_city = ask(text="到上海后怎么去酒店？")
+            self.assertIn("贵阳龙洞堡机场", different_city["assistant_text"])
+            self.assertIn("上海", different_city["assistant_text"])
+            self.assertEqual(different_city["evidence_ids"], flight["evidence_ids"])
+            self.assertEqual(calls.count("search_flights"), 1)
+            self.assertEqual(len(calls), 3)
+            rail = ask(task_request={"task_type": "rail_search", "parameters": {
+                "origin": "shanghai-hongqiao", "origin_city": "上海", "destination": "guiyang-north",
+                "destination_city": "贵阳", "date": day, "adults": 2, "children": 0}})
+            self.assertTrue(rail["evidence_ids"], rail["assistant_text"])
+            compared = ask(text="这班和高铁相比呢？")
+            for item in ("MU5445", "G1373", "18:05", "18:45", "早 40 分钟"):
+                self.assertIn(item, compared["assistant_text"])
+            self.assertEqual(compared["evidence_ids"], flight["evidence_ids"] + rail["evidence_ids"])
+            self.assertEqual(calls.count("get-tickets"), 1)
+            hotel = ask(text="那帮我查一下酒店。")["result"]
+            self.assertEqual(hotel["task_type"], "hotel_search")
+            self.assertNotIn("check_in", hotel["prefill"])
+            hotels = ask(task_request={"task_type": "hotel_search", "parameters": {
+                "place_id": "guiyang", "check_in": day, "adults": 2, "rooms": 1, "nights": 1}})["result"]
+            self.assertEqual(hotels["kind"], "structured_task")
+            self.assertTrue(hotels["cards"])
+            # The provider observation survives an unavailable conversational model.
+            with patch.object(chat, "model", None):
+                answer = ask(text="刚才选的航班几点到？")
+                family = ask(text="如果带父母呢？")
+                self.assertEqual(family["evidence_ids"], flight["evidence_ids"])
+                regen = self.client.post(f"/api/v2/runs/{family['run_id']}/regenerate",
+                                         json={"client_request_id": uuid4().hex})
+                self.assertEqual(regen.status_code, 202, regen.text)
+                self.assertEqual(self.finish(regen.json()["run_id"])["evidence_ids"], flight["evidence_ids"])
+                unavailable = self.client.post(self.messages, json={"client_request_id": uuid4().hex,
+                                                                     "text": "荔波值得去吗？"})
+                self.assertEqual(unavailable.status_code, 503)
+            self.assertIn("18:05", answer["assistant_text"])
+            self.assertIn("MU5445", answer["assistant_text"])
+            self.assertEqual(answer["evidence_ids"], flight["evidence_ids"])
+            self.assertEqual(answer["trace"]["selected_query_candidate"], key)
+            expired = datetime.fromisoformat(flight["expires_at"]) + timedelta(seconds=1)
+            with patch("backend.agent_storage.travel_clock", return_value=expired):
+                outdated = ask(text="这班和高铁相比呢？")
+            self.assertEqual(outdated["state"], "needs_input")
+            self.assertNotIn("MU5445", outdated["assistant_text"])
+            self.assertFalse(outdated["evidence_ids"])
+
     def test_tripmatch_secondary_stations_query_the_city_and_filter_the_station(self):
         import asyncio
         from datetime import datetime

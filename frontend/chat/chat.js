@@ -14,7 +14,7 @@ const state = {
   running: false, activeRun: null, lastSeq: 0, source: null, streamDone: false,
   placeholder: null, renaming: null, schema: null, trips: [], openTrip: null, pendingTripRef: null,
   formVersion: null, formSlots: {}, formDirty: new Set(), taskContextId: null, taskTripRef: null,
-  waitingChoice: null, choiceExpiryTimer: null,
+  waitingChoice: null, choiceExpiryTimer: null, suggestionStates: {}, suggestionOutcomes: new Map(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -32,11 +32,16 @@ function currentTaskScope() {
 }
 
 async function suggestionVersion(article, suggestion, conversationId) {
-  const eligible = () => article.isConnected && !state.running && conversationId === currentConversationId();
+  const eligible = () => article.isConnected && conversationId === currentConversationId();
   if (!eligible()) return null;
+  if (state.running) throw new Error("请先等待当前查询完成，或回到聊天停止查询。");
   const path = "/conversations/" + encodeURIComponent(conversationId);
   const snapshot = await api(path + "/state");
-  if (suggestion.state_version != null) {
+  if (!eligible()) return null;
+  if (suggestion.suggestion_id) {
+    syncSuggestionStates(snapshot);
+    if (snapshot.suggestion_states?.[suggestion.suggestion_id] !== "ready") return null;
+  } else if (suggestion.state_version != null) {
     if (suggestion.state_version !== snapshot.version) return null;
   } else {
     const latest = await api(path + "/runs?limit=1");
@@ -46,6 +51,16 @@ async function suggestionVersion(article, suggestion, conversationId) {
   if (!eligible() || suggestion.trip_context_id !== (snapshot.trip_context_id ?? 1)) return null;
   if (selected && (selected.trip_id !== snapshot.trip_ref?.trip_id || selected.revision !== snapshot.trip_ref?.revision)) return null;
   return snapshot.version;
+}
+
+function syncSuggestionStates(snapshot) {
+  state.suggestionStates = snapshot.suggestion_states || {};
+  for (const card of log.querySelectorAll(".task-suggestion[data-suggestion-id]")) {
+    const id = card.dataset.suggestionId;
+    const status = state.suggestionStates[id];
+    const outcome = state.suggestionOutcomes.get(id);
+    card.updateTaskStatus(status === "submitted" ? outcome || status : status || outcome || "expired");
+  }
 }
 
 function el(tag, text, className) {
@@ -71,6 +86,7 @@ function timeLabel(value) {
 async function api(path, options = {}) {
   const headers = {};
   if (Number.isSafeInteger(options.expectedVersion)) headers["If-Match"] = '"' + options.expectedVersion + '"';
+  if (options.suggestionId) headers["X-Task-Suggestion"] = options.suggestionId;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (state.csrf && options.method && options.method !== "GET") {
     headers["X-CSRF-Token"] = state.csrf;
@@ -292,9 +308,14 @@ function assistantNode({ text, run, runState }) {
   const article = el("article", null, "msg assistant");
   if (run && run.run_id) article.dataset.runId = run.run_id;
   const head = el("div", null, "msg-head");
-  head.append(stateBadge(runState), el("span", "助手", "hint"));
   const body = el("div", null, "msg-body");
   const typed = run && run.result && run.result.result;
+  const queryLabel = { completed: "查询成功", partial: "部分成功", failed: "查询失败" }[typed?.query_status];
+  const sourceSuggestion = typed?.kind !== "task_suggestion" && (typed?.suggestion_id || run?.suggestion_id);
+  if (sourceSuggestion) {
+    state.suggestionOutcomes.set(sourceSuggestion, typed?.query_status || (runState === "interrupted" ? "failed" : runState));
+  }
+  head.append(stateBadge(queryLabel ? typed.query_status : runState, queryLabel), el("span", "助手", "hint"));
   if (typed?.kind === "candidate_choices") {
     body.classList.add("candidate-card");
     appendCandidateText(body, text, typed.options);
@@ -311,6 +332,8 @@ function assistantNode({ text, run, runState }) {
     const card = window.travelTaskSuggestion(suggestion, () => suggestionVersion(article, suggestion, owner), owner, run.run_id);
     if (card) {
       seen.add(suggestion.task_type);
+      const status = state.suggestionStates[suggestion.suggestion_id];
+      if (status) card.updateTaskStatus(status);
       if (typed === suggestion && text.trim() === suggestion.reason) body.remove();
       article.append(card);
     }
@@ -367,18 +390,22 @@ function taskResultCard(card, result) {
   const actions = el("div", null, "task-card-actions");
   const target = card.candidate_id && result.query_id
     ? { query_id: result.query_id, candidate_id: card.candidate_id } : null;
+  const expired = () => target && Date.parse(result.expires_at) <= Date.now();
   const act = (action, text) => {
     if (state.running) { setStatus("请先等待当前查询结束，或停止查询。"); return; }
+    if (action !== "requery" && expired()) { refreshChoicePrompts(); return; }
     return submit(text, crypto.randomUUID(), { append: true, resultAction: { ...target, action } });
   };
   if (target) {
     const select = button("选择这项", () => act("select", "选择" + card.title));
     select.dataset.queryId = result.query_id;
     select.dataset.resultId = card.candidate_id;
+    select.dataset.needsCurrentResult = "";
     markSelected(select);
     actions.append(select);
   }
-  actions.append(button("继续询问此结果", () => {
+  const ask = button("继续询问此结果", () => {
+    if (expired()) { refreshChoicePrompts(); return; }
     const input = $("input");
     const prefix = "关于刚才查询的" + (target ? card.title : card.reference || card.title) + "，";
     const id = currentConversationId();
@@ -392,7 +419,9 @@ function taskResultCard(card, result) {
     input.value = prefix + draft;
     input.focus();
     input.setSelectionRange(input.value.length, input.value.length);
-  }));
+  });
+  if (target) ask.dataset.needsCurrentResult = "";
+  actions.append(ask);
   if (target) actions.append(button("重新查询", () => act("requery", "按原条件重新查询" + card.title)));
   actions.append(button("返回任务入口", () => {
     const menu = document.querySelector(".task-switcher");
@@ -400,6 +429,14 @@ function taskResultCard(card, result) {
     menu.querySelector("button").focus();
   }));
   panel.append(actions);
+  if (target && result.expires_at) {
+    panel.dataset.resultExpiry = result.expires_at;
+    const expiry = el("p", "这组结果已过期，可以按原条件重新查询。", "hint");
+    expiry.classList.add("result-expired");
+    expiry.hidden = !expired();
+    panel.append(expiry);
+    for (const control of actions.querySelectorAll("[data-needs-current-result]")) control.disabled = expired();
+  }
   return panel;
 }
 
@@ -806,6 +843,8 @@ async function selectConversation(id) {
   }
   state.conversation = conversation;
   state.taskContextId = null;
+  state.suggestionStates = {};
+  state.suggestionOutcomes.clear();
   state.taskTripRef = null;
   state.selectedCandidate = null;
   state.waitingChoice = null;
@@ -835,6 +874,7 @@ async function selectConversation(id) {
   ]);
   if (state.conversation?.id !== id) return;
   renderHistory(messages.items || [], runs.items || []);
+  syncSuggestionStates({ suggestion_states: state.suggestionStates });
   refreshChoicePrompts();
   if (log.children.length) $("empty").hidden = true;
   else showEmpty();
@@ -843,6 +883,10 @@ async function selectConversation(id) {
 }
 
 function renderHistory(messages, runs) {
+  for (const run of runs.slice().reverse()) {
+    if (run.suggestion_id) state.suggestionOutcomes.set(run.suggestion_id,
+      run.result?.result?.query_status || (run.state === "interrupted" ? "failed" : run.state));
+  }
   const answered = runs.slice().reverse().filter((run) => run.result && run.result.assistant_text);
   let index = 0;
   for (const message of messages) {
@@ -889,8 +933,16 @@ function refreshChoicePrompts() {
   clearTimeout(state.choiceExpiryTimer);
   const waiting = state.waitingChoice;
   const remaining = Date.parse(waiting?.expires_at) - Date.now();
-  if (remaining > 0) state.choiceExpiryTimer = setTimeout(refreshChoicePrompts, remaining);
-  else state.waitingChoice = null;
+  let nextExpiry = remaining > 0 ? remaining : Infinity;
+  if (!(remaining > 0)) state.waitingChoice = null;
+  for (const panel of log.querySelectorAll("[data-result-expiry]")) {
+    const left = Date.parse(panel.dataset.resultExpiry) - Date.now();
+    const expired = left <= 0;
+    panel.querySelector(".result-expired").hidden = !expired;
+    for (const control of panel.querySelectorAll("[data-needs-current-result]")) control.disabled = expired;
+    if (left > 0) nextExpiry = Math.min(nextExpiry, left);
+  }
+  if (Number.isFinite(nextExpiry)) state.choiceExpiryTimer = setTimeout(refreshChoicePrompts, Math.min(nextExpiry, 2147483647));
   for (const hint of log.querySelectorAll(".candidate-prompt")) {
     const card = hint.closest("[data-run-id]");
     const available = card.dataset.runId === state.waitingChoice?.run_id;
@@ -907,6 +959,7 @@ async function refreshConditions(id) {
   state.taskContextId = snapshot.trip_context_id ?? 1;
   state.taskTripRef = snapshot.trip_ref || null;
   state.selectedCandidate = snapshot.selected_query_candidate || null;
+  syncSuggestionStates(snapshot);
   for (const control of log.querySelectorAll('button[data-result-id]')) markSelected(control);
   const waiting = snapshot.waiting_choice;
   state.waitingChoice = waiting?.status === "waiting" ? waiting : null;
@@ -922,6 +975,7 @@ async function refreshConditions(id) {
   $("trip-conditions-status").textContent = snapshot.discarded_form_version != null
     ? "表单版本已过期，请核对已确认的条件后重新填写。" : "";
   updateComposer();
+  return snapshot.version;
 }
 
 $("trip-conditions-fields").addEventListener("input", (event) => {
@@ -1027,7 +1081,7 @@ function finishRun(runId, runState, result) {
   }
 }
 
-async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, resultAction, expectedVersion, tripRef = state.pendingTripRef }) {
+async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, resultAction, expectedVersion, suggestionId, tripRef = state.pendingTripRef }) {
   clearRetry();
   const outgoing = append ? userNode(text) : null;
   if (outgoing) {
@@ -1042,7 +1096,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
   const conversationId = currentConversationId();
   try {
     const response = await api(`/conversations/${conversationId}/messages`, {
-      method: "POST", expectedVersion,
+      method: "POST", expectedVersion, suggestionId,
       body: {
         client_request_id: clientId,
         text,
@@ -1058,6 +1112,10 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
     if (tripRef === state.pendingTripRef) state.pendingTripRef = null;
     if (formPatch) state.formDirty.clear();
     state.activeRun = response.run_id;
+    if (suggestionId) {
+      state.suggestionOutcomes.set(suggestionId, "running");
+      syncSuggestionStates({ suggestion_states: { ...state.suggestionStates, [suggestionId]: "submitted" } });
+    }
     placeholder.dataset.runId = response.run_id;
     connect(response.run_id, 0, placeholder);
   } catch (error) {
@@ -1066,7 +1124,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
     state.running = false;
     updateComposer();
     if (error.status === 401) { showAuth("登录已过期，请重新登录。"); return; }
-    if (expectedVersion != null) {
+    if (taskRequest) {
       outgoing?.remove();
       setStatus("");
       throw error;
@@ -1085,13 +1143,13 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
   }
 }
 
-async function submitTravelTask(text, taskRequest, expectedVersion) {
+async function submitTravelTask(text, taskRequest, expectedVersion, suggestionId, clientId = crypto.randomUUID()) {
   if (state.running) throw new Error("请等待当前查询完成，或先回到聊天停止查询。");
   if (!state.conversation) {
     const created = await newConversation(false);
     if (!created || currentConversationId() !== created.id) throw new Error("会话已变更，请重新打开查询表单。");
   }
-  await submit(text, crypto.randomUUID(), { append: true, taskRequest, expectedVersion });
+  await submit(text, clientId, { append: true, taskRequest, expectedVersion, suggestionId });
 }
 
 async function send() {

@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from travel_state_app import Conflict, NotFound
 
-from .agent import memory
+from .agent import memory, task_handoff
 from .agent.chat_conditions import quote_changes
 from .agent.dates import clock as travel_clock
 
@@ -117,8 +117,33 @@ def conversation_snapshot(repo, owner, conversation):
                                   and g.get("selected_candidate_id") == selected["candidate_id"]
                                   for g in active_groups(state)):
             state["selected_query_candidate"] = None
+        stamp = travel_clock().isoformat()
+        states = {}
+        for key, item in task_handoff.scoped(state).items():
+            value = task_handoff.status(item, state, stamp)
+            if value == "submitted" and item.get("message_id"):
+                latest = db.execute("""SELECT state FROM runs WHERE conversation_id=? AND message_id=?
+                                       ORDER BY rowid DESC LIMIT 1""", (conversation, item["message_id"])).fetchone()
+                if latest and latest["state"] in {"failed", "interrupted", "cancelled"}:
+                    value = "cancelled" if latest["state"] == "cancelled" else "failed"
+            states[key] = value
+        state["suggestion_states"] = states
+        state.pop("form_suggestions", None)
         state.pop("structured_results", None)
         return {"version": version, **state}
+
+
+def cancel_suggestion(repo, owner, conversation, sid):
+    with repo.transaction() as db:
+        _check_conversation(db, owner, conversation)
+        version, state = _read_state(db, conversation)
+        item = task_handoff.scoped(state).get(sid)
+        if not item or item["status"] == "submitted":
+            raise Conflict()
+        task_handoff.cancel(state, sid)
+        db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
+                   (encode(state), conversation, version))
+        return {"status": "cancelled"}
 
 
 def delete_conversation(repo, owner, conversation):
@@ -149,9 +174,11 @@ def _check_conversation(db, owner, conversation):
 
 
 def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None, reasoning_effort=None, skill=None,
-          task_request=None, result_action=None, expected_version=None):
+          task_request=None, result_action=None, expected_version=None, suggestion_id=None):
     patch = memory.clean_patch(patch)
     options = {"form_patch": patch, "trip_ref": trip_ref}
+    if suggestion_id:
+        options["suggestion_id"] = suggestion_id
     if task_request is not None:
         options["task_request"] = task_request
     if result_action is not None:
@@ -252,6 +279,20 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
             group, card = resolve_action(state, result_action, conversation, stamp)
             if not card or clarification:
                 raise ValueError("expired or unavailable result")
+        threshold = None if (task_request or result_action) else task_handoff.threshold_reply(state, text)
+        if threshold:
+            sid, minutes = threshold
+            task_handoff.scoped(state)[sid]["rule"]["cutoff"] = minutes
+        elif suggestion_id:
+            item = task_handoff.scoped(state).get(suggestion_id)
+            if (not item or not task_request or item["task_type"] != task_request["task_type"]
+                    or task_handoff.status(item, state, stamp) != "ready" or expected_version is None):
+                raise Conflict()
+            item.update(status="submitted", message_id=message_id)
+        elif task_handoff.scoped(state) and not (result_action and result_action["action"] == "select"):
+            if (skill or task_request or patch or clarification or
+                    not task_handoff.discusses_selected_flight(state, conversation, stamp, text, result_action)):
+                state.pop("form_suggestions", None)
         previous = [] if switching else db.execute("""
             SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
               AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
@@ -265,10 +306,10 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         previous_slots = memory.slot_values(state)
         if clarification:
             state["scope_note"] = note or text
-        else:
+        elif task_request is None:
             memory.update(state, version, effective, message_id, stamp, patch)
         clock = datetime.fromisoformat(stamp)
-        changed_quotes = set() if clarification else quote_changes(effective, state, previous_question, clock, previous_slots)
+        changed_quotes = set() if clarification or task_request else quote_changes(effective, state, previous_question, clock, previous_slots)
         if changed_quotes:
             versions = state.setdefault("quote_context_versions", {})
             for kind in changed_quotes:
@@ -312,18 +353,49 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         return run_id, message_id, {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
                                     "state": {"version": version+1, **state}, "reasoning_effort": reasoning_effort,
                                     "skill": skill, "previous_choice": waiting_choice, "turn_at": stamp,
-                                    "conversation_id": conversation, "task_request": task_request, "result_action": result_action}
+                                    "conversation_id": conversation, "task_request": task_request, "result_action": result_action, "suggestion_id": suggestion_id, "arrival_threshold": threshold}
+
+
+def _local_answer_available(db, conversation, text, options):
+    if options.get("skill"):
+        return False
+    action = options.get("result_action")
+    if options.get("task_request") or (action and action["action"] in ("select", "requery")):
+        return True
+
+    from .agent.chat_conditions import structured_parts
+    from .agent.form_queries import flight_guidance, resolve_action, selected_result
+    kind, _, companion = structured_parts(text)
+    if kind and not companion and not action:
+        return True
+    _, state = _read_state(db, conversation)
+    stamp = travel_clock().isoformat()
+    if action:
+        _, candidate = resolve_action(state, action, conversation, stamp)
+    else:
+        if response := task_handoff.threshold_reply(state, text):
+            group, card = task_handoff.selected_flight(state, conversation, stamp)
+            pending = task_handoff.scoped(state).get(response[0], {})
+            if (group and pending.get("source_query") == group["query_id"]
+                    and pending.get("candidate_id") == card["candidate_id"]):
+                return True
+        candidate, clarification = selected_result(state, text, stamp, conversation=conversation)
+        if clarification:
+            return True
+    return bool(candidate and flight_guidance(text, candidate, state))
+
+
+def can_send_without_model(repo, owner, conversation, text, options):
+    with repo.connection() as db:
+        _check_conversation(db, owner, conversation)
+        return _local_answer_available(db, conversation, text, options)
 
 
 def can_regenerate_without_model(repo, owner, run_id):
     with repo.connection() as db:
         source = _owned_run(db, owner, run_id)
-        opts = json.loads(source["request_options"] or "{}")
-        if opts.get("task_request") or (opts.get("result_action") or {}).get("action") in ("select", "requery"):
-            return True
-        from .agent.chat_conditions import structured_parts
-        form_kind, _, companion = structured_parts(source["request_text"])
-        return bool(form_kind) and not (opts.get("skill") or opts.get("result_action") or companion)
+        options = json.loads(source["request_options"] or "{}")
+        return _local_answer_available(db, source["conversation_id"], source["request_text"], options)
 
 
 def regenerate(repo, owner, run_id, request_id):
@@ -362,6 +434,12 @@ def regenerate(repo, owner, run_id, request_id):
             ORDER BY rowid DESC LIMIT 12
         """, (conversation, anchor, source["message_id"])).fetchall()
         options = json.loads(source["request_options"]) if source["request_options"] else {}
+        suggestion_id = options.get("suggestion_id")
+        if suggestion_id:
+            item = task_handoff.scoped(state).get(suggestion_id)
+            if (not item or item["status"] != "submitted" or
+                    task_handoff.status({**item, "status": "ready"}, state, travel_clock().isoformat()) != "ready"):
+                raise Conflict()
         historical = (json.loads(source["result_json"] or "{}").get("result") or {})
         if historical.get("kind") == "structured_task" and historical.get("query_id"):
             from backend.agent.form_queries import trip_scope
@@ -385,7 +463,7 @@ def regenerate(repo, owner, run_id, request_id):
                         "state": {"version": version, **state},
                         "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill"), "turn_at": stamp,
                         "task_request": options.get("task_request"), "result_action": options.get("result_action"),
-                        "force_refresh": True}
+                        "suggestion_id": suggestion_id, "force_refresh": True}
 
 
 def _public_result(encoded):
@@ -405,15 +483,20 @@ def completed_query(repo, owner, conversation, query_id):
     return _public_result(row["result_json"]) if row else None
 
 
+def _suggestion_ref(row):
+    sid = (json.loads(row["request_options"] or "{}") or {}).get("suggestion_id")
+    return {"suggestion_id": sid} if sid else {}
+
+
 def runs(repo, owner, conversation, limit=20):
     with repo.connection() as db:
         _check_conversation(db, owner, conversation)
         rows = db.execute("""
-            SELECT id, message_id, state, created_at, result_json FROM runs
+            SELECT id, message_id, state, created_at, result_json, request_options FROM runs
             WHERE owner_id=? AND conversation_id=?
             ORDER BY created_at DESC, rowid DESC LIMIT ?
         """, (owner, conversation, limit)).fetchall()
-    return {"items": [{"run_id": row["id"], "message_id": row["message_id"], "state": row["state"],
+    return {"items": [{**_suggestion_ref(row), "run_id": row["id"], "message_id": row["message_id"], "state": row["state"],
                        "created_at": row["created_at"],
                        "result": _public_result(row["result_json"])}
                       for row in rows]}
@@ -468,6 +551,8 @@ def finish(repo, owner, run_id, state, result=None):
         task_state = result.pop("_task_state", None) if isinstance(result, dict) else None
         web_sources = result.pop("_url_provenance", None) if isinstance(result, dict) else None
         archive = result.pop("_observation_archive", None) if isinstance(result, dict) else None
+        offered = result.pop("_offered_forms", None) if result else None
+        gate = result.pop("_form_gate", None) if result else None
         stored = {**result, "_observation_archive": archive} if archive else result
         db.execute("UPDATE runs SET state=?, result_json=? WHERE owner_id=? AND id=?",
                    (state, encode(stored) if stored is not None else None, owner, run_id))
@@ -482,14 +567,25 @@ def finish(repo, owner, run_id, state, result=None):
                 offers = (memory.displayed_offers(result, row["created_at"])
                           if not result.get("trace", {}).get("authorized_preference_count") else [])
                 typed = result.get("result") or {}
+                if offered:
+                    task_handoff.remember_batch(snapshot, offered["suggestions"], offered["rule"])
+                batch = task_handoff.scoped(snapshot)
+                if gate and (item := batch.get(gate["id"])) and item["status"] != "cancelled":
+                    item.update(source_query=gate["query_id"], candidate_id=gate["candidate_id"],
+                                status="ready" if gate["ready"] else "waiting")
+                if typed.get("suggestion_id") in batch and typed.get("query_id"):
+                    batch[typed["suggestion_id"]]["query_id"] = typed["query_id"]
+
                 if typed.get("kind") == "structured_task" and typed.get("query_id", run_id) == run_id:
                     existing = snapshot.get("structured_results", {})
                     recent = [g for g in existing.values()
                               if datetime.fromisoformat(g["expires_at"]) > datetime.fromisoformat(row["created_at"])
                               and (g.get("task_type"), g.get("parameters")) != (typed["task_type"], typed["parameters"])]
                     snapshot["structured_results"] = {g["source_run"]: g for g in recent[-7:]}
-                    snapshot.pop("selected_query_ref", None)
-                    snapshot.pop("selected_query_candidate", None)
+                    chosen = snapshot.get("selected_query_candidate") or {}
+                    if chosen.get("query_id") not in snapshot["structured_results"]:
+                        snapshot.pop("selected_query_ref", None)
+                        snapshot.pop("selected_query_candidate", None)
                     snapshot["structured_results"][run_id] = {**typed, "source_run": run_id,
                         "trip_context_id": snapshot.get("trip_context_id", 1)}
                 if selected := result.get("trace", {}).get("selected_query_ref"):
@@ -531,6 +627,20 @@ def finish(repo, owner, run_id, state, result=None):
                                                 if state == "needs_input" and not result.get("trace", {}).get("authorized_preference_count") else None)
                 db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
                            (encode(snapshot), row["conversation_id"], version))
+        elif state == "cancelled" and row["request_options"]:
+            sid = (json.loads(row["request_options"]) or {}).get("suggestion_id")
+            if sid:
+                version, snapshot = _read_state(db, row["conversation_id"])
+                if version == row["memory_version"] and sid in task_handoff.scoped(snapshot):
+                    task_handoff.cancel(snapshot, sid)
+                    db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
+                               (encode(snapshot), row["conversation_id"], version))
+        elif state == "failed" and offered:
+            version, snapshot = _read_state(db, row["conversation_id"])
+            if version == row["memory_version"]:
+                task_handoff.remember_batch(snapshot, offered["suggestions"], offered["rule"])
+                db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
+                           (encode(snapshot), row["conversation_id"], version))
         terminal = {"result": result} if result is not None else {}
         if state == "cancelled":
             terminal["trace"] = _cancel_trace(db, run_id)
@@ -557,7 +667,7 @@ def run_snapshot(repo, owner, run_id, after=0):
             SELECT seq, created_at, type, payload FROM run_events
             WHERE run_id=? AND seq>? ORDER BY seq
         """, (run_id, after)).fetchall()
-    return ({"run_id": run_id, "state": row["state"], "message_id": row["message_id"],
+    return ({**_suggestion_ref(row), "run_id": run_id, "state": row["state"], "message_id": row["message_id"],
              "result": _public_result(row["result_json"])},
             [{**dict(event), "run_id": run_id, "payload": json.loads(event["payload"])} for event in events])
 

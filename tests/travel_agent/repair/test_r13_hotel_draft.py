@@ -29,6 +29,22 @@ class HotelDraftTests(unittest.TestCase):
         self.assertEqual([(row["name"],row["status"]) for row in trace], [("hotel_search","PASS")])
         return trace[0]["observed"]
 
+    def test_partial_form_explains_detail_coverage_and_preserves_both_cards(self):
+        self.hotel_rates = {11: [{"roomName": "双床房", "averagePrice": 240, "currency": "CNY"}], 12: []}
+        _, params = r12.hotel()
+        with r12.use_time(r12.NOW):
+            result = self.ask("提交酒店查询", task_request={"task_type": "hotel_search", "parameters": params})["result"]
+        self.assertEqual(result["state"], "partial")
+        self.assertEqual(result["result"]["query_status"], "partial")
+        self.assertTrue(result["evidence_ids"])
+        full, basic = result["result"]["cards"]
+        self.assertIn("双床房", [f["value"] for f in full["fields"]])
+        self.assertIn("仅取得基本信息", [f["value"] for f in basic["fields"]])
+        self.assertIn("酒店11", result["assistant_text"])
+        self.assertIn("房型", result["assistant_text"])
+        self.assertIn("库存", result["assistant_text"])
+        self.assertNotIn("240", result["assistant_text"])
+
     def test_scoped_rates_and_local_total_repair(self):
         observed = self.hotel_observation()
         lead = "我更推荐酒店11，因为它的双床房每晚约240元，而且支持免费取消。"

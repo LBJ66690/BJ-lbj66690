@@ -15,6 +15,8 @@ from starlette.concurrency import run_in_threadpool
 
 from backend import agent_storage
 from backend.agent import memory
+from backend.agent import task_handoff
+from backend.agent.form_queries import current as query_current
 from backend.agent.chat_choices import choice_prompt
 from backend.agent.chat_conditions import (PRICE_CHALLENGE, WEATHER, goal_conditions, hotel_intent, query_conditions,
                                           knowledge_requested, public_search_requested, task_requests,
@@ -495,6 +497,8 @@ class ChatService:
         routing = {"route_type": "chat"}
         related_suggestion = None
         additional_suggestions = []
+        offered_forms = []
+        handoff_rule = task_handoff.arrival_dependency(question)
         natural_token = NATURAL_CHAT.set(True)
         scope_token = MCP_SCOPE.set((owner, conversation))
         provider_token = PROVIDER_TRACE.set(provider_log)
@@ -510,6 +514,9 @@ class ChatService:
         async def emit(kind, payload):
             payload = public_run_data(payload, secrets)
             payload = {"run_id": run_id, "observed_at": datetime.now(BEIJING).isoformat(), **payload}
+            if kind in {"tool.started", "tool.finished"} and payload.get("tool"):
+                key = "call_id" if kind == "tool.started" else "id"
+                payload.setdefault(key, f"{run_id}-{payload['tool']}")
             if kind == "tool.finished":
                 completed_tools.append(payload)
             elif kind == "model.started":
@@ -592,6 +599,27 @@ class ChatService:
                     packet["result"].update(suggestion)
                     return packet
 
+                def release_hotel(packet, sid, item, group, card):
+                    enabled, note = task_handoff.activate(item, card, state["version"])
+                    packet["assistant_text"] += " " + note
+                    packet["evidence_ids"] = list(group["evidence_ids"])
+                    packet["_form_gate"] = {"id": sid, "query_id": group["query_id"],
+                        "candidate_id": card["candidate_id"], "ready": bool(enabled)}
+                    if enabled:
+                        packet["result"]["task_suggestion"] = enabled
+                    return packet
+
+                if response := snapshot.get("arrival_threshold"):
+                    sid, minutes = response
+                    group, card = task_handoff.selected_flight(state, conversation, snapshot["turn_at"])
+                    item = task_handoff.scoped(state).get(sid)
+                    if (group and item and item.get("source_query") == group["query_id"]
+                            and item.get("candidate_id") == card["candidate_id"]):
+                        routing.update(route_type="open_structured_task", task_type="hotel_search")
+                        return release_hotel(reply(run_id, "completed", "已按你说的时间核对。", "answer", trace),
+                                             sid, item, group, card)
+                    return reply(run_id, "needs_input", "原航班候选已失效，请重新选择航班。", "clarification", trace)
+
                 if snapshot.get("task_request") is not None:
                     return await structured(snapshot["task_request"])
 
@@ -600,15 +628,15 @@ class ChatService:
                     packet["result"]["field"] = field
                     return packet
 
-                if skill is None and (state.get("structured_results") or snapshot.get("result_action")):
-                    from backend.agent.form_queries import ROUTE_REFERENCE, active_groups, resolve_action, selected_result
+                from backend.agent.form_queries import CANDIDATE_REFERENCE, ROUTE_REFERENCE, active_groups, flight_guidance, resolve_action, selected_result
+                if skill is None and (state.get("structured_results") or snapshot.get("result_action") or CANDIDATE_REFERENCE.match(question)):
                     action = snapshot.get("result_action") or {}
                     if action:
                         group, selected = resolve_action(state, action, conversation, snapshot["turn_at"])
                         if not selected:
                             return clarify("候选已失效，请重新查询。", "candidate")
                     else:
-                        selected, hint = selected_result(state, question, snapshot["turn_at"])
+                        selected, hint = selected_result(state, question, snapshot["turn_at"], conversation=conversation)
                         if hint:
                             return clarify(hint, "candidate")
                         group = next((g for g in active_groups(state) if selected in g["cards"]), None)
@@ -621,6 +649,10 @@ class ChatService:
                             packet = reply(run_id, "completed", f"已选中{selected['title']}。", "query_selection", trace)
                             packet["result"].update(query_id=group["query_id"], candidate_id=selected["candidate_id"])
                             packet["trace"].update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
+                            gate = task_handoff.hotel_gate(state, group["query_id"])
+                            if gate and group["task_type"] == "flight_search" and group.get("evidence_ids"):
+                                sid, item = gate
+                                release_hotel(packet, sid, item, group, selected)
                             return packet
                         if action.get("action") == "requery" or re.fullmatch(
                                 r"(?:请|帮我)?(?:重新查(?:询)?|再查一次|刷新)(?:一下)?[。！!？?]*", question):
@@ -633,6 +665,12 @@ class ChatService:
                             if any(day < travel_clock().date().isoformat() for day in dates):
                                 return offer_form(suggest(group["task_type"], ""))
                             return await structured(request, refresh=True)
+                        if group["task_type"] == "flight_search" and (guidance := flight_guidance(
+                                question, selected, state, group, snapshot["turn_at"])):
+                            text, additional_evidence = guidance
+                            trace.update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
+                            return reply(run_id, "completed", text, "answer", trace,
+                                         evidence_ids=[*group["evidence_ids"], *additional_evidence])
                         route_data = selected.get("map_route")
                         if route_data and ROUTE_REFERENCE.fullmatch(question) and "打车" in question and re.search(r"报价|多少钱|费用", question):
                             taxi_text = "查询从" + route_data["origin"]["label"] + "到" + route_data["destination"]["label"] + "的打车报价"
@@ -793,7 +831,35 @@ class ChatService:
                 if skill is None and not record_only:
                     requests, related_question = task_requests(question)
                     if requests:
-                        suggestion, *extra = [suggest(kind, text, separate=len(requests) > 1) for kind, text in requests]
+                        if handoff_rule and handoff_rule["condition"] != "manual" and all(kind != "flight_search" for kind, _ in requests):
+                            # Offer a prerequisite only when there is no live flight to choose.
+                            available = any(g["task_type"] == "flight_search" and g.get("evidence_ids")
+                                            and query_current(g, snapshot["turn_at"]) for g in active_groups(state))
+                            if not available:
+                                requests = [("flight_search", ""), *requests]
+                        for kind, form_text in requests:
+                            form = suggest(kind, form_text, separate=len(requests) > 1)
+                            form.update(suggestion_id=f"{run_id}.{kind}", availability="ready")
+                            if handoff_rule and kind == handoff_rule.get("task_type", "hotel_search"):
+                                reason = ("请先核实你提出的前置条件。条件确定后，可以重新提出这项查询。"
+                                          if handoff_rule["condition"] == "manual" else
+                                          "选定航班并核对到达条件后，再确认酒店查询。")
+                                form.update(availability="waiting", reason=reason)
+                            offered_forms.append(form)
+                        # A follow-up condition can refer to a flight the visitor already selected.
+                        if (handoff_rule and handoff_rule["condition"] != "manual"
+                                and [f["task_type"] for f in offered_forms] == ["hotel_search"]):
+                            group, card = task_handoff.selected_flight(state, conversation, snapshot["turn_at"])
+                            if group and not related_question:
+                                form = offered_forms[0]
+                                packet = offer_form(form)
+                                release_hotel(packet, form["suggestion_id"], {"rule": handoff_rule, "suggestion": form}, group, card)
+                                enabled = packet["result"].pop("task_suggestion", None)
+                                if enabled:
+                                    packet["result"].update(enabled)
+                                packet["result"]["reason"] = packet["assistant_text"]
+                                return packet
+                        suggestion, *extra = offered_forms
                         additional_suggestions.extend(extra)
                         if not related_question:
                             return offer_form(suggestion)
@@ -1168,6 +1234,10 @@ class ChatService:
             PROVIDER_TRACE.reset(provider_token)
             DISCOVERY_TRACE.reset(trace_token)
             NATURAL_CHAT.reset(natural_token)
+        if offered_forms:
+            result["_offered_forms"] = {"suggestions": offered_forms, "rule": handoff_rule}
+        if snapshot.get("suggestion_id"):
+            result["result"]["suggestion_id"] = snapshot["suggestion_id"]
         if related_suggestion:
             result["result"]["task_suggestion"] = related_suggestion
         if additional_suggestions:

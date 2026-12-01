@@ -6,7 +6,7 @@ from travel_catalog import public_catalog
 
 from .dates import date_spans, without_dates
 from .journey import MAP_REQUEST, TAXI_REQUEST, endpoint, location, parse_route, route_point
-from .memory import NUMBER, number, records_only, slot_values, values_from
+from .memory import NUMBER, condition_clauses, number, records_only, slot_values, values_from
 from .notice_verification import local_notice_intent, question_dates
 from .transport import public_transport_intent, rail_intent, transport_comparison_intent
 
@@ -170,7 +170,8 @@ def suggestion_inputs(task_type, question, now, state=None):
     schema = TASK_SCHEMAS[task_type]
     options = task_options()
     directory = public_catalog()
-    question = "，".join(part for part in re.split(r"[，。；！？,;!?\n]", question) if not DECLINED_QUERY.search(part))
+    parts = [part for part in re.split(r"[，。；！？,;!?\n]", question) if not DECLINED_QUERY.search(part)]
+    question, uncertain = condition_clauses(parts)
     route = parse_route(question, directory)
     prefill = {}
     dates = question_dates(question, now=now)
@@ -180,6 +181,18 @@ def suggestion_inputs(task_type, question, now, state=None):
     active_slots = {key: entry["value"] for key, entry in (state or {}).get("slots", {}).items()
                     if entry.get("source") == "message" or (entry.get("source") == "form_patch"
                     and entry.get("confirmed_input", key not in PARTY_FIELDS))}
+    # The traveler may be reconsidering a previously confirmed value. Keep the
+    # affected form fields empty until this query is confirmed.
+    if uncertain:
+        if question_dates(uncertain, now=now) or re.search(r"日期|哪天|何时|几号", uncertain):
+            active_slots.pop("check_in", None)
+        if ROOMS.search(uncertain) or re.search(r"房数|几间", uncertain):
+            active_slots.pop("rooms", None)
+        if NIGHTS.search(uncertain) or re.search(r"晚数|几晚", uncertain):
+            active_slots.pop("stay_nights", None)
+        if re.search(r"成人|大人|儿童|孩子|小孩|人数|几人|几位|[两二三四五六七八九十0-9][个名位]?人", uncertain):
+            for key in PARTY_FIELDS:
+                active_slots.pop(key, None)
     for key, value in {**active_slots, **values_from(question, now)}.items():
         if key in PARTY_FIELDS and key in schema["properties"]:
             prefill[key] = value

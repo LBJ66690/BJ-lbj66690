@@ -84,9 +84,13 @@ class ReplyComposer:
                 final = {**final, "kind": "answer"}
         if intent in {"advice", "trip_statement"} and self.confirmed.get("早起"):
             # A qualitative preference does not specify a new daily departure time.
-            clock = r"(?:早上|上午|每天)?[零一二两三四五六七八九十0-9]{1,3}(?:点(?:半|钟)?|[:：][0-5][0-9])"
+            clock = r"(?:早上|上午|每天)?\s*[零一二两三四五六七八九十0-9]{1,3}\s*(?:点(?:半|钟)?|[:：][0-5][0-9])"
             user_text = " ".join([self.question, *(m["content"] for m in self.history if m.get("role") == "user")])
             if not re.search(clock, user_text) and not self.state.get("trip_ref"):
+                # A statement containing only this preference supplies no clock time.
+                if (intent == "trip_statement" and re.search(clock, text)
+                        and re.fullmatch(r"(?:我|我们)?(?:(?:这次|这趟)(?:旅行|出行)?)?(?:不想|不愿|不喜欢)早起[。！!]*", self.question.strip())):
+                    text = "记下了，你不想早起。比较车次或航班时，我会把出发时刻和前往车站或机场的时间一起考虑。"
                 text = re.sub(r"(?:每天)?" + clock + r"(?:以|之)?后(?:再|才)?(?:出门|出发)", "晚些出发", text)
                 text = re.sub(r"从" + clock + r"(?:以|之)?后开始", "晚些开始", text)
                 text = re.sub(r"(?:出发时间|首站时间)(?:都)?(?:放在|定在|安排在)" + clock + r"(?:以|之)?后", "出发时间留宽松些", text)

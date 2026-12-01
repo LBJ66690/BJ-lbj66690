@@ -98,13 +98,35 @@ def preference_facts(clause):
     return {key: match[0] for key, pattern in PREFERENCES.items() if (match := re.search(pattern, clause))}
 
 
+TENTATIVE = re.compile(r"可能|也许|暂定|待定|(?:还|暂时|尚)?(?:没|未)(?:有)?(?:想好|决定|确定|定下来|定)|(?:还)?不确定|假如|如果|要是|假设|备选")
+
+
+def condition_clauses(parts):
+    """Separate explicit inputs from tentative clauses before storing or suggesting values."""
+    confirmed, tentative = [], []
+    previous_confirmed = False
+    for part in parts:
+        part = part.strip()
+        if not part:
+            continue
+        if TENTATIVE.search(part):
+            if previous_confirmed and TENTATIVE.fullmatch(part):
+                tentative.append(confirmed.pop())
+            tentative.append(part)
+            previous_confirmed = False
+        else:
+            confirmed.append(part)
+            previous_confirmed = True
+    return "，".join(confirmed), "，".join(tentative)
+
+
 def values_from(text, clock):
     facts = {}
     text = HYPOTHESIS.split(text, maxsplit=1)[0]
+    if TENTATIVE.search(text):
+        text, _ = condition_clauses(re.split(r"[，。；！？,;!\n]", text))
     for clause in re.split(r"[，。；！？\n,;]", text):
         if re.search(r"复述|重复一遍|告诉我.{0,16}(?:哪些|什么|多少|哪天|是不是)|我说过的", clause):
-            continue
-        if re.search(r"可能|暂时没定|还没决定|尚未确定", clause):
             continue
         refusal = re.fullmatch(r"(?:这次|我们|我)?(?:不想去|不考虑|决定不去|不去)([^呢吗么？?]{1,20}?)(?:了)?", clause.strip())
         if preference_facts(clause).get("商业化"):

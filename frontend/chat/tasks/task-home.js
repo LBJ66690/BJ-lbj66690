@@ -15,18 +15,34 @@ const tasks = { rail, flight, hotel, map, itinerary };
 window.travelTaskSuggestion = (suggestion, checkVersion, owner, runId) => {
   const kind = Object.keys(tasks).find(key => tasks[key].taskType && tasks[key].taskType === suggestion.task_type);
   if (!kind) return null;
+  const id = suggestion.suggestion_id;
   const key = ["travel.cancelledSuggestion", owner, runId, kind].join(".");
-  const isDismissed = () => localStorage.getItem(key) === "1";
+  const isDismissed = () => !id && localStorage.getItem(key) === "1";
   async function currentVersion() {
     if (isDismissed()) return null;
     const version = await checkVersion();
     return isDismissed() ? null : version;
   }
+  const draftId = id || runId;
+  async function dismiss() {
+    if (id) {
+      await window.api("/conversations/" + encodeURIComponent(owner) + "/suggestions/" +
+        encodeURIComponent(id) + "/cancel", { method: "POST", body: {} });
+      await window.refreshConditions(owner);
+    } else {
+      localStorage.setItem(key, "1");
+    }
+    drafts.delete(formKey(window.currentTaskScope(), kind, draftId));
+  }
+  const draftComplete = () => drafts.get(formKey(window.currentTaskScope(), kind, draftId))?.complete;
   return suggestionCard(tasks[kind], suggestion, currentVersion,
-    (opener, values) => openTask(kind, opener, { values, currentVersion }),
-    { isDismissed, dismiss: () => localStorage.setItem(key, "1") });
+    (opener, values, setDraftComplete) => openTask(kind, opener, { values, currentVersion, id, draftId, setDraftComplete }),
+    { isDismissed, dismiss, draftComplete });
 };
 const drafts = new Map();
+function formKey(scope, kind, suggestionId) {
+  return JSON.stringify([scope, kind, suggestionId || null]);
+}
 const dialog = document.createElement("dialog");
 dialog.className = "travel-task-dialog";
 dialog.setAttribute("aria-labelledby", "task-panel-title");
@@ -98,8 +114,11 @@ async function openTask(kind, opener, suggestion) {
     dialog.close();
   }));
   const fields = element("div", "task-fields");
-  const draftKey = window.currentTaskScope() + ":" + kind;
-  const saved = suggestion?.values ?? drafts.get(draftKey);
+  const scope = window.currentTaskScope();
+  const draftKey = formKey(scope, kind, suggestion?.draftId);
+  const draft = drafts.get(draftKey);
+  const saved = draft?.values ?? suggestion?.values;
+  let requestId = draft?.requestId || crypto.randomUUID();
   const result = element("section", "task-sample");
   result.setAttribute("aria-live", "polite");
   result.hidden = true;
@@ -117,12 +136,16 @@ async function openTask(kind, opener, suggestion) {
   form.append(header);
   if (task.note) form.append(element("p", "task-note", task.note));
   form.append(fields, result, status, actions);
+  let openingVersion = null;
   let version = 0;
   form.addEventListener("input", () => {
     for (const field of task.fields) form.elements.namedItem(field.name).setCustomValidity("");
-    if (!suggestion) drafts.set(draftKey, Object.fromEntries(new FormData(form)));
+    requestId = crypto.randomUUID();
+    const complete = form.checkValidity() && !task.validate?.(readTask(form));
+    drafts.set(draftKey, { values: Object.fromEntries(new FormData(form)), requestId, complete });
+    suggestion?.setDraftComplete(complete);
     result.hidden = true;
-    status.textContent = "";
+    status.textContent = complete && task.taskType ? "条件已填齐，请确认后开始查询。" : "";
     preview.disabled = false;
     version++;
   });
@@ -146,22 +169,34 @@ async function openTask(kind, opener, suggestion) {
       compose.disabled = true;
       status.textContent = "正在提交查询…";
       function expire() {
+        drafts.delete(draftKey);
         fields.replaceChildren();
-        status.textContent = "旅行条件已更新，请返回聊天后重新描述这次查询。";
+        status.textContent = "表单已过期，请返回聊天，重新确认条件或重新描述这次查询。";
       }
       try {
-        const version = suggestion ? await suggestion.currentVersion() : null;
-        if (suggestion && !version) {
+        if (window.currentTaskScope() !== scope) {
+          expire();
+          return;
+        }
+        const version = suggestion ? await suggestion.currentVersion() : openingVersion;
+        if (suggestion && version == null) {
           expire();
           return;
         }
         if (!form.isConnected || !dialog.open) return;
         await window.submitTravelTask(task.prompt(data, label), {
           task_type: task.taskType, parameters: task.parameters(data),
-        }, version);
+        }, version, suggestion?.id, requestId);
+        drafts.delete(draftKey);
         if (dialog.open && form.isConnected) dialog.close("sent");
       } catch (error) {
-        if (suggestion && error.status === 409) {
+        if ([409, 410].includes(error.status)) {
+          // A sibling may have finished between the version check and submission.
+          if (suggestion && await suggestion.currentVersion().catch(() => null) != null) {
+            status.textContent = "旅行条件已更新，请核对后再次确认。";
+            compose.disabled = false;
+            return;
+          }
           expire();
           return;
         }
@@ -204,6 +239,24 @@ async function openTask(kind, opener, suggestion) {
     }
   }, { once: true });
   dialog.showModal();
+  const owner = window.currentConversationId();
+  if (task.taskType && owner && !suggestion) {
+    compose.disabled = true;
+    status.textContent = "正在核对旅行条件…";
+    try {
+      openingVersion = await window.refreshConditions(owner);
+      if (!dialog.open || !form.isConnected) return;
+      if (openingVersion == null || window.currentTaskScope() !== scope) {
+        status.textContent = "旅行已切换，请返回聊天后重新打开。";
+        return;
+      }
+      status.textContent = "";
+      compose.disabled = false;
+    } catch {
+      status.textContent = "暂时无法核对旅行条件，请返回聊天后重新打开。";
+      return;
+    }
+  }
   const needsOptions = task.fields.some(field => ["city", "area", "catalog"].includes(field.type));
   let options;
   if (needsOptions) {

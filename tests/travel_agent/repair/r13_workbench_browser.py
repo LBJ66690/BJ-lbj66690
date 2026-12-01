@@ -1,14 +1,14 @@
 """Check the workbench against the isolated local fixture; save desktop/mobile screenshots."""
 
 import argparse
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
 
-from r12_ui_browser import CHROME_FLAGS
+from r12_ui_browser import CHROME_FLAGS, CLOCK
 
 
 def fill_query(dialog, kind, day):
@@ -62,7 +62,7 @@ def check_tasks(page, out):
                 if width == 1440:
                     query.click()
                     assert dialog.locator(":invalid").count()
-                    fill_query(dialog, kind, (date.today() + timedelta(days=3)).isoformat())
+                    fill_query(dialog, kind, (CLOCK.date() + timedelta(days=3)).isoformat())
                     if kind == "map":
                         modes = dialog.locator("[name=mode] option").evaluate_all("rows=>rows.map(r=>r.value)")
                         assert modes == ["car", "walk"]
@@ -78,7 +78,7 @@ def check_tasks(page, out):
                 field.fill("贵阳北站" if field.get_attribute("name") == "origin" else "甲秀楼")
             for field in dialog.locator('input[type=date]').all():
                 offset = 3 if field.get_attribute("name") == "checkOut" else 2
-                field.fill((date.today() + timedelta(days=offset)).isoformat())
+                field.fill((CLOCK.date() + timedelta(days=offset)).isoformat())
             dialog.get_by_role("button", name="查看静态示例").click()
             expect(dialog.locator(".task-sample")).to_contain_text("未进行实时查询")
             check_width(page)
@@ -154,6 +154,7 @@ def main():
         context = browser.new_context(viewport={"width": 1440, "height": 900}, service_workers="block")
         context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(args.base + "/") else route.abort())
         page = context.new_page()
+        page.clock.install(time=CLOCK)
         errors = []
         messages = []
         page.on("pageerror", lambda error: errors.append(str(error)))

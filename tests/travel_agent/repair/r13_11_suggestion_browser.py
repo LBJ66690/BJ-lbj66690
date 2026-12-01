@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
 
-from r12_ui_browser import CHROME_FLAGS
+from r12_ui_browser import CHROME_FLAGS, CLOCK
 
 
 def send(page, question):
@@ -21,7 +21,7 @@ def send(page, question):
 
 
 def run(page, out):
-    submissions, versions, stations = [], [], []
+    submissions, versions, stations, suggestion_ids = [], [], [], []
 
     def observe(req):
         if "/chat/task-stations?" in req.url:
@@ -29,6 +29,7 @@ def run(page, out):
         if req.method == "POST" and req.url.endswith("/messages") and "task_request" in req.post_data_json:
             submissions.append(req.post_data_json["task_request"])
             versions.append(req.headers.get("if-match", ""))
+            suggestion_ids.append(req.headers.get("x-task-suggestion", ""))
 
     page.on("request", observe)
     # Change a manual draft in this same chat, then make a fresh natural-language request.
@@ -71,8 +72,21 @@ def run(page, out):
             dialog.locator("[name=origin]").select_option("guiyang-north")
             dialog.locator("[name=destination]").select_option("jiaxiu-entry")
             dialog.locator("[name=mode]").select_option("walk")
+            expect(card).to_have_attribute("data-task-state", "confirm")
+            dialog.get_by_role("button", name="返回聊天").click()
+            expect(card).to_contain_text("等待你确认")
+            open_form.click()
+            expect(dialog.locator("[name=mode]")).to_have_value("walk")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            dialog.get_by_role("button", name="开始查询").click()
+            # Keep the outgoing message in flight while the visitor returns to chat.
+            delayed = []
+            page.route("**/conversations/*/messages", lambda route: delayed.append(route), times=1)
+            with page.expect_request(lambda req: req.method == "POST" and req.url.endswith("/messages")):
+                dialog.get_by_role("button", name="开始查询").click()
+            expect(dialog.get_by_role("button", name="开始查询")).to_be_disabled()
+            dialog.get_by_role("button", name="返回聊天").click()
+            expect(dialog).to_have_count(0)
+            delayed.pop().continue_()
             expect(page.locator(".assistant .task-result-card").last).to_contain_text("步行", timeout=20000)
             assert len(versions) == 1 and versions[0][0] == versions[0][-1] == '"' and versions[0][1:-1].isdigit()
             assert submissions == [{"task_type": "map_route", "parameters": {
@@ -117,8 +131,9 @@ def run(page, out):
         expect(dialog.get_by_role("button", name="开始查询")).to_be_disabled()
         expect(dialog.locator("[name=origin]")).to_have_count(0)
         dialog.get_by_role("button", name="返回聊天").click()
-        opener.click()
-        expect(card).to_contain_text("重新描述")
+        if opener.is_enabled():
+            opener.click()
+        expect(card).to_contain_text("已取消" if change == "取消" else "已过期")
         expect(dialog).to_have_count(0)
         assert len(submissions) == 1, "Stale suggestion submitted a second route"
 
@@ -168,6 +183,9 @@ def run(page, out):
 
     msg = send(page, question)
     flight, hotel = msg.locator(".task-suggestion").nth(0), msg.locator(".task-suggestion").nth(1)
+    hotel.get_by_role("button", name="打开酒店搜索").click()
+    dialog.locator("[name=rooms]").fill("2")
+    dialog.get_by_role("button", name="返回聊天").click()
     flight.get_by_role("button", name="打开航班查询").click()
     dialog.locator("[name=adults]").fill("1")
     dialog.locator("[name=cabin]").select_option("economy")
@@ -177,10 +195,55 @@ def run(page, out):
         dialog.get_by_role("button", name="开始查询").click()
     assert accepted.value.status == 202
     expect(page.locator("#send")).to_be_enabled(timeout=20000)
+    outcome = page.locator(f'.assistant[data-run-id="{accepted.value.json()["run_id"]}"]')
+    expect(outcome.locator(".badge").first).to_have_text("查询失败")
+    expect(outcome.locator(".task-result-card")).to_have_count(0)
     hotel.get_by_role("button", name="打开酒店搜索").click()
-    expect(hotel).to_contain_text("重新描述")
+    expect(dialog.locator("[name=rooms]")).to_have_value("2")
+    expect(dialog.locator("[name=check_in]")).to_have_value("")
+    dialog.locator("[name=check_in]").fill("2026-12-05")
+    for name, value in (("nights", "1"), ("adults", "2"), ("children", "0")):
+        dialog.locator(f"[name={name}]").fill(value)
+    with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/messages")) as booked:
+        dialog.get_by_role("button", name="开始查询").dblclick()
+    assert booked.value.status == 202
+    results = page.locator(f'.assistant[data-run-id="{booked.value.json()["run_id"]}"] .task-result-card')
+    expect(results.first).to_be_visible(timeout=20000)
+    page.reload()
+    expect(results.first).to_be_visible()
     expect(dialog).to_have_count(0)
-    assert len(submissions) == 3 and submissions[-1]["task_type"] == "flight_search"
+    assert len(submissions) == 4 and submissions[-1]["task_type"] == "hotel_search"
+    assert all(suggestion_ids) and suggestion_ids[-1] != suggestion_ids[-2]
+
+    # A later unrelated conversation turn must retain the outcome of the old cards.
+    send(page, "贵州位于中国哪个地区？")
+    page.reload()
+    expect(flight).to_have_attribute("data-task-state", "failed")
+    expect(hotel).to_have_attribute("data-task-state", "completed")
+
+    # The direct task entry needs the same revision check as a chat suggestion.
+    page.locator(".task-switcher summary").click()
+    page.locator('.task-switcher [data-task="map"]').click()
+    dialog.locator("[name=origin]").select_option("guiyang-north")
+    dialog.locator("[name=destination]").select_option("jiaxiu-entry")
+    dialog.locator("[name=mode]").select_option("walk")
+    peer = page.context.new_page()
+    peer.goto(page.url)
+    send(peer, "重新开始一趟新的旅行。")
+    peer.close()
+    with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/messages")) as stale:
+        dialog.get_by_role("button", name="开始查询").click()
+    assert stale.value.status == 409
+    expect(dialog.locator(".task-status")).to_contain_text("已过期")
+    expect(dialog.get_by_role("button", name="开始查询")).to_be_disabled()
+    page.screenshot(path=out / "stale-manual-form.png")
+    dialog.get_by_role("button", name="返回聊天").click()
+
+    page.clock.fast_forward(11 * 60 * 1000)
+    expect(results.first.get_by_role("button", name="选择这项")).to_be_disabled()
+    expect(results.first.get_by_role("button", name="继续询问此结果")).to_be_disabled()
+    expect(results.first.get_by_role("button", name="重新查询")).to_be_enabled()
+    expect(results.first).to_contain_text("这组结果已过期")
 
 
 def main():
@@ -197,6 +260,7 @@ def main():
         context.route("**/*", lambda route: route.continue_()
                       if route.request.url.startswith(args.base + "/") else route.abort())
         page = context.new_page()
+        page.clock.install(time=CLOCK)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(args.base + "/chat")

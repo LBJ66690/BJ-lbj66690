@@ -621,6 +621,12 @@ def create_service(data_dir, port):
             _check_csrf(request, token)
         return owner, request.app.state.chat
 
+    @route("/api/v2/conversations/{conversation_id}/suggestions/{suggestion_id}/cancel", "POST")
+    async def dismiss_suggestion(request):
+        owner, chat = await chat_owner(request, write=True)
+        return await run_in_threadpool(agent_storage.cancel_suggestion, chat.repo, owner,
+                                       request.path_params["conversation_id"], request.path_params["suggestion_id"])
+
     @route("/api/v2/conversations/{conversation_id}/state", "GET")
     async def get_conversation_state(request):
         owner, chat = await chat_owner(request)
@@ -726,6 +732,9 @@ def create_service(data_dir, port):
             if task is None or not version_tag:
                 raise ValueError("invalid form version")
             expected_version = int(version_tag.group(1))
+        suggestion_id = request.headers.get("x-task-suggestion")
+        if suggestion_id is not None and (not task or expected_version is None or len(suggestion_id) > 100 or not suggestion_id):
+            raise ValueError("invalid form reference")
         if "task_request" in body:
             if set(body) - {"client_request_id", "task_request", "text", "reasoning_effort", "trip_ref"}:
                 raise ValueError("incompatible structured task options")
@@ -739,15 +748,14 @@ def create_service(data_dir, port):
                 or not 1 <= len(request_id.strip()) <= 128 or not isinstance(question, str)
                 or not 1 <= len(question.strip()) <= 4000):
             raise ValueError("invalid chat message")
-        if chat.model is None and task is None and not (action and action["action"] in ("select", "requery")):
-            from .agent.chat_conditions import structured_parts
-            form_kind, _, companion = structured_parts(question.strip())
-            if skill or action or not form_kind or companion:
-                raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
+        if chat.model is None and not await run_in_threadpool(
+                agent_storage.can_send_without_model, chat.repo, owner, request.path_params["conversation_id"],
+                question.strip(), body):
+            raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
         run_id, message_id, prior = await run_in_threadpool(
             agent_storage.start, chat.repo, owner, request.path_params["conversation_id"],
             request_id.strip(), question.strip(), body.get("form_patch"), body.get("trip_ref"), reasoning_effort, skill,
-            task, action, expected_version,
+            task, action, expected_version, suggestion_id,
         )
         if prior is not None:
             chat.launch(owner, run_id, question.strip(), prior, request.path_params["conversation_id"],
