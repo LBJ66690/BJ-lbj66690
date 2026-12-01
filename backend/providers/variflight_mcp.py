@@ -30,34 +30,36 @@ mcp = MCPServer("VariFlight flight search")
 
 
 def configured_key():
-    if key := os.getenv("VARIFLIGHT_API_KEY"):
-        return key.strip()
-    from scripts.phase2.doctor import parse_config
+    if key := os.getenv("VARIFLIGHT_API_KEY", "").strip():
+        return key
+    from backend.config import project_flight_key
     project = Path(os.getenv("TRAVEL_VARIFLIGHT_PROJECT") or ROOT)
-    if key := parse_config(project / ".env")["values"].get("VARIFLIGHT_API_KEY"):
-        return key.strip()
-    try:
-        return (project / ".phase2-local/variflight/api-key.txt").read_text(encoding="utf-8").strip()
-    except FileNotFoundError:
-        return ""
+    return project_flight_key(project)[0] or ""
 
 
-def fare_rows(result):
-    if result.is_error:
-        raise ValueError("provider_error")
+def provider_payload(result, label):
     data = result.structured_content
+    if result.is_error:
+        code = data.get("code") if isinstance(data, dict) else None
+        raise ValueError({"401": "auth_failed", "403": "forbidden"}.get(str(code), "business_failed"))
     if data is None:
         texts = [item.text for item in result.content if item.type == "text"]
         if len(texts) != 1:
             raise ValueError("invalid_response")
         prefix, sep, payload = texts[0].partition(": ")
-        if not sep or prefix != "Flight prices" or len(payload) > 1_000_000:
+        if not sep or prefix != label or len(payload) > 1_000_000:
             raise ValueError("invalid_response")
         # Aviation returns a text block containing a Python dictionary representation.
         data = ast.literal_eval(payload)
+    if isinstance(data, dict) and str(data.get("code")) in {"401", "403"}:
+        raise ValueError("auth_failed" if str(data["code"]) == "401" else "forbidden")
     if not isinstance(data, dict) or data.get("code") not in (200, "200"):
         raise ValueError("provider_error")
-    rows = data.get("data")
+    return data.get("data")
+
+
+def fare_rows(result):
+    rows = provider_payload(result, "Flight prices")
     if isinstance(rows, list) and all(isinstance(row, dict) for row in rows):
         return rows
     if isinstance(rows, dict) and rows.get("error") == "暂无数据":
@@ -65,21 +67,43 @@ def fare_rows(result):
     raise ValueError("invalid_response")
 
 
-async def read_fares(origin, destination, day):
+async def provider_call(url, tool, arguments):
     key = configured_key()
     if not key:
         raise RuntimeError("credential_missing")
     async with httpx2.AsyncClient(headers={"X-API-Key": key}, timeout=32,
                                   trust_env=False, follow_redirects=False) as http:
-        async with streamable_http_client(URL, http_client=http) as channel:
+        async with streamable_http_client(url, http_client=http) as channel:
             async with ClientSession(*channel[:2]) as session:
                 await session.initialize()
-                response = await session.call_tool(FARE_TOOL, {
-                    "dep_city": CITY_CODES.get(origin, origin),
-                    "arr_city": CITY_CODES.get(destination, destination),
-                    "dep_date": day,
-                })
-                return fare_rows(response)
+                return await session.call_tool(tool, arguments)
+
+
+async def read_fares(origin, destination, day):
+    response = await provider_call(URL, FARE_TOOL, {
+        "dep_city": CITY_CODES.get(origin, origin), "arr_city": CITY_CODES.get(destination, destination),
+        "dep_date": day,
+    })
+    return fare_rows(response)
+
+
+@mcp.tool(name="searchTrainTickets", annotations=READ_ONLY)
+async def tripmatch_tickets(from_city: Annotated[str, Field(min_length=1, max_length=60)],
+                           to_city: Annotated[str, Field(min_length=1, max_length=60)], date: str) -> dict:
+    """飞常准 Tripmatch 指定日期直达列车，只读查询。"""
+    datetime.strptime(date, "%Y-%m-%d")
+    try:
+        response = await provider_call("https://ai.variflight.com/servers/tripmatch/mcp", "searchTrainTickets",
+                                       {"from_city": from_city, "to_city": to_city, "date": date})
+        payload = provider_payload(response, "Train tickets")
+        if not isinstance(payload, dict) or str(payload.get("code")) != "0":
+            raise ValueError("business_failed")
+        rows = payload.get("data")
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            raise ValueError("invalid_response")
+        return {"trains": rows}
+    except Exception as error:
+        raise RuntimeError(json.dumps({"code": flight_error_code(error)})) from None
 
 
 def flight_options(rows, start, end, day, cabin, maximum):
@@ -142,11 +166,11 @@ def flight_error_code(error):
         return "timeout"
     if isinstance(error, httpx2.HTTPStatusError):
         if error.response.status_code in (401, 403):
-            return "auth_failed"
+            return "auth_failed" if error.response.status_code == 401 else "forbidden"
         return "upstream" if error.response.status_code >= 500 else "business_failed"
     if isinstance(error, (ConnectionError, httpx2.TransportError)):
         return "upstream"
-    return "credential_missing" if str(error) == "credential_missing" else "business_failed"
+    return str(error) if str(error) in {"auth_failed", "forbidden", "credential_missing", "invalid_response"} else "business_failed"
 
 
 @mcp.tool(annotations=READ_ONLY)

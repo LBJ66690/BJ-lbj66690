@@ -27,6 +27,7 @@ TOOL_BINDINGS = {
     "travel.search": ("travel-search", "search_travel_sources"),
 }
 _BY_TOOL = {binding: capability for capability, binding in TOOL_BINDINGS.items()}
+_BY_TOOL[("flights", "get-tickets")] = "rail.tickets"
 DISCOVER = "discover_capabilities"
 DISCOVERY_SPEC = {
     "alias": DISCOVER, "original_name": DISCOVER, "service_id": "local-task",

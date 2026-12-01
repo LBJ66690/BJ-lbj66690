@@ -97,8 +97,10 @@ def query_conditions(question, state, pending, clock):
         or correction and bool(re.search(r"出发|目的地|终点|起点|步行|驾车|改(?:去|到)", question)))
     date_followup = prior.get("kind") in DATED_KINDS and correction and bool(requested_dates)
     stay_followup = prior.get("kind") == "hotel" and correction and bool(nights or rooms)
+    stay_answer = prior.get("kind") == "hotel" and (
+        (field == "check_in" and requested_dates) or (field == "nights" and nights) or (field == "rooms" and rooms))
     continuation = bool(prior.get("question") and (kind is None or kind == prior.get("kind")) and (
-        party_followup or route_followup or date_followup or stay_followup or resume
+        party_followup or route_followup or date_followup or stay_followup or stay_answer or resume
         or correction and PARTY_FIELDS & supplied.keys()))
     possible_route = not kind and not continuation and bool(re.search(r"到|至|去|前往", question)) and not re.search(
         r"天气|预报|公告|地点目录|是哪里|在哪|开放|怎么预约", question)
@@ -135,6 +137,8 @@ def query_conditions(question, state, pending, clock):
                 hotel_fields["check_in"] = dates[0]
             if nights:
                 hotel_fields["nights"] = number(nights[1])
+            elif re.search(rf"(?:今晚|明晚|后天晚上)\s*(?:的|住)?\s*{NUMBER}\s*间房", question):
+                hotel_fields["nights"] = 1
             elif len(dates) == 2:
                 spans = date_spans(question, now=clock)
                 if len(spans) == 1:
@@ -232,6 +236,11 @@ def goal_conditions(question, query, party):
         if kind == "hotel":
             known.update(query["hotel_fields"])
         missing = missing_party({**query, "kind": kind}, party)
+        if kind == "hotel" and missing is None:
+            needed = (("check_in", "你打算哪天入住？"), ("nights", "这次准备连住几晚？"),
+                      ("adults", "有几位成人入住？"), ("rooms", "需要几间房？"))
+            missing = next(((field, prompt) for field, prompt in needed
+                            if not (party if field == "adults" else known).get(field)), None)
         if kind == "route" and not (public_transport_intent(question) or transport_comparison_intent(question)):
             directory = public_catalog()
             endpoints = [(side, label, location(directory, query["route"], side))

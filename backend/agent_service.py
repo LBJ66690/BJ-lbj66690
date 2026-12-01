@@ -33,7 +33,7 @@ from backend.agent.notice_verification import (
     NAME as NOTICE_NAME, TOOL as NOTICE_TOOL, NoticeVerifier, discovery_services, local_notice_intent, notice_intent,
 )
 from backend.agent.official_corpus import OfficialCorpus
-from backend.agent.quotes import CANDIDATE_PROVIDERS, QUOTE_SERVICE, QuoteCalls, build_quote_tools, quote_intent, quote_services
+from backend.agent.quotes import CANDIDATE_PROVIDERS, QUOTE_ENDPOINTS, QUOTE_SERVICE, QuoteCalls, build_quote_tools, quote_intent, quote_services
 from backend.agent.transport import PROVIDERS, RAIL_SERVICE, RAIL_STATION_CODES, RAIL_TICKETS, TransportCalls, adapt_catalog, flight_only_intent, public_transport_intent, rail_intent, rail_only_intent, transport_comparison_intent
 from backend.providers.modelarts_runtime import MODELARTS_REASONING_TOKEN_RESERVE, ModelArtsRuntime
 from backend.providers.radeon_runtime import RadeonRuntime
@@ -47,6 +47,26 @@ _SECRET_FIELD = re.compile(r"^(?:authorization|cookie|set-cookie|api[_-]?key|acc
                            r"password|secret|businessdata|reasoning_content)$", re.I)
 _QUERY_SECRET = re.compile(r"(?i)([?&](?:key|token|api[_-]?key|sig|signature|auth)\s*=)[^&\s\"'#]+")
 _BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9_./+\-=]+")
+
+
+SAFE_FAILURE_CODES = {"credential_missing", "timeout", "unpriced", "invalid_arguments", "schema_invalid",
+                      "protocol", "invalid_response", "invalid_tool_output", "transport", "rate_limited", "auth_failed",
+                      "forbidden", "upstream", "provider_error", "business", "business_failed", "no_results",
+                      "empty_result", "no_allowed_tools", "discovery_failed", "authorization", "entry_missing",
+                      "configuration_conflict", "invalid_auth_mode", "invalid_endpoint", "connection_error", "protocol_failed"}
+
+
+def business_failure(errors):
+    for code in ("credential_missing", "timeout", "unpriced", "invalid_arguments", "schema_invalid"):
+        if code in errors:
+            return code
+    if errors & {"protocol", "invalid_tool_output", "invalid_response"}:
+        return "protocol_failed"
+    if errors & {"transport", "rate_limited", "auth_failed", "forbidden", "upstream", "connection_error", "provider_error"}:
+        return "provider_failed"
+    if errors & {"empty", "empty_result", "no_match", "no_results", "no_matches"}:
+        return "empty_result"
+    return "business_failed"
 
 
 def planning_requested(question, state, pending, skill):
@@ -137,6 +157,11 @@ class ChatService:
         self.catalog_cache = {}
         self.discovery_status = {}
         self.business_status = {}
+        self.business_errors = {}
+        self.configured_ids = set()
+        self.setup_errors = {}
+        self.config_sources = {}
+        self.child_credentials = {}
         self.mcp_config = {"status": "unchecked", "failure_code": None}
         self.discovery_failures = {}
         self.discovery_locks = {}
@@ -162,27 +187,12 @@ class ChatService:
                         reasoning_effort=self.settings.reasoning_effort)
             )
         services = self.load_mcp_config()
-        if rail_entry := self.settings.get("TRAVEL_12306_MCP_ENTRY"):
-            services[RAIL_SERVICE] = {"command": "node", "args": [rail_entry]}
-        for name, config in quote_services(self.settings).items():
-            services.setdefault(name, config)
+        services = self.configure_services(services)
         allowed = {}
         candidate_pairs = {(service, name) for service, names in CANDIDATE_PROVIDERS.items() for name in names}
-        for service, name in _ALLOWED | set(PROVIDERS.items()) | candidate_pairs | {(RAIL_SERVICE, RAIL_STATION_CODES)}:
+        for service, name in _ALLOWED | set(PROVIDERS.items()) | candidate_pairs | {(RAIL_SERVICE, RAIL_STATION_CODES), ("flights", "searchTrainTickets")}:
             if isinstance(services, dict) and isinstance(services.get(service), dict):
                 allowed.setdefault(service, set()).add(name)
-        flight_config = services.get("flights") or {}
-        if isinstance(flight_config, dict) and (flight_config.get("args") or [])[-2:] == ["-m", "backend.providers.variflight_mcp"]:
-            child_env = dict(flight_config.get("env") or {})
-            child_env["TRAVEL_VARIFLIGHT_PROJECT"] = str(self.project.resolve())
-            if key := self.settings.get("VARIFLIGHT_API_KEY"):
-                child_env.setdefault("VARIFLIGHT_API_KEY", key)
-            services["flights"] = {**flight_config, "env": child_env}
-        if "travel-search" in allowed:
-            config = services["travel-search"]
-            services["travel-search"] = {
-                **config, "env": {**config.get("env", {}), "ANYSEARCH_AUTH_MODE": "anonymous"}
-            }
         self.registry = MCPRegistry(services if isinstance(services, dict) else {}, allowed, timeout=45)
         self.limits = {name: asyncio.Semaphore(1) for name in allowed}
         corpus = self.project / "data" / "guizhou_kb_snapshot.json"
@@ -221,13 +231,93 @@ class ChatService:
                            "action": "检查 .mcp.json 是否存在、可读，并包含有效的 mcpServers 对象。"}
         return {}
 
+    def configure_services(self, services):
+        from backend.config import project_flight_key, trusted_python_service
+        settings = self.settings
+        services = dict(services)
+        self.configured_ids = set(services)
+        self.setup_errors = {}
+        self.config_sources = {}
+        for service, path in settings.entries.items():
+            self.configured_ids.add(service)
+            if path.is_file():
+                services[service] = {"command": "node", "args": [str(path)], "cwd": str(path.parent)}
+            else:
+                self.setup_errors[service] = "entry_missing"
+        for service in settings.conflicts:
+            self.configured_ids.add(service)
+            self.setup_errors[service] = "configuration_conflict"
+        for service in self.setup_errors:
+            services.pop(service, None)
+        self.child_credentials = {}
+        quotes = quote_services(settings, services)
+        for service in QUOTE_ENDPOINTS:
+            declared = services.pop(service, None)
+            if service in quotes:
+                services[service] = quotes[service]
+                if declared:
+                    from urllib.parse import parse_qs, urlsplit
+                    key = (quotes[service]["headers"]["Authorization"][7:] if service == "rollinggo"
+                           else parse_qs(urlsplit(quotes[service]["url"]).query)["key"][0])
+                    self.child_credentials[service] = key
+                    if key != settings.get(settings.SERVICE_KEYS[service]):
+                        self.config_sources[settings.SERVICE_KEYS[service]] = ".mcp.json"
+            elif declared is not None and settings.enabled(service):
+                self.setup_errors[service] = ("invalid_endpoint" if settings.get(settings.SERVICE_KEYS[service])
+                                              else "credential_missing")
+        if not settings.enabled("flights"):
+            services.pop("flights", None)
+        for service in ("flights", "travel-search"):
+            config = services.get(service)
+            executable = trusted_python_service(service, config, self.project)
+            if not executable:
+                continue
+            env = dict(config.get("env") or {})
+            key_name = settings.SERVICE_KEYS[service]
+            key = (env.get(key_name) or "").strip() or settings.get(key_name)
+            if (env.get(key_name) or "").strip():
+                self.config_sources[key_name] = ".mcp.json env"
+            if service == "flights":
+                target = self.project / (env.get("TRAVEL_VARIFLIGHT_PROJECT") or settings.get("TRAVEL_VARIFLIGHT_PROJECT") or ".")
+                if env.get("TRAVEL_VARIFLIGHT_PROJECT") and not (env.get(key_name) or "").strip():
+                    alternate_key, source = project_flight_key(target)
+                    if alternate_key:
+                        key = alternate_key
+                        self.config_sources[key_name] = f"flight project {source}"
+                if not key:
+                    self.setup_errors[service] = "credential_missing"
+                    services.pop(service)
+                    continue
+                env["TRAVEL_VARIFLIGHT_PROJECT"] = str(target.resolve())
+            else:
+                mode = (env.get("ANYSEARCH_AUTH_MODE") or settings.get("ANYSEARCH_AUTH_MODE")
+                        or ("key" if key else "anonymous")).strip().lower()
+                if mode not in {"key", "anonymous"} or (mode == "key" and not key):
+                    self.setup_errors[service] = "credential_missing" if mode == "key" else "invalid_auth_mode"
+                    services.pop(service)
+                    continue
+                if (env.get("ANYSEARCH_AUTH_MODE") or "").strip():
+                    self.config_sources["ANYSEARCH_AUTH_MODE"] = ".mcp.json env"
+                env["ANYSEARCH_AUTH_MODE"] = mode
+                if mode == "anonymous":
+                    env.pop(key_name, None)
+                    key = None
+            if key:
+                env[key_name] = key
+                self.child_credentials[service] = key
+            services[service] = {**config, "command": str(executable), "env": env, "cwd": str(self.project.resolve())}
+        self.configured_ids.update(services)
+        return services
+
     def discovery_state(self, name, observed):
         configured = name in self.limits
         if not configured:
-            if name == "rollinggo" and self.settings:
-                if not self.settings.flag("TRAVEL_M19_QUOTES"):
+            if error := self.setup_errors.get(name):
+                return error
+            if self.settings and name in {"rollinggo", "amap-taxi", "flights"}:
+                if not self.settings.enabled(name):
                     return "disabled"
-                if not self.settings.get("ROLLINGGO_HOTEL_API_KEY"):
+                if name != "flights" and not self.settings.get(self.settings.SERVICE_KEYS[name]):
                     return "credential_missing"
             return "not_configured"
         if observed.get("status") == "failed":
@@ -242,21 +332,80 @@ class ChatService:
     def capability_status(self):
         declared = getattr(self.registry, "services", {})
         states = {}
-        for name in sorted(declared.keys() | self.limits.keys() | self.discovery_status.keys() | {"rollinggo", RAIL_SERVICE, "flights", "osm"}):
+        known = RuntimeSettings.SERVICE_KEYS.keys() | RuntimeSettings.ENTRIES.keys()
+        for name in sorted(known | declared.keys() | self.limits.keys() | self.discovery_status.keys()
+                           | self.configured_ids | self.setup_errors.keys()):
             observed = self.discovery_status.get(name, {})
             status = observed.get("status")
-            configured = name in declared or name in self.limits
+            configured = name in self.configured_ids or name in declared or name in self.limits
+            readiness = self.discovery_state(name, observed)
+            problem = readiness if readiness in {"no_allowed_tools", "credential_missing"} else None
             states[name] = {
-                "business_readiness": self.discovery_state(name, observed),
+                "business_readiness": readiness,
                 "configured": configured,
                 "enabled": name in self.limits,
                 "discovered": status in {"discovered", "cached", "no_allowed_tools"},
                 "schema_valid": True if status in {"discovered", "cached"} and observed.get("tools") else None,
                 "last_call_status": self.business_status.get(name, "unknown"),
                 "last_checked_at": observed.get("checked_at"),
-                "failure_code": observed.get("error") or ("no_allowed_tools" if status == "no_allowed_tools" else None),
+                "failure_code": (self.setup_errors.get(name) or observed.get("error") or self.business_errors.get(name)
+                                 or problem),
             }
         return states
+
+    def record_business_calls(self, attempts, observations):
+        # A transport return alone cannot establish a usable hotel, route, train or forecast.
+        by_tool = {"searchHotels": "hotel_search", "getHotelDetail": "hotel_search", "get_taxi_service": "taxi_points",
+                   "searchTrainTickets": RAIL_TICKETS}
+        for attempt in attempts:
+            if not attempt.get("dispatched"):
+                continue
+            service, tool = attempt["service"], attempt["tool"]
+            error = attempt.get("error")
+            status = business_failure({error}) if error else "returned"
+            matched = [row for row in observations if row.get("name") == by_tool.get(tool, tool)]
+            if matched and not error:
+                row = matched[-1]
+                if row.get("status") == "PASS" and (row.get("observation_evidence_id") or
+                        (tool == "search_travel_sources" and row.get("observed", {}).get("sources"))):
+                    status = "available_with_data"
+                elif row.get("error"):
+                    error = row["error"]
+                    status = business_failure({error})
+                elif row.get("status") == "no_evidence":
+                    status = "empty_result"
+            self.business_status[service] = status
+            self.business_errors[service] = error if error in SAFE_FAILURE_CODES else status if error else None
+
+    def configuration_diagnostics(self):
+        if not self.settings:
+            return []
+        rows = self.settings.diagnostics()
+        for row in rows:
+            if source := self.config_sources.get(row["name"]):
+                row.update(source=source, present=True)
+        return rows
+
+    def capability_diagnostics(self):
+        actions = {"disabled": "检查该业务的独立开关。", "credential_missing": "检查现有凭据来源。",
+                   "entry_missing": "检查本地入口文件。", "configuration_conflict": "将新旧入口指向同一文件。",
+                   "auth_failed": "检查供应商凭据有效性。", "forbidden": "检查账户权限或供应商拒绝原因。",
+                   "schema_invalid": "核对工具声明。", "no_allowed_tools": "核对允许的工具名称。",
+                   "invalid_endpoint": "检查该服务的官方 MCP 地址。", "invalid_auth_mode": "选择 key 或 anonymous。", "timeout": "稍后重试查询。"}
+        rows = []
+        for name, state in self.capability_status().items():
+            observed = self.discovery_status.get(name, {})
+            key = RuntimeSettings.SERVICE_KEYS.get(name)
+            credential = bool(self.child_credentials.get(name) or (self.settings and self.settings.get(key))) if key else None
+            failure = state["failure_code"]
+            if failure and failure not in SAFE_FAILURE_CODES:
+                failure = "discovery_failed" if observed.get("status") == "failed" else "business_failed"
+            rows.append(dict(service_id=name, configured=state["configured"], enabled=state["enabled"],
+                             credential_present=credential, discovery_status=observed.get("status") or "not_checked",
+                             allowed_tool_count=len(observed.get("tools", ())), last_call_status=state["last_call_status"],
+                             failure_code=failure, action=actions.get(failure or state["business_readiness"],
+                                                                      "检查服务连接和启动配置。" if failure else None)))
+        return rows
 
     async def catalog(self, service_ids=None):
         names = sorted(self.limits if service_ids is None else service_ids)
@@ -278,7 +427,7 @@ class ChatService:
                     cached = self.catalog_cache.get(name)
                     if cached and cached[0] == signature and time.monotonic() < cached[1]:
                         entries = cached[2]
-                        row["status"] = "cached"
+                        row["status"] = "cached" if entries else "no_allowed_tools"
                     else:
                         try:
                             entries = await self.registry.discover(name)
@@ -340,6 +489,7 @@ class ChatService:
         prior = snapshot["history"]
         composer = ReplyComposer(question, prior, snapshot["state"])
         credentials = self.settings.credential_values() if self.settings else ()
+        credentials = (*credentials, *getattr(self, "child_credentials", {}).values())
         secrets = sorted({form for value in credentials if len(value) >= 8
                           for form in (value, quote(value, safe=""))}, key=len, reverse=True)
 
@@ -542,6 +692,8 @@ class ChatService:
                 text_mode = text_only_intent(question) if skill is None and not record_only else None
                 query, party, effective_question, simple_map = query_conditions(
                     question, state, previous_question, travel_clock())
+                if previous_question and effective_question != question and query["kind"] == "hotel":
+                    text_mode = None
                 recheck_price = PRICE_CHALLENGE.fullmatch(question.strip())
                 if recheck_price:
                     candidates = [o for o in state.get("candidate_context_refs", []) if o.get("category")]
@@ -562,7 +714,12 @@ class ChatService:
                     return await query_tools(question, query, party, None)
                 if skill is None and (missing := task_state.clarification()) and not any(
                         task_state.ready(goal) for goal in task_state.goals.values()):
-                    return clarify(missing[1], missing[0])
+                    if task_state.goals.keys() == {"hotel.search"} and "rollinggo" not in self.limits:
+                        return await query_tools(effective_question, query, party, None)
+                    prompt = missing[1]
+                    if query["kind"] == "hotel" and "贵阳" in question and re.search(r"住哪|哪里住", question):
+                        prompt = "想在贵阳市区连住，可以先看甲秀楼附近。" + prompt
+                    return clarify(prompt, missing[0])
                 route = query["route"]
                 map_parameters = None
                 if simple_map:
@@ -660,8 +817,14 @@ class ChatService:
                 elif not re.search(r"https?://", question):
                     services.update(discovery_services(question) or {"travel-search"})
             record_only = snapshot.get("skill") is None and memory.records_only(original_question)
+            use_tripmatch = wants_rail and bool(re.search(r"tripmatch|飞常准.{0,5}(?:铁路|火车|高铁)", question, re.I))
+            rail_provider = "flights" if use_tripmatch else RAIL_SERVICE
+            if use_tripmatch and not (record_only or text_only):
+                services.discard(RAIL_SERVICE)
+                services.add("flights")
             catalog = [] if record_only or text_only else await self.catalog(services)
-            business_goals = {"hotel.search": ("rollinggo", "hotel_search"), "rail.tickets": (RAIL_SERVICE, RAIL_TICKETS),
+            catalog = [entry for entry in catalog if entry["original_name"] != RAIL_TICKETS or entry["service_id"] == rail_provider]
+            business_goals = {"hotel.search": ("rollinggo", "hotel_search"), "rail.tickets": (rail_provider, RAIL_TICKETS),
                               "flight.search": ("flights", "search_flights"), "map.route": ("osm", "route")}
             diagnostics = {}
             for goal in task_state.goals:
@@ -669,20 +832,22 @@ class ChatService:
                     service, tool = business_goals[goal]
                     observed = next((row for row in reversed(discoveries) if row.get("service") == service), {})
                     diagnostics[tool] = self.discovery_state(service, observed)
+                    if goal == "rail.tickets" and use_tripmatch and diagnostics[tool] == "ready" and "searchTrainTickets" not in observed.get("tools", ()):
+                        diagnostics[tool] = "no_allowed_tools"
             query_goal = {"hotel": "hotel.search", "rail": "rail.tickets", "flight": "flight.search", "route": "map.route"}.get(query.get("kind"))
             if (len(task_state.goals) == 1 and query_goal in task_state.goals
                     and not (record_only or text_only or notice_requested)):
                 reason = next(iter(diagnostics.values()), None)
-                if reason in {"disabled", "credential_missing", "not_configured", "schema_invalid", "no_allowed_tools", "discovery_failed"}:
+                if reason in {"disabled", "credential_missing", "not_configured", "schema_invalid", "no_allowed_tools", "discovery_failed", "entry_missing", "invalid_endpoint", "configuration_conflict"}:
                     packet = reply(run_id, "partial", "", "answer", {"model": [], "tools": [], "business_readiness": diagnostics})
                     return composer.query_delivery(packet, task_state, question=question, query=query, map_parameters=map_parameters,
                                                    bound={}, quotes=quotes, provider_log=provider_log, discoveries=discoveries)
+            dining = bool(self.settings and self.settings.enabled("dining") and self.settings.get("AMAP_KEY"))
             if quotes and not (record_only or text_only):
-                catalog.extend(build_quote_tools(
-                    catalog, food=bool(self.settings and self.settings.flag("TRAVEL_M19_FOOD"))))
+                catalog.extend(build_quote_tools(catalog, food=dining))
             if comparison:
                 catalog = [entry for entry in catalog
-                           if entry["service_id"] != "flights" or entry["original_name"] == "search_flights"]
+                           if entry["service_id"] != "flights" or entry["original_name"] in {"search_flights", RAIL_TICKETS}]
                 catalog = [{**entry, "provider_schema": entry["input_schema"],
                             "description": "同日同方向航班查询。origin/destination 使用城市或实际机场代码，adults 必须与用户人数一致；返回实际航段、人数口径、税费未知和门到门未知字段。"}
                            if (entry["service_id"], entry["original_name"]) == ("flights", "search_flights")
@@ -704,7 +869,7 @@ class ChatService:
                 catalog.append(NOTICE_TOOL)
             quote = QuoteCalls(registry, catalog, owner=owner, conversation=conversation,
                                store=self.candidate_store, limits=limits,
-                               food=bool(self.settings and self.settings.flag("TRAVEL_M19_FOOD")), settings=self.settings,
+                               food=dining, settings=self.settings,
                                ledger_state=self.cost_ledger,
                                quote_versions=snapshot["state"].get("quote_context_versions"))
             quote.bind_question(question, route=query["route"], party=party, hotel_fields=query["hotel_fields"])
@@ -802,7 +967,7 @@ class ChatService:
             if text_only:
                 return result
             rows = result.get("trace", {}).get("tools", [])
-            for service, tool in (("rollinggo", "hotel_search"), (RAIL_SERVICE, RAIL_TICKETS),
+            for service, tool in (("rollinggo", "hotel_search"), (rail_provider, RAIL_TICKETS),
                                   ("flights", "search_flights"), ("osm", "route")):
                 observed = next((d for d in reversed(discoveries) if d.get("service") == service), {})
                 calls = [r for r in rows if r.get("name") == tool]
@@ -814,20 +979,7 @@ class ChatService:
                 elif calls:
                     errors = {r.get("error") for r in calls}
                     errors.update(r.get("error") for r in provider_log if r.get("service") == service)
-                    if "credential_missing" in errors:
-                        outcome = "credential_missing"
-                    elif errors & {"empty", "empty_result", "no_match", "no_results", "no_matches"}:
-                        outcome = "empty_result"
-                    elif errors & {"timeout", "transport", "rate_limited", "auth_failed", "upstream", "connection_error", "provider_error"}:
-                        outcome = "provider_failed"
-                    elif "unpriced" in errors:
-                        outcome = "unpriced"
-                    elif "invalid_arguments" in errors:
-                        outcome = "invalid_arguments"
-                    elif "schema_invalid" in errors:
-                        outcome = "schema_invalid"
-                    else:
-                        outcome = "business_failed"
+                    outcome = business_failure(errors)
                 diagnostics[tool] = outcome
             result["trace"]["business_readiness"] = diagnostics
             return composer.query_delivery(result, task_state, question=question, query=query,
@@ -872,9 +1024,7 @@ class ChatService:
             MCP_SCOPE.reset(scope_token)
             PROVIDER_TRACE.reset(provider_token)
             DISCOVERY_TRACE.reset(trace_token)
-        for attempt in provider_log:
-            if attempt.get("service") and attempt.get("dispatched"):
-                self.business_status[attempt["service"]] = attempt.get("status", "unknown")
+        self.record_business_calls(provider_log, result.get("trace", {}).get("tools", ()))
         result.setdefault("trace", {}).update(discovery=discoveries, timings=timings, provider_attempts=provider_log,
                                              dispatch_budget=budget.summary())
         finish_trace(result, task_state)

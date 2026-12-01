@@ -161,7 +161,7 @@ class DailyLogistics:
                     service_phone="0854-3516116",evidence_ids=sources)
 
     async def libo_route(self, day, endpoints, *, purpose="egress", depart_at=None, transit=False):
-        if "amap-taxi" not in self.chat.limits or not (key := setting("AMAP_KEY")):
+        if "amap-taxi" not in self.chat.limits or not (key := self.chat.settings.get("AMAP_KEY") if self.chat.settings else setting("AMAP_KEY")):
             return None
         started = time.monotonic()
         calls = []
@@ -347,7 +347,7 @@ class DailyLogistics:
         return result
 
     async def hotel_district(self, label, area):
-        key = setting("AMAP_KEY")
+        key = self.chat.settings.get("AMAP_KEY") if self.chat.settings else setting("AMAP_KEY")
         if not key or "amap-taxi" not in self.chat.limits:
             return None
         started = time.monotonic()

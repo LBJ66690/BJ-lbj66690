@@ -12,6 +12,7 @@ from travel_rules import clock_on, format_time, instant
 WEATHER_FIELDS = ("temperature_2m_min", "temperature_2m_max", "precipitation_probability_max")
 HOUR_FIELDS = ("temperature_2m", "precipitation_probability")
 PROVIDERS = {"open-meteo":("https://open-meteo.com/","Open-Meteo","open-meteo"),
+             "tripmatch":("https://ai.variflight.com/zh/docs/tripmatch","飞常准 Tripmatch","variflight"),
              "12306":("https://www.12306.cn/","铁路 12306","12306"),
              "flights":("https://www.google.com/travel/flights","Google Flights","google-flights"),
              "variflight":("https://ai.variflight.com/zh/docs/aviation","飞常准 VariFlight","variflight"),

@@ -302,7 +302,7 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
             lines.append(f"{data['date']} {data['origin']}至{data['destination']}："
                          f"{train['number']} {train['depart_at'][11:16]}出发、"
                          f"{train['arrive_at'][11:16]}到达（北京时间）{price}。"
-                         f"{basis.get(data.get('station_basis'), '')}12306 来源：{data['source_url']}。"
+                         f"{basis.get(data.get('station_basis'), '')}{data.get('provider', '12306')} 来源：{data['source_url']}。"
                          "接驳、缓冲、门到门耗时和总价待核实。")
         elif result["name"] == "search_flights" and data.get("options"):
             for option in data["options"][:2]:
@@ -312,11 +312,13 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                          else "票价人数口径待核实")
                 if option.get("per_traveler_base_fen") is not None:
                     currency = "元" if option["currency"] == "CNY" else option["currency"]
-                    price = f"单人裸票参考 {option['per_traveler_base_fen']/100:g} {currency}，多人总价待核实"
+                    price = f"单人裸票参考 {option['per_traveler_base_fen']/100:g} {currency}"
+                    if data.get("adults", 1) > 1:
+                        price += "，多人总价待核实"
                 lines.append(f"{data['date']} {first['from_id']}至{last['to_id']} 航班 {option['number']}："
                              f"{option['depart_at'][:16].replace('T', ' ')} 出发、"
-                             f"{option['arrive_at'][:16].replace('T', ' ')} 到达；{price}。")
-            lines.append(f"税费未知，查询时间 {data['checked_at']}。"
+                             f"{option['arrive_at'][:16].replace('T', ' ')} 到达；{price}，税费未知。")
+            lines.append(f"查询时间 {data['checked_at']}。"
                          f"来源：{data.get('publisher', '航班供应商')} {data.get('source_url', '')}。"
                          "机场接驳、候机缓冲和门到门总价待核实。")
         elif result["name"] == "search_flights" and data.get("fares"):
@@ -1263,6 +1265,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                 body.update(status="candidates", sources=candidates)
                                 tool_trace["observed"] = {"sources": candidates}
                         if not body[field]:
+                            if original == "search_travel_sources" and body.get("status") == "unavailable":
+                                reasons = {a.get("reason") for a in body.get("attempts", ()) if isinstance(a, dict)}
+                                for reason, code in (("http_401", "auth_failed"), ("http_403", "forbidden"),
+                                                     ("timeout", "timeout"), ("missing_api_key", "credential_missing")):
+                                    if reason in reasons:
+                                        raise ProbeError(code, "tool")
+                                raise ProbeError("provider_error", "tool")
                             raise ProbeError("empty_result", "tool")
                         if original in {"web_search", "search_travel_sources"}:
                             web_sources.register((item["url"] for item in body[field]), "search_result", call_id)
@@ -1486,7 +1495,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 data = row.get("observed", {})
                 if row.get("name") == RAIL_TICKETS and data.get("trains"):
                     incomplete |= not any(train["number"] in text for train in data["trains"])
-                    incomplete |= "12306" not in text
+                    incomplete |= ("飞常准" if data.get("provider") == "飞常准 Tripmatch" else "12306") not in text
                 elif row.get("name") == "route":
                     incomplete |= not ("openstreetmap" in text.casefold() or "OSM" in text)
                 elif row.get("name") == "search_flights" and data.get("options"):

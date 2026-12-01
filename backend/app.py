@@ -677,9 +677,11 @@ def create_service(data_dir, port):
                   for row in registry.values()]
         states = chat.capability_status()
         degraded = not skills or any(not row["readable"] for row in skills) or chat.mcp_config["status"] == "degraded" or any(
-            row["enabled"] and row["failure_code"] for row in states.values())
+            (row["enabled"] or row["configured"] or row["failure_code"] == "credential_missing") and row["failure_code"]
+            for row in states.values())
         return {"services": sorted(chat.limits), "skills": skills, "capabilities": states,
-                "mcp_config": chat.mcp_config, "degraded": bool(degraded)}
+                "mcp_config": chat.mcp_config, "diagnostics": chat.capability_diagnostics(),
+                "configuration": chat.configuration_diagnostics(), "degraded": bool(degraded)}
 
     @route("/api/v2/conversations/{conversation_id}/messages", "POST")
     async def post_message(request):

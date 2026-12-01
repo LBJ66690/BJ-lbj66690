@@ -2,12 +2,11 @@
   "mcpServers": {
     "flights": {
       "command": ".venv-flight/Scripts/python.exe",
-      "args": ["-B", "-m", "flights_mcp"]
+      "args": ["-B", "-m", "backend.providers.variflight_mcp"]
     },
     "travel-search": {
       "command": ".venv-flight/Scripts/python.exe",
-      "args": ["-B", "travel_search_mcp.py"],
-      "env": {"ANYSEARCH_AUTH_MODE": "anonymous"}
+      "args": ["-B", "travel_search_mcp.py"]
     },
     "parallel-search": {
       "type": "streamable-http",

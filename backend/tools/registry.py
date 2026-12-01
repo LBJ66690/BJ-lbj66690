@@ -2,6 +2,7 @@ import asyncio
 import copy
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -43,6 +44,18 @@ PROVIDER_TRACE = ContextVar("travel_provider_trace", default=None)
 MCP_SCOPE = ContextVar("travel_mcp_scope", default=None)
 
 
+def _safe_http_log(record):
+    # AMap authenticates via the URL. HTTP clients can log it even on a successful request.
+    text = record.getMessage()
+    if record.exc_info:
+        text += logging.Formatter().formatException(record.exc_info)
+    return not re.search(r"[?&](?:key|api_key|access_token)=|authorization['\": ]+bearer ", text, re.I)
+
+
+for _logger_name in ("httpx2", "mcp.client.streamable_http"):
+    logging.getLogger(_logger_name).addFilter(_safe_http_log)
+
+
 class MCPRegistryError(Exception):
     def __init__(self, code: str, *, reason=None, retry_after=None):
         self.reason = reason
@@ -62,7 +75,7 @@ def _classified_error(error, fallback=None):
         return error
     elif isinstance(error, httpx2.HTTPStatusError):
         response = error.response
-        code = ("auth_failed" if response.status_code in {401, 403}
+        code = ("auth_failed" if response.status_code == 401 else "forbidden" if response.status_code == 403
                 else http_retry_code(response.status_code) or "provider_error")
         return MCPRegistryError(code, retry_after=retry_after_seconds(response.headers.get("Retry-After")))
     elif isinstance(error, (TimeoutError, httpx2.TimeoutException)):
@@ -75,7 +88,7 @@ def _classified_error(error, fallback=None):
 
 def _flight_failure_reason(result):
     known = {"no_results", "unpriced", "unknown_place", "ambiguous_place", "timeout", "upstream",
-             "credential_missing", "auth_failed", "business_failed"}
+             "credential_missing", "auth_failed", "forbidden", "invalid_response", "business_failed"}
     prefix = "Error executing tool "
     for part in result.content:
         value = getattr(part, "text", None)
@@ -305,7 +318,7 @@ class MCPRegistry:
             parameters = StdioServerParameters(
                 command=config["command"],
                 args=list(config.get("args", [])),
-                env=config.get("env"),
+                env=config.get("env"), cwd=config.get("cwd"),
             )
             captured = StdioDiagnostics()
             try:
@@ -497,7 +510,7 @@ class MCPRegistry:
                 result = await self._operate(tool.service_id, invoke, retry_row=row)
             if result.is_error:
                 reason = _flight_failure_reason(result) if tool.service_id == "flights" else None
-                if reason in {"credential_missing", "auth_failed", "upstream", "timeout", "unpriced", "no_results"}:
+                if reason in {"credential_missing", "auth_failed", "forbidden", "invalid_response", "upstream", "timeout", "unpriced", "no_results"}:
                     raise MCPRegistryError(reason)
                 raise MCPRegistryError("business", reason=reason)
             structured = result.structured_content

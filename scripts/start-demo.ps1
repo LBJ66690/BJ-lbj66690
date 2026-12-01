@@ -14,10 +14,17 @@ if ($null -eq $env:TRAVEL_DEMO_DEFAULTS) {
 }
 
 $mcp = (Get-Content -LiteralPath (Join-Path $root ".mcp.json") -Raw -Encoding UTF8 | ConvertFrom-Json).mcpServers
-if (-not $env:TRAVEL_M07_WEATHER_ENTRY) {
+# Let RuntimeSettings resolve values explicitly configured in .env before applying demo defaults.
+$settingsFile = Join-Path $root ".env"
+function Has-FileSetting([string]$Names) {
+    if (!(Test-Path -LiteralPath $settingsFile)) { return $false }
+    return [bool](Select-String -LiteralPath $settingsFile -Quiet -Pattern ('^\s*(?:export\s+)?(' + $Names + ')\s*=\s*[''"]?[^\s''"#]'))
+}
+if (-not $env:TRAVEL_M07_WEATHER_ENTRY -and -not (Has-FileSetting 'TRAVEL_M07_WEATHER_ENTRY')) {
     $env:TRAVEL_M07_WEATHER_ENTRY = $mcp.'open-meteo'.args | Select-Object -First 1
 }
-if (-not $env:TRAVEL_12306_MCP_ENTRY -and -not $mcp.'12306') {
+if (-not $env:TRAVEL_M07_RAIL_ENTRY -and -not $env:TRAVEL_12306_MCP_ENTRY -and -not $mcp.'12306' -and
+    -not (Has-FileSetting 'TRAVEL_M07_RAIL_ENTRY|TRAVEL_12306_MCP_ENTRY')) {
     $relativeEntry = "node_modules\12306-mcp\build\index.js"
     $candidates = @((Join-Path $root $relativeEntry))
     $candidates += Get-ChildItem -LiteralPath $env:TEMP -Filter "ict-mcp-probe-*" -Directory |

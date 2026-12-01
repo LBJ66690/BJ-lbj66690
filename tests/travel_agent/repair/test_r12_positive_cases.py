@@ -265,7 +265,8 @@ class FormalPositiveTests(unittest.TestCase):
     def test_a15_dinner_and_weather_delivered_with_opening_gap(self):
         from backend.config import RuntimeSettings
 
-        self.chat.settings = RuntimeSettings({"TRAVEL_M19_FOOD": "1"}, {})
+        from uuid import uuid4
+        self.chat.settings = RuntimeSettings({"TRAVEL_M19_FOOD": "1", "AMAP_KEY": uuid4().hex}, {})
         self.chat.limits["travel-search"] = asyncio.Semaphore(1)
 
         async def places(*args, **kwargs):

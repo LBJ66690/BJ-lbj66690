@@ -2,7 +2,7 @@
 import re
 import time
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime
 
 from jsonschema import Draft202012Validator
 
@@ -10,7 +10,7 @@ from backend.dispatch_budget import DispatchLimit, retry_dispatch_scope
 from backend.retry_policy import RetryPolicy, retry_chain, retry_chain_active
 from backend.tools.registry import MCPRegistryError
 from travel_catalog import public_catalog
-from travel_transport import FlightAdapter, RailAdapter, WeatherAdapter, hash_payload, read
+from travel_transport import FlightAdapter, RailAdapter, WeatherAdapter, Result, hash_payload, rail_option, read, source
 from .airport_arguments import normalize_airport
 from .dates import clock as travel_clock, date_spans
 from .journey import location, parse_route, route_matches, route_point
@@ -101,18 +101,54 @@ def adapt_catalog(entries):
                           if entry["service_id"] == RAIL_SERVICE and entry["original_name"] == RAIL_STATION_CODES), None)
     for entry in entries:
         name = entry["original_name"]
+        tripmatch = (entry["service_id"], name) == ("flights", "searchTrainTickets")
+        if tripmatch:
+            name = RAIL_TICKETS
+            entry = {**entry, "original_name": name, "provider_tool": "searchTrainTickets"}
         if entry["service_id"] == RAIL_SERVICE:
             if name != RAIL_TICKETS or station_alias is None:
                 continue
             entry = {**entry, "station_alias": station_alias}
-        if PROVIDERS.get(entry["service_id"]) != name:
+        if not tripmatch and PROVIDERS.get(entry["service_id"]) != name:
             yield entry
             continue
         properties = TOOL_SCHEMAS[name]
-        yield {**entry, "description": DESCRIPTIONS[name],
+        yield {**entry, "description": DESCRIPTIONS[name].replace("12306", "飞常准 Tripmatch") if tripmatch else DESCRIPTIONS[name],
                "provider_schema": entry["input_schema"],
                "input_schema": {"type": "object", "additionalProperties": False,
                                 "properties": properties, "required": list(properties)}}
+
+
+def tripmatch_rail(payload, stations, day, adults, children, clock):
+    names = tuple(station.label.removesuffix("站") for station in stations)
+    rows = payload.get("trains") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        return Result("invalid_response")
+    options = {}
+    for row in rows:
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in ("fromStation", "toStation")):
+            return Result("invalid_response")
+        if (row.get("fromStation"), row.get("toStation")) != names:
+            continue
+        try:
+            depart, arrive = (datetime.fromtimestamp(row[field], clock.tzinfo) for field in ("fromTimeStamp", "toTimeStamp"))
+            if depart.strftime("%H:%M") != row["fromTime"] or arrive.strftime("%H:%M") != row["toTime"]:
+                raise ValueError
+            normalized = dict(start_train_code=row["trainNumber"], from_station=names[0], to_station=names[1],
+                              start_date=depart.date().isoformat(), start_time=row["fromTime"],
+                              arrive_date=arrive.date().isoformat(), arrive_time=row["toTime"],
+                              prices=[dict(seat_name=seat["seatName"], price=seat.get("seatPrice"), num=seat.get("ticketLeft"))
+                                      for seat in row["seatLists"]])
+            item = rail_option(normalized, names, (row["fromTccode"], row["toTccode"]), day, adults, children)
+            if item is None:
+                raise ValueError
+        except (TypeError, ValueError, KeyError, OSError, OverflowError):
+            return Result("invalid_response")
+        options.setdefault(item["id"], item)
+    if not options:
+        return Result("empty", reason="empty_result")
+    evidence = source("tripmatch", day, clock.isoformat(), "live", rows, "飞常准返回的指定站点、日期和席别快照。")
+    return Result("success", dict(options=list(options.values())[:8], evidence=[evidence]))
 
 
 class TransportCalls:
@@ -365,8 +401,17 @@ class TransportCalls:
                     error.provider_calls = provider_calls
                     raise error from None
 
-        result = await RailAdapter(self.directory, invoke, self.clock, mode="live").query(
-            stations[0].id, stations[1].id, day, adults=adults, children=children)
+        if tool.get("provider_tool") == "searchTrainTickets":
+            cities = [point if point.kind == "city" else next(
+                (city for city in self.directory.entities.values() if city.kind == "city" and city.station_id == station.id),
+                self.directory.get(station.parent_id)) for point, station in zip((self.origin, self.destination), stations)]
+            city_names = [(city or station).label.removesuffix("市").removesuffix("站")
+                          for city, station in zip(cities, stations)]
+            raw = await invoke("searchTrainTickets", {"from_city": city_names[0], "to_city": city_names[1], "date": day})
+            result = tripmatch_rail(raw, stations, day, adults, children, self.clock())
+        else:
+            result = await RailAdapter(self.directory, invoke, self.clock, mode="live").query(
+                stations[0].id, stations[1].id, day, adults=adults, children=children)
         if result.status != "success":
             error = MCPRegistryError(result.reason or result.status)
             error.provider_calls = provider_calls
@@ -375,7 +420,8 @@ class TransportCalls:
         options = [{key: row[key] for key in fields} for row in result.data["options"]]
         return {"origin": stations[0].label, "destination": stations[1].label, "date": day,
                 "adults": adults, "children": children, "currency": "CNY", "trains": options,
-                "source_url": "https://www.12306.cn/", "checked_at": result.data["evidence"][0]["collected_at"],
+                "provider": result.data["evidence"][0]["publisher"],
+                "source_url": result.data["evidence"][0]["source_url"], "checked_at": result.data["evidence"][0]["collected_at"],
                 "evidence": result.data["evidence"], "provider_calls": provider_calls, "door_to_door_min": None,
                 "total_fen": None, "last_service": None,
                 "price_scope": "reference_fen 为对应车次二等座按成人数计算的全组列车段参考价，不含接驳；无二等座报价时为 null。",

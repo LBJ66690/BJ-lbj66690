@@ -429,6 +429,8 @@ class ReplyComposer:
                     "not_configured": "目前没有接入实时查询服务", "discovery_failed": "这次未能连接查询服务",
                     "no_allowed_tools": "当前没有可用的查询接口", "schema_invalid": "查询接口暂不可用",
                     "provider_failed": "供应商这次没有返回可用数据", "business_failed": "本次请求未取得有效报价",
+                    "invalid_endpoint": "查询服务地址尚未配置正确", "timeout": "查询超时", "protocol_failed": "这次返回的数据无法核实",
+                    "configuration_conflict": "查询入口配置冲突，暂时无法查询", "entry_missing": "查询服务暂时无法启动",
                     "invalid_arguments": "查询参数未通过校验，这次没有取得结果",
                     "empty_result": "按此次条件没有查到匹配结果", "unpriced": "查到候选，但没有可核实的价格"}
         subject = {"hotel": ("hotel_search", "酒店"), "rail": ("get-tickets", "铁路"),
@@ -438,7 +440,12 @@ class ReplyComposer:
             reason = messages[readiness[subject[0]]]
             if any(r.get("name") == subject[0] and r.get("error") == "timeout" for r in tools):
                 reason = "这次查询超时"
-            return reply(run_id, "partial", f"{subject[1]}{reason}。", "answer", trace)
+            text = f"{subject[1]}{reason}。"
+            if query["kind"] == "rail" and readiness[subject[0]] == "empty_result":
+                text = "按这次的日期和站点，未查到可用的车次或二等座报价。"
+            if query["kind"] == "hotel" and re.search(r"贵阳|甲秀楼", question):
+                text = "如果打算在贵阳市区连住，可以先看甲秀楼附近，再按每天的出发地点选位置。" + text + "实时房价和整段库存还需确认。"
+            return reply(run_id, "partial", text, "answer", trace)
         if task_state.composite and readiness and not result.get("evidence_ids") and result["state"] == "partial":
             labels = {"hotel_search": "酒店", "get-tickets": "铁路", "search_flights": "航班", "route": "地图路线"}
             gaps = [label + messages[readiness[key]] for key, label in labels.items() if readiness.get(key) in messages]

@@ -5,7 +5,7 @@ from travel_catalog import public_catalog
 
 MAP_REQUEST = re.compile(r"怎么(?:走|去|到)|如何(?:走|去|到)|路线|步行|走路|走到|驾车")
 TAXI_REQUEST = re.compile(r"打车|网约车|出租车|上下车点")
-PAIR = re.compile(r"([^，。！？；,\n]{1,55}?)\s*(?:到|至|前往|去|飞往|飞(?=[\u4e00-\u9fff]))\s*([^，。！？；,\n]{1,55})")
+PAIR = re.compile(r"([^，。！？；,\n]{1,55}?)\s*(?:到|至|前往|去|飞往|飞(?!常准)(?=[\u4e00-\u9fff]))\s*([^，。！？；,\n]{1,55})")
 ORIGIN = re.compile(r"(?:从|由)\s*([^，。！？；,\n]{1,55}?)\s*(?:出发|启程)")
 DESTINATION = re.compile(
     r"(?:^|[，。！？；,])\s*(?:(?:改(?:成|为)?)?(?:到|去|前往)|(?:目的地|终点)(?:改成|改为|是))\s*([^，。！？；,\n]{1,55})")

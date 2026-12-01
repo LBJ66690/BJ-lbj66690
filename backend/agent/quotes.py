@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import re
 import time as clock_time
-from urllib.parse import quote as urlquote, urlsplit
+from urllib.parse import parse_qs, quote as urlquote, urlsplit
 
 import httpx2
 from jsonschema import Draft202012Validator
@@ -56,21 +56,38 @@ def quote_intent(question):
     return hotel_intent(question) or dining_intent(question) or bool(QUOTE_INTENT.search(question))
 
 
-def quote_services(settings=None):
-    """Only explicit opt-in exposes paid providers; keys never leave the server env."""
+QUOTE_ENDPOINTS = {"rollinggo": "https://mcp.rollinggo.cn/mcp",
+                   "amap-taxi": "https://mcp.amap.com/rest/amap_car/dev/mcp"}
+
+
+def quote_services(settings=None, configured=None):
+    """Only send credentials to the existing provider's read-only MCP endpoint."""
     settings = settings or RuntimeSettings.load(ROOT)
-    if not settings.flag("TRAVEL_M19_QUOTES"):
-        return {}
     services = {}
-    if key := settings.get("AMAP_KEY"):
-        services["amap-taxi"] = {
-            "url": "https://mcp.amap.com/rest/amap_car/dev/mcp?key=" + urlquote(key, safe="")
-        }
-    if key := settings.get("ROLLINGGO_HOTEL_API_KEY"):
-        services["rollinggo"] = {
-            "url": "https://mcp.rollinggo.cn/mcp",
-            "headers": {"Authorization": "Bearer " + key},
-        }
+    for service, url in QUOTE_ENDPOINTS.items():
+        if not settings.enabled(service):
+            continue
+        config = (configured or {}).get(service, {})
+        if not isinstance(config, dict) or "command" in config:
+            continue
+        target = config.get("url", url)
+        if not isinstance(target, str) or target.partition("?")[0] != url:
+            continue
+        key = settings.get(settings.SERVICE_KEYS[service])
+        if service == "rollinggo":
+            headers = config.get("headers", {})
+            if not isinstance(headers, dict) or not all(isinstance(v, str) for v in headers.values()):
+                continue
+            auth = next((v for k, v in headers.items() if k.lower() == "authorization"), "")
+            bearer = re.fullmatch(r"Bearer\s+(\S+)", auth, re.I) if isinstance(auth, str) else None
+            key = bearer.group(1) if bearer else key
+            if key:
+                headers = {k: v for k, v in headers.items() if k.lower() != "authorization"}
+                services[service] = {**config, "url": url, "headers": {**headers, "Authorization": "Bearer " + key}}
+        else:
+            key = next(iter(parse_qs(urlsplit(target).query).get("key", ())), None) or key
+            if key:
+                services[service] = {**config, "url": url + "?key=" + urlquote(key, safe="")}
     return services
 
 
@@ -170,7 +187,7 @@ def build_quote_tools(catalog, *, food=False):
     if ("rollinggo", "searchHotels") in aliases and ("rollinggo", "getHotelDetail") in aliases:
         active.add("hotel_search")
     active.add("family_fare")
-    if food and ("osm", "find_nearby_pois") in aliases and ("travel-search", "search_travel_sources") in aliases:
+    if food:  # AMap place search works even when optional review sources are unavailable.
         active.add("dining_search")
     if active - {"cost_summary"}:
         active.add("cost_summary")
@@ -373,7 +390,7 @@ class QuoteCalls:
             raise MCPRegistryError("invalid_arguments")
         children = arguments.get("children", 0)
         ages = arguments.get("child_ages") or []
-        if children and (len(ages) != children or any(not 0 <= age <= 17 for age in ages)):
+        if len(ages) != children or any(not 0 <= age <= 17 for age in ages):
             raise MCPRegistryError("invalid_arguments")
         place_id = arguments["place_id"]
         if place_id == "jiaxiulou" and re.search(r"在贵阳|贵阳市", self.question):
