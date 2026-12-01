@@ -142,19 +142,20 @@ def compound_draft(composer, result, task):
                 blocks[marker] = checked
         if marker not in blocks:
             supplements.append(checked_facts[i])
-    if not blocks:
-        return None
     # Only carry independent travel advice here. Any remaining factual prose or
     # unaccounted numeric claim defers to the stricter domain fallback.
     advice = re.compile(r"(?:(?:建议|可以|出门|先|再|决定|看|按|这份|预报|天气|住宿|住哪里|"
                         r"户外活动|户外行程|准备|带把伞|备把伞|把|安排得|灵活一些|[，、。！\s])+)")
-    from .transport_delivery import checked_advice
+    from .transport_delivery import checked_advice, checked_claims, checked_difference, service_items
+    services = service_items(rows)
     recommendations = []
     ordered = []
     repaired = bool(supplements or trace.get("answer_guard"))
     for part in filter(None, clauses):
         if part in blocks:
             ordered.append(blocks[part])
+        elif checked := checked_difference(part, services) or checked_claims(part, services):
+            ordered.append(checked)
         elif checked_advice(part, rows):
             recommendations.append(part)
         elif advice.fullmatch(part) and any(r["name"] == "weather_forecast" for r in rows):
@@ -162,6 +163,8 @@ def compound_draft(composer, result, task):
         else:
             # Unbound independent assertions are never shown alongside verified facts.
             repaired = True
+    if not blocks and not (services and (recommendations or ordered)):
+        return None
     body = "\n".join(filter(None, ["".join(recommendations), *ordered, *supplements, *gaps, inquiry]))
     if choosing:
         packet = result

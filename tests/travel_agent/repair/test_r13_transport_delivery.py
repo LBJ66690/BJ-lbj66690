@@ -45,3 +45,34 @@ class TransportDelivery(unittest.TestCase):
         self.assertIn("可以坐G1321，06:07出发，15:29抵达", rail)
         route = self.deliver(self.rows[2:3], "从上海人民广场（城市参考点）到上海虹桥站，驾车预计19分钟。")
         self.assertIn("驾车预计18分钟", route)
+    def test_synonyms_and_local_repair(self):
+        lead = "时间比较紧的话，不妨先看飞机。"
+        draft = lead + "G1321运行九小时左右，二等座单张参考十元。9C8885飞行段大约三小时。该航班单人裸票参考一元。门到门五小时。"
+        text = self.deliver(self.rows, draft)
+        self.assertTrue(text.startswith(lead))
+        self.assertIn("运行九小时左右", text)
+        self.assertIn("二等座单张参考794元", text)
+        self.assertIn("飞行段大约三小时", text)
+        self.assertIn("单人裸票参考300元", text)
+        self.assertNotIn("门到门五小时", text)
+        for bad in ("肯定有座", "一定更舒适", "单人裸票已含税", "公交只需18分钟"):
+            self.assertNotIn(bad, self.deliver(self.rows, draft + bad + "。"))
+
+    def test_changed_schedule_and_ambiguous_subject(self):
+        flight = self.rows[1]["observed"]["options"][0]
+        flight.update(depart_at="2026-12-04T23:40:00+08:00", arrive_at="2026-12-05T01:10:00+07:00",
+                      per_traveler_base_fen=34550)
+        draft = "9C8885计划飞行三小时，单人裸票参考300元。飞行段约一小时。"
+        text = self.deliver(self.rows, draft)
+        self.assertIn("计划飞行150分钟", text)
+        self.assertIn("单人裸票参考345.5元", text)
+        self.assertNotIn("飞行段约一小时", text)
+
+    def test_observed_difference_route_and_time_range(self):
+        draft = "G1321比9C8885计划在途时间长一百分钟。9C8885：17:00至20:00。从人民广场至上海虹桥站开车大约十八分钟。"
+        text = self.deliver(self.rows, draft)
+        self.assertIn("计划在途时间长382分钟", text)
+        self.assertIn("17:00至20:00", text)
+        self.assertIn("开车大约十八分钟", text)
+        self.assertIn("起点为城市参考点", text)
+        self.assertNotIn("我家", self.deliver(self.rows, draft + "从我家到虹桥站开车约十八分钟。"))
