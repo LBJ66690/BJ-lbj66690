@@ -3,6 +3,7 @@ import flight from "./flight-search.js";
 import hotel from "./hotel-search.js";
 import map from "./map-picker.js";
 import itinerary from "./itinerary-form.js";
+import { catalogField, bindStation } from "./catalog-fields.js";
 
 const tasks = { rail, flight, hotel, map, itinerary };
 const drafts = new Map();
@@ -29,7 +30,7 @@ function makeField(field, saved) {
   const label = element("label", "task-field", field.label);
   const input = document.createElement(field.type === "select" ? "select" : "input");
   if (field.options) {
-    for (const value of field.options) input.add(new Option(value, value));
+    for (const value of field.options) input.add(new Option(value.label ?? value, value.value ?? value));
   } else {
     input.type = field.type;
   }
@@ -44,12 +45,12 @@ function makeField(field, saved) {
   return label;
 }
 
-function readTask(form, kind) {
+function readTask(form) {
   const values = Object.fromEntries(new FormData(form));
   for (const [name, value] of Object.entries(values)) {
     values[name] = form.elements.namedItem(name).type === "number" ? Number(value) : value.trim();
   }
-  return { kind, ...values };
+  return values;
 }
 
 function renderSample(result, sample) {
@@ -64,7 +65,7 @@ function renderSample(result, sample) {
   result.append(element("small", "", "此示例用于预览展示格式，未进行实时查询。"));
 }
 
-function openTask(kind, opener) {
+async function openTask(kind, opener) {
   const task = tasks[kind];
   const form = element("form", "task-form");
   const header = element("header", "task-panel-head");
@@ -74,8 +75,8 @@ function openTask(kind, opener) {
     dialog.close();
   }));
   const fields = element("div", "task-fields");
-  const saved = drafts.get(kind);
-  for (const field of task.fields) fields.append(makeField(field, saved?.[field.name]));
+  const draftKey = window.currentConversationId() + ":" + kind;
+  const saved = drafts.get(draftKey);
   const result = element("section", "task-sample");
   result.setAttribute("aria-live", "polite");
   result.hidden = true;
@@ -83,31 +84,53 @@ function openTask(kind, opener) {
   const preview = element("button", "", "查看静态示例");
   preview.type = "submit";
   preview.value = "preview";
-  const compose = element("button", "primary", "带入聊天");
+  const compose = element("button", "primary", task.taskType ? "开始查询" : "带入聊天");
   compose.type = "submit";
   compose.value = "compose";
-  actions.append(preview, compose);
+  if (!task.taskType) actions.append(preview);
+  actions.append(compose);
   const status = element("p", "task-status");
   status.setAttribute("role", "status");
-  form.append(header, fields, result, status, actions);
+  form.append(header);
+  if (task.note) form.append(element("p", "task-note", task.note));
+  form.append(fields, result, status, actions);
   let version = 0;
   form.addEventListener("input", () => {
     for (const field of task.fields) form.elements.namedItem(field.name).setCustomValidity("");
-    drafts.set(kind, Object.fromEntries(new FormData(form)));
+    drafts.set(draftKey, Object.fromEntries(new FormData(form)));
     result.hidden = true;
     status.textContent = "";
     preview.disabled = false;
     version++;
   });
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const data = readTask(form, kind);
+    if (compose.disabled) return;
+    const data = readTask(form);
     const blank = task.fields.find(field => !field.optional && data[field.name] === "");
     const error = blank ? [blank.name, "请填写" + blank.label + "。"] : task.validate?.(data);
     if (error) {
       const field = form.elements.namedItem(error[0]);
       field.setCustomValidity(error[1]);
       field.reportValidity();
+      return;
+    }
+    if (task.taskType) {
+      const label = name => {
+        const option = form.elements.namedItem(name).selectedOptions[0];
+        return option?.dataset.label || option?.text || "";
+      };
+      compose.disabled = true;
+      status.textContent = "正在提交查询…";
+      try {
+        await window.submitTravelTask(task.prompt(data, label), {
+          task_type: task.taskType, parameters: task.parameters(data),
+        });
+        if (dialog.open && form.isConnected) dialog.close("sent");
+      } catch (error) {
+        status.textContent = error.message;
+        compose.disabled = false;
+      }
       return;
     }
     if (event.submitter === compose) {
@@ -139,10 +162,32 @@ function openTask(kind, opener) {
   dialog.returnValue = "";
   dialog.addEventListener("close", () => {
     if (!document.getElementById("app").hidden) {
-      (dialog.returnValue === "compose" ? document.getElementById("input") : opener).focus();
+      (["compose", "sent"].includes(dialog.returnValue) ? document.getElementById("input") : opener).focus();
     }
   }, { once: true });
   dialog.showModal();
+  const needsOptions = task.fields.some(field => ["city", "area", "catalog"].includes(field.type));
+  let options;
+  if (needsOptions) {
+    compose.disabled = true;
+    status.textContent = "正在读取地点目录…";
+    try {
+      options = await window.api("/chat/task-options");
+    } catch {
+      status.textContent = "地点目录暂时无法读取。请返回聊天后重新打开。";
+      return;
+    }
+    if (!dialog.open || !form.isConnected) return;
+    status.textContent = "";
+    compose.disabled = false;
+  }
+  for (const field of task.fields) {
+    const catalog = ["city", "station", "area", "catalog"].includes(field.type);
+    fields.append(catalog ? catalogField(field, options, saved?.[field.name]) : makeField(field, saved?.[field.name]));
+  }
+  for (const field of task.fields.filter(field => field.type === "station")) {
+    bindStation(form, field, options, saved?.[field.name], window.api);
+  }
 }
 
 document.addEventListener("click", event => {

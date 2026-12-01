@@ -110,6 +110,7 @@ def conversation_snapshot(repo, owner, conversation):
         state.pop("scope_note", None)
         state.pop("task_state", None)
         state.pop("url_provenance", None)
+        state.pop("structured_results", None)
         return {"version": version, **state}
 
 
@@ -140,9 +141,12 @@ def _check_conversation(db, owner, conversation):
         raise NotFound()
 
 
-def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None, reasoning_effort=None, skill=None):
+def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None, reasoning_effort=None, skill=None,
+          task_request=None):
     patch = memory.clean_patch(patch)
     options = {"form_patch": patch, "trip_ref": trip_ref}
+    if task_request is not None:
+        options["task_request"] = task_request
     if reasoning_effort is not None:
         options["reasoning_effort"] = reasoning_effort
     if skill is not None:
@@ -285,7 +289,13 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         return run_id, message_id, {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
                                     "state": {"version": version+1, **state}, "reasoning_effort": reasoning_effort,
                                     "skill": skill, "previous_choice": waiting_choice, "turn_at": stamp,
-                                    "conversation_id": conversation}
+                                    "conversation_id": conversation, "task_request": task_request}
+
+
+def is_structured_run(repo, owner, run_id):
+    with repo.connection() as db:
+        source = _owned_run(db, owner, run_id)
+        return bool(json.loads(source["request_options"] or "{}").get("task_request"))
 
 
 def regenerate(repo, owner, run_id, request_id):
@@ -339,7 +349,8 @@ def regenerate(repo, owner, run_id, request_id):
                         "message_id": source["message_id"],
                         "history": [dict(row) for row in reversed(previous)],
                         "state": {"version": version, **state},
-                        "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill"), "turn_at": stamp}
+                        "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill"), "turn_at": stamp,
+                        "task_request": options.get("task_request")}
 
 
 def _public_result(encoded):
@@ -427,6 +438,21 @@ def finish(repo, owner, run_id, state, result=None):
             if version == row["memory_version"]:
                 offers = (memory.displayed_offers(result, row["created_at"])
                           if not result.get("trace", {}).get("authorized_preference_count") else [])
+                typed = result.get("result") or {}
+                if typed.get("kind") == "structured_task":
+                    from travel_candidate_context import CONTEXT_TTL
+                    existing = snapshot.get("structured_results", {})
+                    recent = [group for group in existing.values()
+                              if datetime.fromisoformat(group["expires_at"]) > datetime.fromisoformat(row["created_at"])]
+                    snapshot["structured_results"] = {group["source_run"]: group for group in recent[-7:]}
+                    snapshot.pop("selected_query_ref", None)
+                    snapshot["structured_results"][run_id] = {
+                        "task_type": typed["task_type"],
+                        "expires_at": (datetime.fromisoformat(row["created_at"]) + CONTEXT_TTL).isoformat(),
+                        "cards": typed["cards"], "source_run": run_id,
+                    }
+                if selected := result.get("trace", {}).get("selected_query_ref"):
+                    snapshot["selected_query_ref"] = selected
                 refreshed = {r.get("name") for r in result.get("trace", {}).get("tools", [])}
                 if refreshed & {"search_flights", "hotel_search", "get-tickets"}:
                     snapshot["candidate_context_refs"] = offers or [

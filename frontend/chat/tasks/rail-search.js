@@ -1,13 +1,18 @@
-import { place, date, count, choice, differentPlaces } from "./fields.js";
+import { date, count, differentPlaces } from "./fields.js";
 
 export default {
   title: "火车票查询",
+  taskType: "rail_search",
+  note: "请从候选车站中选定出发站和到达站。人数用于解读报价，儿童票价以实际出票为准。",
   fields: [
-    place("origin", "出发地", "如上海虹桥"), place("destination", "到达地", "如贵阳北"),
-    date("departureDate", "出发日期"), count("travelers", "成人乘客", 1, 9, 1),
-    choice("seat", "席别", ["不限", "二等座", "一等座", "商务座", "卧铺"]),
+    date("date", "出发日期"),
+    {name: "origin_city", label: "出发城市", type: "city"},
+    {name: "origin", label: "出发车站", type: "station", cityField: "origin_city"},
+    {name: "destination_city", label: "到达城市", type: "city"},
+    {name: "destination", label: "到达车站", type: "station", cityField: "destination_city"},
+    count("adults", "成人数量", 1, 9, 1), count("children", "儿童数量", 0, 5, 0),
   ],
   validate: differentPlaces,
-  prompt: q => `请查 ${q.departureDate} 从${q.origin}到${q.destination}的火车票，${q.travelers} 位成人，席别${q.seat}。`,
-  sample: { title: "贵阳北 → 安顺西", details: ["高铁 · 二等座", "车次、发车时间和余票将在实际查询时确认。"] },
+  parameters: q => q,
+  prompt: (q, label) => `查询 ${q.date} ${label("origin")}到${label("destination")}的火车票，${q.adults} 位成人、${q.children} 位儿童。`,
 };

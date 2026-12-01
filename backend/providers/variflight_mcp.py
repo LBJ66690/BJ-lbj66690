@@ -146,7 +146,7 @@ def flight_options(rows, start, end, day, cabin, maximum):
         if identity in options and options[identity]["price"] <= price:
             continue
         options[identity] = {
-            "price": price, "currency": "CNY", "flight_numbers": [number],
+            "price": price, "currency": "CNY", "cabin": cabin, "flight_numbers": [number],
             "legs": [{
                 "origin": dep, "destination": arr, "depart_local": depart.isoformat(),
                 "arrive_local": arrive.isoformat(), "flight_number": number,

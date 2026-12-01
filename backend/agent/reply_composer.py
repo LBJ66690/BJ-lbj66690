@@ -50,8 +50,11 @@ class ReplyComposer:
         )
 
     def messages(self, effective_question, preferences, bound):
-        memory = {k: v for k, v in self.state.items() if k not in {"task_state", "url_provenance", "trip_start_message", "review_options", "quote_context_versions"}}
+        memory = {k: v for k, v in self.state.items() if k not in {"task_state", "url_provenance", "trip_start_message", "review_options", "quote_context_versions", "structured_results"}}
         messages, prompt_hash, skills = context(effective_question, self.history, memory, preferences)
+        if memory.get("selected_query_result"):
+            messages[0]["content"] += ("\n游客正在追问所选的有效查询结果，请直接使用 selected_query_result。"
+                                       "没有查到的接驳时间、酒店入住截止时间、库存或费用都要明确说明未知。")
         goals = (self.state.get("task_state") or {}).get("goals", [])
         statuses = {cap: goal["status"] for goal in goals for cap in goal.get("capability_ids", [])}
         if statuses and text_only_intent(self.question) == "advice":

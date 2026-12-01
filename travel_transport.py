@@ -266,7 +266,7 @@ def airport_code(value):
             "Guiyang Longdongbao International Airport":"KWE"}.get(text)
 
 
-def flight_option(row, day, origin, destination, currency, party_known, backup):
+def flight_option(row, day, origin, destination, currency, party_known, backup, *, airports=None):
     if row.get("currency") != currency or not isinstance(row.get("legs"),list) or not 1 <= len(row["legs"]) <= 6:
         return None
     legs = []
@@ -281,7 +281,8 @@ def flight_option(row, day, origin, destination, currency, party_known, backup):
             start,end = leg["origin"],leg["destination"]
             departure,arrival,num=leg["depart_local"],leg["arrive_local"],leg.get("flight_number")
         # All accepted endpoints and intermediate legs for this first slice are mainland China domestic.
-        if start not in CHINA_AIRPORTS or end not in CHINA_AIRPORTS:
+        allowed = CHINA_AIRPORTS if airports is None else airports
+        if start not in allowed or end not in allowed:
             return None
         depart,_ = instant(str(departure).replace(" ", "T", 1))
         arrive,_ = instant(str(arrival).replace(" ", "T", 1))

@@ -19,6 +19,12 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 const log = $("log");
+const composerDrafts = new Map();
+const selectedCardPrefixes = new Map();
+
+function currentConversationId() {
+  return state.conversation?.id || "";
+}
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -91,6 +97,8 @@ function showAuth(message) {
   closeStream();
   state.running = false;
   state.conversation = null;
+  composerDrafts.clear();
+  selectedCardPrefixes.clear();
   state.activeRun = null;
   state.formVersion = null;
   state.formDirty.clear();
@@ -268,6 +276,9 @@ function assistantNode({ text, run, runState }) {
     appendParagraphs(body, text);
   }
   article.append(head, body);
+  if (typed?.kind === "structured_task" && Array.isArray(typed.cards)) {
+    for (const card of typed.cards) article.append(taskResultCard(card));
+  }
   if (typed?.kind === "candidate_choices") {
     article.append(el("p", "正在核对候选状态。", "candidate-prompt"));
   }
@@ -302,6 +313,30 @@ function assistantNode({ text, run, runState }) {
   }
   article.append(actions);
   return article;
+}
+
+function taskResultCard(card) {
+  const panel = el("section", null, "task-result-card");
+  panel.append(el("h3", card.title));
+  const facts = el("dl");
+  for (const { label, value } of card.fields) {
+    facts.append(el("dt", label), el("dd", value));
+  }
+  panel.append(facts);
+  panel.append(button("继续询问此结果", () => {
+    const input = $("input");
+    const prefix = "关于刚才查询的" + (card.reference || card.title) + "，";
+    const conversationId = currentConversationId();
+    const previous = selectedCardPrefixes.get(conversationId);
+    const draft = previous ? input.value.replace(previous, "") : input.value;
+    const next = prefix + draft;
+    if (next.length > input.maxLength) { setStatus("聊天草稿已满，请先缩短内容。"); return; }
+    selectedCardPrefixes.set(conversationId, prefix);
+    input.value = next;
+    input.focus();
+    input.setSelectionRange(next.length, next.length);
+  }));
+  return panel;
 }
 
 function assistantPlaceholder(label) {
@@ -686,6 +721,12 @@ async function selectConversation(id) {
   state.running = false;
   state.activeRun = null;
   updateComposer();
+  const previous = currentConversationId();
+  if (previous && previous !== id) {
+    if ($("input").value) composerDrafts.set(previous, $("input").value);
+    else composerDrafts.delete(previous);
+    $("input").value = composerDrafts.get(id) || "";
+  }
   state.conversation = conversation;
   state.waitingChoice = null;
   clearTimeout(state.choiceExpiryTimer);
@@ -902,7 +943,7 @@ function finishRun(runId, runState, result) {
   }
 }
 
-async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, tripRef = state.pendingTripRef }) {
+async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, tripRef = state.pendingTripRef }) {
   clearRetry();
   if (append) {
     appendNode(userNode(text), true);
@@ -913,24 +954,28 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
   setStatus("查询中，可停止。");
   const placeholder = assistantPlaceholder();
   appendNode(placeholder);
+  const conversationId = currentConversationId();
   try {
-    const response = await api(`/conversations/${state.conversation.id}/messages`, {
+    const response = await api(`/conversations/${conversationId}/messages`, {
       method: "POST",
       body: {
         client_request_id: clientId,
         text,
+        ...(taskRequest ? { task_request: taskRequest } : {}),
         ...(formPatch ? { form_patch: formPatch } : {}),
         ...(tripRef ? { trip_ref: tripRef } : {}),
         ...(skill ? { skill } : {}),
         ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       },
     });
+    if (currentConversationId() !== conversationId || !placeholder.isConnected) return;
     if (tripRef === state.pendingTripRef) state.pendingTripRef = null;
     if (formPatch) state.formDirty.clear();
     state.activeRun = response.run_id;
     placeholder.dataset.runId = response.run_id;
     connect(response.run_id, 0, placeholder);
   } catch (error) {
+    if (currentConversationId() !== conversationId || !placeholder.isConnected) return;
     placeholder.remove();
     state.running = false;
     updateComposer();
@@ -941,8 +986,17 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
       return;
     }
     setStatus("发送失败：" + error.message);
-    showRetry(text, clientId, { tripRef, skill, reasoningEffort, formPatch });
+    showRetry(text, clientId, { tripRef, skill, reasoningEffort, formPatch, taskRequest });
   }
+}
+
+async function submitTravelTask(text, taskRequest) {
+  if (state.running) throw new Error("请等待当前查询完成，或先回到聊天停止查询。");
+  if (!state.conversation) {
+    const created = await newConversation(false);
+    if (!created || currentConversationId() !== created.id) throw new Error("会话已变更，请重新打开查询表单。");
+  }
+  await submit(text, crypto.randomUUID(), { append: true, taskRequest, tripRef: null });
 }
 
 async function send() {
@@ -992,7 +1046,7 @@ function showRetry(text, clientId, options) {
   retry.focus();
 }
 
-async function regenerate(runId) {
+async function regenerate(runId, requestId = crypto.randomUUID()) {
   if (state.running) { setStatus("请先停止当前查询。"); return; }
   clearRetry();
   state.running = true;
@@ -1003,15 +1057,18 @@ async function regenerate(runId) {
   try {
     const response = await api(`/runs/${encodeURIComponent(runId)}/regenerate`, {
       method: "POST",
-      body: { client_request_id: crypto.randomUUID() },
+      body: { client_request_id: requestId },
     });
+    if (!placeholder.isConnected) return;
     state.activeRun = response.run_id;
     placeholder.dataset.runId = response.run_id;
     connect(response.run_id, 0, placeholder);
   } catch (error) {
+    if (!placeholder.isConnected) return;
     placeholder.remove();
     state.running = false;
     updateComposer();
+    if (!error.status) $("retry-slot").append(button("重试重新生成", () => regenerate(runId, requestId)));
     setStatus("重新生成失败：" + error.message);
     if (error.status === 401) showAuth("登录已过期，请重新登录。");
   }
@@ -1117,7 +1174,11 @@ async function deleteConversation(conversation) {
     state.conversations = state.conversations.filter((item) => item.id !== conversation.id);
     if (state.conversation && state.conversation.id === conversation.id) {
       closeStream();
+      composerDrafts.delete(conversation.id);
+      selectedCardPrefixes.delete(conversation.id);
+      $("input").value = "";
       state.conversation = null;
+      clearRetry();
       state.running = false;
       state.activeRun = null;
       log.replaceChildren();

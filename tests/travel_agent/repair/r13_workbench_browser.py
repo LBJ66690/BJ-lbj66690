@@ -11,6 +11,24 @@ from playwright.sync_api import expect, sync_playwright
 from r12_ui_browser import CHROME_FLAGS
 
 
+def fill_query(dialog, kind, day):
+    values = {
+        "rail": {"date": day, "origin_city": "上海", "origin": "shanghai-hongqiao",
+                 "destination_city": "贵阳", "destination": "guiyang-north", "adults": 2, "children": 0},
+        "flight": {"origin": "上海", "destination": "贵阳", "depart_date": day, "adults": 2},
+        "hotel": {"place_id": "guiyang", "check_in": day, "nights": 2, "adults": 2, "children": 1,
+                  "child_ages": "7", "rooms": 1},
+        "map": {"origin": "guiyang-north", "destination": "jiaxiu-entry", "mode": "car"},
+    }[kind]
+    for name, value in values.items():
+        field = dialog.locator(f'[name="{name}"]')
+        if field.evaluate("el => el.tagName") == "SELECT":
+            field.select_option(value=str(value))
+        else:
+            field.fill(str(value))
+    return values
+
+
 def check_width(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.viewport_size
     dialog = page.locator("dialog[open]")
@@ -37,7 +55,21 @@ def check_tasks(page, out):
                 continue
             dialog = page.locator("dialog[open]")
             expect(dialog).to_be_visible()
+            dialog.locator(".task-fields input, .task-fields select").first.wait_for()
             check_width(page)
+            if kind != "itinerary":
+                query = dialog.get_by_role("button", name="开始查询")
+                if width == 1440:
+                    query.click()
+                    assert dialog.locator(":invalid").count()
+                    fill_query(dialog, kind, (date.today() + timedelta(days=3)).isoformat())
+                    if kind == "map":
+                        modes = dialog.locator("[name=mode] option").evaluate_all("rows=>rows.map(r=>r.value)")
+                        assert modes == ["car", "walk"]
+                if (width, kind) in [(390, "map"), (1440, "hotel")]:
+                    page.screenshot(path=out / f"{kind}-{width}.png")
+                dialog.get_by_role("button", name="返回聊天").click()
+                continue
             if width == 1440:
                 dialog.get_by_role("button", name="带入聊天").click()
                 assert dialog.locator(":invalid").count()
@@ -100,7 +132,7 @@ def main():
         assert len(messages) == 1
         assert not errors, errors
         browser.close()
-    print("PASS: six entries, five forms and previews at four widths, no automatic message, chat history")
+    print("PASS: six entries, four structured forms and itinerary preview at four widths, chat history")
 
 
 if __name__ == "__main__":

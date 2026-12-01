@@ -30,6 +30,15 @@
 .task-actions button { min-height: 2.75rem; }
 .task-status:empty { display: none; }
 .task-status { color: var(--muted); }
+.task-note, .task-field-hint { font-size: .83rem; color: var(--muted); font-weight: 400; }
+.task-field-group { display: grid; align-content: start; gap: .4rem; min-width: 0; }
+.task-field select { text-overflow: ellipsis; }
+.task-result-card { border: 1px solid var(--line); background: var(--paper); border-radius: .8rem; padding: .9rem; margin-top: .65rem; }
+.task-result-card h3 { font-size: 1rem; color: var(--forest); }
+.task-result-card dl { display: grid; grid-template-columns: minmax(4rem, max-content) minmax(0, 1fr); margin: .6rem 0; gap: .22rem .8rem; font-size: .9rem; }
+.task-result-card dt { color: var(--muted); }
+.task-result-card dd { margin: 0; overflow-wrap: anywhere; }
+.task-result-card button { font-size: .83rem; }
 .task-sample {
   padding: 1rem 1.1rem; border: 1px solid var(--line); background: var(--canvas);
   border-radius: .8rem; display: grid; gap: .35rem;

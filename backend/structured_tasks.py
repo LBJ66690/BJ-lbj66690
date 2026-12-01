@@ -1,0 +1,131 @@
+"""Visitor-facing task contracts. Only adapter-supported fields cross this boundary."""
+from datetime import date
+from functools import lru_cache
+import re
+
+from jsonschema import Draft202012Validator
+
+from travel_catalog import public_catalog
+from backend.agent.quotes import SCHEMAS
+from backend.agent.transport import RAIL_SERVICE, RAIL_TICKETS, TOOL_SCHEMAS
+from backend.tools.registry import MCPRegistryError
+
+
+def object_schema(properties, required=None):
+    return {"type": "object", "additionalProperties": False, "properties": properties,
+            "required": list(properties) if required is None else required}
+
+
+NAME = {"type": "string", "minLength": 1, "maxLength": 120}
+ADULTS = {"type": "integer", "minimum": 1, "maximum": 9}
+TASK_SCHEMAS = {
+    "rail_search": object_schema({
+        **TOOL_SCHEMAS[RAIL_TICKETS], "origin_city": NAME, "destination_city": NAME,
+        "adults": ADULTS, "children": {"type": "integer", "minimum": 0, "maximum": 5},
+    }),
+    "flight_search": object_schema({
+        "origin": NAME, "destination": NAME, "depart_date": TOOL_SCHEMAS[RAIL_TICKETS]["date"],
+        "adults": ADULTS, "cabin": {"enum": ["economy", "premium_economy", "business", "first"]},
+        "currency": {"const": "CNY"}, "max_results": {"type": "integer", "minimum": 1, "maximum": 12},
+        "nonstop": {"const": True},
+    }),
+    "hotel_search": SCHEMAS["hotel_search"],
+    "map_route": object_schema(TOOL_SCHEMAS["route"]),
+}
+VALIDATORS = {key: Draft202012Validator(schema) for key, schema in TASK_SCHEMAS.items()}
+
+
+@lru_cache(maxsize=1)
+def task_options():
+    catalog = public_catalog()
+    cities = {city.station_id: city.label.removesuffix("市") for city in catalog.entities.values()
+              if city.kind == "city" and city.station_id}
+    stations, places = [], []
+    for point in catalog.entities.values():
+        region = point.region or cities.get(point.id)
+        if point.kind == "station":
+            city = region or point.label.removesuffix("站")
+            stations.append({"id": point.id, "label": point.label, "city": city})
+        if point.coordinates and point.kind != "city":
+            parent = catalog.get(point.parent_id)
+            region = region or next((city.label for city in catalog.entities.values()
+                                     if city.kind == "city" and point.label.startswith(city.label)), None)
+            locality = " · ".join(filter(None, [region, point.county, parent.label if parent else None]))
+            label = point.label + ("（景区参考点）" if point.kind == "poi" else "")
+            if parent and parent.label not in label:
+                label = parent.label + " · " + label
+            places.append({"id": point.id, "label": label, "kind": point.kind,
+                           "address": point.address or ((locality + " · " if locality else "") + "目录未收录街道门牌")})
+    areas = SCHEMAS["hotel_search"]["properties"]["place_id"]["enum"]
+    return {"stations": stations, "places": places,
+            "hotel_areas": [{"id": key, "label": catalog.get(key).label} for key in areas]}
+
+
+async def station_options(chat, city):
+    stations = [row for row in task_options()["stations"] if row["city"] == city]
+    if not stations:
+        raise ValueError("unknown station city")
+    fallback = {"stations": stations, "source": "catalog"}
+    catalog = await chat.catalog({RAIL_SERVICE})
+    tickets = next((tool for tool in catalog if tool["service_id"] == RAIL_SERVICE
+                    and tool["original_name"] == RAIL_TICKETS and tool.get("station_alias")), None)
+    if not tickets:
+        return fallback
+    names = [row["label"].removesuffix("站") for row in stations]
+    try:
+        async with chat.limits[RAIL_SERVICE]:
+            raw = await chat.registry.call(tickets["station_alias"], {"stationNames": "|".join(names)})
+    except MCPRegistryError:
+        return fallback
+    if isinstance(raw, dict):
+        raw = raw.get("result", raw)
+    if not isinstance(raw, dict):
+        return fallback
+    confirmed = [row for row, name in zip(stations, names) if isinstance(raw.get(name), dict)
+                 and re.fullmatch("[A-Z]{3}", str(raw[name].get("station_code", "")))]
+    return {"stations": confirmed, "source": "provider"} if confirmed else fallback
+
+
+def validate_request(task):
+    if not isinstance(task, dict) or set(task) != {"task_type", "parameters"}:
+        raise ValueError("invalid task envelope")
+    kind, fields = task["task_type"], task["parameters"]
+    if not isinstance(kind, str) or kind not in VALIDATORS or not VALIDATORS[kind].is_valid(fields):
+        raise ValueError("invalid task fields")
+    for key, value in fields.items():
+        if isinstance(value, str) and (not value.strip() or value.strip() != value or any(ord(ch) < 32 for ch in value)):
+            raise ValueError("invalid text")
+        if key in {"date", "check_in", "depart_date"} and date.fromisoformat(value).isoformat() != value:
+            raise ValueError("invalid date")
+        if isinstance(value, float) or isinstance(value, list) and any(type(item) is not int for item in value):
+            raise ValueError("invalid integer")
+    options = task_options()
+    places = {row["id"]: row["label"] for row in options["places"]}
+    if kind != "hotel_search" and fields["origin"].casefold() == fields["destination"].casefold():
+        raise ValueError("endpoints must differ")
+    if kind == "rail_search":
+        stations = {row["id"]: row for row in options["stations"]}
+        for side in ("origin", "destination"):
+            station = stations.get(fields[side])
+            if not station or station["city"] != fields[side + "_city"]:
+                raise ValueError("station and city mismatch")
+        start, end = (stations[fields[side]]["label"] for side in ("origin", "destination"))
+        return f"查询{fields['date']}从{start}到{end}的火车票，{fields['adults']}名成人、{fields['children']}名儿童。"
+    if kind == "map_route":
+        if any(fields[side] not in places for side in ("origin", "destination")):
+            raise ValueError("unknown route point")
+        mode = {"walk": "步行", "car": "驾车"}[fields["mode"]]
+        return f"查询从{places[fields['origin']]}到{places[fields['destination']]}的{mode}路线。"
+    if kind == "hotel_search":
+        ages = fields.get("child_ages", [])
+        if len(ages) != fields.get("children", 0) or ("next_stop_id" in fields and fields["next_stop_id"] not in places):
+            raise ValueError("invalid hotel context")
+        area = next(row["label"] for row in options["hotel_areas"] if row["id"] == fields["place_id"])
+        party = f"{fields['adults']}名成人、{len(ages)}名儿童"
+        if ages:
+            party += "（" + "、".join(map(str, ages)) + "岁）"
+        later = "，下一站" + places[fields["next_stop_id"]] if "next_stop_id" in fields else ""
+        return f"查询{area}酒店，{fields['check_in']}入住{fields['nights']}晚，{fields['rooms']}间房，{party}{later}。"
+    cabins = {"economy": "经济舱", "premium_economy": "高端经济舱", "business": "商务舱", "first": "头等舱"}
+    return (f"查询{fields['depart_date']}从{fields['origin']}到{fields['destination']}的直飞航班，"
+            f"{fields['adults']}名成人，{cabins[fields['cabin']]}，最多{fields['max_results']}条。")

@@ -226,6 +226,7 @@
     },
     {
       "id": "shanghai-hongqiao",
+      "address": "上海市闵行区申虹路与虹翟路交叉口东侧",
       "kind": "station",
       "label": "上海虹桥站",
       "aliases": [
@@ -241,6 +242,7 @@
     },
     {
       "id": "pvg",
+      "address": "上海市浦东新区迎宾大道6000号（机场参考点）",
       "kind": "airport",
       "label": "上海浦东机场",
       "aliases": [
@@ -259,6 +261,7 @@
     },
     {
       "id": "sha",
+      "address": "上海市虹桥国际机场（机场参考点，未区分航站楼）",
       "kind": "airport",
       "label": "上海虹桥机场",
       "aliases": [

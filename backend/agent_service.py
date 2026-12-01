@@ -542,10 +542,29 @@ class ChatService:
                 previous_question = snapshot.get("previous_question")
                 trace = {"model": [], "tools": []}
 
+                if snapshot.get("task_request") is not None:
+                    from backend.agent.form_queries import execute_query
+                    return await execute_query(self, owner, conversation, run_id, snapshot, emit,
+                                               accept_direct_observation, runtime_trace)
+
                 def clarify(text, field):
                     packet = reply(run_id, "needs_input", text, "clarification", trace)
                     packet["result"]["field"] = field
                     return packet
+
+                if skill is None and state.get("structured_results"):
+                    from backend.agent.form_queries import selected_result
+                    selected, hint = selected_result(state, question, snapshot["turn_at"])
+                    if hint:
+                        return clarify(hint, "candidate")
+                    if selected and not re.search(r"重新查|刷新|再查一次", question):
+                        composer.state = {**state, "selected_query_result": selected}
+                        query, party, _, _ = query_conditions(question, state, previous_question, travel_clock())
+                        task_state = TaskState(conversation, run_id, state["version"], ())
+                        result = await query_tools(question, query, party, None, text_only=True)
+                        result["trace"]["selected_query_ref"] = selected["reference"]
+                        query = None
+                        return result
 
                 if snapshot.get("trip_scope_unclear"):
                     return clarify(snapshot["trip_scope_unclear"] if isinstance(snapshot["trip_scope_unclear"], str) else "你指的是哪一趟？", "trip_scope")

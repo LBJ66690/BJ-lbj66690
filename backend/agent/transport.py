@@ -405,8 +405,11 @@ class TransportCalls:
             cities = [point if point.kind == "city" else next(
                 (city for city in self.directory.entities.values() if city.kind == "city" and city.station_id == station.id),
                 self.directory.get(station.parent_id)) for point, station in zip((self.origin, self.destination), stations)]
-            city_names = [(city or station).label.removesuffix("市").removesuffix("站")
-                          for city, station in zip(cities, stations)]
+            city_names = [(city.label if city and city.kind == "city" else station.region or
+                           (self.party or {}).get(side + "_city", "")).removesuffix("市")
+                          for side, city, station in zip(("origin", "destination"), cities, stations)]
+            if not all(city_names):
+                raise MCPRegistryError("location_missing_or_ambiguous")
             raw = await invoke("searchTrainTickets", {"from_city": city_names[0], "to_city": city_names[1], "date": day})
             result = tripmatch_rail(raw, stations, day, adults, children, self.clock())
         else:

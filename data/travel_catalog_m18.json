@@ -3,6 +3,7 @@
   "entities": [
     {
       "id": "guiyang-east",
+      "address": "贵州省贵阳市乌当区东二环",
       "kind": "station",
       "label": "贵阳东站",
       "aliases": ["贵阳东"],
@@ -17,6 +18,7 @@
     },
     {
       "id": "qingyan-north-gate",
+      "address": "贵州省贵阳市花溪区青岩镇，青岩古镇北门",
       "kind": "entrance",
       "label": "青岩古镇北门",
       "aliases": ["青岩北门", "青岩古镇北入口"],
@@ -50,6 +52,7 @@
     },
     {
       "id": "qingyan",
+      "address": "贵州省贵阳市花溪区青岩镇（古镇参考点）",
       "kind": "poi",
       "label": "青岩古镇",
       "aliases": [
@@ -360,18 +363,21 @@
     },
     {
       "id": "fuyu-north-foot",
+      "address": "贵州省贵阳市南明区，甲秀楼浮玉桥北端",
       "region": "贵阳",
       "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
       "collected_at": "2026-11-29"
     },
     {
       "id": "jiaxiu-entry",
+      "address": "贵州省贵阳市南明区，甲秀楼浮玉桥南端",
       "region": "贵阳",
       "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
       "collected_at": "2026-11-29"
     },
     {
       "id": "fanjing-east",
+      "address": "贵州省铜仁市江口县黑湾河，梵净山东山门",
       "region": "铜仁",
       "source_url": "https://www.fanjingshan.cn/",
       "collected_at": "2026-11-29",
@@ -382,6 +388,7 @@
     },
     {
       "id": "fanjing-west",
+      "address": "贵州省铜仁市印江县，梵净山西线入口",
       "region": "铜仁",
       "source_url": "https://www.fanjingshan.cn/",
       "collected_at": "2026-11-29",
@@ -399,12 +406,14 @@
     },
     {
       "id": "tongren",
+      "address": "贵州省铜仁市碧江区清水大道",
       "region": "铜仁",
       "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
       "collected_at": "2026-11-29"
     },
     {
       "id": "tongren-south",
+      "address": "贵州省铜仁市玉屏侗族自治县，铜仁南站",
       "region": "铜仁",
       "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
       "collected_at": "2026-11-29"
@@ -434,6 +443,7 @@
     },
     {
       "id": "guiyang-north",
+      "address": "贵州省贵阳市观山湖区西二环",
       "authority_hosts": [
         "csair.com",
         "www.gzstv.com",

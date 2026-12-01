@@ -18,7 +18,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 
 from travel_state_app import AuthRequired, Conflict, NotFound, TravelApplication
-from . import agent_storage, repository
+from . import agent_storage, repository, structured_tasks
 from .agent_service import ChatService
 from .agent import memory
 from .agent.dates import clock as travel_clock, use_time
@@ -683,6 +683,16 @@ def create_service(data_dir, port):
                 "mcp_config": chat.mcp_config, "diagnostics": chat.capability_diagnostics(),
                 "configuration": chat.configuration_diagnostics(), "degraded": bool(degraded)}
 
+    @route("/api/v2/chat/task-options", "GET")
+    async def task_options(request):
+        await chat_owner(request)
+        return structured_tasks.task_options()
+
+    @route("/api/v2/chat/task-stations", "GET")
+    async def task_stations(request):
+        _, chat = await chat_owner(request)
+        return await structured_tasks.station_options(chat, request.query_params.get("city"))
+
     @route("/api/v2/conversations/{conversation_id}/messages", "POST")
     async def post_message(request):
         owner, chat = await chat_owner(request, write=True)
@@ -691,18 +701,26 @@ def create_service(data_dir, port):
         reasoning_effort = body.get("reasoning_effort")
         from .agent_service import MANUAL_SKILLS
         skill = body.get("skill")
-        if (set(body) - {"client_request_id", "text", "form_patch", "trip_ref", "reasoning_effort", "skill"}
+        task = body.get("task_request")
+        if "task_request" in body:
+            if set(body) - {"client_request_id", "task_request", "text", "reasoning_effort"}:
+                raise ValueError("incompatible structured task options")
+            if "text" in body and (not isinstance(question, str) or len(question) > 4000):
+                raise ValueError("invalid display text")
+            question = structured_tasks.validate_request(task)
+        if (set(body) - {"client_request_id", "text", "form_patch", "trip_ref", "reasoning_effort", "skill", "task_request"}
                 or ("skill" in body and skill not in MANUAL_SKILLS)
                 or ("reasoning_effort" in body and reasoning_effort not in CHAT_REASONING_EFFORTS)
                 or not isinstance(request_id, str)
                 or not 1 <= len(request_id.strip()) <= 128 or not isinstance(question, str)
                 or not 1 <= len(question.strip()) <= 4000):
             raise ValueError("invalid chat message")
-        if chat.model is None:
+        if chat.model is None and task is None:
             raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
         run_id, message_id, prior = await run_in_threadpool(
             agent_storage.start, chat.repo, owner, request.path_params["conversation_id"],
             request_id.strip(), question.strip(), body.get("form_patch"), body.get("trip_ref"), reasoning_effort, skill,
+            task,
         )
         if prior is not None:
             chat.launch(owner, run_id, question.strip(), prior, request.path_params["conversation_id"],
@@ -779,7 +797,8 @@ def create_service(data_dir, port):
         if (set(body) != {"client_request_id"} or not isinstance(request_id, str)
                 or not 1 <= len(request_id.strip()) <= 128):
             raise ValueError("invalid regeneration")
-        if chat.model is None:
+        if chat.model is None and not await run_in_threadpool(
+                agent_storage.is_structured_run, chat.repo, owner, request.path_params["run_id"]):
             raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
         run_id, snapshot = await run_in_threadpool(
             agent_storage.regenerate, chat.repo, owner, request.path_params["run_id"], request_id.strip(),

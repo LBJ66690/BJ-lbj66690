@@ -26,6 +26,7 @@ class Entity:
     core: bool = False
     source_url: str | None = None
     collected_at: str | None = None
+    address: str | None = None
 
 
 class Catalog:
