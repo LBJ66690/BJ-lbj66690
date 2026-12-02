@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from travel_state_app import Conflict, NotFound
 
+from . import structured_tasks
 from .agent import memory, task_handoff
 from .agent.chat_conditions import quote_changes
 from .agent.dates import clock as travel_clock
@@ -173,8 +174,27 @@ def _check_conversation(db, owner, conversation):
         raise NotFound()
 
 
+def _insert_run(db, owner, conversation, request_id, text, state, version, stamp,
+                run_id, message_id, options, reasoning_effort, receipt=None):
+    _persist_state(db, conversation, version, state)
+    db.execute("INSERT INTO messages(id,conversation_id,role,content,created_at) VALUES (?, ?, 'user', ?, ?)",
+               (message_id, conversation, text, stamp))
+    db.execute("""INSERT INTO runs (id, conversation_id, owner_id, message_id, client_request_id,
+               request_text, state, created_at, result_json, request_options, memory_version)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               (run_id, conversation, owner, message_id, request_id, text,
+                "completed" if receipt else "running", stamp, encode(receipt) if receipt else None,
+                encode(options) if any(value is not None for value in options.values()) else None, version+1))
+    _event(db, run_id, "run.started", {"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {})
+    if receipt:
+        db.execute("INSERT INTO messages(id,conversation_id,role,content,created_at) VALUES (?, ?, 'assistant', ?, ?)",
+                   ("m_" + uuid4().hex, conversation, receipt["assistant_text"], now()))
+        _event(db, run_id, "run.completed", {"result": receipt})
+
+
 def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None, reasoning_effort=None, skill=None,
-          task_request=None, result_action=None, expected_version=None, suggestion_id=None):
+          task_request=None, result_action=None, expected_version=None, suggestion_id=None, *,
+          verified_form=False, capture_only=False):
     patch = memory.clean_patch(patch)
     options = {"form_patch": patch, "trip_ref": trip_ref}
     if suggestion_id:
@@ -187,7 +207,6 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         options["reasoning_effort"] = reasoning_effort
     if skill is not None:
         options["skill"] = skill
-    request_options = encode(options) if any(value is not None for value in options.values()) else None
     with repo.transaction() as db:
         _check_conversation(db, owner, conversation)
         old = db.execute("""
@@ -195,7 +214,11 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
             WHERE owner_id=? AND conversation_id=? AND client_request_id=?
         """, (owner, conversation, request_id)).fetchone()
         if old is not None:
-            if old["request_text"] != text or (json.loads(old["request_options"]) if old["request_options"] else None) != (options if request_options else None):
+            previous_options = json.loads(old["request_options"] or "{}")
+            previous_options.pop("task_snapshot", None)
+            previous_options.pop("submission_only", None)
+            incoming = options if any(value is not None for value in options.values()) else {}
+            if old["request_text"] != text or previous_options != incoming:
                 raise Conflict()
             return old["id"], old["message_id"], None
         if db.execute("SELECT 1 FROM runs WHERE owner_id=? AND conversation_id=? AND state='running'",
@@ -209,8 +232,28 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         attached = memory.attached_trip(repo, db, owner, trip_ref) if trip_ref is not None else None
         if expected_version is not None and attached:
             current_ref = state.get("trip_ref") or {}
-            if any(attached[key] != current_ref.get(key) for key in ("trip_id", "revision")):
+            if (current_ref or suggestion_id) and any(
+                    attached[key] != current_ref.get(key) for key in ("trip_id", "revision")):
                 raise Conflict()
+        if verified_form:
+            task_snapshot = structured_tasks.build_task_snapshot(task_request, version, now(), state.get("trip_context_id", 1))
+            options["task_snapshot"] = task_snapshot
+        if capture_only:
+            if suggestion_id:
+                item = task_handoff.scoped(state).get(suggestion_id)
+                if (not item or item["task_type"] != task_request["task_type"]
+                        or task_handoff.status(item, state, stamp) != "ready"):
+                    raise Conflict()
+                item.update(status="submitted", message_id=message_id, query_id=run_id)
+            options["submission_only"] = True
+            receipt = {"assistant_text": "任务条件已确认并保存，尚未执行查询。",
+                       "result": {"kind": "task_submission", "task_type": task_request["task_type"],
+                                  "submission_status": "recorded"}}
+            if suggestion_id:
+                receipt["result"]["suggestion_id"] = suggestion_id
+            _insert_run(db, owner, conversation, request_id, text, state, version, stamp,
+                        run_id, message_id, options, reasoning_effort, receipt)
+            return run_id, message_id, None
         old_ref = state.get("trip_ref") or {}
         old_trip = old_ref.get("trip_id")
         archive = state.pop("trip_archive", {})
@@ -339,14 +382,8 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         state["trip_archive"] = archive
         if not clarification:
             state["trip_updated_at"] = stamp
-        _persist_state(db, conversation, version, state)
-        db.execute("INSERT INTO messages(id,conversation_id,role,content,created_at) VALUES (?, ?, 'user', ?, ?)",
-                   (message_id, conversation, text, stamp))
-        db.execute("""INSERT INTO runs (id, conversation_id, owner_id, message_id, client_request_id,
-                   request_text, state, created_at, result_json, request_options, memory_version)
-                   VALUES (?, ?, ?, ?, ?, ?, 'running', ?, NULL, ?, ?)""",
-                   (run_id, conversation, owner, message_id, request_id, text, stamp, request_options, version+1))
-        _event(db, run_id, "run.started", {"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {})
+        _insert_run(db, owner, conversation, request_id, text, state, version, stamp,
+                    run_id, message_id, options, reasoning_effort)
         state.pop("trip_archive", None)
         state.pop("prior_trip", None)
         state.pop("scope_note", None)
@@ -398,14 +435,18 @@ def can_regenerate_without_model(repo, owner, run_id):
         return _local_answer_available(db, source["conversation_id"], source["request_text"], options)
 
 
-def regenerate(repo, owner, run_id, request_id):
+def regenerate(repo, owner, run_id, request_id, *, execute_structured_fixtures=False):
     """Start a fresh run for an existing question without a second user message or form submit."""
     if not isinstance(request_id, str) or not 1 <= len(request_id.strip()) <= 128:
         raise ValueError("invalid request id")
     request_id = request_id.strip()
     with repo.transaction() as db:
         source = _owned_run(db, owner, run_id)
-        if source["state"] == "running":
+        saved_options = json.loads(source["request_options"] or "{}")
+        task = saved_options.get("task_request") or {}
+        if (source["state"] == "running" or saved_options.get("submission_only")
+                or (task.get("task_type") in structured_tasks.SUBMISSION_ONLY_TASKS
+                    and not execute_structured_fixtures)):
             raise Conflict()
         conversation = source["conversation_id"]
         if db.execute("""SELECT 1 FROM runs WHERE owner_id=? AND conversation_id=?
@@ -483,20 +524,27 @@ def completed_query(repo, owner, conversation, query_id):
     return _public_result(row["result_json"]) if row else None
 
 
-def _suggestion_ref(row):
-    sid = (json.loads(row["request_options"] or "{}") or {}).get("suggestion_id")
-    return {"suggestion_id": sid} if sid else {}
+def _run_task_fields(row):
+    options = json.loads(row["request_options"] or "{}")
+    fields = {}
+    if sid := options.get("suggestion_id"):
+        fields["suggestion_id"] = sid
+    if snapshot := options.get("task_snapshot"):
+        fields["task_snapshot"] = snapshot
+        fields["client_request_id"] = row["client_request_id"]
+        fields["submission_only"] = bool(options.get("submission_only"))
+    return fields
 
 
 def runs(repo, owner, conversation, limit=20):
     with repo.connection() as db:
         _check_conversation(db, owner, conversation)
         rows = db.execute("""
-            SELECT id, message_id, state, created_at, result_json, request_options FROM runs
+            SELECT id, message_id, state, created_at, result_json, request_options, client_request_id FROM runs
             WHERE owner_id=? AND conversation_id=?
             ORDER BY created_at DESC, rowid DESC LIMIT ?
         """, (owner, conversation, limit)).fetchall()
-    return {"items": [{**_suggestion_ref(row), "run_id": row["id"], "message_id": row["message_id"], "state": row["state"],
+    return {"items": [{**_run_task_fields(row), "run_id": row["id"], "message_id": row["message_id"], "state": row["state"],
                        "created_at": row["created_at"],
                        "result": _public_result(row["result_json"])}
                       for row in rows]}
@@ -667,7 +715,7 @@ def run_snapshot(repo, owner, run_id, after=0):
             SELECT seq, created_at, type, payload FROM run_events
             WHERE run_id=? AND seq>? ORDER BY seq
         """, (run_id, after)).fetchall()
-    return ({**_suggestion_ref(row), "run_id": run_id, "state": row["state"], "message_id": row["message_id"],
+    return ({**_run_task_fields(row), "run_id": run_id, "state": row["state"], "message_id": row["message_id"],
              "result": _public_result(row["result_json"])},
             [{**dict(event), "run_id": run_id, "payload": json.loads(event["payload"])} for event in events])
 

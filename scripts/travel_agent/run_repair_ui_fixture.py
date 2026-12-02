@@ -182,7 +182,7 @@ def run(browser, driver, output):
         from backend.agent_service import ChatService
         from backend.app import create_service
 
-        app = create_service(workspace, address[1])
+        app = create_service(workspace, address[1], execute_structured_fixtures=True)
         fixtures = Fixtures()
         config = uvicorn.Config(app, lifespan="on", log_level="warning", loop="asyncio")
         server = uvicorn.Server(config)

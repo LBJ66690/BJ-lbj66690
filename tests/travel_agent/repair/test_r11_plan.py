@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
-from starlette.testclient import TestClient
+from tests.travel_agent.form_client import FormTestClient
 
 from backend.agent_service import ChatService
 from backend.agent.quotes import QuoteCalls
@@ -30,7 +30,7 @@ class PlannedTrips(unittest.TestCase):
         self.work = Path(self.enterContext(TemporaryDirectory()))
         self.models = []
         self.provider_calls = []
-        self.app = create_service(self.work, 8760)
+        self.app = create_service(self.work, 8760, execute_structured_fixtures=True)
 
         async def startup(chat):
             chat.limits = {"osm": asyncio.Semaphore(1)}
@@ -42,7 +42,7 @@ class PlannedTrips(unittest.TestCase):
         self.enterContext(patch.object(ChatService, "__aenter__", startup))
         self.enterContext(patch("backend.agent.dates._system_now", side_effect=lambda: self.now))
         self.enterContext(patch.object(QuoteCalls, "_amap_places", new=AsyncMock(return_value=([], (0, 0)))))
-        self.client = self.enterContext(TestClient(self.app, base_url=ORIGIN, headers={"Origin": ORIGIN}))
+        self.client = self.enterContext(FormTestClient(self.app, base_url=ORIGIN, headers={"Origin": ORIGIN}))
         self.app.state.application.clock = lambda: self.now
         self.register("planner")
         self.conversation = self.new_conversation()

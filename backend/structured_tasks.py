@@ -32,6 +32,31 @@ TASK_SCHEMAS = {
     "hotel_search": SCHEMAS["hotel_search"],
     "map_route": object_schema(TOOL_SCHEMAS["route"]),
 }
+ENTRY_POINTS = frozenset({"chat", "frontend_form", "controlled_action"})
+SUBMISSION_ONLY_TASKS = frozenset({"flight_search", "rail_search", "hotel_search"})
+TASK_SCHEMA_VERSION = 1
+
+
+def validate_entry_point(body):
+    """Infer the source for older envelopes, while requiring proof for every new form."""
+    expected = ("frontend_form" if "task_request" in body else
+                "controlled_action" if "result_action" in body else "chat")
+    value = body.get("entry_point", expected)
+    if not isinstance(value, str) or value not in ENTRY_POINTS or value != expected:
+        raise ValueError("invalid entry point")
+    return value
+
+
+def build_task_snapshot(task, reference_version, confirmed_at, trip_context_id):
+    # These values are assigned inside the authenticated storage transaction.
+    return {
+        "entry_point": "frontend_form", "schema_version": TASK_SCHEMA_VERSION,
+        "task_type": task["task_type"], "parameters": task["parameters"],
+        "confirmation": {"confirmed": True, "confirmed_at": confirmed_at, "source": "frontend_form"},
+        "reference_version": reference_version, "trip_context_id": trip_context_id,
+    }
+
+
 VALIDATORS = {key: Draft202012Validator(schema) for key, schema in TASK_SCHEMAS.items()}
 
 
@@ -71,11 +96,13 @@ def task_options():
             "hotel_areas": [{"id": key, "label": catalog.get(key).label} for key in areas]}
 
 
-async def station_options(chat, city):
+async def station_options(chat, city, *, catalog_only=False):
     stations = [row for row in task_options()["stations"] if row["city"] == city]
     if not stations:
         raise ValueError("unknown station city")
     fallback = {"stations": stations, "source": "catalog"}
+    if catalog_only:
+        return fallback
     catalog = await chat.catalog({RAIL_SERVICE})
     tickets = next((tool for tool in catalog if tool["service_id"] == RAIL_SERVICE
                     and tool["original_name"] == RAIL_TICKETS and tool.get("station_alias")), None)

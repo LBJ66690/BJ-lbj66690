@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from starlette.testclient import TestClient
+from tests.travel_agent.form_client import FormTestClient
 from backend.agent_service import ChatService
 from backend.app import create_service
 from scripts.travel_agent.run_repair_ui_fixture import Fixtures
@@ -42,7 +42,7 @@ class TaskRouting(unittest.TestCase):
         self.enterContext(patch.object(ChatService, "__aenter__", startup))
         db = Path(self.enterContext(TemporaryDirectory()))
         origin = "http://127.0.0.1:8769"
-        self.client = self.enterContext(TestClient(create_service(db, 8769), base_url=origin, headers={"Origin":origin}))
+        self.client = self.enterContext(FormTestClient(create_service(db, 8769, execute_structured_fixtures=True), base_url=origin, headers={"Origin":origin}))
         user = self.client.post("/api/v2/auth/register", json={"username":"visitor", "password":uuid4().hex})
         self.client.headers["X-CSRF-Token"] = user.json()["csrf_token"]
         self.new_chat()

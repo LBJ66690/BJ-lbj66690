@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from starlette.testclient import TestClient
+from tests.travel_agent.form_client import FormTestClient
 from backend.agent_service import ChatService
 from backend.app import create_service
 from scripts.travel_agent.run_repair_ui_fixture import Fixtures
@@ -19,7 +19,7 @@ class StructuredMessages(unittest.TestCase):
         self.fixtures = Fixtures()
         self.enterContext(patch.object(ChatService, "__aenter__", lambda chat: self.fixtures.startup(chat)))
         origin = "http://127.0.0.1:8769"
-        self.client = self.enterContext(TestClient(create_service(directory, 8769), base_url=origin,
+        self.client = self.enterContext(FormTestClient(create_service(directory, 8769, execute_structured_fixtures=True), base_url=origin,
                                                    headers={"Origin": origin}))
         account = self.client.post("/api/v2/auth/register", json={"username": "tasktester", "password": uuid4().hex})
         self.client.headers["X-CSRF-Token"] = account.json()["csrf_token"]

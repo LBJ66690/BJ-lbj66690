@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
-from starlette.testclient import TestClient
+from tests.travel_agent.form_client import FormTestClient
 from backend.app import create_service
 from backend.agent_service import ChatService
 from backend.agent.planning import visitor_text
@@ -18,14 +18,14 @@ from backend.agent.notice_verification import question_dates
 class TouristChat(unittest.TestCase):
     def setUp(self):
         origin = "http://127.0.0.1:8760"
-        app = create_service(Path(self.enterContext(tempfile.TemporaryDirectory())), 8760)
+        app = create_service(Path(self.enterContext(tempfile.TemporaryDirectory())), 8760, execute_structured_fixtures=True)
         async def startup(chat):
             chat.limits = {key: asyncio.Semaphore(1) for key in ("12306", "flights", "rollinggo")}
             chat.registry = SimpleNamespace(discover=AsyncMock(side_effect=self.discover), call=AsyncMock())
             chat.model = SimpleNamespace(turn=AsyncMock(side_effect=self.answer))
             return chat
         self.enterContext(patch.object(ChatService, "__aenter__", startup))
-        self.client = self.enterContext(TestClient(app, base_url=origin, headers={"Origin": origin}))
+        self.client = self.enterContext(FormTestClient(app, base_url=origin, headers={"Origin": origin}))
         self.chat = app.state.chat
         account = self.client.post("/api/v2/auth/register", json={"username":"reviewer", "password":"Tourist12345"}).json()
         self.client.headers["X-CSRF-Token"] = account["csrf_token"]

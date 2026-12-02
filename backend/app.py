@@ -8,6 +8,7 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict, is_dataclass
 
@@ -230,6 +231,24 @@ def _token_matches(supplied, expected):
     )
 
 
+def _form_signature(session, owner, conversation, kind, suggestion_id, version, expires):
+    scope = agent_storage.encode(["task-form-v1", session, owner, conversation, kind,
+                                  suggestion_id, version, expires])
+    return hmac.new(CONFIRMATION_KEY, scope.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _form_version(request, owner, conversation, kind, suggestion_id):
+    proof = request.headers.get("x-task-form", "")
+    match = re.fullmatch(r"([0-9]{1,18})\.([0-9]{1,18})\.([a-f0-9]{64})", proof)
+    if match:
+        version, expires = map(int, match.groups()[:2])
+        signature = _form_signature(_request_token(request), owner, conversation, kind,
+                                    suggestion_id, version, expires)
+        if _token_matches(match[3], signature) and expires >= int(time.time()):
+            return version
+    raise ApiError(403, "TASK_FORM_REQUIRED", "Open and confirm the corresponding task form")
+
+
 def _check_csrf(request, token):
     supplied = request.headers.get("x-csrf-token", "")
     if not _token_matches(supplied, _csrf_token(token)):
@@ -389,7 +408,7 @@ def _readiness(application):
         return None
 
 
-def create_service(data_dir, port):
+def create_service(data_dir, port, *, execute_structured_fixtures=False):
     @asynccontextmanager
     async def lifespan(service):
         service.state.application = await run_in_threadpool(_open_application, data_dir)
@@ -630,8 +649,20 @@ def create_service(data_dir, port):
     @route("/api/v2/conversations/{conversation_id}/state", "GET")
     async def get_conversation_state(request):
         owner, chat = await chat_owner(request)
-        return await run_in_threadpool(agent_storage.conversation_snapshot, chat.repo, owner,
-                                       request.path_params["conversation_id"])
+        conversation = request.path_params["conversation_id"]
+        snapshot = await run_in_threadpool(agent_storage.conversation_snapshot, chat.repo, owner, conversation)
+        kind, sid = request.query_params.get("form_type"), request.query_params.get("suggestion_id")
+        if kind is None and sid is None:
+            return snapshot
+        if kind not in structured_tasks.TASK_SCHEMAS or (sid is not None and not 1 <= len(sid) <= 100):
+            raise ValueError("invalid form context")
+        if sid is not None and snapshot.get("suggestion_states", {}).get(sid) != "ready":
+            raise Conflict()
+        version = snapshot["version"]
+        expires = int(time.time()) + 1800
+        signature = _form_signature(_request_token(request), owner, conversation, kind, sid, version, expires)
+        snapshot["form_context"] = {"version": version, "token": f"{version}.{expires}.{signature}"}
+        return JSONResponse(snapshot, headers={"Cache-Control": "private, no-store"})
 
     @route("/api/v2/conversations/{conversation_id}", "DELETE")
     async def delete_conversation(request):
@@ -707,7 +738,8 @@ def create_service(data_dir, port):
     @route("/api/v2/chat/task-stations", "GET")
     async def task_stations(request):
         _, chat = await chat_owner(request)
-        return await structured_tasks.station_options(chat, request.query_params.get("city"))
+        return await structured_tasks.station_options(chat, request.query_params.get("city"),
+                                                       catalog_only=not execute_structured_fixtures)
 
     @route("/api/v2/conversations/{conversation_id}/messages", "POST")
     async def post_message(request):
@@ -719,8 +751,10 @@ def create_service(data_dir, port):
         skill = body.get("skill")
         task = body.get("task_request")
         action = body.get("result_action")
+        entry_point = structured_tasks.validate_entry_point(body)
+        conversation = request.path_params["conversation_id"]
         if "result_action" in body:
-            if (set(body) - {"client_request_id", "result_action", "text", "reasoning_effort", "trip_ref"}
+            if (set(body) - {"client_request_id", "result_action", "text", "reasoning_effort", "trip_ref", "entry_point"}
                     or not isinstance(action, dict) or set(action) != {"action", "query_id", "candidate_id"}
                     or action["action"] not in ("select", "ask", "requery")
                     or any(not isinstance(action[key], str) or not 1 <= len(action[key]) <= 128
@@ -736,12 +770,18 @@ def create_service(data_dir, port):
         if suggestion_id is not None and (not task or expected_version is None or len(suggestion_id) > 100 or not suggestion_id):
             raise ValueError("invalid form reference")
         if "task_request" in body:
-            if set(body) - {"client_request_id", "task_request", "text", "reasoning_effort", "trip_ref"}:
+            if set(body) - {"client_request_id", "task_request", "text", "reasoning_effort", "trip_ref", "entry_point"}:
                 raise ValueError("incompatible structured task options")
             if "text" in body and (not isinstance(question, str) or len(question) > 4000):
                 raise ValueError("invalid display text")
             question = structured_tasks.validate_request(task)
-        if (set(body) - {"client_request_id", "text", "form_patch", "trip_ref", "reasoning_effort", "skill", "task_request", "result_action"}
+            reference_version = _form_version(request, owner, conversation, task["task_type"], suggestion_id)
+            if expected_version is not None and expected_version != reference_version:
+                raise Conflict()
+            expected_version = reference_version
+        elif "x-task-form" in request.headers:
+            raise ValueError("unexpected form proof")
+        if (set(body) - {"client_request_id", "text", "form_patch", "trip_ref", "reasoning_effort", "skill", "task_request", "result_action", "entry_point"}
                 or ("skill" in body and skill not in MANUAL_SKILLS)
                 or ("reasoning_effort" in body and reasoning_effort not in CHAT_REASONING_EFFORTS)
                 or not isinstance(request_id, str)
@@ -756,6 +796,9 @@ def create_service(data_dir, port):
             agent_storage.start, chat.repo, owner, request.path_params["conversation_id"],
             request_id.strip(), question.strip(), body.get("form_patch"), body.get("trip_ref"), reasoning_effort, skill,
             task, action, expected_version, suggestion_id,
+            verified_form=entry_point == "frontend_form",
+            capture_only=bool(task and task["task_type"] in structured_tasks.SUBMISSION_ONLY_TASKS
+                              and not execute_structured_fixtures),
         )
         if prior is not None:
             chat.launch(owner, run_id, question.strip(), prior, request.path_params["conversation_id"],
@@ -837,6 +880,7 @@ def create_service(data_dir, port):
             raise ApiError(503, "MODEL_UNAVAILABLE", "Chat model is not configured")
         run_id, snapshot = await run_in_threadpool(
             agent_storage.regenerate, chat.repo, owner, request.path_params["run_id"], request_id.strip(),
+            execute_structured_fixtures=execute_structured_fixtures,
         )
         chat.launch(owner, run_id, snapshot["question"], snapshot, snapshot["conversation_id"])
         return JSONResponse({"run_id": run_id, "message_id": snapshot["message_id"],

@@ -32,16 +32,32 @@ window.travelTaskSuggestion = (suggestion, checkVersion, owner, runId) => {
     } else {
       localStorage.setItem(key, "1");
     }
-    drafts.delete(formKey(window.currentTaskScope(), kind, draftId));
+    saveDraft(formKey(window.currentTaskScope(), kind, draftId), null);
   }
-  const draftComplete = () => drafts.get(formKey(window.currentTaskScope(), kind, draftId))?.complete;
+  const draftComplete = () => readDraft(formKey(window.currentTaskScope(), kind, draftId))?.complete;
   return suggestionCard(tasks[kind], suggestion, currentVersion,
     (opener, values, setDraftComplete) => openTask(kind, opener, { values, currentVersion, id, draftId, setDraftComplete }),
     { isDismissed, dismiss, draftComplete });
 };
 const drafts = new Map();
+const storedForms = new Set(["flight_search", "rail_search", "hotel_search"]);
+let opening = false;
 function formKey(scope, kind, suggestionId) {
-  return JSON.stringify([scope, kind, suggestionId || null]);
+  return "travel.form." + JSON.stringify([scope, kind, suggestionId || null]);
+}
+
+function readDraft(key) {
+  if (drafts.has(key)) return drafts.get(key);
+  try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
+}
+
+function saveDraft(key, draft) {
+  if (draft) drafts.set(key, draft);
+  else drafts.delete(key);
+  try {
+    if (draft) sessionStorage.setItem(key, JSON.stringify(draft));
+    else sessionStorage.removeItem(key);
+  } catch { /* The page-local draft is still available. */ }
 }
 const dialog = document.createElement("dialog");
 dialog.className = "travel-task-dialog";
@@ -103,7 +119,40 @@ function renderSample(result, sample) {
 }
 
 async function openTask(kind, opener, suggestion) {
+  if (opening || dialog.open) return;
+  opening = true;
+  try {
+    await mountTask(kind, opener, suggestion);
+  } catch (error) {
+    document.getElementById("status").textContent = error.message;
+  } finally {
+    opening = false;
+  }
+}
+
+async function mountTask(kind, opener, suggestion) {
   const task = tasks[kind];
+  const owner = task.taskType ? await window.ensureTaskConversation() : window.currentConversationId();
+  const scope = window.currentTaskScope();
+  const draftKey = formKey(scope, kind, suggestion?.draftId);
+  let draft = readDraft(draftKey);
+  const records = storedForms.has(task.taskType) && !suggestion
+    ? await window.api("/conversations/" + encodeURIComponent(owner) + "/runs?limit=100")
+    : null;
+  if (window.currentTaskScope() !== scope) return;
+  const contextId = JSON.parse(scope)[2] ?? 1;
+  const matchingRuns = records?.items.filter(run => run.submission_only && !run.suggestion_id &&
+    run.task_snapshot?.task_type === task.taskType && run.task_snapshot.trip_context_id === contextId) || [];
+  const matched = draft && matchingRuns.find(run => run.client_request_id === draft.requestId);
+  if (matched) {
+    saveDraft(draftKey, null);
+    draft = null;
+  }
+  const recorded = matched || matchingRuns[0];
+  const recordedValues = recorded?.task_snapshot.parameters;
+  const saved = draft?.values ?? suggestion?.values ?? (recordedValues &&
+    Object.fromEntries(Object.entries(recordedValues).map(([key, value]) => [key, String(value)])));
+  let submitted = !draft && Boolean(recorded);
   const form = element("form", "task-form");
   let destroyMap;
   if (kind === "map") form.classList.add("map-form");
@@ -114,11 +163,9 @@ async function openTask(kind, opener, suggestion) {
     dialog.close();
   }));
   const fields = element("div", "task-fields");
-  const scope = window.currentTaskScope();
-  const draftKey = formKey(scope, kind, suggestion?.draftId);
-  const draft = drafts.get(draftKey);
-  const saved = draft?.values ?? suggestion?.values;
   let requestId = draft?.requestId || crypto.randomUUID();
+  let reasoningEffort = draft?.reasoningEffort;
+  let formContext = null;
   const result = element("section", "task-sample");
   result.setAttribute("aria-live", "polite");
   result.hidden = true;
@@ -126,7 +173,7 @@ async function openTask(kind, opener, suggestion) {
   const preview = element("button", "", "查看静态示例");
   preview.type = "submit";
   preview.value = "preview";
-  const compose = element("button", "primary", task.taskType ? "开始查询" : "带入聊天");
+  const compose = element("button", "primary", submitted ? "已提交" : task.taskType ? "开始查询" : "带入聊天");
   compose.type = "submit";
   compose.value = "compose";
   if (!task.taskType) actions.append(preview);
@@ -136,16 +183,23 @@ async function openTask(kind, opener, suggestion) {
   form.append(header);
   if (task.note) form.append(element("p", "task-note", task.note));
   form.append(fields, result, status, actions);
-  let openingVersion = null;
   let version = 0;
   form.addEventListener("input", () => {
     for (const field of task.fields) form.elements.namedItem(field.name).setCustomValidity("");
     requestId = crypto.randomUUID();
+    reasoningEffort = undefined;
+    if (submitted) {
+      submitted = false;
+      compose.textContent = "开始查询";
+      compose.disabled = !formContext;
+    }
     const complete = form.checkValidity() && !task.validate?.(readTask(form));
-    drafts.set(draftKey, { values: Object.fromEntries(new FormData(form)), requestId, complete });
+    saveDraft(draftKey, { values: Object.fromEntries(new FormData(form)), requestId, complete });
     suggestion?.setDraftComplete(complete);
     result.hidden = true;
-    status.textContent = complete && task.taskType ? "条件已填齐，请确认后开始查询。" : "";
+    if (formContext || !task.taskType) {
+      status.textContent = complete && task.taskType ? "条件已填齐，请确认后开始查询。" : "";
+    }
     preview.disabled = false;
     version++;
   });
@@ -167,41 +221,46 @@ async function openTask(kind, opener, suggestion) {
         return option?.dataset.label || option?.text || "";
       };
       compose.disabled = true;
+      fields.inert = true;
+      reasoningEffort ??= document.getElementById("reasoning-effort").value;
+      const submittedId = requestId;
+      saveDraft(draftKey, { values: Object.fromEntries(new FormData(form)), requestId, reasoningEffort, complete: true });
       status.textContent = "正在提交查询…";
-      function expire() {
-        drafts.delete(draftKey);
+      function expireMapSuggestion() {
+        saveDraft(draftKey, null);
         fields.replaceChildren();
         status.textContent = "表单已过期，请返回聊天，重新确认条件或重新描述这次查询。";
       }
       try {
-        if (window.currentTaskScope() !== scope) {
-          expire();
-          return;
-        }
-        const version = suggestion ? await suggestion.currentVersion() : openingVersion;
-        if (suggestion && version == null) {
-          expire();
+        if (kind === "map" && suggestion && await suggestion.currentVersion() == null) {
+          expireMapSuggestion();
           return;
         }
         if (!form.isConnected || !dialog.open) return;
-        await window.submitTravelTask(task.prompt(data, label), {
+        if (window.currentTaskScope() !== scope || !formContext) {
+          status.textContent = "表单已过期，已保留输入。请关闭后重新打开并确认。";
+          return;
+        }
+        const receipt = await window.submitTravelTask(task.prompt(data, label), {
           task_type: task.taskType, parameters: task.parameters(data),
-        }, version, suggestion?.id, requestId);
-        drafts.delete(draftKey);
-        if (dialog.open && form.isConnected) dialog.close("sent");
+        }, formContext, suggestion?.id, submittedId, reasoningEffort);
+        if (receipt?.run_id && readDraft(draftKey)?.requestId === submittedId) saveDraft(draftKey, null);
+        if (dialog.open && form.isConnected && requestId === submittedId) dialog.close("sent");
       } catch (error) {
-        if ([409, 410].includes(error.status)) {
-          // A sibling may have finished between the version check and submission.
-          if (suggestion && await suggestion.currentVersion().catch(() => null) != null) {
-            status.textContent = "旅行条件已更新，请核对后再次确认。";
-            compose.disabled = false;
+        if (!form.isConnected || !dialog.open) return;
+        if ([403, 409, 410].includes(error.status)) {
+          if (kind === "map" && suggestion) {
+            expireMapSuggestion();
             return;
           }
-          expire();
+          status.textContent = "表单已过期或正在其他页面处理，已保留输入。请关闭后重新打开并确认。";
+          formContext = null;
           return;
         }
         status.textContent = error.message;
         compose.disabled = false;
+      } finally {
+        fields.inert = false;
       }
       return;
     }
@@ -239,22 +298,17 @@ async function openTask(kind, opener, suggestion) {
     }
   }, { once: true });
   dialog.showModal();
-  const owner = window.currentConversationId();
-  if (task.taskType && owner && !suggestion) {
+  if (task.taskType) {
     compose.disabled = true;
     status.textContent = "正在核对旅行条件…";
     try {
-      openingVersion = await window.refreshConditions(owner);
+      const query = new URLSearchParams({form_type: task.taskType});
+      if (suggestion?.id) query.set("suggestion_id", suggestion.id);
+      const snapshot = await window.api("/conversations/" + encodeURIComponent(owner) + "/state?" + query);
       if (!dialog.open || !form.isConnected) return;
-      if (openingVersion == null || window.currentTaskScope() !== scope) {
-        status.textContent = "旅行已切换，请返回聊天后重新打开。";
-        return;
-      }
-      status.textContent = "";
-      compose.disabled = false;
+      if (window.currentTaskScope() === scope) formContext = snapshot.form_context;
     } catch {
-      status.textContent = "暂时无法核对旅行条件，请返回聊天后重新打开。";
-      return;
+      // Keep the saved fields visible even when this suggestion is no longer actionable.
     }
   }
   const needsOptions = task.fields.some(field => ["city", "area", "catalog"].includes(field.type));
@@ -269,8 +323,11 @@ async function openTask(kind, opener, suggestion) {
       return;
     }
     if (!dialog.open || !form.isConnected) return;
-    status.textContent = "";
-    compose.disabled = false;
+  }
+  if (task.taskType) {
+    compose.disabled = submitted || !formContext;
+    status.textContent = submitted ? "条件已确认并保存，尚未执行查询。" :
+      formContext ? "" : "表单已过期，已保留输入。请关闭后重新打开并确认。";
   }
   if (kind === "map") destroyMap = buildMapPanel(fields, options, saved);
   for (const field of task.fields) {

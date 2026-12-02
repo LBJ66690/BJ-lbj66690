@@ -77,6 +77,7 @@ export function suggestionCard(task, suggestion, isCurrent, openForm, controls) 
   const descriptions = {
     waiting: "等待先选定前一项查询结果。",
     submitted: "已提交，请在聊天中查看查询进度和结果。",
+    recorded: "查询条件已保存，尚未执行查询。",
     running: "正在查询。",
     completed: "查询成功，结果已保存到聊天。",
     partial: "部分成功，请在结果中查看仍待核实的信息。",
