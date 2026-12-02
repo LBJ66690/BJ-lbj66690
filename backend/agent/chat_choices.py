@@ -14,7 +14,8 @@ def choice_prompt(run_id, trace, kind, options, expires_at, context_id=None, ref
         f"（{item['region']}）" if item.get("region") else ""
     ) for i, item in enumerate(options, 1))
     subject = "打车候选点" if kind == "taxi_quote" else "地点候选"
-    answer_format = "序号或完整候选名称" if kind == "taxi_quote" else "序号"
+    names = [item["label"] for item in options]
+    answer_format = "序号或完整候选名称" if len(names) == len(set(names)) else "序号"
     text = f"{reference or ''}{subject}：{labels}。你选哪一项？请回复{answer_format}。"
     outcome = reply(run_id, "needs_input", text, "clarification", trace, evidence_ids=evidence)
     card = {"task": kind, "options": options, "expires_at": expires_at}

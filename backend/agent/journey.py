@@ -103,7 +103,7 @@ def route_matches(directory, asked, point, reference=None):
 
 
 def selection_index(text, waiting_choice=None):
-    if waiting_choice and waiting_choice.get("task") == "taxi_quote":
+    if waiting_choice and waiting_choice.get("options"):
         label = text.strip().rstrip("。！!").strip()
         labels = [row["label"] for row in waiting_choice.get("options", ())]
         for candidate in (label, label.removeprefix("选择").strip(), label.removeprefix("选").strip()):

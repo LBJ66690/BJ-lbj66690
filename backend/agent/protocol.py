@@ -58,11 +58,19 @@ def _unique_object(pairs):
     return item
 
 
-def decode_final(text, known_evidence, *, fallback_question=None):
+def decode_final(text, known_evidence, *, fallback_question=None, place_options=None):
     if not isinstance(text, str):
         raise ValueError("empty_final")
     block = re.fullmatch(r"\s*```(?:json)?\s*(.*?)\s*```\s*", text, re.DOTALL | re.IGNORECASE)
     item = json.loads(block.group(1) if block else text, object_pairs_hook=_unique_object)
+    if isinstance(item, dict) and "place_option_ids" in item and place_options is not None:
+        ids = item.pop("place_option_ids")
+        if (item.get("kind") != "clarification" or not isinstance(ids, list) or not 2 <= len(ids) <= 12
+                or any(not isinstance(key, str) or key not in place_options for key in ids)
+                or len(set(ids)) != len(ids)):
+            raise ValueError("invalid_final_shape")
+    else:
+        ids = None
     if (not isinstance(item, dict) or set(item) != FINAL_KEYS
             or not isinstance(item["kind"], str) or item["kind"] not in FINAL_KINDS):
         raise ValueError("invalid_final_shape")
@@ -92,6 +100,8 @@ def decode_final(text, known_evidence, *, fallback_question=None):
         item["text"] = message.rstrip("。；; ") + "。" + fallback_question
         if len(item["text"]) > FINAL_TEXT_LIMIT:
             raise ValueError("invalid_final_text")
+    if ids:
+        item["place_option_ids"] = ids
     return item
 
 

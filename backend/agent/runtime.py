@@ -561,6 +561,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     if composer is None:
         composer = ReplyComposer(question, prior_messages, memory_state)
     messages, prompt_hash, skills = composer.messages(question, preferences, bound)
+    if free_chat:
+        messages[0]["content"] += (
+            "\n需要游客从本轮地点目录返回的多个出入口中选择时，回复 clarification，"
+            "同时增加 place_option_ids 数组，按展示顺序填写供选择的 access_points 原始 id。")
     composite = task_state is not None and task_state.composite
     required_tool = None if composite else "route" if "route" in bound else bound.get("required_tool")
     forced = next((entry["alias"] for entry in catalog if entry["original_name"] == required_tool), None)
@@ -1436,7 +1440,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         try:
             if calls or record.get("finish_reason") != "stop":
                 raise ValueError("invalid_final_finish")
-            final = decode_final(message.get("content"), evidence,
+            place_options = {
+                point["id"]: point for row in trace["tools"]
+                if row.get("name") == PLACE_NAME and row.get("status") == "PASS"
+                for match in row.get("observed", {}).get("matches", [])
+                for point in match.get("access_points", [])
+            } if free_chat else None
+            final = decode_final(message.get("content"), evidence, place_options=place_options,
                                  fallback_question="你选哪一个？" if quote_points_pending else None)
             composer.expand_facts(final, trace["tools"], composite=composite)
         except (TypeError, ValueError) as error:
@@ -1458,6 +1468,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 instruction += "请用地点名称及工具给出的数值直接写正文，省略资料占位符、工具名、内部字段与标识；证据 ID 只放在 evidence_ids 数组。"
             messages.append({"role": "user", "content": instruction})
             continue
+        if ids := final.get("place_option_ids"):
+            from datetime import datetime as choice_time, timezone as choice_zone
+            from travel_candidate_context import CONTEXT_TTL
+            from .chat_choices import choice_prompt
+            expires = (choice_time.now(choice_zone.utc) + CONTEXT_TTL).isoformat()
+            return choice_prompt(run_id, trace, PLACE_NAME, [place_options[key] for key in ids], expires,
+                                 evidence=final["evidence_ids"])
         if text_only:
             final = composer.conversational_draft(final, intent)
             composer.offer(final)
