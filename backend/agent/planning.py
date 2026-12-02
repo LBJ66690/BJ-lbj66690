@@ -157,57 +157,43 @@ class TripPlanner:
         for place in excluded:
             hint = hint.replace(place, "")
         candidates = {key: point for key, point in self.choices(hint).items() if not excluded_point(point, excluded)}
-        today = self.clock().date()
-        system = (
-            "根据游客原话填写旅行条件并挑选每日候选景点。"
-            "字段 destination,start_date,days,adults,children,budget_fen,budget_scope,origin_id,return_at,return_id,plans。"
-            "用户未给的信息填 null，children 未提到填0。只知道总人数时，成人和儿童构成填 null。"
-            "从文字提取的金额按元乘100填 budget_fen。表单 budget_fen 已经是分，直接沿用。"
-            "budget_scope 只能是 group 或 person，金额未注明口径填 null。"
-            "有日期区间时推导天数，开始日期换算成 YYYY-MM-DD，今天北京时间是 " + str(today) + "。"
-            "origin_id 只在用户明确当天从某个已登记车站出发时才填；每天时间以景点建议为准。"
-            "用户明确已订返程，或明确要求几点到站时，填写 return_at 与 return_id，不凭空造车票。"
-            "return_at 用北京时间带 +08:00；只有当地日期和时刻都明确才填。"
-            'plans 必须是字符串数组的数组，例如 [["jiaxiulou"],["qingyan"]]，每天1到2个给定景点 ID。'
-            "结合本趟偏好挑选景点，避开已拒绝的地方，少换酒店时尽量连住。优先满足必去点、城市和节奏要求。同一天只选同一座城市或县的景点。"
-            "跨城留给次日上午，同一地的景点尽量排在相邻几天，便于连住。"
-            "同一景点只能使用一次。"
-            "缺少明确必填信息时仍可返回空 plans。不要填写票价、开放和路段耗时。"
-            "若有结构化表单，使用已经合并确认的字段。历史消息只能补充表单中缺少的条件。"
-        )
         station_choices = [{"id": e.id, "name": e.label} for e in self.catalog.entities.values()
                            if e.kind in {"station", "airport"} and e.coordinates]
         directory = {"candidates": [{"id": e.id, "name": e.label, "region": e.region}
                                     for e in candidates.values()],
                      "stations": station_choices}
         properties = {
-            "destination": {"type": ["string", "null"], "description": "用户要游览的城市、地区或目的地；未知填 null。"},
-            "start_date": {"type": ["string", "null"], "description": "开始日期，格式 YYYY-MM-DD；未提供且无法从上下文确定时填 null。"},
-            "days": {"type": ["integer", "null"], "description": "行程天数；未知填 null。"},
-            "adults": {"type": ["integer", "null"], "description": "成人数量；只知道总人数而无法区分成人儿童时填 null。"},
-            "children": {"type": ["integer", "null"], "description": "儿童数量；用户未提儿童时填 0。"},
-            "budget_fen": {"type": ["integer", "null"], "description": "预算金额，单位为人民币分；自然语言中的元需乘 100，未知填 null。"},
-            "budget_scope": {"type": ["string", "null"], "enum": ["person", "group", None],
-                             "description": "预算口径：group 为全团，person 为每人；用户未说明口径时填 null。"},
-            "origin_id": {"type": ["string", "null"], "description": "用户明确指定当天从已登记车站或机场出发时填写对应目录 ID，否则填 null。"},
-            "return_at": {"type": ["string", "null"], "description": "用户明确已订返程或要求到站时刻时填写北京时间 ISO 8601，否则填 null。"},
-            "return_id": {"type": ["string", "null"], "description": "与 return_at 对应的已登记车站或机场 ID，否则填 null。"},
-            "plans": {"type": "array", "description": "按日期顺序排列每日景点；数组长度应与 days 一致，每天选 1 至 2 个下方候选目录中的 ID。信息不足时可为空数组。",
-                      "items": {"type": "array", "minItems": 1, "maxItems": 2,
-                                "items": {"type": "string", "enum": list(candidates)}}},
+            "destination": {"type": ["string", "null"], "description": "本趟游玩的目的地或景区。"},
+            "start_date": {"type": ["string", "null"], "description": "北京时间的首日日期，格式 YYYY-MM-DD。"},
+            "days": {"type": ["integer", "null"], "description": "旅行天数，日期区间含首尾两天。"},
+            "adults": {"type": ["integer", "null"], "description": "已知的成人人数。"},
+            "children": {"type": ["integer", "null"], "description": "儿童人数，仅有成人时为 0。"},
+            "travelers_total": {"type": ["integer", "null"], "description": "只知道总人数时填写，成人和儿童可省略。"},
+            "budget_fen": {"type": ["integer", "null"], "minimum": 0, "description": "人民币分。口述金额从元乘 100，表单的分直接沿用。"},
+            "budget_scope": {"enum": ["person", "group", None], "description": "person 为人均，group 为全团总额。"},
+            "origin": {"type": ["string", "null"], "description": "游客说明的出发地，城市名可以直接填写。"},
+            "origin_id": {"type": ["string", "null"], "description": "仅明确从某站出发时填 stations 中的 ID。"},
+            "return_id": {"type": ["string", "null"], "description": "已订返程或明确要求抵达的站点 ID，取自 stations。"},
+            "return_at": {"type": ["string", "null"], "description": "明确的返程时刻或到站期限，含日期和 +08:00。"},
+            "plans": {"type": "array", "description": "按天排列，每天选同城的 1 至 2 个 candidates.id。优先必去点，全程不重复。缺关键条件时可传空数组。", "items": {
+                "type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": True,
+                "items": {"type": "string", "enum": list(candidates)} if candidates else False,
+            }},
         }
         function = {
             "name": "propose_trip_draft",
-            "description": "为游客生成并返回可保存的聊天行程草案卡。适用于用户明确委托安排一日游或多日游、按预算排日、把景点分配到每天；不适用于单纯咨询或比较玩法。"
-                           "直接使用本工具附带的候选地点 ID。S1/S2 规程不是调用前置条件；天气、公告、票价未知可留待核实。" + system,
-            "parameters": {"type":"object","properties":properties,
-                           "required":list(properties),"additionalProperties":False},
+            "description": "游客委托安排一日或多日游、按预算排日或把景点分配到每天时，创建可讨论、可确认保存的聊天行程卡。"
+                           "用本轮原话和已确认条件填写参数，从 candidates 选景点 ID。未知条件可省略，天气、票价和开放情况可待核实。"
+                           "返回未保存的草案或缺项追问。",
+            "parameters": {"type": "object", "properties": properties,
+                           "required": ["plans"], "additionalProperties": False},
         }
         return candidates, directory, function
 
     async def select(self, text, prior, form, trace, effort):
         candidates, directory, function = self.proposal_context(text, prior, form)
-        system = function["description"] + "只输出 JSON。"
+        system = (function["description"] + f"今天北京时间是 {self.clock().date()}。沿用已确认的表单条件，"
+                  "已有偏好和必去点优先，同一区域尽量连住，跨城留给次日上午。只输出 JSON。")
         user = json.dumps({"question": text, "form": form, **directory,
                            "previous_user_messages": [r["content"] for r in prior[-6:] if r["role"] == "user"]},
                           ensure_ascii=False)
@@ -221,7 +207,8 @@ class TripPlanner:
                          "tool_choice":{"type":"function","function":{"name":function["name"]}}}
                         if attempt==1 else {"response_format":{"type":"json_object"}})
                 status, payload = await self.chat.model.turn(
-                    [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                    [{"role": "system", "content": system if attempt == 1 else
+                      system + json.dumps(function["parameters"], ensure_ascii=False)}, {"role": "user", "content": user}],
                     max_tokens=4096, **mode, **kwargs)
                 entry["http_status"] = status
                 if not 200 <= status < 300:

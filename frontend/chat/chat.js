@@ -381,8 +381,9 @@ function assistantNode({ text, run, runState }) {
       article.append(...exportLinksFor(item.artifact_id));
     }
   }
-  if (typed && typed.kind === "itinerary" && typed.timeline) {
-    article.append(itineraryBlock(typed, { saved: false }));
+  const itinerary = typed?.kind === "itinerary" ? typed : typed?.itinerary_draft;
+  if (itinerary?.kind === "itinerary" && itinerary.timeline) {
+    article.append(itineraryBlock(itinerary, { saved: false }));
   }
   if (typed && ["patch_preview", "recheck"].includes(typed.kind)) {
     const card = safeRenderCard(typed.card);

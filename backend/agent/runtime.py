@@ -9,7 +9,7 @@ from datetime import date
 from uuid import uuid4
 from urllib.parse import urlsplit
 
-from backend.tools.model_probe import ProbeError, _check_observation, build_catalog, validate_call
+from backend.tools.model_probe import ProbeError, _check_observation, build_catalog, inspect_tool_call, model_input_schema
 from travel_evidence_reader import PublicOriginalReader
 from .url_policy import (FETCH, FETCH_SPEC, UrlSources, normalize_url, search_result_read_requested,
                          web_read_declined)
@@ -58,43 +58,19 @@ PARAMETER_ERRORS = {
 }
 
 
-def tool_batch_rejection(calls, limit, previous_ids):
-    """Explain batch-level rejection without retaining tool arguments or message text."""
-    is_list = isinstance(calls, list)
+def tool_batch_rejection(calls, checks, limit, previous_ids):
+    """Reject only batches that exceed policy or cannot be faithfully paired on readback."""
     issues = []
-    if not is_list:
-        issues.append({"reason": "tool_calls_not_list", "actual_type": type(calls).__name__})
-    elif len(calls) > limit:
-        issues.append({"reason": "batch_limit_exceeded", "limit": limit, "received": len(calls)})
-
-    names = []
+    if not isinstance(calls, list) or not calls:
+        reason = "empty_tool_calls" if isinstance(calls, list) else "tool_calls_not_list"
+        return {"code": "invalid_call_protocol", "reason": reason, "received_type": type(calls).__name__}
     first_position = {}
-    for position, call in enumerate(calls if is_list else [calls], start=1):
-        if not isinstance(call, dict):
-            names.append(None)
-            issues.append({"position": position, "reason": "call_not_object"})
+    for position, (call, check) in enumerate(zip(calls, checks), start=1):
+        info = check.structure
+        if not info["id_valid"]:
+            issues.append({"position": position, "reason": info["reason"]})
             continue
-        function = call.get("function")
-        name = function.get("name") if isinstance(function, dict) else None
-        names.append(name[:128] if isinstance(name, str) else None)
-        if call.get("type") != "function":
-            actual_type = call.get("type")
-            issues.append({"position": position, "reason": "call_type_invalid",
-                           "actual_type": actual_type if isinstance(actual_type, str) else type(actual_type).__name__})
-        if not isinstance(function, dict):
-            issues.append({"position": position, "reason": "function_not_object"})
-        else:
-            if not isinstance(name, str) or not name:
-                issues.append({"position": position, "reason": "function_name_missing_or_invalid"})
-            if not isinstance(function.get("arguments"), str):
-                issues.append({"position": position, "reason": "arguments_not_string",
-                               "actual_type": type(function.get("arguments")).__name__})
-        call_id = call.get("id")
-        if not isinstance(call_id, str) or not call_id:
-            reason = ("id_missing" if "id" not in call else
-                      "id_empty" if call_id == "" else "id_not_string")
-            issues.append({"position": position, "reason": reason})
-            continue
+        call_id = call["id"]
         if call_id in first_position:
             issues.append({"position": position, "reason": "duplicate_id_in_batch",
                            "first_position": first_position[call_id]})
@@ -103,7 +79,16 @@ def tool_batch_rejection(calls, limit, previous_ids):
         if call_id in previous_ids:
             issues.append({"position": position, "reason": "id_reused_from_previous_batch"})
     if issues:
-        return {"tool_names": names, "issues": issues}
+        return {"code": "invalid_call_protocol", "issues": issues}
+    if len(calls) > limit:
+        return {"code": "batch_limit_exceeded", "limit": limit, "received": len(calls)}
+    for position, check in enumerate(checks, start=1):
+        info = check.structure
+        # An unrepresentable assistant message cannot be replayed with native tool
+        # receipts without inventing a function call. No actions have run yet.
+        if (info["call_type"] != "function" or not info["function_is_object"]
+                or not info["name_valid"] or not info["arguments_is_string"]):
+            return {"code": info["error"], "reason": info["reason"], "position": position}
     return None
 
 
@@ -708,7 +693,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     draft_packet = None
     draft_tool = None
     if draft_action is not None:
-        spec, directory, execute_proposal = draft_action
+        spec, plan_directory, execute_proposal = draft_action
         draft_tool = spec["name"]
         purposes[draft_tool] = (
             "游客明确委托按天安排一日或多日行程、需要交付聊天行程卡时使用；单纯咨询或比较玩法时不调用。"
@@ -716,9 +701,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         )
         tools[draft_tool] = {"alias": draft_tool, "original_name": draft_tool, "service_id": "workbench",
                              "description": spec["description"], "input_schema": spec["parameters"]}
-        messages[0]["content"] += ("\n规划工具的 candidates 给出可直接填进 plans 的景点 ID。若游客提到的地点有歧义，可自行选择查询目录或追问。"
-                                   "工具返回的草案尚未保存，请用自然语言介绍安排和待核实项。\n"
-                                   + json.dumps(directory, ensure_ascii=False, separators=(",", ":")))
+        messages[0]["content"] += ("\npropose_trip_draft 可直接使用下列候选景点和站点。plans 每天一组景点 ID。\n"
+                                   + json.dumps(plan_directory, ensure_ascii=False, separators=(",", ":")))
     visible = set(tools)
     if task_state is not None and not memory_only:
         task_state.reconcile(goal_entries)
@@ -751,7 +735,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             if row["id"] in {"S1", "S2"}:
                 row["draft_tool"] = draft_tool
     if index:
-        messages[0]["content"] += "\nSkill 索引（复杂任务按需读取规程，简单问句直接处理）：\n" + json.dumps(
+        guide = "规程的绑定状态指独立执行入口。draft_tool 可直接调用，读取规程是可选的。" if draft_action else ""
+        messages[0]["content"] += "\n可按需查阅的 Skill 说明。" + guide + "\n" + json.dumps(
             index, ensure_ascii=False, separators=(",", ":"))
         tools[READ] = READ_SPEC
         purposes[READ] = READ_SPEC["description"]
@@ -783,7 +768,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             aliases.insert(0, draft_tool)
         return [{"type": "function", "function": {"name": alias,
                  "description": purposes[tools[alias]["original_name"]] + "\n" + tools[alias]["description"],
-                 "parameters": tools[alias]["input_schema"]}}
+                 "parameters": model_input_schema(tools[alias])}}
                 for alias in aliases if alias in visible and local_available(alias) and alias not in exhausted_repairs
                 and (task_state is None or task_state.permits(tools[alias]["original_name"]))]
     capability_text = "\n".join(f"{alias}：{purposes[tool['original_name']]}"
@@ -988,16 +973,23 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         tools_before = len(trace["tools"])
         reads_before = len(skill_reads)
         specs = native_specs()
+        dispatch_exhausted = (len(attempted) >= max_tools or
+                              budget is not None and not budget.can_dispatch("logical_tool"))
+        if dispatch_exhausted and free_chat and any(spec["function"]["name"] == draft_tool for spec in specs):
+            # External queries and local actions have separate existing quotas.
+            # The last model turn is still reserved for the reply.
+            specs = [spec for spec in specs if spec["function"]["name"] in local_tools]
+            dispatch_exhausted = False
         knowledge_read = (knowledge_only or historical_only) and KB_NAME in successful_tools
         notice_read = (len(notice_seen) == len(notice_targets) if notice_targets
                        else NOTICE_NAME in successful_tools)
         catalog_read = catalog_only and PLACE_NAME in successful_tools
         catalog_ambiguous = any(row.get("name") == PLACE_NAME
                                 and row.get("observed", {}).get("status") == "ambiguous" for row in trace["tools"])
-        allow_tools = not repair and not knowledge_read and not (notice_only and notice_read) and not (catalog_read and catalog_ambiguous) and step < max_steps - 1 and len(attempted) < max_tools and bool(specs)
-        insufficient_budget = (step == max_steps - 1 or len(attempted) >= max_tools or
-                               budget is not None and (not budget.can_model(model_tokens) or
-                                                       not budget.can_dispatch("logical_tool")))
+        allow_tools = (bool(specs) and not repair and not knowledge_read and not (notice_only and notice_read)
+                       and not (catalog_read and catalog_ambiguous) and step < max_steps - 1)
+        insufficient_budget = (step == max_steps - 1 or dispatch_exhausted or
+                               budget is not None and not budget.can_model(model_tokens))
         page_specs = [spec for spec in specs if spec["function"]["name"] == READ_OBSERVATION]
         can_read_page = (not repair and step < max_steps - 1 and bool(page_specs)
                          and (budget is None or budget.can_model(model_tokens)))
@@ -1035,7 +1027,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             specs = [spec for spec in specs if spec["function"]["name"] == required_alias]
             if not specs:
                 allow_tools, choice_mode = False, None
-        offered = {spec["function"]["name"] for spec in specs}
+        offered = {spec["function"]["name"]: spec["function"]["parameters"] for spec in specs} if allow_tools else {}
+        turn_messages = messages
+        if draft_tool in offered:
+            remaining = max_steps - 1 - step
+            turn_messages = [{**messages[0], "content": messages[0]["content"] +
+                              f"\n含本轮在内，最多还有 {remaining} 轮工具选择，之后只能给出答复。请按游客需要的交付物分配轮次。"},
+                             *messages[1:]]
         readback = [message["tool_call_id"] for message in messages if message["role"] == "tool"]
         message = None
         model_policy = RetryPolicy(read_only=True)
@@ -1060,7 +1058,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     await check_running()
                 with retry_chain(), model_dispatch_scope(final=not allow_tools, retry=attempt > 1):
                     status, payload = await runtime.turn(
-                        messages, max_tokens=1600, tools=specs if specs else None,
+                        turn_messages, max_tokens=1600, tools=specs if specs else None,
                         tool_choice=choice_mode,
                         response_format=requested_format,
                     )
@@ -1085,10 +1083,22 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                   usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
                     message = answer
                     calls = answer.get("tool_calls")
-                    if calls and allow_tools and record["finish_reason"] != "length":
-                        rejection = tool_batch_rejection(calls, max(max_tools, MAX_TOOLS), call_ids)
+                    if (record["finish_reason"] == "tool_calls" or calls is not None and calls != []) and (
+                            record["finish_reason"] != "length"):
+                        # Retain parsed arguments locally. The event and stored decision
+                        # include only the shape, the actual schema check and its outcome.
+                        returned_calls = calls if isinstance(calls, list) else []
+                        if isinstance(calls, dict):
+                            returned_calls = [calls]
+                        checks = [inspect_tool_call(call, offered) for call in returned_calls]
+                        rejection = tool_batch_rejection(calls, checks, max(max_tools, MAX_TOOLS), call_ids)
                         if rejection:
-                            record["tool_batch_rejection"] = rejection
+                            record["tool_batch_rejection"] = {**rejection, "rejected_by": "tool_batch_rejection"}
+                        if rejection or any("error" in check.structure for check in checks):
+                            record["call_validation"] = {
+                                "batch_size": len(calls) if isinstance(calls, list) else None,
+                                "calls": [check.structure for check in checks],
+                            }
                     break
             except (IndexError, KeyError, TypeError, ValueError, TimeoutError, RuntimeError) as error:
                 record["error"] = getattr(error, "code", "model_response_failed")
@@ -1124,58 +1134,47 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             truncated_call_repair = True
             messages.append({"role": "user", "content": "上一次工具参数被截断，未执行。请重新提交一条简洁且完整的工具调用。"})
             continue
+        if rejection := record.get("tool_batch_rejection"):
+            trace["stop_reason"] = rejection["code"]
+            trace["tool_batch_rejection"] = rejection
+            errors.append(rejection["code"])
+            break
         if calls and allow_tools:
-            if "tool_batch_rejection" in record:
-                trace["stop_reason"] = "invalid_call_protocol"
-                trace["tool_batch_rejection"] = record["tool_batch_rejection"]
-                errors.append("invalid_call_protocol")
-                break
-            followup = {"role": "assistant", "content": message.get("content"), "tool_calls": calls}
+            # Replay only native request fields. Provider response extensions are not inputs.
+            native_calls = [{"id": call["id"], "type": "function", "function": {
+                            "name": call["function"]["name"], "arguments": call["function"]["arguments"]}}
+                            for call in calls]
+            followup = {"role": "assistant", "content": message.get("content"), "tool_calls": native_calls}
             if getattr(runtime, "provider", None) == "modelarts":
                 followup["content"] = followup["content"] or ""
                 if isinstance(reasoning := message.get("reasoning_content"), str):
                     followup["reasoning_content"] = reasoning
             messages.append(followup)
-            for call in calls:
+            batch_has_draft = any(call["function"]["name"] == draft_tool and "error" not in check.structure
+                                  for call, check in zip(native_calls, checks))
+            for call, check in zip(native_calls, checks):
                 call_id = call["id"]
                 call_ids.add(call_id)
-                function = call.get("function")
-                alias = function.get("name") if isinstance(function, dict) else None
-                tool = tools.get(alias) if isinstance(alias, str) and alias in offered else None
+                alias = call["function"]["name"]
+                tool = tools.get(alias) if alias in offered else None
                 original = tool["original_name"] if tool is not None else None
                 tool_trace = {"step": step + 1, "id": call_id, "alias": alias if tool is not None else None}
                 started = time.monotonic()
-                arguments, query_id, notice_key = {}, None, None
+                arguments, query_id, notice_key = check.arguments or {}, None, None
                 provider_rows = PROVIDER_TRACE.get()
                 provider_start = len(provider_rows) if provider_rows is not None else 0
                 try:
+                    check.require_arguments()
                     if isinstance(alias, str) and alias in exhausted_repairs:
                         raise ProbeError("parameter_repair_exhausted", "arguments")
                     if tool is None:
                         raise ProbeError("authorization", "tool")
                     if budget is not None:
                         budget.reserve(f"local.{original}" if original in local_tools else "logical_tool")
-                    try:
-                        _, arguments = validate_call({"tool_calls": [call]}, alias, tool, question,
-                                                     enforce_question_urls=False)
-                    except ProbeError as error:
-                        if (original != NOTICE_NAME or not public_notice_pending
-                                or error.code not in {"invalid_arguments_json", "invalid_arguments_object"}):
-                            raise
-                        route = station_route(directory, question)
-                        if route is None:
-                            raise
-                        arguments = {"subject": route[0].label, "claim_type": "research"}
-                        day = next(iter(question_dates(question)), "")
-                        if day:
-                            arguments["target_date"] = day
-                        tool_trace["argument_repair"] = "catalog_public_transfer_parameters"
                     original = tool["original_name"]
                     if task_state is not None and not task_state.permits(original):
                         raise ProbeError("goal_blocked", "tool")
                     if original in local_tools:
-                        if not Draft202012Validator(tool["input_schema"]).is_valid(arguments):
-                            raise ProbeError("invalid_arguments", "arguments")
                         tool_trace["name"] = original
                         if original == draft_tool:
                             draft_packet = await execute_proposal(arguments, trace)
@@ -1187,6 +1186,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             data = {"kind": result_kind, "summary": draft_packet["assistant_text"],
                                     "uncertainties": draft_packet["uncertainties"],
                                     "evidence_ids": draft_packet["evidence_ids"]}
+                            if result_kind == "itinerary":
+                                data["saved"] = False
+                            elif result_kind == "clarification":
+                                data["field"] = draft_packet["result"].get("field")
                             raw = json.dumps(data, ensure_ascii=False)
                             tool_trace["readback_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
                             messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
@@ -1487,13 +1490,16 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         else:
                             task_state.record_failure(original, reason)
                     observation = {"status": "error", "code": reason}
+                    if "error" in check.structure:
+                        observation["reason"] = check.structure["reason"]
                     if free_chat and tool and reason in PARAMETER_ERRORS:
                         # Keep a changed call available within the existing turn budget.
                         # The model sees the actual failure alongside its previous observations.
-                        feedback = parameter_feedback(tool["input_schema"], arguments, reason, original, bound)
+                        feedback = parameter_feedback(offered[alias], arguments, reason, original, bound)
                         if original == "route" and reason == "location_missing_or_ambiguous":
                             feedback["expected"] = "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
-                        observation["feedback"] = tool_trace["feedback"] = feedback
+                        observation["feedback"] = feedback
+                        tool_trace["feedback"] = {key: val for key, val in feedback.items() if key != "confirmed"}
                     elif tool and reason in PARAMETER_ERRORS:
                         count = repair_counts.get(alias, 0) + 1
                         repair_counts[alias] = count
@@ -1507,9 +1513,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         else:
                             if query_id is not None:
                                 attempted.discard(query_id)
-                            feedback = parameter_feedback(tool["input_schema"], arguments, reason, original, bound)
+                            feedback = parameter_feedback(offered[alias], arguments, reason, original, bound)
                             feedback["remaining_repairs"] = PARAMETER_REPAIR_LIMIT
-                            observation["feedback"] = tool_trace["feedback"] = feedback
+                            observation["feedback"] = feedback
+                            tool_trace["feedback"] = {key: val for key, val in feedback.items() if key != "confirmed"}
                         validation_errors[original] = reason
                     error_history.fail(tool=original, key=query_id, call_id=call_id, code=reason,
                                        validation=reason in PARAMETER_ERRORS or reason == "parameter_repair_exhausted")
@@ -1531,7 +1538,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": raw,
                                  **({"name": alias} if tool is not None else {})})
                 await event("tool.finished", tool_trace)
-                if free_chat and original == PLACE_NAME and observation.get("status") == "ambiguous":
+                if (free_chat and original == PLACE_NAME and observation.get("status") == "ambiguous"
+                        and draft_packet is None and not batch_has_draft):
                     return reply(run_id, "needs_input", "你指的是哪一处？", "clarification", trace)
             if trace.get("stop_reason") in {"deadline_exceeded", "cancelled"}:
                 break

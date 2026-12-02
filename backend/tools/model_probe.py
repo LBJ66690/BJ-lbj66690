@@ -1,8 +1,12 @@
 import ipaddress
 import json
 import re
+from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 from uuid import uuid4
+
+from jsonschema.validators import validator_for
+from referencing import Registry
 
 
 class ProbeError(Exception):
@@ -49,24 +53,102 @@ def build_catalog(catalog):
     }
 
 
+@dataclass
+class CheckedCall:
+    # Only structure is written to the trace. Decoded parameters stay in memory.
+    structure: dict
+    arguments: dict | None = field(repr=False)
+
+    def require_arguments(self):
+        if error := self.structure.get("error"):
+            raise ProbeError(error, "arguments" if error.startswith("invalid_arguments") else "tool_call")
+        return self.arguments
+
+
+def _log_identifier(value):
+    if value is None:
+        return None
+    return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value) else "<invalid>"
+
+
+def _invalid_json_constant(value):
+    raise ValueError("non-JSON numeric constant")
+
+
+def model_input_schema(tool):
+    schema = tool["input_schema"]
+    if tool["original_name"] in {"web_search", "web_fetch"} and "session_id" in schema.get("required", ()):
+        # The adapter supplies the provider session after model argument validation.
+        return {**schema, "required": [key for key in schema["required"] if key != "session_id"]}
+    return schema
+
+
+def inspect_tool_call(call, offered_schemas):
+    """Check exactly the native function contract offered on this model turn."""
+    item = call if isinstance(call, dict) else {}
+    function = item.get("function")
+    params = function if isinstance(function, dict) else {}
+    name, encoded = params.get("name"), params.get("arguments")
+    name_offered = isinstance(name, str) and name in offered_schemas
+    arguments = None
+    parsed = False
+    if isinstance(encoded, str):
+        try:
+            arguments = json.loads(encoded, parse_constant=_invalid_json_constant)
+            parsed = True
+        except (ValueError, RecursionError):
+            pass
+    info = {"tool_name": _log_identifier(name), "call_type": _log_identifier(item.get("type")),
+            "id_valid": isinstance(item.get("id"), str) and bool(item["id"].strip()),
+            "function_is_object": isinstance(function, dict),
+            "name_valid": name_offered or isinstance(name, str) and bool(re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name)),
+            "arguments_is_string": isinstance(encoded, str),
+            "json_parsed": parsed, "arguments_is_object": isinstance(arguments, dict),
+            "name_offered": name_offered}
+    if not isinstance(call, dict):
+        code, reason = "invalid_call_protocol", "call_not_object"
+    elif not info["id_valid"]:
+        code = "invalid_call_protocol"
+        if "id" not in item:
+            reason = "id_missing"
+        else:
+            reason = "id_empty" if isinstance(item["id"], str) else "id_not_string"
+    elif item.get("type") != "function":
+        code, reason = "invalid_call_type", "expected_function"
+    elif not info["function_is_object"]:
+        code, reason = "invalid_call_alias", "function_not_object"
+    elif not info["name_valid"]:
+        code = "invalid_call_alias"
+        reason = "missing_function_name" if not isinstance(name, str) or not name.strip() else "invalid_function_name"
+    elif not info["name_offered"]:
+        code, reason = "invalid_call_alias", "name_not_offered"
+    elif not info["arguments_is_string"]:
+        code, reason = "invalid_arguments_json", "arguments_not_string"
+    elif not parsed:
+        code, reason = "invalid_arguments_json", "invalid_json"
+    elif not info["arguments_is_object"]:
+        code, reason = "invalid_arguments_object", "expected_json_object"
+    else:
+        schema = offered_schemas[name]
+        validator = validator_for(schema)(schema, registry=Registry())
+        issue = next(validator.iter_errors(arguments), None)
+        if issue is None:
+            return CheckedCall(info, arguments)
+        code, reason = "invalid_arguments", issue.validator
+        # The schema path contains the public contract, never a rejected value.
+        info["schema_path"] = list(issue.absolute_schema_path)
+        if issue.validator == "required":
+            info["missing_fields"] = [key for key in issue.validator_value if key not in issue.instance]
+    info.update(error=code, reason=reason, rejected_by="inspect_tool_call")
+    return CheckedCall(info, arguments if isinstance(arguments, dict) else None)
+
+
 def validate_call(message, alias, tool, question, *, enforce_question_urls=True):
     calls = message.get("tool_calls") if isinstance(message, dict) else None
     if not isinstance(calls, list) or len(calls) != 1:
-        raise ProbeError("invalid_tool_calls", "tool_call")
+        raise ProbeError("invalid_call_protocol", "tool_call")
     call = calls[0]
-    if not isinstance(call, dict) or call.get("type") != "function":
-        raise ProbeError("invalid_call_type", "tool_call")
-    if not isinstance(call.get("id"), str) or not call["id"]:
-        raise ProbeError("invalid_call_id", "tool_call")
-    function = call.get("function")
-    if not isinstance(function, dict) or function.get("name") != alias:
-        raise ProbeError("invalid_call_alias", "tool_call")
-    try:
-        args = json.loads(function.get("arguments", ""))
-    except (TypeError, json.JSONDecodeError) as exc:
-        raise ProbeError("invalid_arguments_json", "arguments") from exc
-    if not isinstance(args, dict):
-        raise ProbeError("invalid_arguments_object", "arguments")
+    args = inspect_tool_call(call, {alias: model_input_schema(tool)}).require_arguments()
     if enforce_question_urls and tool.get("original_name") == "web_fetch":
         urls = args.get("urls")
         if not isinstance(urls, list) or not urls or not all(isinstance(url, str) for url in urls):
@@ -281,7 +363,7 @@ async def _run_probe(question, runtime, registry, catalog, model_turns, diagnost
     native_tools = [{"type": "function", "function": {
         "name": selected,
         "description": tool["description"],
-        "parameters": tool["input_schema"],
+        "parameters": model_input_schema(tool),
     }}]
     draft = selection["arguments"]
     if route == "web_fetch":

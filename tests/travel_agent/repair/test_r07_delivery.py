@@ -93,8 +93,8 @@ class WebDelivery(unittest.TestCase):
         web_tool = next(m for m in self.seen_messages if m.get("tool_call_id") == f"fixture-{FETCH}")
         self.assertIn(UNTRUSTED, json.dumps(json.loads(web_tool["content"]), ensure_ascii=False))
         rejection = next(m for m in self.seen_messages if m.get("tool_call_id") == "fixture-test_unavailable_read")
-        self.assertEqual(json.loads(rejection["content"])["code"], "authorization")
-        self.assertTrue(any(row["error"] == "authorization" for row in result["trace"]["tools"] if row["status"] == "FAIL"))
+        self.assertEqual(json.loads(rejection["content"])["code"], "invalid_call_alias")
+        self.assertTrue(any(row["error"] == "invalid_call_alias" for row in result["trace"]["tools"] if row["status"] == "FAIL"))
 
     def test_t07_09_conflicting_summary_yields_to_the_original(self):
         result = self.ask(QUESTION)["result"]

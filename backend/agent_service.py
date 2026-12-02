@@ -525,6 +525,7 @@ class ChatService:
                 await run_in_threadpool(agent_storage.event, self.repo, owner, run_id, kind, payload)
 
         query = task_state = None
+        generated_itinerary = None
 
         def accept_direct_observation(trace, action, data):
             from backend.agent.observations import ObservationStore
@@ -882,8 +883,11 @@ class ChatService:
                     candidates, directory, spec = planner.proposal_context(question, prior, form)
 
                     async def execute_proposal(arguments, trace):
+                        nonlocal generated_itinerary
                         plan_trace = {"model": [], "tools": []}
                         packet = await create_draft(plan_trace, (arguments, candidates))
+                        if packet["result"]["kind"] == "itinerary":
+                            generated_itinerary = packet["result"]
                         trace["tools"].extend(plan_trace["tools"])
                         packet["trace"] = trace
                         return packet
@@ -1008,6 +1012,7 @@ class ChatService:
         except Exception as exc:
             state, reason = "failed", "deadline" if isinstance(exc, TimeoutError) else "runtime_failure"
             result = {"schema_version": "2.0", "run_id": run_id, "state": state, "assistant_text": "本轮查询未完成。",
+                      "trace": runtime_trace or {"model": model_turns, "tools": completed_tools},
                       "result": {"kind": "failure", "code": reason}, "uncertainties": [], "evidence_ids": []}
             if isinstance(exc, TimeoutError):
                 from backend.agent.runtime import stopped_result, web_verification_reply
@@ -1032,6 +1037,10 @@ class ChatService:
             PROVIDER_TRACE.reset(provider_token)
             DISCOVERY_TRACE.reset(trace_token)
             NATURAL_CHAT.reset(natural_token)
+        # A later model or protocol error has its own status. Keep the actual
+        # draft available in chat even when that final narration did not finish.
+        if generated_itinerary is not None and result["result"]["kind"] != "itinerary":
+            result["result"]["itinerary_draft"] = generated_itinerary
         if offered_forms:
             result["_offered_forms"] = {"suggestions": offered_forms, "rule": handoff_rule}
         if snapshot.get("suggestion_id"):

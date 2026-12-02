@@ -204,7 +204,7 @@ class GoalSelection(unittest.TestCase):
         self.chat.model.turn.side_effect = batch
         result = self.ask("查贵阳明天天气和两位成人在贵阳市区住一晚的酒店，一间房。")["result"]
         attempts = result["trace"]["tools"]
-        self.assertEqual({row.get("error") for row in attempts}, {"authorization", "capability_not_allowed",
+        self.assertEqual({row.get("error") for row in attempts}, {"invalid_call_alias", "capability_not_allowed",
                                                                  "invalid_goal_dependencies", None})
         self.assertEqual(set(self.providers()), {"weather_forecast"})
 

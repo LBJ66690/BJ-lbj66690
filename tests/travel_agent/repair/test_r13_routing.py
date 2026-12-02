@@ -132,7 +132,7 @@ class TaskRouting(unittest.TestCase):
         self.assertNotIn("rollinggo", [c.args[0] for c in self.discover.await_args_list])
         self.assertTrue(all(c.args[0] == "weather_forecast" for c in self.call.await_args_list))
         self.assertNotIn("hotel_search", packet["assistant_text"])
-        self.assertTrue(any(row.get("error") == "authorization" for row in packet["trace"]["tools"]))
+        self.assertTrue(any(row.get("error") == "invalid_call_alias" for row in packet["trace"]["tools"]))
 
     def test_partial_knowledge_reply_delivers_the_attributed_excerpt(self):
         from backend.agent.runtime import partial_from_observations
