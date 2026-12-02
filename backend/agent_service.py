@@ -944,7 +944,7 @@ class ChatService:
                         if not await run_in_threadpool(agent_storage.is_running, repo, owner, run_id):
                             raise asyncio.CancelledError()
                         if "provider_schema" in tool:
-                            return await transport.call(tool, arguments)
+                            return await transport.call(tool, arguments, model_route=not text_only)
                         if tool["original_name"] == "search_flights":
                             arguments = transport.flight_arguments(arguments)
                         return await registry.call(alias, arguments)

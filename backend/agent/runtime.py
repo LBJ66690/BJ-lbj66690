@@ -1391,7 +1391,14 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         else:
                             task_state.record_failure(original, reason)
                     observation = {"status": "error", "code": reason}
-                    if tool and reason in PARAMETER_ERRORS:
+                    if free_chat and tool and reason in PARAMETER_ERRORS:
+                        # Keep a changed call available within the existing turn budget.
+                        # The model sees the actual failure alongside its previous observations.
+                        feedback = parameter_feedback(tool["input_schema"], arguments, reason, original, bound)
+                        if original == "route" and reason == "location_missing_or_ambiguous":
+                            feedback["expected"] = "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+                        observation["feedback"] = tool_trace["feedback"] = feedback
+                    elif tool and reason in PARAMETER_ERRORS:
                         count = repair_counts.get(alias, 0) + 1
                         repair_counts[alias] = count
                         if count > PARAMETER_REPAIR_LIMIT:

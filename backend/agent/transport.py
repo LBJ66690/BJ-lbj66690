@@ -92,7 +92,7 @@ TOOL_SCHEMAS = {
 DESCRIPTIONS = {
     RAIL_TICKETS: "12306 实际列车查询。填用户给出的出发站、到达站及北京时间日期。出发与到达站不可交换。座席为单张参考，门到门费用及末段未查时保持未知。",
     "weather_forecast": "景点天气。place 填用户问到的景点名，可用同一句中的旅行目的地，date 用北京时间 YYYY-MM-DD。",
-    "route": "查询两点间的 OSM 路线。origin 与 destination 填本次行程明确的地点名称，也可使用上一项查询已核实的具体入口。mode 为 car 或 walk。结果含实际使用的起终点、distance_m（米）和 duration_s（秒），是静态路网估算。",
+    "route": "查询两点间的 OSM 路线。origin 与 destination 支持地点目录中的 id 或名称。若已有地点结果，使用所选起终点的 id；多个候选仍需用户选择时先询问。mode 为 car 或 walk。结果含实际使用的起终点、distance_m（米）和 duration_s（秒），是静态路网估算。",
 }
 
 
@@ -431,7 +431,7 @@ class TransportCalls:
                 "note": "仅为列车段查询，车站接驳、进出站和候车缓冲、目的地末段及末班需分别核实。",
                 "station_basis": basis}
 
-    async def call(self, tool, arguments):
+    async def call(self, tool, arguments, *, model_route=False):
         if not Draft202012Validator(tool["input_schema"]).is_valid(arguments):
             raise MCPRegistryError("invalid_arguments")
 
@@ -471,37 +471,36 @@ class TransportCalls:
             return {"location": label, "date": target.isoformat(), "coverage": coverage, **result.data}
 
         def resolve_endpoint(bound_point, label):
-            if bound_point is not None:
-                return bound_point
             matches = self.directory.resolve(label)
-            if len(matches) != 1:
-                raise MCPRegistryError("location_missing_or_ambiguous")
-            return matches[0]
+            if not matches:
+                # Accept a verified parent name and child entrance written together.
+                compact = "".join(label.split())
+                matches = [point for point in self.directory.entities.values()
+                           if point.parent_id and compact == self.directory.get(point.parent_id).label + point.label]
+            if len(matches) == 1 and (bound_point is None or matches[0] == bound_point
+                                      or matches[0].parent_id == bound_point.id):
+                return matches[0]
+            if bound_point is not None and route_matches(self.directory, label, bound_point,
+                                                        route_point(self.directory, bound_point)):
+                return bound_point
+            raise MCPRegistryError("location_missing_or_ambiguous")
 
-        origin_place = resolve_endpoint(self.origin, arguments["origin"])
+        origin_place = resolve_endpoint(None if model_route else self.origin, arguments["origin"])
         origin = route_point(self.directory, origin_place)
         if origin is None:
             raise MCPRegistryError("location_missing_or_ambiguous")
-        if not route_matches(self.directory, arguments["origin"], origin_place, origin):
-            raise MCPRegistryError("origin_mismatch")
-        is_first_leg = public_transport_intent(self.question) or transport_comparison_intent(self.question)
+        is_first_leg = not model_route and (public_transport_intent(self.question) or transport_comparison_intent(self.question))
         if is_first_leg:
             destination = re.sub(r"国际机场$", "机场", arguments["destination"])
             target = self.reference_target(destination, origin)
         else:
-            destination_place = resolve_endpoint(self.destination, arguments["destination"])
-            # A verified entrance is a more precise endpoint for its own scenic area.
-            requested = self.directory.resolve(arguments["destination"])
-            if len(requested) == 1 and requested[0].parent_id == destination_place.id:
-                destination_place = requested[0]
+            destination_place = resolve_endpoint(None if model_route else self.destination, arguments["destination"])
             target = route_point(self.directory, destination_place)
             if target is None:
                 raise MCPRegistryError("location_missing_or_ambiguous")
-            if not route_matches(self.directory, arguments["destination"], destination_place, target):
-                raise MCPRegistryError("destination_mismatch")
         if origin.id == target.id:
             raise MCPRegistryError("invalid_arguments")
-        mode = self.route.get("mode", arguments["mode"])
+        mode = arguments["mode"] if model_route else self.route.get("mode", arguments["mode"])
         if mode != arguments["mode"]:
             raise MCPRegistryError("mode_mismatch")
         profile = "car" if mode == "car" else "foot"
