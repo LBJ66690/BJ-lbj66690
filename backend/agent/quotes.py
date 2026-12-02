@@ -14,10 +14,10 @@ from jsonschema import Draft202012Validator
 from backend.dispatch_budget import DispatchLimit, bounded_timeout, dispatch
 from backend.tools.registry import MCPRegistryError
 from .chat_conditions import dining_intent, hotel_intent
-from .journey import location, parse_route
+from .journey import parse_route
 
 from travel_candidate_context import CandidateScope, ChoiceError
-from travel_candidates import CITY_POINTS, HOTEL_REGIONS, HotelAdapter, TaxiAdapter, distance_between, food_evidence
+from travel_candidates import HOTEL_REGIONS, HotelAdapter, TaxiAdapter, distance_between, food_evidence
 from backend.config import RuntimeSettings
 from travel_candidates_live import PUBLIC_MEDIA, material_visit, setting
 from travel_transport_skills import gcj02
@@ -37,14 +37,6 @@ CANDIDATE_PROVIDERS = {
     "rollinggo": {"searchHotels", "getHotelDetail"},
     "osm": {"find_nearby_pois"},
 }
-TAXI_VEHICLES = ("经济", "优享", "商务", "豪华", "专车", "特惠", "出租车")
-TAXI_ALIASES = {
-    "guiyang-north": ("贵阳北站", "贵阳北"),
-    "qingyan-north-parking": ("青岩古镇北门停车场", "青岩北门停车场", "青岩古镇北门"),
-    "qingyan": ("青岩古镇", "青岩"),
-    "jiaxiu-entry": ("甲秀楼", "甲秀楼入口", "甲秀楼附近"),
-}
-TAXI_LABELS = {label: point for point, labels in TAXI_ALIASES.items() for label in labels}
 QUOTE_INTENT = re.compile(
     r"打车|网约车|出租车|专车|房价|门票|票价|免票|免费|学生票|儿童票|老人票|"
     r"观光车|景交|扶梯|身高|费用|花费|多少钱|合计|预算|上下车点|上车点|整车|预估价|报价|"
@@ -97,6 +89,8 @@ SCHEMAS = {
         "properties": {
             "origin": {"type": "string", "minLength": 1, "maxLength": 80},
             "destination": {"type": "string", "minLength": 1, "maxLength": 80},
+            "departure_at": {"type": "string", "description": "结合当前北京时间和对话解析的 ISO 8601 出发时刻，立即出发时省略"},
+            "vehicle_class": {"type": "string", "minLength": 1, "maxLength": 40},
         },
         "required": ["origin", "destination"],
     },
@@ -106,7 +100,8 @@ SCHEMAS = {
             "context_id": {"type": "string", "minLength": 1, "maxLength": 80},
             "choice_id": {"type": "string", "minLength": 1, "maxLength": 80},
             "choice_index": {"type": "integer", "minimum": 1, "maximum": 12},
-            "vehicle_class": {"enum": list(TAXI_VEHICLES)},
+            "departure_at": {"type": "string", "description": "沿用原选点的出发时刻"},
+            "vehicle_class": {"type": "string", "minLength": 1, "maxLength": 40},
         },
         "required": [],
     },
@@ -165,7 +160,7 @@ SCHEMAS = {
     },
 }
 DESCRIPTIONS = {
-    "taxi_points": "高德打车只读选点。origin 和 destination 填用户本轮明确给出的起点和终点；起终点不可交换。返回上下车点候选与 context_id，此时没有价格，也不下单。",
+    "taxi_points": "高德打车只读选点。origin 和 destination 填用户本轮明确给出的起点和终点；起终点不可交换。结合北京时间与原请求填写 departure_at、vehicle_class，未指定则省略。地点歧义请向用户澄清；找到候选后等用户选择。",
     "taxi_quote": "用户选中上下车点后查整车行前预估区间。可传上一步的 context_id 和 choice_id；跨轮时可省略，改传用户选的第 N 个 choice_index（从 1 开始），服务端按本会话最近一次选点解析。金额为整数分，按整车计，不乘人数；5 分钟后过期。只查询，不订车。",
     "hotel_search": "RollingGo 只读住宿查询。place_id 用 guiyang、qingyan 或 jiaxiulou；必须给入住日期、房晚、成人数和房间数，儿童需同时给年龄。服务端先搜索再查房型，并查酒店到 next_stop_id 的次日驾车估时。入住总价只在供应商返回 totalPrice 时给出。",
     "family_fare": "官方票价与观光车确定性计算。park_id 目前为 huangguoshu。按 2026 年贵州国有 A 级景区政策核对儿童、学生和老人资格；缺年龄或证件条件时该项金额保持 null，不按 0 计算。",
@@ -287,44 +282,48 @@ class QuoteCalls:
                     "source_data": result}
         return None
 
-    def _point_id(self, value):
-        if value in CITY_POINTS:
-            return value
-        if value in TAXI_LABELS:
-            return TAXI_LABELS[value]
-        matches = [entity.id for entity in self.directory.resolve(value) if entity.id in CITY_POINTS]
-        return matches[0] if len(matches) == 1 else None
+    def _point_choices(self, packet):
+        data = packet["result"]
+        options = [{key: row[key] for key in ("id", "label", "role")} for row in data["options"]]
+        basis = data["basis"]
+        card = {"context_id": data["tool_context_id"], "expires_at": data["expires_at"], "options": options}
+        self.state[self.state_key] = card
+        return {**basis, **card, "kind": "taxi_points", "booking_status": "not_booked",
+                "price_status": "not_quoted", "provider_calls": list(self.provider_calls),
+                "note": "请用户选择实际上下车候选；服务端将沿用当前条件续查整车估价。"}
 
     async def taxi_points(self, arguments):
         if self.issued:
             raise MCPRegistryError("user_choice_required")
-        origin, destination = self._point_id(arguments["origin"]), self._point_id(arguments["destination"])
-        if origin is None or destination is None or origin == destination:
+        matches = {}
+        for side in ("origin", "destination"):
+            rows = self.directory.taxi_matches(arguments[side])
+            stated = self.route.get(side, {})
+            original = self.directory.taxi_matches(stated.get("text", "")) if stated else []
+            # Preserve ambiguous user names even when the model guessed one of their IDs.
+            if len(original) > 1 and any(row in original for row in rows):
+                rows = original
+            elif len(rows) == 1 and len(stated.get("ids", ())) == 1:
+                other = self.route.get("destination" if side == "origin" else "origin", {})
+                if rows[0].id in other.get("ids", ()) and rows[0].id not in stated["ids"]:
+                    raise MCPRegistryError("origin_mismatch")
+            matches[side] = rows
+        if any(len(rows) != 1 for rows in matches.values()):
+            return {"kind": "taxi_clarification", "price_status": "not_quoted",
+                    "matches": {side: [{"id": r.id, "label": r.label, "city": self.directory.taxi_city(r)}
+                                       for r in rows] for side, rows in matches.items()},
+                    "note": "请用户补充缺少的地点，或从同名地点中确认城市和具体名称，再查询候选。"}
+        params = {key: arguments[key] for key in ("departure_at", "vehicle_class") if key in arguments}
+        params.update(from_id=matches["origin"][0].id, to_id=matches["destination"][0].id)
+        if params["from_id"] == params["to_id"]:
             raise MCPRegistryError("location_missing_or_ambiguous")
-        points = [location(self.directory, self.route, side) for side in ("origin", "destination")]
-        gate = self.route.get("destination", {}).get("text", "")
-        references = {"qingyan-north-gate": "qingyan-north-parking", "jiaxiulou": "jiaxiu-entry"}
-        expected = tuple(references.get(point.id, point.id) if point else None for point in points)
-        if expected != (origin, destination):
-            raise MCPRegistryError("origin_mismatch")
-        destination_reference = bool(points[1] and points[1].id != destination)
         adapter = TaxiAdapter(self._call("amap-taxi"), self.clock, mode="live", store=self.store)
-        packet = await adapter.query({"from_id": origin, "to_id": destination}, self.scope)
+        packet = await adapter.query(params, self.scope, require_points=True)
         data = packet["result"]
         if data.get("kind") != "pickup_choices" or not data.get("options"):
             raise MCPRegistryError(data.get("reason") or "provider_error")
-        options = [{"id": row["id"], "label": row["label"], "role": row["role"]} for row in data["options"]]
-        self.state[self.state_key] = {"context_id": data["tool_context_id"], "options": options,
-                                      "expires_at": data["expires_at"]}
         self.issued = True
-        return {"kind": "taxi_points", "from_id": origin, "to_id": destination,
-                "from_label": CITY_POINTS[origin][0], "to_label": CITY_POINTS[destination][0],
-                "context_id": data["tool_context_id"], "expires_at": data["expires_at"],
-                "options": options,
-                "destination_reference": f"{gate}使用{CITY_POINTS[destination][0]}作为下车参考点。" if destination_reference else None,
-                "provider_calls": list(self.provider_calls),
-                "booking_status": "not_booked", "price_status": "not_quoted",
-                "note": "这些是上下车点候选，尚无价格。请让用户选择一个上下车点后再调用 taxi_quote。"}
+        return self._point_choices(packet)
 
     async def taxi_quote(self, arguments):
         if self.issued:
@@ -348,23 +347,19 @@ class QuoteCalls:
             raise MCPRegistryError("invalid_arguments")
         adapter = TaxiAdapter(self._call("amap-taxi"), self.clock, mode="live", store=self.store)
         try:
-            packet = await adapter.choose(self.scope, context_id, choice_id)
+            packet = await adapter.choose(self.scope, context_id, choice_id,
+                                          vehicle_class=arguments.get("vehicle_class"),
+                                          departure_at=arguments.get("departure_at"))
         except ChoiceError as error:
             code = {"expired": "context_expired", "forbidden": "authorization",
                     "invalid_choice": "invalid_arguments", "already_chosen": "invalid_arguments"}[error.reason]
             raise MCPRegistryError(code) from None
         data = packet["result"]
         if data.get("kind") == "pickup_choices" and data.get("options"):
-            return {"kind": "taxi_points", "context_id": data["tool_context_id"],
-                    "expires_at": data["expires_at"], "options": data["options"],
-                    "provider_calls": list(self.provider_calls)}
+            return self._point_choices(packet)
         if data.get("candidate_kind") != "taxi" or not data.get("options"):
             raise MCPRegistryError(data.get("reason") or "provider_error")
         rows = data["options"]
-        if arguments.get("vehicle_class"):
-            rows = [row for row in rows if row["vehicle_class"] == arguments["vehicle_class"]]
-            if not rows:
-                raise MCPRegistryError("invalid_arguments")
         quotes = [{"id": row["id"], "vehicle_class": row["vehicle_class"], "min_fen": row["min_fen"],
                    "max_fen": row["max_fen"], "unit": "vehicle"} for row in rows]
         basis = data.get("basis", {})
@@ -377,9 +372,12 @@ class QuoteCalls:
                 "quote_scope": "vehicle", "from_id": basis.get("from_id"), "to_id": basis.get("to_id"),
                 "from_label": basis.get("from_label"),
                 "to_label": basis.get("to_label"), "departure_at": basis.get("departure_at"),
+                "vehicle_class": basis.get("vehicle_class"), "currency": data["currency"],
+                "checked_at": packet["generated_at"], "source": packet["evidence"][0]["publisher"],
+                "source_url": packet["evidence"][0]["source_url"],
                 "options": quotes, "provider_calls": list(self.provider_calls),
                 "booking_status": "not_booked", "price_status": "estimated",
-                "note": "金额是所选端点和车型的整车行前预估区间，不是最终扣款；不乘人数，不含路桥等额外费用。"}
+                "note": "金额是所选端点和车型的整车行前预估区间，不是最终扣款；不乘人数。"}
 
     async def hotel_search(self, arguments):
         arguments = {**arguments, **self.hotel_fields,

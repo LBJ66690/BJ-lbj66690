@@ -1,43 +1,55 @@
 {
-  "title": "E2 打车估价输出",
+  "title": "E2 打车工具的公开返回",
   "type": "object",
   "additionalProperties": false,
-  "required": ["status", "pickup_choices", "vehicle_quotes", "distance_m", "duration_s", "endpoints", "checked_at", "source", "currency", "unresolved"],
+  "required": ["kind"],
   "properties": {
-    "status": {"type": "string", "enum": ["needs_point_selection", "quoted", "unconfirmed", "unavailable"]},
-    "pickup_choices": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["point_id", "name", "endpoint", "candidate_context_ref"],
-        "properties": {
-          "point_id": {"type": "string"},
-          "name": {"type": "string"},
-          "endpoint": {"type": "string", "enum": ["origin", "destination"]},
-          "candidate_context_ref": {"type": "string"}
-        }
+    "kind": {"enum": ["taxi_clarification", "taxi_points", "taxi_quote"]},
+    "matches": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "origin": {"type": "array", "items": {"$ref": "#/$defs/match"}},
+        "destination": {"type": "array", "items": {"$ref": "#/$defs/match"}}
       }
     },
-    "vehicle_quotes": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["vehicle_type", "min_price_fen", "max_price_fen"],
-        "properties": {
-          "vehicle_type": {"type": "string"},
-          "min_price_fen": {"type": ["integer", "null"], "minimum": 0},
-          "max_price_fen": {"type": ["integer", "null"], "minimum": 0}
-        }
-      }
-    },
-    "distance_m": {"type": ["number", "null"], "minimum": 0},
-    "duration_s": {"type": ["number", "null"], "minimum": 0},
-    "endpoints": {"type": "object", "additionalProperties": false, "required": ["origin", "destination"], "properties": {"origin": {"type": "string"}, "destination": {"type": "string"}}},
-    "checked_at": {"type": ["string", "null"], "format": "date-time"},
-    "source": {"type": ["string", "null"]},
-    "currency": {"type": "string", "const": "CNY"},
-    "unresolved": {"type": "array", "items": {"type": "string"}}
+    "from_id": {"type": "string"},
+    "to_id": {"type": "string"},
+    "from_label": {"type": "string"},
+    "to_label": {"type": "string"},
+    "departure_at": {"type": "string", "format": "date-time"},
+    "vehicle_class": {"type": ["string", "null"]},
+    "context_id": {"type": "string"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "options": {"type": "array", "minItems": 1},
+    "price_status": {"enum": ["not_quoted", "estimated"]},
+    "quote_status": {"type": "string"},
+    "quote_scope": {"const": "vehicle"},
+    "checked_at": {"type": "string", "format": "date-time"},
+    "source": {"type": "string"},
+    "source_url": {"type": "string"},
+    "from_city": {"type": "string"},
+    "to_city": {"type": "string"},
+    "currency": {"const": "CNY"},
+    "booking_status": {"const": "not_booked"},
+    "provider_calls": {"type": "array", "items": {"type": "object"}},
+    "note": {"type": "string"}
+  },
+  "oneOf": [
+    {"properties": {"kind": {"const": "taxi_clarification"}, "price_status": {"const": "not_quoted"}}, "required": ["matches", "note", "price_status"]},
+    {"properties": {"kind": {"const": "taxi_points"}, "price_status": {"const": "not_quoted"}, "options": {"items": {"$ref": "#/$defs/point"}}}, "required": ["from_id", "to_id", "from_label", "to_label", "options", "context_id", "expires_at", "price_status", "departure_at"]},
+    {"properties": {"kind": {"const": "taxi_quote"}, "price_status": {"const": "estimated"}, "options": {"items": {"$ref": "#/$defs/quote"}}}, "required": ["from_label", "to_label", "departure_at", "options", "price_status", "quote_scope", "checked_at", "source"]}
+  ],
+  "$defs": {
+    "match": {"type": "object", "additionalProperties": false, "required": ["id", "label", "city"], "properties": {
+      "id": {"type": "string"}, "label": {"type": "string"}, "city": {"type": ["string", "null"]}
+    }},
+    "point": {"type": "object", "additionalProperties": false, "required": ["id", "label", "role"], "properties": {
+      "id": {"type": "string"}, "label": {"type": "string"}, "role": {"enum": ["pickup", "dropoff", "waypoint"]}
+    }},
+    "quote": {"type": "object", "additionalProperties": false, "required": ["id", "vehicle_class", "min_fen", "max_fen", "unit"], "properties": {
+      "id": {"type": "string"}, "vehicle_class": {"type": "string"},
+      "min_fen": {"type": "integer", "minimum": 0}, "max_fen": {"type": "integer", "minimum": 0}, "unit": {"const": "vehicle"}
+    }}
   }
 }

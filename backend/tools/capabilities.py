@@ -16,7 +16,7 @@ TOOL_BINDINGS = {
     "flight.airports": ("flights", "resolve_airports"),
     "hotel.search": ("quote-catalog", "hotel_search"),
     "fare.family": ("quote-catalog", "family_fare"),
-    "taxi.quote": ("quote-catalog", "taxi_points"),
+    "taxi.points": ("quote-catalog", "taxi_points"),
     "dining.search": ("quote-catalog", "dining_search"),
     "fare.summary": ("quote-catalog", "cost_summary"),
     "notice.verify": ("travel-evidence", "verify_travel_notice"),
@@ -59,6 +59,11 @@ class CapabilityDirectory:
             capability = _BY_TOOL.get((tool.get("service_id"), tool.get("original_name")))
             if capability and valid_tool(tool):
                 self.entries.setdefault(capability, tool)
+
+    @property
+    def goal_entries(self):
+        # A fare goal starts with discovery of pickup points; only the user's choice triggers pricing.
+        return {("taxi.quote" if name == "taxi.points" else name): tool for name, tool in self.entries.items()}
 
     def discover(self, requested=None):
         keys = sorted(self.entries) if requested is None else requested

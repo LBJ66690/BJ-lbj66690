@@ -70,6 +70,24 @@ class Catalog:
     def get(self, entity_id):
         return self.entities.get(entity_id)
 
+    def taxi_matches(self, text):
+        """Resolve an endpoint, leaving equal names or aliases for the traveler to disambiguate."""
+        if not isinstance(text, str) or not text.strip():
+            return []
+        name = text.strip()
+        matches = [item for item in self.resolve(name)
+                   if item.kind in {"poi", "entrance", "station", "airport", "parking"}]
+        official = [item for item in matches if name.casefold() == item.label.casefold()]
+        return official or matches
+
+    def taxi_city(self, item):
+        parent = self.get(item.parent_id)
+        region = item.region or (parent.region if parent else None)
+        if not region:
+            return None
+        return {"黔南": "黔南布依族苗族自治州", "黔东南": "黔东南苗族侗族自治州"}.get(
+            region, region if region.endswith(("市", "州")) else region + "市")
+
     def resolve(self, text, *, kind=None, region=None):
         key = text.strip().casefold()
         if region:

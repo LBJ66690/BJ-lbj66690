@@ -102,7 +102,13 @@ def route_matches(directory, asked, point, reference=None):
     return point.id == "jiaxiulou" and "甲秀楼" in asked and "附近" in asked
 
 
-def selection_index(text):
+def selection_index(text, waiting_choice=None):
+    if waiting_choice and waiting_choice.get("task") == "taxi_quote":
+        label = text.strip().rstrip("。！!").strip()
+        labels = [row["label"] for row in waiting_choice.get("options", ())]
+        for candidate in (label, label.removeprefix("选择").strip(), label.removeprefix("选").strip()):
+            if labels.count(candidate) == 1:
+                return labels.index(candidate) + 1
     matches = re.fullmatch(r"\s*(?:选(?:择)?\s*)?(?:第\s*)?([0-9零一二两三四五六七八九十]+)\s*(?:个|项)?[。！!]?\s*", text)
     if matches:
         from .memory import number

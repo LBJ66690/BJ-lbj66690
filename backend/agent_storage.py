@@ -398,7 +398,7 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
             state["candidate_context_refs"] = [o for o in state["candidate_context_refs"] if not o.get("category")]
             state.pop("review_options", None)
         if waiting_choice and waiting_choice.get("status") == "waiting":
-            index = memory.selection_index(text)
+            index = memory.selection_index(text, waiting_choice)
             expired = datetime.fromisoformat(waiting_choice["expires_at"]) <= clock
             if "taxi" in changed_quotes and waiting_choice["task"] == "taxi_quote":
                 state["waiting_choice"] = {"task": waiting_choice["task"], "status": "invalidated"}

@@ -642,16 +642,17 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         KB_NAME: KB_DESCRIPTION, PLACE_NAME: PLACE_DESCRIPTION, NOTICE_NAME: NOTICE_DESCRIPTION,
     }
     capability_directory = CapabilityDirectory(tools.values())
+    goal_entries = capability_directory.goal_entries
     visible = set(tools)
     if task_state is not None and not memory_only:
-        task_state.reconcile(capability_directory.entries)
+        task_state.reconcile(goal_entries)
     if composite:
-        allowed = capability_directory.entries.keys()
+        allowed = goal_entries.keys()
         tools[DISCOVER] = DISCOVERY_SPEC
         purposes[DISCOVER] = DISCOVERY_SPEC["description"]
         visible.add(DISCOVER)
         if len(visible) > 10:
-            visible = {DISCOVER} | {entry["alias"] for key, entry in capability_directory.entries.items()
+            visible = {DISCOVER} | {entry["alias"] for key, entry in goal_entries.items()
                                     if key in task_state.goals}
         if len(allowed & task_state.goals.keys()) > 1:
             tools[REGISTER] = task_state.registration(allowed)
@@ -659,13 +660,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             purposes[REGISTER] = tools[REGISTER]["description"]
         goal_input = [{"capability": key, "task": goal.deliverable, "known": goal.known_slots,
                        "missing": goal.missing_slots, "status": goal.status,
-                       "tool": capability_directory.entries[key]["alias"] if key in allowed else None}
+                       "tool": goal_entries[key]["alias"] if key in allowed else None}
                       for key, goal in task_state.goals.items()]
         messages[0]["content"] += "\n直接使用已列出的可用工具处理条件齐全的目标；未接入的目标不要重复发现：" + json.dumps(goal_input, ensure_ascii=False)
     skill_registry = {} if memory_only or weather_outside or text_only else load_runtime_registry(include_documents=False)
-    goal_capabilities = {entry["alias"]: key for key, entry in capability_directory.entries.items()}
-    capability_by_alias = {entry["alias"]: ("taxi.points" if entry["original_name"] == "taxi_points" else key)
-                           for key, entry in capability_directory.entries.items()}
+    goal_capabilities = {entry["alias"]: key for key, entry in goal_entries.items()}
+    capability_by_alias = {entry["alias"]: key for key, entry in capability_directory.entries.items()}
     index = skill_index(skill_registry, set(capability_by_alias.values()))
     if index:
         messages[0]["content"] += "\nSkill 索引（复杂任务按需读取规程，简单问句直接处理）：\n" + json.dumps(
@@ -744,8 +744,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         )
     if quote_tools:
         messages[0]["content"] += (
-            "\n本轮启用只读报价工具。打车必须先调用 taxi_points 取得上下车点候选，把候选按 1、2、3 编号请用户选择；"
-            "拿到候选后用 kind=clarification 请用户回复序号，页面会按工具返回的顺序展示。"
+            "\n本轮启用只读报价工具。需要新的打车估价或重选地点时，读 E2 规程，按对话中的起终点调用 taxi_points。结合当前北京时间理解出发时刻，明确时间才传 departure_at；下午等不足以确定钟点的表达应向用户确认。明确车型才传 vehicle_class。若仅追问已有报价，引用本次会话的实际价格比较车型。"
+            "返回 taxi_clarification 时按 matches 中的目录地点让用户澄清；返回真正上下车候选时用 kind=clarification 请用户回复序号或名称，页面会按顺序展示。"
             "起终点不可交换，整车预估不乘人数，不承诺最终扣款。"
             "酒店先调用 hotel_search，必须带入住日期、房晚、成人数和房间数，儿童要同时给年龄；"
             "只有 stay_total_fen 有数值才写入住总价，搜索页单晚参考价不得乘房晚，库存与家庭入住政策写待核实。"
@@ -910,7 +910,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                          and (budget is None or budget.can_model(model_tokens)))
         if insufficient_budget or trace.get("stop_reason") == "budget_exhausted":
             allow_tools = False
-            if not can_read_page and task_state and any(task_state.actionable(capability_directory.entries)):
+            if not can_read_page and task_state and any(task_state.actionable(goal_entries)):
                 trace["stop_reason"] = "budget_exhausted"
         if (rail_only or forced) and attempted:
             allow_tools = False
@@ -931,7 +931,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         quote_points_pending = (
             any(row.get("name") == "taxi_points" and row.get("status") == "PASS" for row in trace["tools"])
             and not any(row.get("name") == "taxi_quote" for row in trace["tools"]))
-        if quote_points_pending and not (composite and any(task_state.actionable(capability_directory.entries))):
+        if quote_points_pending and not (composite and any(task_state.actionable(goal_entries))):
             # The user must choose a pickup point. Other ready goals can run before asking.
             allow_tools = False
             choice_mode = "none"
@@ -1335,7 +1335,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     if (original == KB_NAME and not data["hits"]
                             or original == PLACE_NAME and data["status"] == "not_found"):
                         status = "no_evidence"
-                    elif original == PLACE_NAME and data["status"] == "ambiguous":
+                    elif ((original == PLACE_NAME and data["status"] == "ambiguous") or
+                          (original == "taxi_points" and data.get("kind") == "taxi_clarification")):
                         status = "ambiguous"
                     observation = observation_store.accept(original, call_id, data, lookup, bound, status)
                     observation_id = tool_trace["observation_id"] = observation["observation_id"]
@@ -1444,7 +1445,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             state = {"answer": "completed", "clarification": "needs_input", "partial": "partial"}[final["kind"]]
             kind = "clarification" if final["kind"] == "clarification" else "answer"
             return reply(run_id, state, final["text"], kind, trace, final["uncertainties"], final["evidence_ids"])
-        available = {key: tool for key, tool in capability_directory.entries.items() if tool["alias"] in offered}
+        available = {key: tool for key, tool in goal_entries.items() if tool["alias"] in offered}
         pending = list(task_state.actionable(available)) if task_state and allow_tools and not repair else []
         remaining_goal_ids = tuple(item["goal_id"] for item in pending)
         pending_notices = trace.get("notice_unfinished_scopes", ()) if allow_tools and not repair else ()

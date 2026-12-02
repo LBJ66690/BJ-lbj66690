@@ -708,8 +708,8 @@ class ChatService:
                     if review.selected:
                         trace["candidate_source"] = {key: review.selected[key] for key in ("source_run_id", "observation_id", "id")}
                     return reply(run_id, "completed" if review.selected else "partial", review.text, "answer", trace)
-                index = selection_index(question)
                 previous_choice = snapshot.get("previous_choice")
+                index = selection_index(question, previous_choice)
                 current = state.get("waiting_choice") or {}
                 pending_field = (previous_question or {}).get("field")
                 numeric_fields = {"adults", "children", "travelers_total", "days", "child_ages"}
@@ -914,7 +914,8 @@ class ChatService:
                     return await query_tools(question, query, party, None)
                 if skill is None and (missing := task_state.clarification()) and not any(
                         task_state.ready(goal) for goal in task_state.goals.values()):
-                    if task_state.goals.keys() == {"hotel.search"} and "rollinggo" not in self.limits:
+                    if (task_state.goals.keys() == {"taxi.quote"} or
+                            task_state.goals.keys() == {"hotel.search"} and "rollinggo" not in self.limits):
                         return await query_tools(effective_question, query, party, None)
                     prompt = missing[1]
                     if query["kind"] == "hotel" and "贵阳" in question and re.search(r"住哪|哪里住", question):
@@ -948,7 +949,9 @@ class ChatService:
             wants_public = public_transport_intent(question)
             comparison = transport_comparison_intent(question)
             flights_only = flight_only_intent(question) and not hotel_intent(question)
-            quotes = not flights_only and quote_intent(question)
+            taxi_followup = (query["kind"] is None and not task_state.goals and
+                            (snapshot["state"].get("travel_query") or {}).get("kind") == "taxi")
+            quotes = not flights_only and (query["kind"] == "taxi" or quote_intent(question) or taxi_followup)
             route_weather_service = None
             if (query["kind"] == "route" and task_state.goals.keys() == {"map.route", "weather.forecast"}
                     and not (wants_public or comparison or re.search(
@@ -987,6 +990,8 @@ class ChatService:
                 services = set(self.limits) & {RAIL_SERVICE, "osm"}
             elif flights_only:
                 services = {"flights"}
+            elif taxi_followup or (quotes and set(task_state.goals) == {"taxi.quote"}):
+                services = set(self.limits) & {"amap-taxi"}
             elif quotes:
                 services = set(self.limits) & {"amap-taxi", "rollinggo", "osm", "travel-search"}
             elif wants_rail and rail_only_intent(question):
@@ -1090,7 +1095,7 @@ class ChatService:
             catalog = [entry for entry in catalog if valid_tool(entry) and task_state.permits(entry["original_name"])
                        and entry["service_id"] not in FORM_PROVIDERS and entry["original_name"] not in FORM_TOOLS]
             if task_state.composite:
-                task_state.reconcile(CapabilityDirectory(catalog).entries)
+                task_state.reconcile(CapabilityDirectory(catalog).goal_entries)
             tools = {entry["alias"]: entry for entry in catalog}
 
             async def check_running():
@@ -1151,9 +1156,6 @@ class ChatService:
                 bound["rail"] = {**query["route"], "dates": query["dates"], "seat": query.get("seat")}
             if query["kind"] == "flight":
                 bound["search_flights"] = {**query["route"], "dates": query["dates"]}
-            if query["kind"] == "taxi" and not re.search(r"酒店|住宿|机票|航班|高铁|门票|合计|天气", question):
-                bound["required_tool"] = "taxi_points"
-                bound["taxi_points"] = query["route"]
             if query["kind"] == "hotel":
                 bound["hotel_search"] = query["hotel_fields"]
                 if not re.search(r"航班|机票|高铁|门票|打车|费用合计|餐饮", question):

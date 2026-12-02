@@ -29,8 +29,8 @@ FIELDS = {
                     "place_id next_stop_id candidates booking_status inventory_status tax_status note",
     "family_fare": "kind park_id park_label date season policy_id effective_from effective_to lines totals conditions "
                    "alternatives sources missing_fields note",
-    "taxi_points": "kind from_id to_id from_label to_label context_id expires_at options note",
-    "taxi_quote": "kind from_label to_label quote_status bounds options context_id expires_at source_url note",
+    "taxi_points": "kind from_id to_id from_label to_label departure_at vehicle_class matches context_id expires_at options price_status note",
+    "taxi_quote": "kind from_id to_id from_label to_label departure_at vehicle_class checked_at source source_url currency quote_scope quote_status price_status options context_id expires_at note",
     "dining_search": "kind place_id place_label meal_at party_size budget_fen preferences candidates source_url "
                      "booking_status inventory_status note",
     "cost_summary": "kind currency_totals known_lower_fen total_fen range_items missing_items items alternative_items source_url note",

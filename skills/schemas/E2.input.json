@@ -1,16 +1,12 @@
 {
-  "title": "E2 打车估价输入",
+  "title": "E2 打车选点（taxi_points）",
   "type": "object",
   "additionalProperties": false,
-  "required": ["origin", "destination", "origin_city", "destination_city"],
+  "required": ["origin", "destination"],
   "properties": {
-    "origin": {"type": "string", "minLength": 1, "maxLength": 300},
-    "destination": {"type": "string", "minLength": 1, "maxLength": 300},
-    "origin_city": {"type": "string", "minLength": 1, "maxLength": 100},
-    "destination_city": {"type": "string", "minLength": 1, "maxLength": 100},
-    "departure_time": {"type": ["string", "null"], "format": "date-time"},
-    "vehicle_types": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"type": "string"}},
-    "selected_point_id": {"type": ["string", "null"]},
-    "candidate_context_ref": {"type": ["string", "null"]}
+    "origin": {"type": "string", "minLength": 1, "maxLength": 80},
+    "destination": {"type": "string", "minLength": 1, "maxLength": 80},
+    "departure_at": {"type": "string", "format": "date-time"},
+    "vehicle_class": {"type": "string", "minLength": 1, "maxLength": 40}
   }
 }

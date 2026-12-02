@@ -22,12 +22,12 @@ SOURCES={
     "rollinggo":("https://www.rollinggo.cn/","RollingGo"),
     "osm":("https://www.openstreetmap.org/copyright","OpenStreetMap"),
 }
-VEHICLES=("经济","优享","商务","豪华","专车","特惠","出租车")
-CITY_POINTS={"guiyang-north":("贵阳北站","贵阳市"),
-             "guiyang-east":("贵阳东站","贵阳市"),
-             "qingyan-north-parking":("青岩古镇北门停车场","贵阳市"),
-             "qingyan":("青岩古镇","贵阳市"),
-             "jiaxiu-entry":("甲秀楼入口","贵阳市")}
+# The MCP accepts vehicle_type strings; its fare cards may use a longer display name.
+VEHICLE_TYPES = {"一口价": "特惠", "特惠快车": "特惠", "快车": "经济"}
+_TAXI_CATALOG = public_catalog()
+CITY_POINTS = {item.id: (item.label, _TAXI_CATALOG.taxi_city(item))
+               for item in _TAXI_CATALOG.entities.values()
+               if item.kind in {"poi", "entrance", "station", "airport", "parking"}}
 HOTEL_REGIONS={"guiyang":("贵阳市","城市"),"qingyan":("青岩古镇","景点"),
                "jiaxiulou":("甲秀楼","景点")}
 DISTANCE_LIMIT=700
@@ -145,6 +145,11 @@ def taxi_points(entities):
     return rows[:16]
 
 
+def vehicle_type(name):
+    name = name.removesuffix("型车").removesuffix("型")
+    return VEHICLE_TYPES.get(name, name)
+
+
 def vehicle_quotes(rows,preferred):
     result=[]
     for entity in rows:
@@ -159,7 +164,7 @@ def vehicle_quotes(rows,preferred):
                 continue
             name=label(group.get("transportTypeName") or group.get("typeName") or group.get("name")
                        or group.get("transportType"))
-            if name not in VEHICLES or (preferred and name!=preferred):
+            if not name or (preferred and vehicle_type(name) != vehicle_type(preferred)):
                 continue
             low,high=money_fen(group.get("minPrice")),money_fen(group.get("maxPrice"))
             if low is None or high is None or low>high:
@@ -174,24 +179,37 @@ class TaxiAdapter:
         self.call,self.clock,self.mode=call,clock,mode
         self.store=store or ToolContextStore(clock)
 
-    async def query(self,args,scope,trace=None):
+    async def query(self,args,scope,trace=None, *, require_points=False):
         if not scope:
             return failure(self.clock(),self.mode,"candidates","unbound","请登录并在同一会话内查看候选。")
         first,last=(CITY_POINTS.get(args[k]) for k in ("from_id","to_id"))
-        vehicle=args.get("vehicle_class")
-        if not first or not last or first==last or (vehicle and vehicle not in VEHICLES):
+        vehicle = vehicle_type(args["vehicle_class"]) if args.get("vehicle_class") else None
+        if not first or not last or not first[1] or not last[1] or first==last:
             return failure(self.clock(),self.mode,"candidates","invalid_response","请确认打车的起终点和车型。")
         when=instant(args.get("departure_at"))[0]
+        if args.get("departure_at") and when is None:
+            return failure(self.clock(),self.mode,"candidates","invalid_response","请确认北京时间的出发日期和时间。")
         local=when.strftime("%Y-%m-%d %H:%M") if when else ""
+        when = (when or self.clock().astimezone(BEIJING)).replace(second=0, microsecond=0)
+        args = {**args, "departure_at": format_time(when)}
+        if vehicle:
+            args["vehicle_class"] = vehicle
         payload=dict(origin=first[0],destination=last[0],origin_city=first[1],destination_city=last[1],
                      agent_name="Codex",departure_time=local,arrival_time="",vehicle_type=[vehicle] if vehicle else [],
                      vehicle_brands=[],price_range=["",""],price_reference="",power_source="",vehicle_body=[],
                      incar_environment=[],driver_requirements=[],route_requirements=[],waypoints=[],businessData="")
-        return await self._query(args,payload,scope,trace,turn=uuid4().hex)
+        return await self._query(args,payload,scope,trace,turn=uuid4().hex, require_points=require_points)
 
-    async def choose(self,scope,context_id,choice_id,trace=None):
+    async def choose(self,scope,context_id,choice_id,trace=None, *, vehicle_class=None, departure_at=None):
         async def perform(cached,selected):
-            payload=dict(cached["payload"])
+            args = dict(cached["args"])
+            payload = dict(cached["payload"])
+            if departure_at is not None and (instant(departure_at)[0] is None or
+                    instant(departure_at)[0] != instant(args.get("departure_at"))[0]):
+                return failure(self.clock(),self.mode,"candidates","invalid_response","出发时间已变更，请重新选点。")
+            if vehicle_class is not None:
+                args["vehicle_class"] = vehicle_type(vehicle_class)
+                payload["vehicle_type"] = [args["vehicle_class"]]
             role=selected["role"]
             if role=="waypoint":
                 points=list(payload["waypoints"])
@@ -203,11 +221,11 @@ class TaxiAdapter:
             else:
                 payload["origin" if role=="pickup" else "destination"]=selected["name"]
             payload["businessData"]=selected["businessData"]
-            return await self._query(cached["args"],payload,scope,trace,turn=cached["turn"])
+            return await self._query(args,payload,scope,trace,turn=cached["turn"])
 
         return await self.store.choose(scope,context_id,choice_id,perform,trace)
 
-    async def _query(self,args,payload,scope,trace,*,turn):
+    async def _query(self,args,payload,scope,trace,*,turn,require_points=False):
         result=await provider(self.call,"get_taxi_service",payload,"amap-taxi",trace)
         now=self.clock().astimezone(BEIJING)
         if result.status!="success":
@@ -219,6 +237,12 @@ class TaxiAdapter:
         day=(instant(args.get("departure_at"))[0] or now).date().isoformat()
         evidence=[proof("amap-taxi",raw,now,day,self.mode,"行前查询结果。报价只适用于当前端点和车型。")]
         refs=[r["evidence_id"] for r in evidence]
+        basis={key:args[key] for key in ("from_id","to_id")}
+        basis.update(from_label=payload["origin"],to_label=payload["destination"],
+                     from_city=payload["origin_city"],to_city=payload["destination_city"],
+                     departure_at=args.get("departure_at"))
+        if args.get("vehicle_class"):
+            basis["vehicle_class"] = args["vehicle_class"]
         if any(r.get("cardScene")=="amap_car_point" for r in entities):
             points=taxi_points(entities)
             if not points:
@@ -227,18 +251,17 @@ class TaxiAdapter:
             plain=dict(payload,businessData="")
             context_id,expires,options=self.store.issue(scope,turn,dict(args=args,payload=plain,turn=turn),points,trace)
             data=dict(kind="pickup_choices",data_mode=self.mode,evidence_ids=refs,tool_context_id=context_id,
-                      expires_at=format_time(expires),options=options)
+                      expires_at=format_time(expires),options=options,basis=basis)
             return reply(data,now,evidence=evidence,fixture=mode_for_reply(self.mode))
+        if require_points:
+            return failure(now,self.mode,"pickup_choices","empty",
+                           "高德本次未返回可选上下车点，请补充具体入口或停车场后重新查询。")
         quotes=vehicle_quotes(entities,args.get("vehicle_class"))
         if not quotes:
             return failure(now,self.mode,"candidates","provider_error",
                            "这次未取得选定车型的报价，可重新确认上车点和车型。")
         rows=[dict(id=f"taxi-{i}",vehicle_class=name,min_fen=low,max_fen=high,unit="vehicle",
                    reason="此车型的整车行前估价。",evidence_ids=refs) for i,(name,low,high) in enumerate(quotes)]
-        basis={key:args[key] for key in ("from_id","to_id")}
-        basis.update(from_label=payload["origin"],to_label=payload["destination"],
-                     from_city=payload["origin_city"],to_city=payload["destination_city"],
-                     departure_at=args.get("departure_at"))
         data=card("taxi",self.mode,rows,rows[0],basis,evidence,"高德网约车整车预估区间。",quote_status="current",
                   quote_provider="amap-taxi")
         return reply(data,now,evidence=evidence,fixture=mode_for_reply(self.mode))
@@ -609,11 +632,14 @@ class CandidateSkills:
         args=dict(context)
         style="taxi" if kind=="pickup_choices" else args["candidate_kind"]
         args["candidate_kind"]=style
-        aliases={"贵阳北站":"guiyang-north","贵阳北":"guiyang-north","青岩古镇北门停车场":"qingyan-north-parking", "青岩北门停车场":"qingyan-north-parking",
-                 "青岩古镇":"qingyan","青岩":"qingyan","贵阳":"guiyang","贵阳市":"guiyang","甲秀楼":"jiaxiulou"}
+        aliases={"青岩古镇":"qingyan","青岩":"qingyan","贵阳":"guiyang","贵阳市":"guiyang","甲秀楼":"jiaxiulou"}
         keys=("from_id","to_id") if style=="taxi" else ("place_id",)
         for key in keys:
-            value=aliases.get(args.get(key),args.get(key))
+            if style == "taxi":
+                matches = _TAXI_CATALOG.taxi_matches(args.get(key))
+                value = matches[0].id if len(matches) == 1 else None
+            else:
+                value=aliases.get(args.get(key),args.get(key))
             if (style=="taxi" and value not in CITY_POINTS or style=="hotel" and value not in HOTEL_REGIONS
                     or style=="dining" and not (self.food and self.food.catalog.get(value) and self.food.catalog.get(value).coordinates)):
                 return args,key

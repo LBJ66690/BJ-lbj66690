@@ -16,6 +16,7 @@ READ_SPEC = {
 }
 CAPABILITY_NAMES = {
     "catalog.resolve": "place.resolve", "route.leg": "map.route", "route.driving": "map.route",
+    "taxi.quote": "taxi.points",  # Same provider, resumed server-side after the traveler chooses.
     "hotel.detail": "hotel.search",  # Wrapper requires both search and detail discovery.
     "rail.search": "rail.tickets", "flights.search": "flight.search",
     "search.travel_sources": "travel.search", "knowledge.retrieve": "knowledge.search",
@@ -30,6 +31,8 @@ def skill_index(registry, capabilities):
         "executable": False,  # No approved standalone skill executors are registered.
         "tasks": entry["trigger"], "readable": entry["readable"], "binding_status": entry["binding_status"],
         "required_capabilities": entry["allowed_capabilities"],
+        **({"server_continuation": entry["server_continuation"], "context_store": entry["context_store"]}
+           if "server_continuation" in entry else {}),
         **({"failure_code": entry["failure_code"]} if "failure_code" in entry else {}),
         "missing_capabilities": [key for key in entry["allowed_capabilities"]
                                  if CAPABILITY_NAMES.get(key, key) not in capabilities],

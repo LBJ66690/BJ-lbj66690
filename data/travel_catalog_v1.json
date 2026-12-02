@@ -46,6 +46,8 @@
       "label": "浮玉桥南端步行口",
       "aliases": [
         "甲秀楼",
+        "甲秀楼入口",
+        "甲秀楼附近",
         "翠微园侧"
       ],
       "parent_id": "jiaxiulou",
@@ -203,6 +205,7 @@
     },
     {
       "id": "guiyang-north",
+      "region": "贵阳",
       "kind": "station",
       "label": "贵阳北站",
       "aliases": [
@@ -218,6 +221,7 @@
     },
     {
       "id": "zunyi",
+      "region": "遵义",
       "kind": "station",
       "label": "遵义站",
       "aliases": [
@@ -226,6 +230,7 @@
     },
     {
       "id": "shanghai-hongqiao",
+      "region": "上海",
       "address": "上海市闵行区申虹路与虹翟路交叉口东侧",
       "kind": "station",
       "label": "上海虹桥站",
@@ -242,6 +247,7 @@
     },
     {
       "id": "pvg",
+      "region": "上海",
       "address": "上海市浦东新区迎宾大道6000号（机场参考点）",
       "kind": "airport",
       "label": "上海浦东机场",
@@ -261,6 +267,7 @@
     },
     {
       "id": "sha",
+      "region": "上海",
       "address": "上海市虹桥国际机场（机场参考点，未区分航站楼）",
       "kind": "airport",
       "label": "上海虹桥机场",
@@ -278,6 +285,7 @@
     },
     {
       "id": "kwe",
+      "region": "贵阳",
       "kind": "airport",
       "label": "贵阳龙洞堡机场",
       "aliases": [
@@ -318,7 +326,15 @@
       }
     },
     {
+      "id": "qingyan-north-parking",
+      "kind": "parking",
+      "label": "青岩古镇北门停车场",
+      "aliases": ["青岩北门停车场"],
+      "parent_id": "qingyan"
+    },
+    {
       "id": "libo-station",
+      "region": "黔南",
       "kind": "station",
       "label": "荔波站",
       "aliases": [

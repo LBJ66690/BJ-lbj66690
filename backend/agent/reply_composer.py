@@ -237,9 +237,13 @@ class ReplyComposer:
         quote = packet["result"]
         messages[0]["content"] += (
             "\n用户已确认点位，请结合上一轮需求直接解释报价。写清起终点、车型及每种车型的整车预估区间；"
-            "金额单位为分，100 分等于 1 元。也可用【资料1】放入已核实的报价。不能再次选点或声称已经叫车。")
-        data = {k: quote.get(k) for k in ("from_label", "to_label", "quote_scope", "booking_status", "price_status")}
-        data["options"] = [{k: row[k] for k in ("vehicle_class", "min_fen", "max_fen")} for row in quote["options"]]
+            "保留选中的完整点名，直接写“从<起点>到<终点>，<车型>整车预估<最低>至<最高>元”。"
+            "多车型时每行一种车型和区间，比较时区分起步价和上限。不重复候选序号。用元，不要在正文重复分、资料占位符或证据 ID。"
+            "若显示出发时间，使用 YYYY-MM-DD HH:MM。不要推断距离、行车耗时或额外费用。")
+        data = {k: quote.get(k) for k in ("from_label", "to_label", "departure_at", "vehicle_class", "quote_scope",
+                                           "booking_status", "price_status", "checked_at", "source", "source_url")}
+        data["options"] = [{"vehicle_class": row["vehicle_class"], "min_yuan": row["min_fen"] / 100,
+                            "max_yuan": row["max_fen"] / 100} for row in quote["options"]]
         messages.append({"role": "user", "content": json.dumps({"data": data, "evidence_id": ref}, ensure_ascii=False)})
         trace = packet["trace"]
         record = {"step": 1, "purpose": "selected_quote", "readback_ids": [trace["tools"][-1]["id"]],

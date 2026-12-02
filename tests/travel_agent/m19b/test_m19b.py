@@ -126,7 +126,9 @@ class Module19B(unittest.TestCase):
         first = QuoteCalls(FakeRegistry([POINTS]), CATALOG, owner="owner-a", conversation="conv-a",
                            store=store, clock=clock, state=state)
         first.bind_question(QUESTION)
-        points = run(first.taxi_points({"origin": "贵阳北站", "destination": "青岩古镇北门"}))
+        departure = "2026-11-30T20:00:00+08:00"
+        points = run(first.taxi_points({"origin": "贵阳北站", "destination": "青岩古镇北门",
+                                        "departure_at": departure, "vehicle_class": "经济型"}))
         self.assertEqual(points["from_id"], "guiyang-north")
         self.assertTrue(points["context_id"])
         self.assertNotIn("min_fen", points["options"][0])
@@ -138,6 +140,12 @@ class Module19B(unittest.TestCase):
         second.bind_question(QUESTION)
         quote = run(second.taxi_quote({"context_id": points["context_id"],
                                        "choice_id": points["options"][0]["id"]}))
+        for call in (first.registry.calls[0], second.registry.calls[0]):
+            self.assertEqual(call[1]["departure_time"], "2026-11-30 20:00")
+            self.assertEqual(call[1]["vehicle_type"], ["经济"])
+        self.assertEqual(points["departure_at"], departure)
+        self.assertEqual(quote["departure_at"], departure)
+        self.assertEqual([row["vehicle_class"] for row in quote["options"]], ["经济"])
         self.assertEqual(quote["quote_scope"], "vehicle")
         self.assertEqual(quote["options"][0]["min_fen"], 5840)
         self.assertEqual(quote["options"][0]["unit"], "vehicle")

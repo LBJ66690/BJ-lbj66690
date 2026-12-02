@@ -26,6 +26,8 @@ UNAVAILABLE_CODES = {"timeout", "unbound", "provider_error", "auth_failed", "rat
 
 
 def empty_goal_result(name, data):
+    if name == "taxi_points" and data.get("kind") == "taxi_clarification":
+        return False
     fields = RESULT_ROWS.get(name)
     if fields is None:
         return False
@@ -196,6 +198,11 @@ class TaskState:
 
     def observe(self, name, observation):
         data = observation.get("data") or {}
+        if name == "taxi_points" and data.get("kind") == "taxi_clarification":
+            if goal := self.goals.get("taxi.quote"):
+                goal.status = "needs_input"
+                goal.blocked_reason = "location_missing_or_ambiguous"
+            return
         if name == "verify_travel_notice" and data.get("claim", {}).get("status") not in {"confirmed", "contradicted"}:
             self.notice_unconfirmed(notice_gap_reason(data), bool(observation.get("evidence_id")))
             return
