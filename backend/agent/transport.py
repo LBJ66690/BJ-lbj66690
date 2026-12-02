@@ -470,20 +470,30 @@ class TransportCalls:
                         else point.weather_area or f"{point.label}坐标周边")
             return {"location": label, "date": target.isoformat(), "coverage": coverage, **result.data}
 
-        origin = self.route_origin
+        def resolve_endpoint(bound_point, label):
+            if bound_point is not None:
+                return bound_point
+            matches = self.directory.resolve(label)
+            if len(matches) != 1:
+                raise MCPRegistryError("location_missing_or_ambiguous")
+            return matches[0]
+
+        origin_place = resolve_endpoint(self.origin, arguments["origin"])
+        origin = route_point(self.directory, origin_place)
         if origin is None:
             raise MCPRegistryError("location_missing_or_ambiguous")
-        if not route_matches(self.directory, arguments["origin"], self.origin, origin):
+        if not route_matches(self.directory, arguments["origin"], origin_place, origin):
             raise MCPRegistryError("origin_mismatch")
         is_first_leg = public_transport_intent(self.question) or transport_comparison_intent(self.question)
         if is_first_leg:
             destination = re.sub(r"国际机场$", "机场", arguments["destination"])
             target = self.reference_target(destination, origin)
         else:
-            target = route_point(self.directory, self.destination)
+            destination_place = resolve_endpoint(self.destination, arguments["destination"])
+            target = route_point(self.directory, destination_place)
             if target is None:
                 raise MCPRegistryError("location_missing_or_ambiguous")
-            if not route_matches(self.directory, arguments["destination"], self.destination, target):
+            if not route_matches(self.directory, arguments["destination"], destination_place, target):
                 raise MCPRegistryError("destination_mismatch")
         if origin.id == target.id:
             raise MCPRegistryError("invalid_arguments")
@@ -506,10 +516,10 @@ class TransportCalls:
         if (not isinstance(raw, dict) or raw.get("profile") != profile
                 or not all(type(raw.get(k)) is int and raw[k] > 0 for k in ("distance_m", "duration_s"))):
             raise MCPRegistryError("invalid_response")
-        origin_ref = origin != self.origin
-        destination_ref = not is_first_leg and target != self.destination
-        origin_label = f"{self.route['origin']['text']}（{origin.label}参考点）" if origin_ref else origin.label
-        target_label = f"{self.destination.label}（{target.label}参考点）" if destination_ref else target.label
+        origin_ref = origin != origin_place
+        destination_ref = not is_first_leg and target != destination_place
+        origin_label = f"{origin_place.label}（{origin.label}参考点）" if origin_ref else origin.label
+        target_label = f"{destination_place.label}（{target.label}参考点）" if destination_ref else target.label
         origin_basis = ("poi_nearby_reference_not_exact_user_location" if origin_ref
                         else origin.coordinates.get("precision", "catalogued_point"))
         return {"origin": origin_label, "destination": target_label, "origin_id": origin.id, "destination_id": target.id,

@@ -848,7 +848,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                        "再说明团队资料能证实的历史事实和今天仍待核实的事实，无需追问。")
     if route_origin is not None:
         messages[0]["content"] += f"\n本轮路线的已知出发点：{route_origin}。"
-    elif not notice_only:
+    elif not free_chat and not notice_only:
         messages[0]["content"] += "\n未绑定有效路线出发点时，用户若问怎么走，先给可查询结果，再只问出发点。"
     if text_only:
         from .context import ADVISOR_GUIDANCE, advisor_focus, text_only_intent
@@ -886,7 +886,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     strict_format_rejected = False
     trace["url_provenance"] = web_sources.new_records()
     trace["exposed_tools"] = {alias: item["original_name"] for alias, item in tools.items() if alias in visible}
-    missing_route_origin = route_origin is None and bool(
+    missing_route_origin = not free_chat and route_origin is None and bool(
         re.search(r"怎么(?:走|去|到)|如何(?:走|去|到)|路线|驾车|步行", question)
     )
     # Rail, flight and both first legs must fit before the final answer.

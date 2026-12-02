@@ -28,6 +28,12 @@
 - 单次授权实测，测试进程开启 TRAVEL_M08_AMAP。高德两次只读业务调用，选点、6 种整车报价成功。第一次报价文案使用已核实数据兜底，旧 probe 在模型文案断言退出 1。补全回复格式示例后，以同一次真报价回放，真实模型生成并经校验展示，quote_replay.py 退出 0。followup.py 从同一测试会话经服务入口追问，15.1 秒，模型正确回答差额 13.3 元，新增工具调用 0，退出 0。两项均位于 .phase2-local/r14-04b1，原始报价证据在 .phase2-local/r14-04a/2bf87211a。账单金额未知。
 - 离线回归保留查询确认、过期、跨会话、车型与价格断言，路由断言改为检查模型先决策。补回已选候选上下文，并修复第二张表单被误判无进展的问题。`.venv-flight/Scripts/python -B -X utf8 -m unittest tests.travel_agent.repair.test_r13_structured_messages tests.travel_agent.repair.test_r13_routing tests.travel_agent.m19b.test_m19b`，41 项 PASS，40.8 秒，退出 0。
 
+### R14-04B-2 工具结果回读 · PASS
+
+依据 v3 第 7 节，接续 ef28d56。沿用工具调用、失败回执及按 tool_call_id 回传模型的主循环。修复自然聊天因未预解析起点而隐藏已授权路线工具的问题；路线参数在执行时解析并核对。工具完成进度事件仅发送状态和标识。
+
+2026-12-02，执行一次正式 HTTP 查询：`.venv-flight/Scripts/python.exe -B -X utf8 .phase2-local/r14-04b1/probe.py "请查贵州地点目录，甲秀楼属于哪座城市？"`，退出 0，13.6 秒。真实 ModelArts max 两轮 HTTP 200，中间实际执行本地地点目录 1 次，模拟调用 0，外部业务供应商调用 0，模型账单未知。目录返回 region=贵阳，第二轮 readback_ids 包含原调用 chatcmpl-tool-89218e8246e2d801，最终回答贵阳市并引用同一观察证据。本轮提供的工具包含 route。证据在 .phase2-local/r14-04b1/24f350e1。路线执行及失败分支仅核对代码，未追加回归测试。
+
 ## 第二阶段模块状态
 
 | 模块 | A | B | C |

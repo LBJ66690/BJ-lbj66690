@@ -516,6 +516,8 @@ class ChatService:
                 payload.setdefault(key, f"{run_id}-{payload['tool']}")
             if kind == "tool.finished":
                 completed_tools.append(payload)
+                payload = {key: payload[key] for key in ("run_id", "observed_at", "id", "tool", "name", "status",
+                                                         "observation_id", "elapsed_ms") if key in payload}
             elif kind == "model.started":
                 model_turns.append(payload)
             if kind not in {"run.started", "run.completed", "run.partial", "run.failed",
@@ -906,10 +908,6 @@ class ChatService:
             quote.bind_question(question, route=query["route"], party=party, hotel_fields=query["hotel_fields"])
             # A quote can only be triggered by consuming the displayed choice through the message endpoint.
             catalog = [entry for entry in catalog if entry["original_name"] != "taxi_quote"]
-            if transport.route_origin is None:
-                # OSM stays available to the hotel/dining adapters but is not offered as a standalone route.
-                catalog = [entry for entry in catalog
-                           if not (entry["service_id"] == "osm" and entry["original_name"] == "route")]
             catalog = [entry for entry in catalog if valid_tool(entry) and task_state.permits(entry["original_name"])
                        and entry["service_id"] not in FORM_PROVIDERS and entry["original_name"] not in FORM_TOOLS]
             if task_state.composite:
