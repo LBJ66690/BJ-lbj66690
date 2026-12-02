@@ -64,7 +64,7 @@ TOOL = {"service_id": SERVICE, "original_name": NAME, "alias": NAME,
 PLACE_DESCRIPTION = (
     "按名称核对贵州景点、景区出入口、停车场和火车站。传准确的景区/站名和类别；"
     "只有用户给了市州才传 region。同名返回多个候选时只问一句，禁止擅选。"
-    "查景区本名也会返回目录中所属的入口、停车场及已有坐标。若要核对两个地方是否相同，分别查两个名字。"
+    "命中景区时，matches 中的 access_points 列出所属入口和停车场；可用 label 继续查询路线，coordinates 为空表示目录没有核实该点坐标。若要核对两个地方是否相同，分别查两个名字。"
 )
 PLACE_SCHEMA = {
     "type": "object", "required": ["query"], "additionalProperties": False,

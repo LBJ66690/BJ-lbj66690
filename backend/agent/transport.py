@@ -92,7 +92,7 @@ TOOL_SCHEMAS = {
 DESCRIPTIONS = {
     RAIL_TICKETS: "12306 实际列车查询。填用户给出的出发站、到达站及北京时间日期。出发与到达站不可交换。座席为单张参考，门到门费用及末段未查时保持未知。",
     "weather_forecast": "景点天气。place 填用户问到的景点名，可用同一句中的旅行目的地，date 用北京时间 YYYY-MM-DD。",
-    "route": "地图路线估时。origin 和 destination 填用户本轮或本会话已给出且可辨识的具体出发点、目的地。不要猜出发点。mode 为 car 或 walk；只提供该方式的估时。",
+    "route": "查询两点间的 OSM 路线。origin 与 destination 填本次行程明确的地点名称，也可使用上一项查询已核实的具体入口。mode 为 car 或 walk。结果含实际使用的起终点、distance_m（米）和 duration_s（秒），是静态路网估算。",
 }
 
 
