@@ -1,0 +1,158 @@
+# 第二阶段开发进度
+
+后续由 Codex 按原始门槛独立验收，无需用户逐关确认。
+
+## 接手入口
+
+- 第二阶段的当前验收状态见下表。先按 [原始文件清单](贵州旅游Agent_第二阶段开发与真实验收方案_Word合集/document_manifest.json) 定位规范与数据集，再查 [验收报告](docs/phase2/reviews/) 和 [执行证据](docs/phase2/evidence/)。
+- R00–R12 修复记录见 [关卡索引](docs/repair/progress.json)。R12 首批五例已通过，扩展批次阶段性结果见 [审阅快照](docs/review/R12_CODE_REVIEW.md)，真实界面验收在该快照中尚未运行。
+- 正式开发分支为 `codex/guizhou-travel-r13-natural-conversation`。已交付代码到 [R13-12](docs/review/R13-12.md)。后续 [架构纠偏](docs/architecture-correction/README.md) 的接手点是 R13-13A 审计。分支和资料整合见 [整合交接](docs/handoff/git-consolidation-20261202.md)。
+
+## 第二阶段模块状态
+
+| 模块 | A | B | C |
+| --- | --- | --- | --- |
+| M13 | PASS | PASS | PASS |
+| M14 | PASS | PASS | PASS |
+| M15 | PASS | PASS | BLOCKED |
+| M16 | PASS | PASS | PASS |
+| M17 | PASS | PASS | PASS |
+| M18 | PASS | PASS | BLOCKED |
+| M19 | PASS | PASS | PASS |
+| M20 | BLOCKED | BLOCKED | BLOCKED |
+| M21 | BLOCKED | BLOCKED | BLOCKED |
+| M22 | PASS | BLOCKED | PASS |
+| M23 | BLOCKED | NOT_RUN | NOT_RUN |
+| M24 | NOT_RUN | NOT_RUN | NOT_RUN |
+
+M13A 独立技术验收 PASS。详见 docs/phase2/reviews/M13A-acceptance.md。
+
+
+M13B 独立技术验收 PASS。详见 docs/phase2/reviews/M13B-acceptance.md。
+
+
+M13C 独立验收 PASS。详见 docs/phase2/reviews/M13C-acceptance.md。
+
+
+M14A 独立验收 PASS。详见 docs/phase2/reviews/M14A-acceptance.md。
+
+
+M14B 独立验收 PASS。详见 docs/phase2/reviews/M14B-acceptance.md。
+
+
+M14C 独立验收 PASS。详见 docs/phase2/reviews/M14C-acceptance.md。
+
+
+M15A 独立验收 PASS。详见 docs/phase2/reviews/M15A-acceptance.md。
+
+
+M15B 独立验收 PASS。详见 docs/phase2/reviews/M15B-acceptance.md。
+
+M15C 独立技术验收 FAIL。真实自然问法通过情况与阻塞详见 docs/phase2/reviews/M15C-acceptance.md。
+
+M15 自主复验已完成。M15A、M15B 通过。M15C 正向 14/15，北京飞贵阳供应商缺可用报价，保留 BLOCKED。详见 docs/phase2/reviews/M15-acceptance.md。
+
+M16A 本地真实模型与搜索闭环 PASS。M16B 的自然复合问法及天气地图验收仍阻塞。M16C 的取消、并行隔离与限额检查通过，整关随 M16B 阻塞。见 docs/phase2/reviews/M16-acceptance.md。
+
+M16 天气与地图已接线并真实单项通过。M16B、M16C 的最终实测仍 BLOCKED，Radeon 的网络传输在聊天复测中连续失败。详见 docs/phase2/reviews/M16BC-retest.md。
+
+M16 三条原问法及取消、并发隔离已用真实 Radeon 复验通过。原北京票价仍无可用结果，M15C 保持 BLOCKED。见 docs/phase2/reviews/M16-final-retest.md。
+
+M17 三关独立验收通过，真实 Radeon 通过 8 轮记忆、改口、旧表单、重启、隔离与授权撤回。详见 docs/phase2/reviews/M17-acceptance.md。
+
+M18 前置知识库集成已交付。本地关键词与向量混合检索通过上游原始检索题 120/120、真实 Radeon 聊天 6/6。两套 120 题用途不同，不能用上游检索题替代第二阶段来源金标或 M24 聊天题。详见 [知识库接入](docs/phase2/reviews/teammate-rag-acceptance.md) 和 [向量复测](docs/phase2/reviews/teammate-rag-vector-retest.md)。
+
+M18A 独立验收 PASS。六地区 24 个独立核心景点、115 份可读取团队资料，正式 Radeon 聊天 4/4 通过。详见 [M18A 验收](docs/phase2/reviews/M18A-acceptance.md)。M18B 实时原文与 Claim、M18C 来源金标保留 NOT_RUN。
+
+M18B 独立技术验收 PASS。真实 Radeon 7/7，验证发现、HTML 原文、对应引文、日期及方向适用性、不足证据和显式 Parallel 摘录。M18C 来源金标未开始。详见 [M18B 验收](docs/phase2/reviews/M18B-acceptance.md)。
+
+M18C 已完整实测，保持 BLOCKED。20 个候选仅 2 个具备完整参考金标，20/20 收到真实 Radeon 响应，0/20 完整通过。过期、冲突、反方向末班 3/3，缓存定向刷新独立通过。详见 [M18C 验收](docs/phase2/reviews/M18C-acceptance.md)。未进入 M19。
+
+M18C 第二次独立复验维持 BLOCKED。旧完整批次离线重判 0/20 → 0/20。冻结有效金标 4/20。新完整批次 20/20 收到真实 Radeon 响应，合格来源、关键事实和完整交付分别为 2/20，均为 SG-08 与 SG-19。SG-20 已定位起终点，仍缺班次与适用日期。三条边界及真实缓存定向刷新通过。详见 [M18C 验收](docs/phase2/reviews/M18C-acceptance.md)。M19 未开始。
+
+M18C 后端修复定版复验仍为 BLOCKED。原 20 题全部获得真实 Radeon 响应，合格来源、关键事实和完整交付均为 3/20（SG-08、SG-11、SG-19）。冻结金标 4/20，新增 SG-09 的官方冬季公告，SG-15 因官网口径冲突撤回正例资格。真实边界 3/3，缓存刷新通过。只留本地，M19 未开始。详见 [M18C 验收](docs/phase2/reviews/M18C-acceptance.md)。
+
+M18C 补做官网目录定向修复，原问法 SG-09 能自动发现并读到黄果树冬季公告，真实 Radeon 定向通过。此次定向不计入历史完整批次，M18C 仍 BLOCKED，M19 未开始。
+
+M18C 本地官方语料替代外部 MCP 的试验已接线。第一批 20 题中 16 题收到真实 Radeon 响应并调用本地核验，完整通过 2/20。最终试验语料 26 份，本地确定性检查 12/20 题抽出片段，原四道有效金标真实定向 4/4 通过，外部 MCP 调用 0。有效金标不足，仍为 BLOCKED，M19 未开始。见 [本地语料试验](docs/phase2/reviews/M18C-local-corpus-pilot.md)。
+
+M18C 精细规则默认走本地官方语料并强制回读。新完整批次 20/20 得到真实 Radeon 回读，14/20 的请求含可引用片段，外部 MCP 0 次，按原冻结金标 4/20 完整通过。M18C 仍 BLOCKED，M19 未开始。见 [本地语料与回读验收](docs/phase2/reviews/M18C-local-corpus-pilot.md)。
+
+用户同意先保留 M18C 的阻塞并继续 M19。M19A 已接通正式会话的 12306 只读接口，真实铁路正例与超预售窗用例 2/2。原题贵阳逐日天气和预报超窗复测通过，缺末班仍待核实。同日沪贵真实查到铁路与航班，门到门所需首末段、缓冲和接驳口径未完整核验。M19A 保留 BLOCKED，M19B/C 未开始。见 [M19A 验收](docs/phase2/reviews/M19A-acceptance.md)。
+M19A 接手续作已补目录参考站、公共交通首段与末端公告核验、航班人数报价口径、双首段及最终答复守卫。S2-041 在指定 dirty 批次以备用 DeepSeek-V4.1-Flash、max 档通过业务语义断言，但含公告参数修复与服务端降级交付；S2-043 的当前铁路和车站首段真实通过，但航班持续 timeout，且后续主备模型出现 429/截止无响应，整关保持 BLOCKED。新增原题逐断言评分与批次清单，M19 离线 7/7、M07 10/10、M16 控制 8 项通过；当前五题全量定版批次未通过，M19B/C 未开始。详见 [M19A 验收](docs/phase2/reviews/M19A-acceptance.md)。
+
+M19A 经 WLAN 隔离恢复 Radeon 后使用 max 复跑原五题。13/13 HTTP 200，原评分 3/5。独立复核仍是 3/5，具体通过题有一处互换。缺反向末班核实路径和同日比较的机场首段，继续 BLOCKED。见 [独立验收](docs/phase2/reviews/M19A-independent-review.md)。
+
+M19A 复验 PASS。原五题在同一批次全部通过，12 次模型请求全部 HTTP 200，67,624 token、0.0058039072 pts，70.086 秒，正式行程写入 0。修复内容：S2-042 未确认末班给出具体核实渠道与替代；S2-039 识别共享月份逐日交付；S2-043 比较意图放宽到 6 步并规范化“国际机场”后缀，补到实际出发机场首段。S2-041 的公告参数由服务端按目录规范化，模型完成工具选择与结果回读。见 [M19A 复验](docs/phase2/reviews/M19A-acceptance.md#2026-11-30-复验)。
+
+M19B 独立验收 PASS。高德打车两轮选点再报价、RollingGo 酒店搜索→房型→次日路段、黄果树官方家庭票价确定性算术均真实通过；4 个金额与资格负例通过。票价按官方政策：2 成人 300、8 岁儿童无学生证按 150、68 岁免票、观光车 4×50=200，合计 650；有学生证 500。见 [M19B 验收](docs/phase2/reviews/M19B-acceptance.md)。
+
+M19C 独立验收 PASS。餐饮真实返回 5 家按直线距离排序，营业与辣度保持待核实；推广与独立到访分列。住宿次日路段、费用合计（已知 650、住宿未确认、总额 null）、营业与过敏负例通过。部分供应商失败保留已验证分项。见 [M19C 验收](docs/phase2/reviews/M19C-acceptance.md)。
+
+M15C 飞常准定向复验通过。锁定原 flight-3 日期 2026-12-23，北京飞贵阳，原评分脚本与正式聊天均通过，真实回包及最终答案一致为国航 CA4166、单人经济舱 360 元（不含税费）。旧供应商报价阻塞已解除；新供应商下其余受影响的 M15C 原题未在本轮重跑，整关状态暂沿用旧批次。详见 [定向复验](docs/phase2/reviews/M15-acceptance.md#飞常准定向复验)。
+
+M20 已接通两天演示闭环。真实 Radeon max 生成草稿，按现有规则核验；时间编辑、确认保存、幂等重试及重新读取通过。表单、持久草稿、换站和冲突禁止保存已在隔离 HTTP 入口实测。待补多地区真实分段交通及餐饮住宿报价、固定范围的全量原题与 M22 真实浏览器对接，仍按原口径标 BLOCKED。见 [M20 验收与网页对接](docs/phase2/reviews/M20-acceptance.md)。
+
+M20 跨城与费用定向补测已接通。S2-051 和 S2-052 均返回完整天数的草稿，已真实读取列车、酒店、餐饮及部分费用。到站后接驳与全程费用仍有缺口，七天主批次 Radeon 超时后走目录降级。M20 继续 BLOCKED。见 [跨城复验](docs/phase2/reviews/M20-acceptance.md#跨城住宿及费用接线复验)。
+
+M20 五天亲子游 S2-051 的荔波站接驳定向 PASS。真实 Radeon max 复跑原题，12 月 6 日 D1733 11:40 抵达荔波站后，从出站口按指引到上车区，打车至小七孔东大门停车场，高德实查约 15 分钟、整车参考 22 元，含预留约 12:25 到东门。贵阳连住三晚、荔波一晚。M20 整关仍为 BLOCKED，小七孔开放预约、部分市内交通、库存及总价还待核实。见 [五天复验](docs/phase2/reviews/M20-acceptance.md#五天亲子游的荔波站接驳定向复验)。
+
+M20 五天亲子游第二轮定向 PASS。真实 Radeon DeepSeek-V4.1-Flash max 复跑 S2-051，答复给出小七孔常规开放和实名预约时段、东门到荔波酒店的荔波 11 路与打车备选、次日同一家酒店到瑶山古寨的打车路线。小七孔 12 月 6 日有无临时调整与预约余票仍待确认。M20 整关保持 BLOCKED，七天原题未跑。见 [五天预约与接驳复验](docs/phase2/reviews/M20-acceptance.md#五天亲子游的预约东门返酒店与次日接驳)。
+
+M21 后端并行复验。用真实 Radeon max 生成并保存两天贵阳行程，定向通过改时间、取消、确认、幂等回执与旧版本拒绝。只复查第 2 天时，Open-Meteo 返回真实天气，景区开放保留待核实，原版本不变。自然语言局改、景点和住宿餐饮换选、二次提案与原题批次仍待完成。见 [M21 并行复验](docs/phase2/reviews/M21-backend-parallel-review.md)。
+
+M21 新版聊天已接通景点、住宿、餐饮的局改预览，以及取消、确认、回执和定向复查。真实 Radeon max 实测通过景点和同区酒店确认保存，数据库核对未经请求的安排及锁定项保持原样。最近原题批次 3 PASS、4 FAIL、1 BLOCKED，主要因为 Radeon 首包超时、400/429 及受影响前置。锁定酒店拦截通过。M21 整关仍 BLOCKED。见 [M21 聊天验收](docs/phase2/reviews/M21-chat-acceptance.md)。
+
+M23A 并行预检发现 8 个启用服务、13 个可发现工具，16 个 Skill 声明可读，正式 Skill 绑定仍缺。此批无供应商业务调用，M23A 保留 BLOCKED。见 [M23 预检](docs/phase2/reviews/M23-parallel-preflight.md)。
+
+M23A 能力审计完成，维持 BLOCKED。正式 registry 实测：默认启动 5 个服务、8 个允许工具、34 个原始工具；M19 演示配置 8 个服务、13 个允许工具、50 个原始工具，其中 37 个未授权。16 个 Skill 全部只有清单声明、0 绑定，80 条声明测试 ID 在测试代码中 0 引用。13 个允许工具均能发现，但 `find_nearby_pois`、`web_fetch` 无真实成功记录，住宿/餐饮结果多数未回读模型。三个演示缺口：默认启动缺铁路/打车/住宿、旅行路书无聊天入口、住宿餐饮未回到模型。M23B/M23C 与 M24 未开始。见 [M23A 审计](docs/phase2/reviews/M23A-capability-audit.md)。
+
+M22A 独立验收 PASS。正式本地聊天页（`/`、`/chat`）完成会话侧栏、新建/重命名/删除、历史、发送/停止、复制、重新生成、SSE 按 seq 消费与断线续传、刷新恢复、键盘与中文 IME、400px 与 200% 缩放、恶意 HTML 安全显示。两批真实 Chrome + 真实 Radeon 批次均 18/18 PASS；最近一批 18 次模型请求（15 次 HTTP 200、3 次超时/中断未回包），85,561 token、0.0075374768 pts、394.03 秒；8 个 run 的 seq 连续唯一，每 run 仅 1 个 `run.started` 和 1 个终态事件；无重复业务提交。见 [M22A 验收](docs/phase2/reviews/M22A-acceptance.md)。
+
+M22C 独立验收 PASS。M20 真实三天亲子草稿（16.02 秒，partial，4 项待核实，2 条证据）在正式页编辑甲秀楼 11:15→11:25、重新校验、伪造确认 403、未接受 unknown 400、有效确认保存 r1。固定 r1 生成 HTML 3,337 字节、PDF 101,670 字节；PDF 4 页逐页检查无缺字/裁切，来源页保留 2 个可点击 https 链接；重启后 HTML/PDF SHA-256 不变；B 越权下载/读行程/导出均 404；PDF 浏览器不可用时回退同版本 HTML。共 19 PASS / 0 FAIL / 2 BLOCKED，2 次真实模型请求 4,116 token、0.0005259744 pts。见 [M22C 验收](docs/phase2/reviews/M22C-acceptance.md)。
+
+M22B 维持 BLOCKED。已交付并通过真实触发的卡片为 itinerary、clarification、export_result；硬规则（无 raw JSON/Key、null 不行 0、已确认与待核实不被覆盖、伪造确认被拒）全部通过，恶意 HTML/危险链接安全批次通过。M21 patch_preview/recheck_report 未交付，M19/M16 的 weather、verification、transfer、cost_breakdown、candidates、pickup_choices、ack、bundle 在 v2 结果中没有类型化载荷，均保持 BLOCKED。见 [M22B 验收](docs/phase2/reviews/M22B-acceptance.md)。
+
+M21 到 M22 网页定向闭环 PASS。真实 Radeon max 在正式网页生成行程及替换景点；打开 r1、取消不写入、确认只新增 r2、重复确认不新增、指定日期复查、PDF 下载和正文版本核验均通过。第 2 天上午、住宿、用餐及其他两天保持原样。补齐 M21 局改与复查卡片在正式网页的触发。M21/M22B 整关状态沿用原验收门槛。见 [网页闭环实测](docs/phase2/reviews/M21-M22-web-acceptance.md)。
+
+华为 ModelArts MaaS 已作为正式聊天和后续测试的默认供应商。M20 15 题、M21 8 题及 M22 网页和导出均有真实记录，原判定状态保留。简单原题另用 medium 做定向复测，复杂原题已用 max 复测。见 [切换及复测](docs/phase2/reviews/ModelArts-M20-onward-retest.md)。
+
+M22 修复了停止后续问串入已取消问题，以及聊天导出将行程号误识别为旧预览。真实华为 medium 复跑后，网页停止再续问未串题，聊天生成同一已保存版本的 HTML 和 PDF。天气追问与青岩门票预约仍有缺口。见 [复测报告](docs/phase2/reviews/ModelArts-M20-onward-retest.md)。
+
+已修复贵阳天气追问地点丢失，真实华为 medium 验证同日天气工具刷新成功。五天亲子原题真实华为 max 在网页生成、保存、修改第 1 天文昌阁时间、确认 r2 和聊天下载 PDF 定向通过。换第五天景点仍受原接驳保护。见 [本地复测](docs/phase2/reviews/ModelArts-M20-onward-retest.md)。
+
+首页输入框上方已接入手动 Skill 和 MCP 服务清单。真实 Chrome 测试用天气和行程混合输入验证手动天气只调用 Open-Meteo，再验证手动规划经华为 MaaS 出草稿、确认保存及手动导出下载 PDF。390px 页面无横向溢出。MCP 清单反映本次启动配置，工具调用成功仍以实际结果为准。原始测试留在 .phase2-local/manual-skill-test。
+
+首页可展开完整 Skill 注册清单。真实 Chrome 核对了 16 项清单状态、3 项手动入口和 390px 布局。演示会话运行记录使用 .phase2-local/demo/travel.sqlite3，单独实测记录留在 .phase2-local/manual-skill-test。
+
+R00 离线验收 PASS。R 系列进度及证据索引见 docs/repair/progress.json；51 项现有 M20 回归通过。未执行模型、供应商或界面验收。
+
+R01 离线验收 PASS。配置优先级、能力状态和脱敏事件的 10 项必需断言及受影响回归全部通过。证据见 docs/repair/progress.json。
+
+R02 离线和真实模型本地工具协议门禁 PASS。九次独立试验通过，业务供应商请求 0。协议记录、离线回归与预算见 docs/repair/progress.json。
+
+R03 离线和本地 MCP 进程验收 PASS。覆盖输出结构、连接复用及取消、派发预算和诊断脱敏。该关没有调用真实业务供应商。运行证据见 docs/repair/progress.json。
+
+R04 多目标聊天离线验收 PASS。正式消息 API 注入用例 12 项，受影响回归 124 项，未执行真实模型、真实供应商或浏览器。本轮按用户要求停在 R04，R05 尚未开始。见 docs/repair/r04.md 和 docs/repair/progress.json。
+
+R05 规程读取及交付链路离线 PASS。10 项必测及 145 次回归执行通过，模型及供应商使用注入。规程 16 项可读，独立绑定 0 项。证据见 docs/repair/r05.md。等待继续 R06.1。
+
+R05 并行审查后复验 PASS。10 项必测，157 次回归，另有 1 项 Node DOM 测试。见 docs/repair/r05.md。下一关 R06.1。
+
+R06 公告与政策原文来源离线验收 PASS。11 条必测断言执行 17 个用例，199 次回归执行通过。真实模型和供应商调用为零。证据见 docs/repair/r06.md。本轮停在 R06，通过后续接手点为 R07.1。
+
+R07 搜索来源授权和原文交付离线验收 PASS。10 条必测断言覆盖 20 个用例，223 次回归执行通过。真实模型和网页请求为零。见 docs/repair/r07.md。本轮停在 R07，下一接手点为 R08.1。
+
+R08 目标驱动工具循环与分层预算离线验收 PASS。12 条必测断言覆盖 19 个用例，266 次回归执行通过。真实模型及供应商请求均为零。见 docs/repair/r08.md。停在 R08，下一接手点 R09.1。
+
+R09 参数修复、重试与结果复用离线验收 PASS。13 条必测断言覆盖 24 个用例，309 次回归执行通过。真实模型及供应商请求均为零。见 docs/repair/r09.md。停在 R09，下一接手点 R10.1。
+
+R10 北京时间、会话条件与可追溯证据离线验收 PASS。14 条必测断言覆盖 17 个用例，393 次回归执行通过。真实模型及供应商请求均为零。见 docs/repair/r10.md。停在 R10，下一接手点 R11.1。
+
+R11 结果交付与两条产品路径离线验收 PASS。15 条必测断言通过，其中 20 个定向用例和 411 个受影响回归用例通过。真实模型及供应商请求均为零。见 docs/repair/r11.md。停在 R11，下一接手点 R12.1。
+
+R12.2 首批真实验收 A04、A06、A10 通过。A12 缺目标日公告，80 次外部派发已经用完。A23 尚未在线执行。见 docs/repair/r12-pilot.md。
+
+R12 本地接续完成。526 项离线回归和 8 项 Chrome 注入通过。首批实测仍为 A04/A06/A10 通过、A12 公告未通过、A23 未在线运行，待追加额度。见 docs/repair/r12-continuation.md。
+
+R12.2 首批续跑 PASS。本批真实模型请求 13 次，可观测外部派发 24 次。仅执行 A12/A23，见 docs/repair/r12-resume.md。

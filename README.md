@@ -1,30 +1,39 @@
-# 贵州旅行 Agent · R12 代码审阅
+# 贵州旅游 Agent
 
-这是 2026-12-01 的审阅快照。请重点看真实工具数据怎样变成游客看到的答复，以及怎样让答复更像一个能帮人做决定的导游。
+面向贵州游客的旅行助手。正式聊天由一个主 Agent 处理，支持旅行信息查询、行程草稿、局部修改、复查和导出。
 
-## 从这里读代码
+## 本地启动
 
-| 位置 | 审阅内容 |
+双击项目根目录的 [Open-Project.cmd](Open-Project.cmd)，服务就绪后会打开 `http://127.0.0.1:8760/`。启动入口复用 [start-demo.ps1](scripts/start-demo.ps1)，依赖本机已有 Python 环境及 MCP 配置。配置模板见 [.env.example](.env.example) 和 [.mcp.example.json](.mcp.example.json)。演示数据默认写入 `.phase2-local/demo/`。
+
+如果端口被占用，可在 PowerShell 中运行 `./Open-Project.cmd -Port 8761`。只启动服务而不打开浏览器，可运行 `./Open-Project.cmd -NoBrowser`。关闭窗口或按 `Ctrl+C` 会停止当前服务。
+
+正式聊天默认使用 ModelArts MaaS `deepseek-v4.1-flash-1017`，默认思考档为 `max`。本地页面提交问题时可能调用真实模型和供应商。
+
+## 进度与验收
+
+| 要找什么 | 从哪里开始 |
 | --- | --- |
-| [正式消息入口](backend/app.py) | 会话消息、思考档与运行接口 |
-| [聊天服务](backend/agent_service.py) | 工具发现、澄清、候选选择和最终文案覆盖 |
-| [工具循环与保底回复](backend/agent/runtime.py) | 工具回读、事实检查、确定性文案 |
-| [正式提示词](prompts/agent_system_v2.txt) | 理解意图、证据、只问一个关键问题与交付 |
-| [模型传输与思考档](backend/providers/modelarts_runtime.py) | ModelArts 请求体 |
-| [R12 正向评分](scripts/travel_agent/repair_positive_cases.py) | 验收是否覆盖游客需要的取舍 |
+| 当前关卡和第二阶段状态 | [DEV_PROGRESS.md](DEV_PROGRESS.md) |
+| 协作规则、测试口径和授权 | [AGENTS.md](AGENTS.md) |
+| 第二阶段原始规范、模块 Word 和测试数据 | [原始资料索引](贵州旅游Agent_第二阶段开发与真实验收方案_Word合集/README_先读我.txt) · [文件清单](贵州旅游Agent_第二阶段开发与真实验收方案_Word合集/document_manifest.json) |
+| 第二阶段验收报告与执行证据 | [验收报告](docs/phase2/reviews/)，原始证据位于本机 `docs/phase2/evidence/` |
+| R00–R12 修复记录 | [关卡记录](docs/repair/progress.json)，原始证据位于本机 `docs/repair/evidence/` |
+| R12 审阅快照及脱敏实测 | [代码审阅](docs/review/R12_CODE_REVIEW.md) · [审阅日志](docs/review/r12-logs/README.md) |
+| R13 回复链路 | [R13-12 验收](docs/review/R13-12.md) · [后续架构计划](docs/architecture-correction/README.md) |
+| 早期模块、接口与用量资料 | [模块记录](docs/travel_agent/) · [早期开发文档](开发文档/) · [开发手册](开发手册/)，原始接口实测和用量记录保存在本机 |
+| 分支整合 | [整合交接](docs/handoff/git-consolidation-20261202.md) |
 
-## 实测发现
+## 源码入口
 
-- 交通对比成功取得铁路、航班，以及到实际车站和机场的驾车估时。门到门检查触发后，最终答复变成逐项列数据。它给出了两段接驳的 18 分钟和 13 分钟，但没有帮助游客按出发和到达时间做选择。原始模型成文未保存在验收证据中，检查究竟拦到了无依据结论还是误判了措辞，仍需定位。
-- 带孩子订酒店时，系统先给天气，再只问儿童年龄，补充后才查酒店。最终文案重复三次「入住总价待核实」，还出现「供应商未返回结构化入住总价」。
-- 打车选择候选后的报价由后端直接生成。改聊天系统提示词不会改这条路径。
-- 已落盘的扩展批次中，53 次模型调用均记录为 `max`，均报告了非零思考 token。交通对比一例合计 5,542 个思考 token。
-- 扩展计划截至该证据快照通过 11/37，计入此前五例后为 16/42。真实界面尚未验收。
+| 路径 | 职责 |
+| --- | --- |
+| [backend/app.py](backend/app.py)、[backend/agent_service.py](backend/agent_service.py) | 聊天 API、会话与业务编排 |
+| [backend/agent/](backend/agent/)、[backend/providers/](backend/providers/) | 工具循环、证据检查及供应商适配 |
+| [frontend/chat/](frontend/chat/) | 正式聊天界面 |
+| [prompts/agent_system_v2.txt](prompts/agent_system_v2.txt)、[skills/](skills/) | 正式系统提示词及 Skill 声明 |
+| [travel_agent.py](travel_agent.py) 和根目录 `travel_*.py` | 现有领域实现及调用入口 |
+| [contracts/travel_agent/v1/](contracts/travel_agent/v1/)、[data/](data/) | 数据契约及项目数据 |
+| [scripts/travel_agent/](scripts/travel_agent/)、[tests/travel_agent/](tests/travel_agent/) | 验收命令、测试与夹具 |
 
-## 希望得到的建议
-
-1. 事实检查遇到不可靠的总价或时长时，怎样只修正有问题的主张，保留可信的自然语言？
-2. 比较题、一次澄清和部分失败三种回复，怎样在第一段就告诉游客该怎么选或下一步做什么？
-3. 怎样用同一份工具观察离线评审回复，验证条件建议、表达简练、证据准确与未知项说明？
-
-可以直接做源码审阅。本分支包含现有合成测试和依赖声明。部分历史回归依赖本地样本。逐例答复、调用统计和离线结果见 [R12 脱敏审阅日志](docs/review/r12-logs/README.md)。
+日常整理优先把新增验收资料放进对应关卡的报告和证据目录，保留原始规范及已引用证据的路径。本机配置、运行数据库、虚拟环境和 Python 缓存由 Git 忽略规则管理。

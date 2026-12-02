@@ -1,0 +1,19 @@
+---
+id: S5
+name: 天气与行程影响
+version: 2.0.0
+entrypoint: skills.weather.execute
+allowed_capabilities:
+  - catalog.resolve
+  - weather.forecast
+  - evidence.verify
+output_kinds: [weather, patch_preview]
+---
+用途：查询指定地点和日期的天气；用户明确请求时，找出受影响安排。
+不触发：纯陈述明天去贵州；没有查询或修改意图时不自动查天气。
+输入：place_id 或可消歧地点；target_date；timezone；行程修改另需 trip_ref 和 scope。
+步骤：复用已知实体与日期；必要时解析地点；真实查询；检查日期覆盖和采集时间；读取结果；有关闭说法再核原公告；需要修改则交给局改能力形成提案。
+输出：天气事实、预报时间、影响、证据及待查。雨天不等于关闭；超预报窗口不生成预测。
+缺项：只询问决定本次查询的一项；缺行程不影响单独查询天气。
+失败：按 ToolResult 返回 partial 或待核实，不使用演示预报，不修改已保存版本。
+验收：三个自然问法成功；日期上下文；缺地点澄清；超窗口；工具结果回送模型；零业务行程写。

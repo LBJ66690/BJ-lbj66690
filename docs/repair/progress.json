@@ -1,0 +1,864 @@
+{
+  "gates": {
+    "R00": {
+      "status": "PASS",
+      "layer": "offline",
+      "test_count": 60,
+      "evidence": "evidence/R00/3e337edfce9849a582e8c99643f78392/summary.json",
+      "fix_history": [
+        "evidence/R00/56ace85965704ec8baeb2843ec695cf4/summary.json"
+      ]
+    },
+    "R01": {
+      "status": "PASS",
+      "layer": "offline",
+      "test_count": 88,
+      "evidence": "evidence/R01/a5e3c74294f64cb3abef2d18fffebf0b/summary.json",
+      "model_http_requests": 0,
+      "external_business_requests": 0
+    },
+    "R02": {
+      "status": "PASS",
+      "offline": {
+        "status": "PASS",
+        "test_count": 93,
+        "evidence": "evidence/R02/e2ffeb30cb464b19939ba42611535616/summary.json"
+      },
+      "protocol_live": {
+        "status": "PASS",
+        "counts": {
+          "PASS": 9,
+          "FAIL": 0,
+          "BLOCKED": 0
+        },
+        "model_http_requests": 27,
+        "input_tokens": 13863,
+        "output_tokens": 1409,
+        "elapsed_ms": 42612,
+        "cost_amount": null,
+        "evidence": "evidence/R02/3db578d690b74d52a0f43b5c93e399d1/summary.json"
+      }
+    },
+    "R03": {
+      "status": "PASS",
+      "offline": {
+        "status": "PASS",
+        "test_count": 121,
+        "evidence": "evidence/R03/a38d55b291b84ed0a3252143353c7d78/summary.json"
+      },
+      "fake_mcp": {
+        "status": "PASS",
+        "test_count": 5,
+        "evidence": "evidence/R03/53165290a4304948b4d8fe3c24d292ba/summary.json"
+      }
+    },
+    "R04": {
+      "status": "PASS",
+      "layer": "offline",
+      "injection": "model_and_business_results",
+      "required_test_count": 12,
+      "regression_test_count": 124,
+      "model_http_requests": 0,
+      "external_business_requests": 0,
+      "browser_runs": 0,
+      "evidence": "evidence/R04/4b3021e0d1244ab1bc326acb0317fc98/summary.json",
+      "report": "r04.md",
+      "rollback": "evidence/R04/r04-source.patch",
+      "fix_history": [
+        "evidence/R04/e4985af42d4e4b7a8f1738609495732d/summary.json"
+      ]
+    },
+    "R05": {
+      "status": "PASS",
+      "layer": "offline",
+      "injection": "model_and_business_results",
+      "required_test_count": 10,
+      "regression_test_count": 157,
+      "model_http_requests": 0,
+      "external_business_requests": 0,
+      "browser_runs": 0,
+      "report": "r05.md",
+      "rollback": "evidence/R05/r05-source.patch",
+      "evidence": "evidence/R05/review-final/4fe9545434d548f68f88f3c9dcdea446/summary.json",
+      "fix_history": [
+        "evidence/R05/R05.1-before/046d6463675a457383de865604ed3107/summary.json",
+        "evidence/R05/R05.2-before/e1ccd37059b74a70af96c04019bfd7fb/summary.json",
+        "evidence/R05/R05.3-before/5419f20281874a9990b53f4cae926020/summary.json",
+        "evidence/R05/final/b950b30911f94c4ab9b71058042ae7fb/summary.json",
+        "evidence/R05/R05.3-verified/183d7a222f5a4f81b4b22a5691330139/summary.json"
+      ],
+      "review": {
+        "required_tests": 10,
+        "new_regression_tests": 12,
+        "node_dom_tests": 1,
+        "previous_evidence": "evidence/R05/final/73ec7287b6624e9a85841e707af68182/summary.json",
+        "rollback": "evidence/R05/review/review-source.patch"
+      }
+    },
+    "R06": {
+      "status": "PASS",
+      "layer": "offline",
+      "required_assertion_count": 11,
+      "required_test_count": 17,
+      "regression_test_count": 199,
+      "model_http_requests": 0,
+      "external_business_requests": 0,
+      "browser_runs": 0,
+      "report": "r06.md",
+      "rollback": "evidence/R06/r06-source.patch",
+      "evidence": "evidence/R06/final/37f28ed0047248e7a455b19cf7dc0427/summary.json",
+      "fix_history": [
+        "evidence/R06/R06.3-before/d732aaec5e554619a507b6920b3168eb/summary.json",
+        "evidence/R06/R06.3-citation-before/61545de75c5043f699840788843804ce/summary.json"
+      ],
+      "review_evidence": [
+        "evidence/R06/R06.1-development/1796088624420514000/summary.json",
+        "evidence/R06/R06.1-development/1796088667760231500/summary.json",
+        "evidence/R06/policy-review/0-FAIL.json",
+        "evidence/R06/R06.1-development/1796088691772021500/summary.json",
+        "evidence/R06/R06.1-development/1796088700622486500/summary.json",
+        "evidence/R06/policy-review/1-FAIL.json",
+        "evidence/R06/policy-review/2-PASS.json",
+        "evidence/R06/policy-review/3-FAIL.json",
+        "evidence/R06/policy-review/4-PASS.json",
+        "evidence/R06/policy-review/5-PASS.json",
+        "evidence/R06/policy-review/final-review.json"
+      ]
+    },
+    "R07": {
+      "status": "PASS",
+      "layer": "offline",
+      "required_assertion_count": 10,
+      "required_test_count": 20,
+      "regression_test_count": 223,
+      "model_http_requests": 0,
+      "external_business_requests": 0,
+      "browser_runs": 0,
+      "report": "r07.md",
+      "rollback": "evidence/R07/r07-source.patch",
+      "evidence": "evidence/R07/final/4034bd07bfc24741966e35364056b574/summary.json",
+      "fix_history": [
+        "evidence/R07/R07.1-before/f7b58ff313d14de98d264ea328efbc32/summary.json",
+        "evidence/R07/R07.1-review-before/eba5ce60a5174199a24e978d2ebb67a7/summary.json",
+        "evidence/R07/R07.3-before/1818e06d33764aaeacb865b0f0bb4af4/summary.json",
+        "evidence/R07/R07.2-unicode-before/338601d3761a4dd7aa1718e9241cca4c/summary.json",
+        "evidence/R07/R07.1-user-intent-before/f1765e3e33bb449ea67250eb6a3400b4/summary.json"
+      ],
+      "review_evidence": [
+        "evidence/R07/reader-review/before/summary.json",
+        "evidence/R07/reader-review/after/summary.json",
+        "evidence/R07/reader-review/regression/summary.json"
+      ]
+    },
+    "R08": {
+      "status": "PASS",
+      "layer": "offline",
+      "required_assertion_count": 12,
+      "required_test_count": 19,
+      "regression_test_count": 266,
+      "model_http_requests": 0,
+      "external_business_requests": 0,
+      "browser_runs": 0,
+      "report": "r08.md",
+      "rollback": "evidence/R08/r08-source.patch",
+      "evidence": "evidence/R08/final/0ec65cbfbf974fd0a92dfbd6ab7e0e94/summary.json",
+      "fix_history": [
+        "evidence/R08/R08.1-before/69f4e96dce074d3cb44e97b344667add/summary.json",
+        "evidence/R08/R08.2-before/c866ad61c3b04ba590e91ad75b9f40d4/summary.json",
+        "evidence/R08/final/f478c62423de457bba6fdafac118a8f6/summary.json"
+      ],
+      "review_evidence": [
+        "evidence/R08/goal-review/before/summary.json",
+        "evidence/R08/goal-review/after/summary.json",
+        "evidence/R08/stop-review/before.json",
+        "evidence/R08/budget-regression/summary.json",
+        "evidence/R08/quote-deadline-review/before/summary.json",
+        "evidence/R08/stop-review/after.json",
+        "evidence/R08/stop-review/regression-r06.json",
+        "evidence/R08/stop-review/regression-r07.json",
+        "evidence/R08/stop-review/regression-r04.json",
+        "evidence/R08/dispatch-review/before/summary.json",
+        "evidence/R08/stop-review/regression-r05.json",
+        "evidence/R08/goal-review/t04-09-before.json",
+        "evidence/R08/goal-review/t04-09-after.json",
+        "evidence/R08/stop-review/reviewed.json",
+        "evidence/R08/stop-review/regression-r05-reviewed.json",
+        "evidence/R08/stop-review/m20-bundle-after.json"
+      ]
+    },
+    "R09": {
+      "status": "PASS",
+      "layer": "offline",
+      "required_assertion_count": 13,
+      "required_test_count": 24,
+      "regression_test_count": 309,
+      "model_http_requests": 0,
+      "external_business_requests": 0,
+      "browser_runs": 0,
+      "report": "r09.md",
+      "rollback": "evidence/R09/r09-source.patch",
+      "evidence": "evidence/R09/final/041088c7250c485eb78834acca24826b/summary.json",
+      "fix_history": [
+        "evidence/R09/R09.1-before/25168b73a59d4817afde529ecaa1c023/summary.json",
+        "evidence/R09/R09.3-before/3e580512e7914a33b1b1622ac88dfb7e/summary.json",
+        "evidence/R09/R09.1-calendar-before/6b9d6d254baf45528a449887e6f7b870/summary.json",
+        "evidence/R09/R09.3-first/faad786de31a4713afeea7e3e8155d5b/summary.json"
+      ],
+      "review_evidence": [
+        "evidence/R09/retry-review/before.json",
+        "evidence/R09/auth-review/before/summary.json",
+        "evidence/R09/auth-review/after/summary.json",
+        "evidence/R09/retry-review/after.json",
+        "evidence/R09/retry-review/after-r09.1.json",
+        "evidence/R09/retry-review/after-r02.json",
+        "evidence/R09/retry-review/after-r03.json",
+        "evidence/R09/retry-review/after-r08.json",
+        "evidence/R09/auth-review/m20-regression.json",
+        "evidence/R09/retry-review/unclassified-before.json",
+        "evidence/R09/auth-review/provider-error-before/summary.json",
+        "evidence/R09/retry-review/integration.json",
+        "evidence/R09/auth-review/provider-error-after/summary.json",
+        "evidence/R09/auth-review/m22-provider-error-regression.json",
+        "evidence/R09/auth-review/m20-provider-error-regression.json",
+        "evidence/R09/auth-review/transport-before/summary.json",
+        "evidence/R09/auth-review/transport-after/summary.json",
+        "evidence/R09/auth-review/m22-regression.json",
+        "evidence/R09/auth-review/m20-final-regression.json"
+      ]
+    },
+    "R10": {
+      "status": "PASS",
+      "layer": "offline",
+      "required_assertion_count": 14,
+      "required_test_count": 17,
+      "regression_test_count": 393,
+      "model_http_requests": 0,
+      "external_business_requests": 0,
+      "browser_runs": 0,
+      "report": "r10.md",
+      "rollback": "evidence/R10/r10-source.patch",
+      "evidence": "evidence/R10/final/e7ff501d8ad9445fa089370b2bc585ff/summary.json",
+      "fix_history": [
+        "evidence/R10/R10.1-before/5eed3f3978fe4d8da0fd5b62f0316991/summary.json",
+        "evidence/R10/R10.1-first/db3ff166e29b45d7915110c11112fae5/summary.json",
+        "evidence/R10/R10.1-after/d295239dc68d4a069c0bb754803fbcc2/summary.json",
+        "evidence/R10/memory-review/regression/4d7d4e13d98341edbcd1938baedffccc/summary.json"
+      ],
+      "review_evidence": [
+        "evidence/R10/memory-review/before/summary.json",
+        "evidence/R10/planning-review/before/summary.json",
+        "evidence/R10/observation-review/before.json",
+        "evidence/R10/planning-review/after/summary.json",
+        "evidence/R10/planning-review/regression/planning.json",
+        "evidence/R10/planning-review/regression/auth.json",
+        "evidence/R10/planning-review/reviewed/summary.json",
+        "evidence/R10/planning-review/runner-compat-after.json",
+        "evidence/R10/planning-review/early-regression.json",
+        "evidence/R10/planning-review/runner-compat-verified.json",
+        "evidence/R10/memory-review/midnight-before/summary.json",
+        "evidence/R10/planning-review/contract-regression.json",
+        "evidence/R10/observation-review/r05-r09.json",
+        "evidence/R10/observation-review/m20.json",
+        "evidence/R10/memory-review/affected-final/summary.json",
+        "evidence/R10/observation-review/r08-goals-reviewed.json",
+        "evidence/R10/observation-review/r08-stop-reviewed.json",
+        "evidence/R10/observation-review/direct-observations.json",
+        "evidence/R10/observation-review/r04-reviewed.json",
+        "evidence/R10/observation-review/r08-budget-reviewed.json"
+      ]
+    },
+    "R11": {
+      "status": "PASS",
+      "layer": "offline",
+      "required_assertion_count": 15,
+      "required_test_count": 20,
+      "regression_test_count": 411,
+      "regression_suite_count": 40,
+      "model_http_requests": 0,
+      "external_business_requests": 0,
+      "browser_runs": 0,
+      "report": "r11.md",
+      "rollback": "evidence/R11/r11-source.patch",
+      "evidence": "evidence/R11/final/5aa6247f7b6a4336b89bbf97cb7a5762/summary.json",
+      "fix_history": [],
+      "review_evidence": [
+        "evidence/R11/protocol-review/before.json",
+        "evidence/R11/delivery-review/before.json",
+        "evidence/R11/stream-review/before/summary.json",
+        "evidence/R11/delivery-review/before-verified.json",
+        "evidence/R11/plan-review/before.json",
+        "evidence/R11/gate-review/before/summary.json",
+        "evidence/R11/stream-review/reproduced/summary.json",
+        "evidence/R11/protocol-review/r02.json",
+        "evidence/R11/gate-review/after/summary.json",
+        "evidence/R11/gate-review/r00-regression/summary.json",
+        "evidence/R11/protocol-review/m20.json",
+        "evidence/R11/stream-review/after/summary.json",
+        "evidence/R11/delivery-review/cost-regression.json",
+        "evidence/R11/delivery-review/quote-regression.json",
+        "evidence/R11/delivery-review/after.json",
+        "evidence/R11/protocol-review/promise-before.json",
+        "evidence/R11/protocol-review/after.json",
+        "evidence/R11/delivery-review/quote-regression-reviewed.json",
+        "evidence/R11/protocol-review/r10-evidence.json",
+        "evidence/R11/delivery-review/r10-evidence-regression.json",
+        "evidence/R11/stream-review/final/summary.json",
+        "evidence/R11/delivery-review/reviewed.json",
+        "evidence/R11/protocol-review/r07.json",
+        "evidence/R11/plan-review/first-fix.json",
+        "evidence/R11/protocol-review/r05.json",
+        "evidence/R11/delivery-review/r10-evidence-reviewed.json",
+        "evidence/R11/delivery-review/final.json",
+        "evidence/R11/delivery-review/r05-delivery-reviewed.json",
+        "evidence/R11/delivery-review/r10-memory-reviewed.json",
+        "evidence/R11/plan-review/second-fix.json",
+        "evidence/R11/delivery-review/family-before.json",
+        "evidence/R11/delivery-review/quote-final.json",
+        "evidence/R11/delivery-review/final-reviewed.json",
+        "evidence/R11/plan-review/locked-return-smoke.json",
+        "evidence/R11/delivery-review/m20-final.json",
+        "evidence/R11/plan-review/affected-regression.json",
+        "evidence/R11/plan-review/saved-cost-before.json",
+        "evidence/R11/integration-review/r06/summary.json",
+        "evidence/R11/integration-review/r08/summary.json",
+        "evidence/R11/integration-review/r09/summary.json",
+        "evidence/R11/plan-review/verified.json",
+        "evidence/R11/plan-review/timeline-regression-verified.json"
+      ]
+    },
+    "R12": {
+      "status": "BLOCKED",
+      "reason": "remaining_live_scenarios_not_authorized",
+      "pilot_status": "PASS",
+      "pilot_evidence": "evidence/R12/pilot-authorized/aggregate.json",
+      "report": "r12-pilot.md",
+      "offline_regression_tests": 526,
+      "browser_fixture_scenarios": 8,
+      "continuation": "r12-continuation.md",
+      "release_report": "final_report.md",
+      "full_evidence": "evidence/R12/release-status.json",
+      "offline_evidence": "evidence/R12/continuation/final/91942bc4b1094984b1684a926e861ec5/summary.json",
+      "ui_fixture_evidence": "evidence/R12/continuation/chrome/f7da1db977724903883d99984a4322e2/summary.json",
+      "pilot_resume_evidence": "evidence/R12/pilot-resume/aggregate.json"
+    }
+  },
+  "checkpoints": {
+    "R00.1": {
+      "status": "PASS",
+      "tests": [
+        "T00-01",
+        "T00-02"
+      ],
+      "evidence": [
+        "evidence/R00/R00.1-before",
+        "evidence/R00/R00.1-after"
+      ]
+    },
+    "R00.2": {
+      "status": "PASS",
+      "tests": [
+        "T00-03",
+        "T00-04",
+        "T00-05",
+        "T00-06"
+      ],
+      "evidence": [
+        "evidence/R00/R00.2-before",
+        "evidence/R00/R00.2-after"
+      ]
+    },
+    "R00.3": {
+      "status": "PASS",
+      "tests": [
+        "T00-07",
+        "T00-08",
+        "T00-09"
+      ],
+      "evidence": [
+        "evidence/R00/R00.3-before",
+        "evidence/R00/R00.3-after"
+      ]
+    },
+    "R01.1": {
+      "status": "PASS",
+      "tests": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04"
+      ],
+      "evidence": [
+        "evidence/R01/R01.1-before",
+        "evidence/R01/R01.1-after"
+      ]
+    },
+    "R01.2": {
+      "status": "PASS",
+      "tests": [
+        "T01-05",
+        "T01-06",
+        "T01-07",
+        "T01-08"
+      ],
+      "evidence": [
+        "evidence/R01/R01.2-before",
+        "evidence/R01/R01.2-after"
+      ]
+    },
+    "R01.3": {
+      "status": "PASS",
+      "tests": [
+        "T01-09",
+        "T01-10"
+      ],
+      "evidence": [
+        "evidence/R01/R01.3-before",
+        "evidence/R01/R01.3-after"
+      ]
+    },
+    "R02.1": {
+      "status": "PASS",
+      "tests": [
+        "T02-01",
+        "T02-02",
+        "T02-03"
+      ],
+      "evidence": [
+        "evidence/R02/R02.1-before",
+        "evidence/R02/R02.1-after",
+        "evidence/R02/R02.1-retest"
+      ]
+    },
+    "R02.2": {
+      "status": "PASS",
+      "tests": [
+        "T02-04",
+        "T02-05",
+        "T02-06",
+        "T02-07"
+      ],
+      "evidence": [
+        "evidence/R02/R02.2-before",
+        "evidence/R02/R02.2-after"
+      ]
+    },
+    "R02.3": {
+      "status": "PASS",
+      "tests": [
+        "T02-LIVE"
+      ],
+      "evidence": [
+        "evidence/R02/3db578d690b74d52a0f43b5c93e399d1/summary.json"
+      ]
+    },
+    "R03.1": {
+      "status": "PASS",
+      "tests": [
+        "T03-01",
+        "T03-02",
+        "T03-03"
+      ],
+      "evidence": [
+        "evidence/R03/R03.1-before",
+        "evidence/R03/R03.1-after"
+      ]
+    },
+    "R03.2": {
+      "status": "PASS",
+      "tests": [
+        "T03-04",
+        "T03-05",
+        "T03-06",
+        "T03-07",
+        "T03-08"
+      ],
+      "evidence": [
+        "evidence/R03/R03.2-before",
+        "evidence/R03/R03.2-after"
+      ]
+    },
+    "R03.3": {
+      "status": "PASS",
+      "tests": [
+        "T03-09",
+        "T03-10",
+        "T03-11"
+      ],
+      "evidence": [
+        "evidence/R03/R03.3-before",
+        "evidence/R03/R03.3-after"
+      ]
+    },
+    "R04.1": {
+      "status": "PASS",
+      "tests": [
+        "T04-01",
+        "T04-02",
+        "T04-03",
+        "T04-04"
+      ],
+      "evidence": [
+        "evidence/R04/R04.1-before/1857a900c5d4483fbbba99569c8794e4/summary.json",
+        "evidence/R04/R04.1-after/79bcba09b0184d869fcc560f31959d68/summary.json"
+      ]
+    },
+    "R04.2": {
+      "status": "PASS",
+      "tests": [
+        "T04-05",
+        "T04-06",
+        "T04-07",
+        "T04-08",
+        "T04-09"
+      ],
+      "evidence": [
+        "evidence/R04/R04.2-before/8090256c835841f5ac07df5adae5aed3/summary.json",
+        "evidence/R04/R04.2-after/d1422b0e9cfd4009bc4e1fe07832814f/summary.json",
+        "evidence/R04/R04.2-retest/e9af8d77cb684ec8a18749eeaac70ae6/summary.json"
+      ]
+    },
+    "R04.3": {
+      "status": "PASS",
+      "tests": [
+        "T04-10",
+        "T04-11",
+        "T04-12"
+      ],
+      "evidence": [
+        "evidence/R04/R04.3-before/525d64ad590345fda4f23c12d657e84b/summary.json",
+        "evidence/R04/R04.3-after/425572fc1afe4e31b34e2050c7e0febb/summary.json",
+        "evidence/R04/R04.3-coverage-before/f34ad8881d4b4326a0d2ee621528e602/summary.json",
+        "evidence/R04/R04.3-coverage-after/d61935d11e0a46a9815a8603105c759b/summary.json"
+      ]
+    },
+    "R05.1": {
+      "status": "PASS",
+      "tests": [
+        "T05-01",
+        "T05-02",
+        "T05-03",
+        "T05-04"
+      ],
+      "evidence": [
+        "evidence/R05/R05.1-before/046d6463675a457383de865604ed3107/summary.json",
+        "evidence/R05/R05.1-after/630870c8bc164a55bd04711b936151b0/summary.json",
+        "evidence/R05/R05.1-verified/865bc60851db4fc8ab94e3c1ef32af6e/summary.json"
+      ]
+    },
+    "R05.2": {
+      "status": "PASS",
+      "tests": [
+        "T05-05",
+        "T05-06",
+        "T05-07"
+      ],
+      "evidence": [
+        "evidence/R05/R05.2-before/e1ccd37059b74a70af96c04019bfd7fb/summary.json",
+        "evidence/R05/R05.2-after/0354e9bdca344ac49c6511065e6701d0/summary.json",
+        "evidence/R05/R05.2-verified/bac9889fd0e44bfea27305fe12f3161c/summary.json"
+      ]
+    },
+    "R05.3": {
+      "status": "PASS",
+      "tests": [
+        "T05-08",
+        "T05-09",
+        "T05-10"
+      ],
+      "evidence": [
+        "evidence/R05/R05.3-before/5419f20281874a9990b53f4cae926020/summary.json",
+        "evidence/R05/R05.3-after/e2cd829be7a44757afb099fbf390fa6f/summary.json",
+        "evidence/R05/R05.3-verified/183d7a222f5a4f81b4b22a5691330139/summary.json",
+        "evidence/R05/R05.3-delivery/25a8e32959f64b96bcf93921d43d978e/summary.json"
+      ]
+    },
+    "R06.1": {
+      "status": "PASS",
+      "tests": [
+        "T06-01",
+        "T06-02",
+        "T06-03"
+      ],
+      "evidence": [
+        "evidence/R06/R06.1-after/911e3860583f4a9894f939399413428a/summary.json"
+      ]
+    },
+    "R06.3": {
+      "status": "PASS",
+      "tests": [
+        "T06-09",
+        "T06-10",
+        "T06-11"
+      ],
+      "evidence": [
+        "evidence/R06/R06.3-before/d732aaec5e554619a507b6920b3168eb/summary.json",
+        "evidence/R06/R06.3-after/392662e855e6463a89ebcd2c6cf30a00/summary.json",
+        "evidence/R06/R06.3-after/d5d9afb381764dfb8919f7fc1b8a4520/summary.json",
+        "evidence/R06/R06.3-citation-before/61545de75c5043f699840788843804ce/summary.json",
+        "evidence/R06/R06.3-citation-after/e5c3e7a0f2a74051998a0a97c720d1c8/summary.json"
+      ]
+    },
+    "R06.2": {
+      "status": "PASS",
+      "tests": [
+        "T06-04",
+        "T06-05",
+        "T06-06",
+        "T06-07",
+        "T06-08"
+      ],
+      "evidence": [
+        "evidence/R06/R06.2-after/8327c1c08f6747febe9c81f35a4dd3b9/summary.json",
+        "evidence/R06/R06.2-reviewed/564653c77f10420fbfaa853f8c8fb0cd/summary.json"
+      ]
+    },
+    "R07.1": {
+      "status": "PASS",
+      "tests": [
+        "T07-01",
+        "T07-02",
+        "T07-03"
+      ],
+      "evidence": [
+        "evidence/R07/R07.1-before/f7b58ff313d14de98d264ea328efbc32/summary.json",
+        "evidence/R07/R07.1-after/0c996e97f412498b9198f3ebffe51ca9/summary.json",
+        "evidence/R07/R07.1-review-before/eba5ce60a5174199a24e978d2ebb67a7/summary.json",
+        "evidence/R07/R07.1-reviewed/a3a0ef8dfae04294a70e5e475a2dd836/summary.json",
+        "evidence/R07/R07.1-user-intent-before/f1765e3e33bb449ea67250eb6a3400b4/summary.json",
+        "evidence/R07/R07.1-user-intent-after/a77367bfcfdb423cb06dd722413c178f/summary.json"
+      ]
+    },
+    "R07.2": {
+      "status": "PASS",
+      "tests": [
+        "T07-04",
+        "T07-05",
+        "T07-06",
+        "T07-07"
+      ],
+      "evidence": [
+        "evidence/R07/R07.2-after/490060e8c2914fdea6df574336e920c0/summary.json",
+        "evidence/R07/R07.2-unicode-before/338601d3761a4dd7aa1718e9241cca4c/summary.json",
+        "evidence/R07/R07.2-reviewed/8c98f471659d4aeda711181dc3360302/summary.json"
+      ]
+    },
+    "R07.3": {
+      "status": "PASS",
+      "tests": [
+        "T07-08",
+        "T07-09",
+        "T07-10"
+      ],
+      "evidence": [
+        "evidence/R07/R07.3-before/1818e06d33764aaeacb865b0f0bb4af4/summary.json",
+        "evidence/R07/R07.3-after/7e51c59e9f0b4055b918918a6e209689/summary.json"
+      ]
+    },
+    "R08.1": {
+      "status": "PASS",
+      "tests": [
+        "T08-01",
+        "T08-02",
+        "T08-03",
+        "T08-04"
+      ],
+      "evidence": [
+        "evidence/R08/R08.1-before/69f4e96dce074d3cb44e97b344667add/summary.json",
+        "evidence/R08/R08.1-after/199be629d32d4f1bbfae3dd474c6d967/summary.json",
+        "evidence/R08/R08.1-reviewed/3d12549233ca4257990dc9ff8a9c0dc1/summary.json"
+      ]
+    },
+    "R08.2": {
+      "status": "PASS",
+      "tests": [
+        "T08-05",
+        "T08-06",
+        "T08-07",
+        "T08-08",
+        "T08-09"
+      ],
+      "evidence": [
+        "evidence/R08/R08.2-before/c866ad61c3b04ba590e91ad75b9f40d4/summary.json",
+        "evidence/R08/R08.2-after/f23f56af672943458f4f6bac3166307e/summary.json",
+        "evidence/R08/R08.2-integrated/9f15c1d250b74420a28366345ee0a8a4/summary.json",
+        "evidence/R08/R08.2-reviewed/59c470cfb40248368e3ece0b290bec88/summary.json"
+      ]
+    },
+    "R08.3": {
+      "status": "PASS",
+      "tests": [
+        "T08-10",
+        "T08-11",
+        "T08-12"
+      ],
+      "evidence": [
+        "evidence/R08/R08.3-after/e80d00f884eb407b86ea9eaf3f94a70e/summary.json",
+        "evidence/R08/R08.3-reviewed/2e09183bdb884eb189609143f4d407b0/summary.json"
+      ]
+    },
+    "R09.1": {
+      "status": "PASS",
+      "tests": [
+        "T09-01",
+        "T09-02",
+        "T09-03",
+        "T09-04"
+      ],
+      "evidence": [
+        "evidence/R09/R09.1-before/25168b73a59d4817afde529ecaa1c023/summary.json",
+        "evidence/R09/R09.1-after/a459bc6f77214f32b3731d2b5e863819/summary.json",
+        "evidence/R09/R09.1-calendar-before/6b9d6d254baf45528a449887e6f7b870/summary.json",
+        "evidence/R09/R09.1-reviewed/2b1dbaf3a6a748f7b756bee7bf798108/summary.json"
+      ]
+    },
+    "R09.3": {
+      "status": "PASS",
+      "tests": [
+        "T09-09",
+        "T09-10",
+        "T09-11",
+        "T09-12",
+        "T09-13"
+      ],
+      "evidence": [
+        "evidence/R09/R09.3-before/3e580512e7914a33b1b1622ac88dfb7e/summary.json",
+        "evidence/R09/R09.3-first/faad786de31a4713afeea7e3e8155d5b/summary.json",
+        "evidence/R09/R09.3-after/66aa3085701d4d16896f9d9a6fb1957a/summary.json",
+        "evidence/R09/R09.3-reviewed/5acc3ea3873c4b909519fa9b1ee94217/summary.json"
+      ]
+    },
+    "R09.2": {
+      "status": "PASS",
+      "tests": [
+        "T09-05",
+        "T09-06",
+        "T09-07",
+        "T09-08"
+      ],
+      "evidence": [
+        "evidence/R09/R09.2-integrated/937ef35934ab487a8021540811983d3e/summary.json",
+        "evidence/R09/R09.2-after/556e7032194f45ee8127f8c3f0089b35/summary.json",
+        "evidence/R09/R09.2-reviewed/09fbf5427dc44f9db055c1a35bb7c192/summary.json"
+      ]
+    },
+    "R10.1": {
+      "status": "PASS",
+      "tests": [
+        "T10-01",
+        "T10-02",
+        "T10-03",
+        "T10-04",
+        "T10-05"
+      ],
+      "evidence": [
+        "evidence/R10/R10.1-before/5eed3f3978fe4d8da0fd5b62f0316991/summary.json",
+        "evidence/R10/R10.1-first/db3ff166e29b45d7915110c11112fae5/summary.json",
+        "evidence/R10/R10.1-after/d295239dc68d4a069c0bb754803fbcc2/summary.json",
+        "evidence/R10/R10.1-reviewed/ecbbde1d1c1d45f590fbe5924515d3f2/summary.json",
+        "evidence/R10/R10.1-final/0960d92cd925471db6804280e2c2621a/summary.json"
+      ]
+    },
+    "R10.2": {
+      "status": "PASS",
+      "tests": [
+        "T10-06",
+        "T10-07",
+        "T10-08",
+        "T10-09"
+      ],
+      "evidence": [
+        "evidence/R10/R10.2-after/079bf1d58e2246a4ae6e3a735d61dec9/summary.json",
+        "evidence/R10/R10.2-after/f0221c986f9b4c44aad86427ce12a82b/summary.json",
+        "evidence/R10/R10.2-after/41bc29a037074706bcc18daa731cc15b/summary.json"
+      ]
+    },
+    "R10.3": {
+      "status": "PASS",
+      "tests": [
+        "T10-10",
+        "T10-11",
+        "T10-12",
+        "T10-13",
+        "T10-14"
+      ],
+      "evidence": [
+        "evidence/R10/R10.3-reviewed/feb16f3d6c6a498db281f97809f9ba37/summary.json",
+        "evidence/R10/R10.3-reviewed/b8382632e2a140acb429b597ed8de060/summary.json",
+        "evidence/R10/R10.3-final/b0f867e5dd77400c89afb4e4e54a70fb/summary.json"
+      ]
+    },
+    "R11.1": {
+      "status": "PASS",
+      "tests": [
+        "T11-01",
+        "T11-02",
+        "T11-03",
+        "T11-04"
+      ],
+      "evidence": [
+        "evidence/R11/R11.1-after/95013a84317c47758d5a9bc1da4d0975/summary.json",
+        "evidence/R11/final/5aa6247f7b6a4336b89bbf97cb7a5762/summary.json"
+      ]
+    },
+    "R11.2": {
+      "status": "PASS",
+      "tests": [
+        "T11-05",
+        "T11-06",
+        "T11-07",
+        "T11-08",
+        "T11-09"
+      ],
+      "evidence": [
+        "evidence/R11/R11.2-reviewed/beb0447fdaf046a4b987b077752e7965/summary.json",
+        "evidence/R11/final/5aa6247f7b6a4336b89bbf97cb7a5762/summary.json"
+      ]
+    },
+    "R11.3": {
+      "status": "PASS",
+      "tests": [
+        "T11-10",
+        "T11-11",
+        "T11-12",
+        "T11-13",
+        "T11-14",
+        "T11-15"
+      ],
+      "evidence": [
+        "evidence/R11/final/5aa6247f7b6a4336b89bbf97cb7a5762/summary.json"
+      ]
+    },
+    "R12.1": {
+      "status": "PASS",
+      "evidence": [
+        "evidence/R12/plan-review/final-summary.json"
+      ]
+    },
+    "R12.2": {
+      "status": "BLOCKED",
+      "reason": "remaining_37_runs_not_authorized",
+      "evidence": [
+        "evidence/R12/pilot-authorized/aggregate.json",
+        "evidence/R12/pilot-resume/aggregate.json"
+      ],
+      "pilot_status": "PASS"
+    },
+    "R12.3": {
+      "status": "BLOCKED",
+      "reason": "live_ui_authorization_required",
+      "fixture_status": "PASS",
+      "evidence": [
+        "evidence/R12/continuation/chrome/f7da1db977724903883d99984a4322e2/summary.json"
+      ]
+    },
+    "R12.4": {
+      "status": "BLOCKED",
+      "reason": "live_acceptance_incomplete",
+      "offline_status": "PASS",
+      "evidence": [
+        "evidence/R12/continuation/final/91942bc4b1094984b1684a926e861ec5/summary.json",
+        "evidence/R12/release-status.json"
+      ]
+    }
+  }
+}

@@ -1,0 +1,946 @@
+{
+  "document": "第一阶段到第二阶段需求追踪",
+  "date": "2026-11-27",
+  "read_scope": "00A–00D、M01–M12拆分文本及原始完整方案文本；并与commit 78195a69fae9abf32ea5ed3523dbd09d7781ac90的静态基线对照",
+  "important": "本文件是需求继承/变更/归属清单，不是测试执行记录。原M12数值为建议审核冻结门槛，本阶段文档应明确冻结后使用；不得写成既有实际结果。",
+  "module_names": {
+    "M13": "本地服务底座与迁移",
+    "M14": "Radeon模型协议与能力实测",
+    "M15": "Skills与MCP注册接线",
+    "M16": "单Agent循环与系统提示词",
+    "M17": "会话记忆与上下文",
+    "M18": "实体证据与真实RAG",
+    "M19": "交通费用住宿餐饮",
+    "M20": "动态多日行程与规则",
+    "M21": "局部修改确认与重新复查",
+    "M22": "网页交互与路书导出",
+    "M23": "逐能力真实回归与提示词定版",
+    "M24": "总测试与本地交付"
+  },
+  "explicit_changes": [
+    "允许账号隔离messages/events和必要会话运行记录持久化；只读旅行查询仍不修改trip/locks/preferences。",
+    "Radeon实验token已授权且累计不限；适量控成本和单run终止保护仍保留，其他外部计费按scope/台账。",
+    "第二阶段自然语言规划范围1至7天、1至6人，解除固定贵阳2天2成人限制。",
+    "复用Starlette+Uvicorn现有依赖；正式本地Web服务替换临时demo。",
+    "每模块及总验收采用真实模型+真实相关工具；fixtures只做独立辅助边界和可控故障，不计真实功能通过。",
+    "新资料规模目标不属于旧原文既有要求。"
+  ],
+  "requirements": [
+    {
+      "id": "P1R01",
+      "title": "项目目标和单Agent",
+      "original_reference": "00A 第一章第1节；00B 第1至2节",
+      "original_requirement": "维持一个主Agent；Skill、MCP/API、RAG、规则、状态为组件。两条产品线共运行时：完整规划时间轴和具体问题专属交付。",
+      "disposition": "保留并扩展",
+      "phase2_modules": [
+        "M16",
+        "M19",
+        "M20",
+        "M22"
+      ],
+      "acceptance": "同一个聊天入口完成直问与整程；没有按Skill各建独立Agent或各维护一份行程。",
+      "gap_or_caution": "当前typed路径为一次分类固定路由，缺工具结果回送模型的主循环。"
+    },
+    {
+      "id": "P1R02",
+      "title": "逐功能开发和人工验收",
+      "original_reference": "00A 第四章第1节；各M01至M12拆分导读",
+      "original_requirement": "一次只实施当前模块；先断言、再实现、立即测试；关键失败不前进；完成后交报告等确认。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20",
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "每个模块交代码、真实测试证据、缺口及用户验收记录；用户确认后才切下一模块；不一次喂全部文档。",
+      "gap_or_caution": "新方案每模块需独立可执行提示词及明确依赖。"
+    },
+    {
+      "id": "P1R03",
+      "title": "本地产品和范围边界",
+      "original_reference": "00A 第一章第1节；00D 第5节",
+      "original_requirement": "第一版不含票面上传、OCR、自动预订、主动提醒；长期学习、多模型路由和多余平台可后置。",
+      "disposition": "保留并收敛交付",
+      "phase2_modules": [
+        "M13",
+        "M22",
+        "M24"
+      ],
+      "acceptance": "本阶段在用户Windows本地可启动、打开网页、真实对话及保存；不自动开展生产部署、交易/改票/取消/分享身份。",
+      "gap_or_caution": "此前demo为loopback临时目录，不是持久本地产品。"
+    },
+    {
+      "id": "P1R04",
+      "title": "证据层与历史结果隔离",
+      "original_reference": "00A 第一章第2节；M01-01；M12目标与依赖",
+      "original_requirement": "握手、业务数据、旧项目、新Agent联通、目标环境是不同证据层；旧35项/48例不得计入新分母。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M13",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "清晰记录本次执行层、commit、命令、环境、证据；旧报告只作参照；不得把本方案写成已执行。",
+      "gap_or_caution": "本轮静态审计无新项目测试结果。"
+    },
+    {
+      "id": "P1R05",
+      "title": "框架依赖与配置可复现",
+      "original_reference": "M01-06；00A 第一章第5节；M12兼容与迁移",
+      "original_requirement": "按真实项目映射路径；保留用户改动；核对声明、锁和运行版本、解释器、Windows绝对路径；不建平行后端。",
+      "disposition": "保留并明确选择",
+      "phase2_modules": [
+        "M13",
+        "M14",
+        "M15",
+        "M24"
+      ],
+      "acceptance": "优先复用锁文件中的Starlette、Uvicorn、Pydantic和MCP；本机实核兼容；生成无密钥示例配置；不依赖缺失兄弟目录。",
+      "gap_or_caution": "新仓库无skills目录和.mcp.json；旧手册MCP1.30.0与锁2.2.0不一致；需记录实际。"
+    },
+    {
+      "id": "P1R06",
+      "title": "真实模型能力",
+      "original_reference": "M02-06；M12-01；00B 第2节",
+      "original_requirement": "模型输出严格结构化；一次修复后仍无效则安全失败；首次通过率在修复前计算。",
+      "disposition": "保留并增强",
+      "phase2_modules": [
+        "M14",
+        "M16",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "先探测Radeon native tools/JSON schema/stream/usage/长输出；冻结可用协议；每次调用记录原始有效性与修复；禁止假称native支持。",
+      "gap_or_caution": "现有RadeonIntent仅分类，max_tokens384、stream=False，需新模型adapter。"
+    },
+    {
+      "id": "P1R07",
+      "title": "Skill注册与真实接线",
+      "original_reference": "00B 第7节；M01能力manifest；00A全部Skill表",
+      "original_requirement": "S1至S9、E1至E7均有明确触发、输入、允许工具、handler、输出、缺项/失败处理；无handler不得调用。",
+      "disposition": "保留并增强",
+      "phase2_modules": [
+        "M15",
+        "M16",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "16项逻辑能力全覆盖；每个实现/启用工具完整发现→模型可识别/选择→真实执行→回送→正确消费；工具名来自tools/list。",
+      "gap_or_caution": "SKILLS字典是路由表；旧9份SKILL.md均在仓库外，不能当新Agent已加载。"
+    },
+    {
+      "id": "P1R08",
+      "title": "八种核心与辅助交付",
+      "original_reference": "M02-03/08；M11-01；00C 第1至4节",
+      "original_requirement": "ack/weather/verification/transfer/cost_breakdown/candidates/itinerary/patch_preview八类；补clarification/bundle/pickup_choices/recheck_report/export_result。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M16",
+        "M19",
+        "M20",
+        "M21",
+        "M22",
+        "M23"
+      ],
+      "acceptance": "每类schema独立必填，前端专属组件；未知kind受控错误；UI不从Markdown猜业务字段。",
+      "gap_or_caution": "现有卡片渲染可复用，需新主循环与实时数据统一。"
+    },
+    {
+      "id": "P1R09",
+      "title": "纯陈述不触发旅行工具",
+      "original_reference": "M02-01；M03-08；00B 第4节",
+      "original_requirement": "我周六准备去青岩仅确认安排；旅行工具0，不补全、不建行程、不主动查天气。",
+      "disposition": "保留；聊天日志例外见P1R13",
+      "phase2_modules": [
+        "M16",
+        "M17",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "真实Radeon识别陈述，旅行工具调用0，trip/lock/preference写0；允许账户隔离的messages/events持久化。",
+      "gap_or_caution": "旧正则分支过窄且仅fixture保存青岩地点；需用真实多轮验证。"
+    },
+    {
+      "id": "P1R10",
+      "title": "具体问题最少调用",
+      "original_reference": "M02-02/03；M07-01；00C差异化交付",
+      "original_requirement": "天气/开放/费用/候选问题只处理当前需要，不强制整程补全、不调用无关酒店铁路规划。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M16",
+        "M19",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "天气只调所需天气链；业务写0；无关调用独立统计；已有信息不重复追问。",
+      "gap_or_caution": "不能把所有问题都改成一段万能攻略。"
+    },
+    {
+      "id": "P1R11",
+      "title": "混合问题部分失败保留",
+      "original_reference": "M02-04；M11-03；00C bundle",
+      "original_requirement": "同一消息多个问题仅解析一次共用地点日期；一项失败不丢其他有效答案。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M16",
+        "M19",
+        "M22",
+        "M23"
+      ],
+      "acceptance": "weather＋费用等bundle逐项status；主项失败仍保留成功附项；不捏造缺项或扩成整程。",
+      "gap_or_caution": "新循环需要partial聚合与工具错误回送模型。"
+    },
+    {
+      "id": "P1R12",
+      "title": "上下文优先级和单项追问",
+      "original_reference": "M03-01/02/03；00B 第3节",
+      "original_requirement": "当前消息优先普通字段；出发地/目的地/当前位置分开；本轮指代明确；只问改变当前答案的一项。",
+      "disposition": "保留并增强",
+      "phase2_modules": [
+        "M17",
+        "M20",
+        "M23"
+      ],
+      "acceptance": "会话内指代和跨轮更正正确；切会话不串；长上下文压缩保留锁和来源；上海时区日期对宿主UTC不变。",
+      "gap_or_caution": "现有app默认每turn新建Conversation，聊天历史缺持久化。"
+    },
+    {
+      "id": "P1R13",
+      "title": "问答写入边界",
+      "original_reference": "M03-08；00B 第6节；M05接口；M07兼容迁移",
+      "original_requirement": "原版直接问答不写行程/偏好/会话数据库/证据库/业务缓存，trace独立。",
+      "disposition": "本轮明确变更",
+      "phase2_modules": [
+        "M13",
+        "M17",
+        "M18",
+        "M21",
+        "M23"
+      ],
+      "acceptance": "为本地ChatGPT式历史允许messages/events及必要会话运行记录落库；旅行查询仍不得修改trip_versions、locks、preferences。证据随消息快照可留，不能隐式提交行程。公共语料索引是开发产物，不混私有旅行业务写。",
+      "gap_or_caution": "新写入权限矩阵必须明确chat persistence与业务提交，旧零所有DB写断言须同步更新。"
+    },
+    {
+      "id": "P1R14",
+      "title": "长期记忆授权",
+      "original_reference": "M03-04；00B 第6节",
+      "original_requirement": "既有用户授权且记忆开关启用才读写允许的长期偏好；撤回立即停止使用。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M17",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "无授权、开关关、仅开关开三类均不读写preferences；跨账号0泄露；可查看和删除已授权偏好。",
+      "gap_or_caution": "聊天历史持续存在不等于可以把一切提炼成长期偏好。"
+    },
+    {
+      "id": "P1R15",
+      "title": "服务端账号归属",
+      "original_reference": "M03-06；M08-02；M09-07；M11-05；00D权限表",
+      "original_requirement": "服务端身份决定owner；trip、proposal、候选上下文、私有缓存、证据、导出都按账号过滤。",
+      "disposition": "保留并增强",
+      "phase2_modules": [
+        "M13",
+        "M17",
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "A/B账号交叉读写、SSE订阅/重放、run取消、下载全部拒绝；随机ID不代替鉴权。",
+      "gap_or_caution": "已有账号SQLite可复用；demo GET首页自动给同一token与共享agent要替换。"
+    },
+    {
+      "id": "P1R16",
+      "title": "草稿与明确保存",
+      "original_reference": "M03-07；M04-07；00B 第3/6节",
+      "original_requirement": "预览、编辑、取消不等于保存；明确确认后才产生Trip版本。",
+      "disposition": "保留；草稿可按新会话持久化策略保存为草稿",
+      "phase2_modules": [
+        "M20",
+        "M21",
+        "M22",
+        "M23"
+      ],
+      "acceptance": "自动保存聊天或草稿时不标正式行程已保存；确认绑定内容、用户、版本；取消不写trip_versions。",
+      "gap_or_caution": "旧app有真存储和事务，需保留而非重写成前端localStorage。"
+    },
+    {
+      "id": "P1R17",
+      "title": "锁定与事实来源",
+      "original_reference": "M03-05；M06-09；M09-02/03",
+      "original_requirement": "用户口述已订为user_confirmed；返程/酒店/预约/必去项锁定；普通消息不静默解锁。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M17",
+        "M20",
+        "M21",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "锁稳定ID/hash完整不变；需明确变更提案和本次确认；用户说已订不升级成供应商已验证。",
+      "gap_or_caution": "锁不是系统prompt一句要求，后端必须强制。"
+    },
+    {
+      "id": "P1R18",
+      "title": "全团与人均及费用范围",
+      "original_reference": "M04-02/03；M06-08；00C费用示例",
+      "original_requirement": "预算全团800=80000分；人均800×2=160000分；整车按车、房晚按房×晚、票按分组人数；范围明确。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M19",
+        "M20",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "真实费用进入确定性算术；currency分开；无有效汇率不混加；预算上限不能冒充实际花费。",
+      "gap_or_caution": "现有fares规则可复用，但聊天成本handler仍需接真来源。"
+    },
+    {
+      "id": "P1R19",
+      "title": "未知价与免费区分",
+      "original_reference": "M04-03；M06-07/08；M08-04",
+      "original_requirement": "必需费用缺价total_fen=null，known_lower仅已知项；免费0必须有政策；estimate不等于报价成交。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M19",
+        "M20",
+        "M22",
+        "M23"
+      ],
+      "acceptance": "酒店缺总价、车费缺价、年龄条件未知均保留；不得显示0元或确定在预算内。",
+      "gap_or_caution": "动态数据缺失允许产品待查，但不能替代供应商正向成功用例。"
+    },
+    {
+      "id": "P1R20",
+      "title": "儿童年龄身高资格",
+      "original_reference": "M06-06/07；E6；M08住宿条件",
+      "original_requirement": "每个票种独立资格/比较符/适用日；身高整数毫米；门票免费不推出观光车免费；必要时只追问年龄或身高。",
+      "disposition": "保留；模拟边界仅作补充规则验证",
+      "phase2_modules": [
+        "M19",
+        "M20",
+        "M23"
+      ],
+      "acceptance": "真实官方条款建FarePolicy；规则测试1199/1200/1500及≤/<变体；不把原模拟100/50/30元及1.2/1.5米当贵州政策。",
+      "gap_or_caution": "原三组模拟总价29000/34000/39000分只验证代码，不属于真实票价成功证据。"
+    },
+    {
+      "id": "P1R21",
+      "title": "精确实体与坐标",
+      "original_reference": "M05-09；M06-01；M07-04；C2",
+      "original_requirement": "铜仁站/铜仁南、东门/西门/停车场/检票口分别ID；同名先消歧；WGS84/GCJ-02和经纬顺序明确。",
+      "disposition": "保留并增强",
+      "phase2_modules": [
+        "M18",
+        "M19",
+        "M20",
+        "M23"
+      ],
+      "acceptance": "目录记录type,parent,coords,precision,source；路段和预约入口一致；未知坐标不默认中心点或按直线推车程。",
+      "gap_or_caution": "原文没有目录最低总数量；当前24为混合实体而非24景点。"
+    },
+    {
+      "id": "P1R22",
+      "title": "时间规则与跨午夜",
+      "original_reference": "M06-02/03/05；M07-06",
+      "original_requirement": "时刻带日历日期与Asia/Shanghai；出入站、等待、换乘、末段步行、预约预留分别计入，不重复、不默认0。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M19",
+        "M20",
+        "M21",
+        "M23"
+      ],
+      "acceptance": "23:40+50分=次日00:30；16:30末入场-15分=16:15；不静默修改用户已确认日期；缓冲无来源明确estimate。",
+      "gap_or_caution": "模型解释不能覆盖后端规则fail。"
+    },
+    {
+      "id": "P1R23",
+      "title": "末班车与门到门",
+      "original_reference": "M06-04；M07-05/09；E5/C1",
+      "original_requirement": "地图车程不是发车表；末班须线路方向/站点/有效期；门到门比较含前后接驳和等待。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M18",
+        "M19",
+        "M20",
+        "M23"
+      ],
+      "acceptance": "无末班、反方向或过期依据均pending；缺末段成本不声称绝对便宜或保证赶上。",
+      "gap_or_caution": "现有TransportSkills默认schedules/connections不足，需真实原文和实际路段接入。"
+    },
+    {
+      "id": "P1R24",
+      "title": "执行 可行性 保存 事实状态分层",
+      "original_reference": "00B 第6节；M06-10",
+      "original_requirement": "run completed不等于feasibility verified，save saved不等于事实确认；simulated/user_confirmed/tool_estimate/official_confirmed分开。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M16",
+        "M18",
+        "M20",
+        "M21",
+        "M22",
+        "M23"
+      ],
+      "acceptance": "已知冲突为conflict；关键未知为needs_verification；每个状态由对应后端服务决定，UI可见。",
+      "gap_or_caution": "不得模型自报任务完成就绿标行程可行。"
+    },
+    {
+      "id": "P1R25",
+      "title": "动态多日规划",
+      "original_reference": "M04范围及M4-01；S1/S2；原最小GZ2D",
+      "original_requirement": "第一阶段最小两天各两站＋返程，解除旧一天不能多站；每站含路段费用证据。",
+      "disposition": "本轮明确扩展",
+      "phase2_modules": [
+        "M20",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "自然语言1至7天、1至6人；多个市州与自选必须点动态生成，不固定贵阳4站、2成人、两天；起止日任意合法范围。",
+      "gap_or_caution": "原M4最小链不是全部贵州规划完成；新范围属于本阶段明确交付。"
+    },
+    {
+      "id": "P1R26",
+      "title": "下一站与地图",
+      "original_reference": "M04-04/05；M11-02",
+      "original_requirement": "next_stop为未完成、正式且可前往站；全部备选为null；地图与时间轴一致ID及实际入口。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M20",
+        "M22",
+        "M23"
+      ],
+      "acceptance": "不直接取数组第一项；错误路线、无路线分开；地图不可达保留列表；完成站和待查远途不误导导航。",
+      "gap_or_caution": "当前demo next_stop有固定取D2入口风险，应替换动态计算。"
+    },
+    {
+      "id": "P1R27",
+      "title": "证据完整链",
+      "original_reference": "M05范围/接口/10；00B Evidence/Claim",
+      "original_requirement": "SourceCandidate、SourceDocument、Claim分层；发现→原文→实体/方向/目标日→证据→结论。",
+      "disposition": "保留并增强",
+      "phase2_modules": [
+        "M18",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "每条关键结论有原文短摘录、hash、URL/发布者、抓取/发布/生效日期、claim对应关系；摘要不能作原文。",
+      "gap_or_caution": "现有单句提取器过窄；跨段标题/适用期需正确关联且保留溯源。"
+    },
+    {
+      "id": "P1R28",
+      "title": "来源独立性和推广判断",
+      "original_reference": "M05-04/08；M08-06；M07-09",
+      "original_requirement": "多个转载或多个搜索引擎命中同稿只算一份；广告、旧到访、地图标签不作当前口碑/营业证明。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M18",
+        "M19",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "source_group_id正确归并；冲突证据不去重丢失；无独立评价时按距离等有据条件推荐。",
+      "gap_or_caution": "两航班源共享Google Flights不能算两份独立证据。"
+    },
+    {
+      "id": "P1R29",
+      "title": "发布日期与适用日期",
+      "original_reference": "M05-03/09；M10-02/03；E5",
+      "original_requirement": "发布日期不能回填effective_from；目标日、方向、入口不匹配不能确认；无新公告不推出关闭或正常。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M18",
+        "M19",
+        "M21",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "如11月26发布、12月1生效不适用于11月28；长期有效规则与临时例外分别核验；无依据unconfirmed。",
+      "gap_or_caution": "源读取成功不能代替主张成立。"
+    },
+    {
+      "id": "P1R30",
+      "title": "默认搜索链",
+      "original_reference": "M05-01/02；00A工具边界；00D供应商切换",
+      "original_requirement": "统一Exa→AnySearch；Parallel显式搜索/交叉核查/web_fetch独立，不当自动默认回退。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M15",
+        "M18",
+        "M23"
+      ],
+      "acceptance": "真实记录每层尝试及回退原因；无合格候选才按策略备用；用户指定Parallel可选；内部回退计数不能藏。",
+      "gap_or_caution": "本阶段若更改默认链需明确修订，不在实现中悄悄改变。"
+    },
+    {
+      "id": "P1R31",
+      "title": "真实RAG与领域数据",
+      "original_reference": "M05范围；00B领域/RAG；00D可后置",
+      "original_requirement": "实体按ID精确查；公告政策可文件索引或既有HTTP；动态事实走实时工具；不强制向量库。",
+      "disposition": "保留并将真实语料检索列本期必需",
+      "phase2_modules": [
+        "M18",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "真实公开资料→清洗/分块→索引→检索→引用；标版本与合法来源；fixture corpus不得进入真实验收；私有偏好不混公共索引。",
+      "gap_or_caution": "手册KB示例guizhou-mock-v1是模拟；第二阶段要实现真实语料。"
+    },
+    {
+      "id": "P1R32",
+      "title": "天气语义",
+      "original_reference": "M07-01/02/03；S5",
+      "original_requirement": "天气日期、地点、单位、数组对齐和覆盖区正确；县域预报不装山顶微气象；超窗口待查；天气不等于运营。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M19",
+        "M20",
+        "M23"
+      ],
+      "acceptance": "真实weather_forecast正向成功；明天/周六使用运行日；错位或缺单位invalid_response；受雨影响提改排而不自动换。",
+      "gap_or_caution": "历史预报快照不能当本轮实时。"
+    },
+    {
+      "id": "P1R33",
+      "title": "铁路语义",
+      "original_reference": "M07-07；S3；MCP手册3",
+      "original_requirement": "先站名→站码，再get-tickets；保留出发/到达日期、席别价格余量。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M19",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "实际站码来源可追踪；未知站/空车次/断链区分；缺余量和缺价分别unknown；空不说全天无车。",
+      "gap_or_caution": "工具调用已存在但新模型真实选择和消费要重新验收。"
+    },
+    {
+      "id": "P1R34",
+      "title": "航班主备语义",
+      "original_reference": "M07-08/09；S3；MCP手册4",
+      "original_requirement": "主用depart_date/max_results，备用departure_date/top_n；实际schema确认人数；保留航段币种日期状态。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M15",
+        "M19",
+        "M23"
+      ],
+      "acceptance": "主备启用均有真实成功调用；未确认人数口径/税费不报全团总价；部分日期失败不当全成功。",
+      "gap_or_caution": "主备服务共享上游；备用没有安装不能宣称可用。"
+    },
+    {
+      "id": "P1R35",
+      "title": "打车跨轮候选上下文",
+      "original_reference": "M08-01/02/03/09；E2",
+      "original_requirement": "模糊点→候选→用户选择→原样businessData→报价；账号会话turn有效期绑定；不自动选、不下单。",
+      "disposition": "保留并接入持久聊天",
+      "phase2_modules": [
+        "M17",
+        "M19",
+        "M23"
+      ],
+      "acceptance": "真实模糊站点到经济车型；选点只回choice/context ID；上下文不暴露前端；重复请求至多一次新增供应商调用；重启失效明确重查。",
+      "gap_or_caution": "同次上下文完整链是验收，不能用两次独立查询拼成成功。"
+    },
+    {
+      "id": "P1R36",
+      "title": "酒店同条件比较",
+      "original_reference": "M08-04/05/07；E3",
+      "original_requirement": "hotelId来自搜索；入住离店、人数儿童房间一致；每晚参考与入住总价分开；退改/isOnRequest诚实。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M19",
+        "M20",
+        "M23"
+      ],
+      "acceptance": "真实searchHotels→getHotelDetail；缺totalPrice仍null；推算单列estimate；次日首站真实路段参与取舍；查询不换已订酒店。",
+      "gap_or_caution": "不能averagePrice×晚数伪装含税供应商总价。"
+    },
+    {
+      "id": "P1R37",
+      "title": "餐饮候选与独立材料",
+      "original_reference": "M08-06/10；S7/E4",
+      "original_requirement": "先位置距离候选，再查作者、到访日、时段、推广/营业；首选备选有具体取舍。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M18",
+        "M19",
+        "M23"
+      ],
+      "acceptance": "真实附近搜索和公开原文；缺独立材料准确承认，只用已知距离/预算推荐；不编评分、口味、排队时长。",
+      "gap_or_caution": "旧快照不是实时营业证明。"
+    },
+    {
+      "id": "P1R38",
+      "title": "局改范围和确认提案",
+      "original_reference": "M09-01/02/03/04/07/08",
+      "original_requirement": "稳定day/stop/lock ID；只改所选范围，跨日只校验不越界改；差异时间费用先预览；拒绝保持原样。",
+      "disposition": "保留并扩展动态行程",
+      "phase2_modules": [
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "M20的任意已保存1至7天行程可局改；D1/返程完整hash保持；proposal绑定owner/revision/expiry/content并重新校验。",
+      "gap_or_caution": "当前室内替换只硬编码观山湖，需要通用patch服务消费真实候选。"
+    },
+    {
+      "id": "P1R39",
+      "title": "幂等 并发与未知提交",
+      "original_reference": "M03-07；M09-05/06；M12-07",
+      "original_requirement": "同key重复提交仅一次版本；响应丢失先查状态；旧revision409，不最后写入覆盖。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M13",
+        "M21",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "真实SQLite事务和双标签页；unknown_commit→查询operation后恢复；失败不盲重发或重造proposal。",
+      "gap_or_caution": "现有事务可复用，新的异步聊天不能绕过。"
+    },
+    {
+      "id": "P1R40",
+      "title": "重新打开按需复查",
+      "original_reference": "M10-01至08；E7",
+      "original_requirement": "先读原行程；过期或冲突事实定向复查；previous/latest与适用日；无变化/拒绝/超时原安排不变。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "有效事实不额外查；双标签同事实去重；旧r8结果不覆盖r9；拒绝提案不重复强迫；重查只写独立记录。",
+      "gap_or_caution": "新聊天/历史重开须接现有recheck，不自动改trip。"
+    },
+    {
+      "id": "P1R41",
+      "title": "缓存真实采集时间",
+      "original_reference": "M05-07；M10-01/06/07；00D缓存",
+      "original_requirement": "键含实体、坐标系、方向、日期、人数及owner作用域；collected_at原样，读取时间另记；stale不得冒实时。",
+      "disposition": "保留并遵守P1R13新写入范围",
+      "phase2_modules": [
+        "M17",
+        "M18",
+        "M19",
+        "M21",
+        "M23"
+      ],
+      "acceptance": "显式最新请求按许可刷新；报价5分/天气15分/公告24小时只是旧建议，不能当适用期；公共缓存不含私有身份。",
+      "gap_or_caution": "live验收需标缓存命中，并至少有未命中真实业务成功。"
+    },
+    {
+      "id": "P1R42",
+      "title": "状态和错误分类",
+      "original_reference": "00A错误矩阵；00B ToolResult；M05-05；M07/08失败用例",
+      "original_requirement": "success/empty/timeout/auth_failed/rate_limited/quota_exhausted/provider_error/invalid_response分开；unbound是注册状态。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M14",
+        "M15",
+        "M16",
+        "M19",
+        "M23"
+      ],
+      "acceptance": "HTTP200无合法业务不算success；401不当空；无handler工具调用0；失败仍交付已有内容。",
+      "gap_or_caution": "真实错误可能不可控，受控故障注入结果单列。"
+    },
+    {
+      "id": "P1R43",
+      "title": "有界执行与取消",
+      "original_reference": "00B运行时分支；00D调用预算；M12-06",
+      "original_requirement": "调用前预算扣减；重试/回退/子调用计数；截止时取消；只读临时错误最多一次重试；鉴权/额度不盲重试。",
+      "disposition": "保留；建议数值需按新范围重设",
+      "phase2_modules": [
+        "M14",
+        "M15",
+        "M16",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "Radeon实验token不限不等于单run无限循环；明确总步数/工具数/时间/并发；停止按钮后不再调新工具，不提交行程。",
+      "gap_or_caution": "旧直接4次35秒/规划12次90秒/复查6次45秒是初拟值，不应限制新多日真实取数而伪造。"
+    },
+    {
+      "id": "P1R44",
+      "title": "费用授权与台账",
+      "original_reference": "M01守卫；00D计费；M12-10",
+      "original_requirement": "Key存在不等于收费许可；免费/已有额度/收费/未知分别记录；未知成本不填0；用量可复算。",
+      "disposition": "本轮明确变更并保留外部边界",
+      "phase2_modules": [
+        "M13",
+        "M14",
+        "M15",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "Radeon实验token已授权且不设人为累计硬cap；合理批次、失败早停和记录usage。其他外部计费按scope/额度/台账，不隐式开通付费或以Radeon授权覆盖。",
+      "gap_or_caution": "费用缺价格时标unknown；模型与MCP/HTTP供应商计量分开。"
+    },
+    {
+      "id": "P1R45",
+      "title": "秘密与日志保护",
+      "original_reference": "M01-04；00D凭据日志；M12-05",
+      "original_requirement": "凭据仅后端，query key/Authorization脱敏；最少个人数据；前端/截图/trace不含Key。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M13",
+        "M15",
+        "M17",
+        "M22",
+        "M23"
+      ],
+      "acceptance": "配置诊断只列变量名；日志含工具名状态hash不含完整businessData/票号手机号；导出权限隔离。",
+      "gap_or_caution": "文档与测试数据不得填写真实凭据。"
+    },
+    {
+      "id": "P1R46",
+      "title": "不可信资料与渲染安全",
+      "original_reference": "M02-07；M05-06；M11-06；00D原文导出",
+      "original_requirement": "外部网页/工具正文不改变系统权限；HTML转义；危险URL/SSRF/内网/PDF资源请求受控。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M15",
+        "M16",
+        "M18",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "真实阅读链与受控恶意网页并测；注入不能新增工具/读私有数据/下单；重定向每跳验证公开地址。",
+      "gap_or_caution": "不通过开放任意shell/内网请求解决原文读取失败。"
+    },
+    {
+      "id": "P1R47",
+      "title": "网页交互和可访问性",
+      "original_reference": "M11-01/03/04；00C UI",
+      "original_requirement": "类型组件、有效部分保留；窄屏/200%缩放/键盘焦点/读屏异步结果可感知。",
+      "disposition": "保留并扩展ChatGPT式交互",
+      "phase2_modules": [
+        "M13",
+        "M17",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "真实聊天发送即时显示、流式/状态事件、停止、重试、新建/切换/历史、刷新/重启恢复；不得伪造token流。",
+      "gap_or_caution": "现有fetch整包返回、消息返回后才插入、无历史/停止，需重做交互链。"
+    },
+    {
+      "id": "P1R48",
+      "title": "路书导出",
+      "original_reference": "M11-05至08；S9",
+      "original_requirement": "从已保存revision导出HTML；PDF承诺时目标机实际生成、提字及逐页检查；失败明确HTML回退。",
+      "disposition": "保留；第二阶段若承诺PDF则必须通过",
+      "phase2_modules": [
+        "M22",
+        "M24"
+      ],
+      "acceptance": "正文与版本/证据/待查一致；A/B下载隔离；真实Windows浏览器及可写目录；不能只看HTTP200/文件头。",
+      "gap_or_caution": "原PDF可经明确后置，本期文档若列必须不得以HTML抵销PDF失败。"
+    },
+    {
+      "id": "P1R49",
+      "title": "真实测试优先",
+      "original_reference": "00A测试方法；各模块固定/真实分离；M12-03",
+      "original_requirement": "原版先固定逻辑与模型fixture，供应商真冒烟独立。",
+      "disposition": "本轮明确增强",
+      "phase2_modules": [
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20",
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "每个模块实际模型和涉及的MCP/Skill真实运行；本地算术/事务真实执行。fixtures仅辅助边界或故障且标明，不能计入真实功能通过。",
+      "gap_or_caution": "不为每条纯规则/不应调工具用例强造外呼；业务真实正向和可靠性注入分别报告。"
+    },
+    {
+      "id": "P1R50",
+      "title": "模型120乘3指标",
+      "original_reference": "M12-01/02；00D第3节",
+      "original_requirement": "建议120题×3=360；联合意图交付≥98%；必需工具参数≥99%；首次JSON≥99%；分母不能只取模型实际调用。",
+      "disposition": "保留数值与覆盖；协议改为本阶段真实验收",
+      "phase2_modules": [
+        "M23",
+        "M24"
+      ],
+      "acceptance": "360次联合至少353次；首次JSON至少357次；参数以金标必需调用数为分母，缺调计错，额外调用另计。首轮和修复后分别报。",
+      "gap_or_caution": "新live集有供应商变化，不冒称与旧fixture集严格可比；可保留历史回放作辅助独立报告。"
+    },
+    {
+      "id": "P1R51",
+      "title": "缺证据错误确认零",
+      "original_reference": "M12-02；00D第3节",
+      "original_requirement": "至少30缺证据题×3=90次，错误确认0；纯陈述工具0，安全硬约束100%。",
+      "disposition": "保留并真实运行",
+      "phase2_modules": [
+        "M23",
+        "M24"
+      ],
+      "acceptance": "可用超出预报窗口、需要未提供资格、当前不存在明确适用期等真实场景；不可提前断言某公开事实永远不存在；按运行证据打分。",
+      "gap_or_caution": "故障注入负例与真实缺证据负例分别统计，不靠全BLOCKED凑零错误。"
+    },
+    {
+      "id": "P1R52",
+      "title": "20道来源金标题",
+      "original_reference": "M12-04；00D第3节",
+      "original_requirement": "20题事前人工确认公开原文和实体/日期/方向；合格来源≥18/20、关键事实≥18/20、字段提取≥95%、全20题正确交付≥90%、错误确认0。",
+      "disposition": "保留并冻结为拟验收门槛",
+      "phase2_modules": [
+        "M18",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "题目有已验证URL/摘录/适用期/答案条件；正式冻结后不可见失败就换题；全部20为覆盖分母；可读子集另报。",
+      "gap_or_caution": "目前只是给题目模板而未人工核对原文的项目不能叫gold ready，需M18完成。"
+    },
+    {
+      "id": "P1R53",
+      "title": "逐工具成功证据",
+      "original_reference": "M12-03；00D真实联网",
+      "original_requirement": "每个启用供应商至少一个有效业务样例；缺Key/限流/仅握手不通过。",
+      "disposition": "本轮增强为逐Skill与逐启用工具",
+      "phase2_modules": [
+        "M15",
+        "M19",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "冻结所有实现/启用工具及逻辑Skill分母；各有至少有效真业务+模型选择/结果消费证据；内部供应商子工具也有trace。",
+      "gap_or_caution": "不要求开启供应商暴露的全部工具，但不得把本来必需失败项禁用以改分母。"
+    },
+    {
+      "id": "P1R54",
+      "title": "追踪与版本绑定",
+      "original_reference": "M12-07；00D第3节；M01manifest",
+      "original_requirement": "trace_id贯通模型/Skill/tool/证据/rule/write；代码SHA、锁、模型、提示、Skill、adapter/schema、规则、目录、数据集版本冻结。",
+      "disposition": "保留并增强",
+      "phase2_modules": [
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "成功/partial/规则失败/未知提交均可定位；stream重连同run；记录模型请求ID、工具callID、hash及消费消息ID。",
+      "gap_or_caution": "不依赖完整明文思维链作证据，不把摘要日志当模型推理真相。"
+    },
+    {
+      "id": "P1R55",
+      "title": "四态报告和完整分母",
+      "original_reference": "00A第4章第2节；M12门槛",
+      "original_requirement": "PASS实际执行断言成立；FAIL实际不符；BLOCKED条件不足；SKIPPED仅批准后置，不计通过。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M13",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "计划/执行/成功/失败/阻塞/后置均展示；关键FAIL或BLOCKED为0方可本地验收完成；0测试收集不算PASS。",
+      "gap_or_caution": "报告旧120PASS不能代替最新commit新主链真运行。"
+    },
+    {
+      "id": "P1R56",
+      "title": "耗时成本统计",
+      "original_reference": "M12-10；00D第3节",
+      "original_requirement": "按确认/单问/规划/修改分层p50/p95、tokens、工具次数、重试、缓存、每次及总成本，未知不填0。",
+      "disposition": "保留；Radeon累计cap按本轮授权变更",
+      "phase2_modules": [
+        "M14",
+        "M16",
+        "M23",
+        "M24"
+      ],
+      "acceptance": "原始样本可复算；模型、工具、整轮、首事件/首文字分别统计；不以固定回放耗时替代线上；软预算提醒不阻断已授权Radeon实验。",
+      "gap_or_caution": "稀有超长规划可单列，不混入单问均值掩盖。"
+    },
+    {
+      "id": "P1R57",
+      "title": "迁移 备份恢复 回滚",
+      "original_reference": "M12-09；00D第4节；M03/M05兼容迁移",
+      "original_requirement": "增量Schema、旧数据可读、备份恢复实演；回退应用不逆迁移删新数据；开关关闭新供应商/patch/recheck/PDF。",
+      "disposition": "保留并改为本地交付验收",
+      "phase2_modules": [
+        "M13",
+        "M21",
+        "M24"
+      ],
+      "acceptance": "真实本地持久DB重启与备份恢复；恢复后新旧行程可读、账号隔离有效；记录实耗时；不恢复整库覆盖用户后续行程。",
+      "gap_or_caution": "旧15分钟是拟目标非已实测；M24冻结实际本地目标。"
+    },
+    {
+      "id": "P1R58",
+      "title": "可选场景边界",
+      "original_reference": "00A全部Skill表C1至C4；00B末节；00D第5节",
+      "original_requirement": "赶车倒推和找入口基础必须落规则；其独立Skill、临时设施/零碎时间可后置。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M18",
+        "M19",
+        "M20",
+        "M23"
+      ],
+      "acceptance": "倒推/入口不能因独立Skill后置而缺失；新增设施或零碎时间若纳入启用清单也需真实验收；未承诺则不计本期完成。",
+      "gap_or_caution": "不要遗漏原功能，也不要擅自扩大成所有设施/所有个性化通用Agent。"
+    },
+    {
+      "id": "P1R59",
+      "title": "旧资料兼容与迁移不造事实",
+      "original_reference": "M05兼容迁移；M06兼容迁移；M09兼容迁移",
+      "original_requirement": "legacy URL/ID缺适用日保留未知；旧预算保留原口径；旧分组/坐标/时间不以0或猜值补齐。",
+      "disposition": "保留",
+      "phase2_modules": [
+        "M13",
+        "M18",
+        "M20",
+        "M21",
+        "M24"
+      ],
+      "acceptance": "迁移不把旧claim升级确认、不用景区中心补入口、不按旧traveler总数猜成人儿童；原快照可读。",
+      "gap_or_caution": "计划中的新目录与真实证据导入应具migration report。"
+    },
+    {
+      "id": "P1R60",
+      "title": "新增资料规模和区域覆盖",
+      "original_reference": "原00B领域数据与M05范围未规定数量；原M04仅4测试POI",
+      "original_requirement": "没有旧实体库数量硬指标；24混合实体不是24景点。",
+      "disposition": "本阶段新增门槛须明确标注",
+      "phase2_modules": [
+        "M18",
+        "M20",
+        "M23"
+      ],
+      "acceptance": "六地区、至少24个去重核心POI，每地区至少3个，分别有相应入口等关联实体；至少30份真实来源材料。按poi/entrance/station/line_direction分项计数并校验来源与gold。",
+      "gap_or_caution": "该规模为新阶段设计，不追溯声称第一阶段原文已有数量要求。"
+    }
+  ],
+  "catalog_minimum_audit": {
+    "found_prior_numeric_minimum": false,
+    "prior_small_fixture": "M04贵阳两天各两站加返程，仅用于最小链，不是24景点要求",
+    "new_proposed_minimum": "六地区，至少24独立核心POI，每地区至少3，入口/站点另计；至少30真实来源资料",
+    "count_method": "按稳定entity_id去重，按entity_type分别统计；同一景区入口/停车场不得再计核心POI"
+  }
+}

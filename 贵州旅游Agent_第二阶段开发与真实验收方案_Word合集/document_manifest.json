@@ -1,0 +1,297 @@
+{
+  "status": "PLAN_NOT_EXECUTED",
+  "version": "2.0",
+  "documents": [
+    {
+      "code": "00A",
+      "filename": "00A_总控流程与开发顺序.docx",
+      "title": "总控流程与开发顺序",
+      "bytes": 45253,
+      "sha256": "06da181b763434b6f06e1f27b4964c297faf1c23f1450fdada870bfb040d342e",
+      "page_count": 4,
+      "archive_path": "01_公共规范/00A_总控流程与开发顺序.docx"
+    },
+    {
+      "code": "00B",
+      "filename": "00B_单智能体编排与运行时.docx",
+      "title": "单智能体编排与运行时",
+      "bytes": 44432,
+      "sha256": "1562f7e0d28fa9198ef016520058f3d3e06a69cdb49cf18d813d2cd00295fce1",
+      "page_count": 4,
+      "archive_path": "01_公共规范/00B_单智能体编排与运行时.docx"
+    },
+    {
+      "code": "00C",
+      "filename": "00C_后端接口数据与并发契约.docx",
+      "title": "后端接口数据与并发契约",
+      "bytes": 44833,
+      "sha256": "f7bee324ef91e5e37bf09065f92db55789171057ad04de41e31c36d116b33646",
+      "page_count": 4,
+      "archive_path": "01_公共规范/00C_后端接口数据与并发契约.docx"
+    },
+    {
+      "code": "00D",
+      "filename": "00D_Skills与MCP完整接入清单.docx",
+      "title": "Skills 与 MCP 完整接入清单",
+      "bytes": 45777,
+      "sha256": "1de7444f5e19feaba22b57084c258d1af547fa41b817b227a41da58063d1adf7",
+      "page_count": 4,
+      "archive_path": "01_公共规范/00D_Skills与MCP完整接入清单.docx"
+    },
+    {
+      "code": "00E",
+      "filename": "00E_系统提示词与Skill编写规范.docx",
+      "title": "系统提示词与 Skill 编写规范",
+      "bytes": 45151,
+      "sha256": "1c28de37cc3341672248e2f9fe5d03887587112f5b22eba48d77a90ea5ec0a55",
+      "page_count": 4,
+      "archive_path": "01_公共规范/00E_系统提示词与Skill编写规范.docx"
+    },
+    {
+      "code": "00F",
+      "filename": "00F_真实测试成本与验收总则.docx",
+      "title": "真实测试成本与验收总则",
+      "bytes": 44136,
+      "sha256": "a6a4c48fbd7d5200984c6af4d35f5a0f8d6578b6ba041f77ec1269b30e9287b9",
+      "page_count": 3,
+      "archive_path": "01_公共规范/00F_真实测试成本与验收总则.docx"
+    },
+    {
+      "code": "00G",
+      "filename": "00G_第一阶段承接与资料依据.docx",
+      "title": "第一阶段承接与资料依据",
+      "bytes": 45465,
+      "sha256": "619b659a5be06d3847130fc41843bfbbc75356e1b4daa16aed5350c0becb207c",
+      "page_count": 5,
+      "archive_path": "01_公共规范/00G_第一阶段承接与资料依据.docx"
+    },
+    {
+      "code": "00H",
+      "filename": "00H_后端实现细则与测试执行器.docx",
+      "title": "后端实现细则与测试执行器",
+      "bytes": 44012,
+      "sha256": "1b716f55efb59134a6ec4e79bda0068b0b39e812162a73541bdc2432402198b5",
+      "page_count": 4,
+      "archive_path": "01_公共规范/00H_后端实现细则与测试执行器.docx"
+    },
+    {
+      "code": "M13",
+      "filename": "M13_本地服务底座与迁移.docx",
+      "title": "本地服务底座与迁移",
+      "bytes": 42175,
+      "sha256": "a5e668243ec08abd9898b3a85832681ad8d143c677fa8ede0a0ceded385dbb8a",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M13_本地服务底座与迁移.docx"
+    },
+    {
+      "code": "M14",
+      "filename": "M14_Radeon模型协议与能力实测.docx",
+      "title": "Radeon 模型协议与能力实测",
+      "bytes": 42222,
+      "sha256": "22d8d5b308a9b97badf71ba66ae277d614cc91dabf19d34d2eb78fff01a6d3e4",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M14_Radeon模型协议与能力实测.docx"
+    },
+    {
+      "code": "M15",
+      "filename": "M15_Skills与MCP注册接线.docx",
+      "title": "Skills 与 MCP 注册接线",
+      "bytes": 42268,
+      "sha256": "a5b66e7246470e5c4da1f813afa77e7dfeabaf3378b04a2b9d78d26420ca5cae",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M15_Skills与MCP注册接线.docx"
+    },
+    {
+      "code": "M16",
+      "filename": "M16_单Agent循环与系统提示词.docx",
+      "title": "单 Agent 循环与系统提示词",
+      "bytes": 42179,
+      "sha256": "60240a63b05093277ab3735f4a5ebf7bd8b375d5aec05031f51429bfc227dda7",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M16_单Agent循环与系统提示词.docx"
+    },
+    {
+      "code": "M17",
+      "filename": "M17_会话记忆与上下文.docx",
+      "title": "会话记忆与上下文",
+      "bytes": 42028,
+      "sha256": "fe07e9186d7d523ccd78c9c5d0c8181d30f27c6ae2df8995fd0eca4df12f0ce9",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M17_会话记忆与上下文.docx"
+    },
+    {
+      "code": "M18",
+      "filename": "M18_实体证据与真实RAG.docx",
+      "title": "实体证据与真实 RAG",
+      "bytes": 42272,
+      "sha256": "c00d80000760a5482917605068b78e69e67a013c2db0a9d34dc7dcb6c1ab2e86",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M18_实体证据与真实RAG.docx"
+    },
+    {
+      "code": "M19",
+      "filename": "M19_交通费用住宿餐饮.docx",
+      "title": "交通费用住宿餐饮",
+      "bytes": 42314,
+      "sha256": "1e21fc7b70f7b9b592b52a617116e472a2b20fe40c07b438d551e4df429390de",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M19_交通费用住宿餐饮.docx"
+    },
+    {
+      "code": "M20",
+      "filename": "M20_动态多日行程与规则.docx",
+      "title": "动态多日行程与规则",
+      "bytes": 42225,
+      "sha256": "6712e14cc27c0cc6849f975cb01b344580cbbe252ad287a428b1ed75fb2d057f",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M20_动态多日行程与规则.docx"
+    },
+    {
+      "code": "M21",
+      "filename": "M21_局部修改确认与重新复查.docx",
+      "title": "局部修改确认与重新复查",
+      "bytes": 42064,
+      "sha256": "f995c1e02e88bb1c9356a04b3565dcb797e2a13fdfccd6849bb15c022aa3efee",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M21_局部修改确认与重新复查.docx"
+    },
+    {
+      "code": "M22",
+      "filename": "M22_网页交互与路书导出.docx",
+      "title": "网页交互与路书导出",
+      "bytes": 42309,
+      "sha256": "8c07ebb2074b298a506ef46bfa919634e974afa11875c000d5f4dc81941cc6b2",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M22_网页交互与路书导出.docx"
+    },
+    {
+      "code": "M23",
+      "filename": "M23_逐能力真实回归与提示词定版.docx",
+      "title": "逐能力真实回归与提示词定版",
+      "bytes": 42070,
+      "sha256": "84a70354c69de2ed47fc8986f44297d129ece1b5a0df062d1f25f251738052ea",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M23_逐能力真实回归与提示词定版.docx"
+    },
+    {
+      "code": "M24",
+      "filename": "M24_总测试与本地交付.docx",
+      "title": "总测试与本地交付",
+      "bytes": 42294,
+      "sha256": "24aa7307450e91863f79db55966b2b73698ee94640e7240aead439d69098f73e",
+      "page_count": 3,
+      "archive_path": "02_按顺序开发/M24_总测试与本地交付.docx"
+    },
+    {
+      "code": "T01",
+      "filename": "T01_真实聊天测试001至020.docx",
+      "title": "真实聊天测试 001 至 020",
+      "bytes": 41894,
+      "sha256": "11197b4ec6e0622bb602277c7a085e3f50096ecf24e7ade1641b3d75b765fb1f",
+      "page_count": 5,
+      "archive_path": "03_测试Word/T01_真实聊天测试001至020.docx"
+    },
+    {
+      "code": "T02",
+      "filename": "T02_真实聊天测试021至040.docx",
+      "title": "真实聊天测试 021 至 040",
+      "bytes": 42576,
+      "sha256": "7884f3e8beb38fcb4d6b3ee5adcca85f805164dc3c69b15d21007d082750f3cb",
+      "page_count": 6,
+      "archive_path": "03_测试Word/T02_真实聊天测试021至040.docx"
+    },
+    {
+      "code": "T03",
+      "filename": "T03_真实聊天测试041至060.docx",
+      "title": "真实聊天测试 041 至 060",
+      "bytes": 42654,
+      "sha256": "ad4faa3d3f790e2ea760c74de259b147f7a476f04278b524e1a34e68348fe1f4",
+      "page_count": 6,
+      "archive_path": "03_测试Word/T03_真实聊天测试041至060.docx"
+    },
+    {
+      "code": "T04",
+      "filename": "T04_真实聊天测试061至080.docx",
+      "title": "真实聊天测试 061 至 080",
+      "bytes": 42483,
+      "sha256": "0e63e000d31141e67174923b2580d4231a5ba5992fb34c5d5dd29a74ac704612",
+      "page_count": 6,
+      "archive_path": "03_测试Word/T04_真实聊天测试061至080.docx"
+    },
+    {
+      "code": "T05",
+      "filename": "T05_真实聊天测试081至100.docx",
+      "title": "真实聊天测试 081 至 100",
+      "bytes": 41542,
+      "sha256": "2b00b0603d6b7f859b12d5f7ca4923f51e87707635158165acc258b9cfcb4b59",
+      "page_count": 6,
+      "archive_path": "03_测试Word/T05_真实聊天测试081至100.docx"
+    },
+    {
+      "code": "T06",
+      "filename": "T06_真实聊天测试101至120.docx",
+      "title": "真实聊天测试 101 至 120",
+      "bytes": 42180,
+      "sha256": "2fd55833873b40a6287bd547a715dd7ddb3ab994444fee93a48e8e3a0c0b15b9",
+      "page_count": 6,
+      "archive_path": "03_测试Word/T06_真实聊天测试101至120.docx"
+    },
+    {
+      "code": "T07",
+      "filename": "T07_连续多轮剧本01至03.docx",
+      "title": "连续多轮剧本 01 至 03",
+      "bytes": 41255,
+      "sha256": "28ca4946f24d42794b0c651e3f4d42ce4aee5ed783289947044a5e0e34989318",
+      "page_count": 3,
+      "archive_path": "03_测试Word/T07_连续多轮剧本01至03.docx"
+    },
+    {
+      "code": "T08",
+      "filename": "T08_连续多轮剧本04至06.docx",
+      "title": "连续多轮剧本 04 至 06",
+      "bytes": 41209,
+      "sha256": "a550967db31509cce2caf0deda4d0f4e5a575caef56d63f2d3bf2cba0d57ed27",
+      "page_count": 3,
+      "archive_path": "03_测试Word/T08_连续多轮剧本04至06.docx"
+    },
+    {
+      "code": "T09",
+      "filename": "T09_连续多轮剧本07至09.docx",
+      "title": "连续多轮剧本 07 至 09",
+      "bytes": 41216,
+      "sha256": "7f3229634903e9cfa7f206a40edfb72e928c5da07e6f12350cefb1cb34f22e68",
+      "page_count": 3,
+      "archive_path": "03_测试Word/T09_连续多轮剧本07至09.docx"
+    },
+    {
+      "code": "T10",
+      "filename": "T10_连续多轮剧本10至12.docx",
+      "title": "连续多轮剧本 10 至 12",
+      "bytes": 41467,
+      "sha256": "caef8d151bc418b3fb8dd7be5a036d5aa9a3d3ddac0aad418a6efbf5084054f5",
+      "page_count": 3,
+      "archive_path": "03_测试Word/T10_连续多轮剧本10至12.docx"
+    },
+    {
+      "code": "T11",
+      "filename": "T11_真实来源金标与缺证据验收.docx",
+      "title": "真实来源金标与缺证据验收",
+      "bytes": 41767,
+      "sha256": "ea1d65952c86b73b838347e3446b222bbd2591563f640020a3f7b415db22119a",
+      "page_count": 2,
+      "archive_path": "03_测试Word/T11_真实来源金标与缺证据验收.docx"
+    },
+    {
+      "code": "T12",
+      "filename": "T12_基础设施故障与能力覆盖测试.docx",
+      "title": "基础设施故障与能力覆盖测试",
+      "bytes": 43822,
+      "sha256": "3c5d3a4194ff41fc3c6aabe436be8ff4df54c812ced73e091471375c3d63b363",
+      "page_count": 7,
+      "archive_path": "03_测试Word/T12_基础设施故障与能力覆盖测试.docx"
+    }
+  ],
+  "page_total": 124,
+  "document_count": 32,
+  "module_function_gates": 36
+}

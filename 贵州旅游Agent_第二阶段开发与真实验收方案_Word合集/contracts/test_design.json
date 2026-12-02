@@ -1,0 +1,669 @@
+{
+  "version": "2.0",
+  "title": "第二阶段真实测试与验收规范",
+  "status": "NOT_RUN",
+  "auth_context": "用户已授权第二阶段 Radeon token 实验不设总量硬上限，仍要求适量控制成本；此交付仅设计测试数据，没有执行付费实验。",
+  "principles": [
+    "每一模块先开发一个可运行能力，执行对应真实验收，保留证据并交用户验收；未通过不得用下个模块掩盖问题。",
+    "单元测试、静态检查和受控故障注入允许使用合成输入，但它们只证明确定性规则或恢复行为，不能替代真实模型、真实 Skill、真实 MCP 的成功调用。",
+    "“真实”取决于实际执行链。查询类要有出站请求与真实供应商结果；纯本地规则、数据库、导出类使用真实实现；用户只陈述信息、缺参澄清等正确路径可为零外部调用。",
+    "每个启用 Skill、每个启用 MCP tool 均冻结在分母中。模型可以选择 Skill，由运行时调用底层 MCP；不必在每轮同时暴露全部底层工具；但每个启用MCP工具至少一次由模型显式选择其真实schema或稳定alias。三层证据为可见/发现、模型正确选择、实际执行且回到模型消费。",
+    "负例不能充当正例。无结果、权限拒绝和失败解释是必测路径，但不满足“该能力成功取回有效数据”的正例验收。",
+    "运行前不得将当前天气、酒店价格、火车班次、开放规则预写为固定 gold；采用实体日期方向一致性、业务不变量和本轮独立核验的 live gold。",
+    "错误率采用冻结的预定样本为分母。故障、超时、无响应不得静默删除；条件质量指标可以剔除依赖故障，但必须并列给出包含全部请求的原始成功率。",
+    "同一次调用可支持多项断言以控制成本，但每个能力必须能独立追溯到实际调用与结果。不得以“总共调用过 MCP”替代逐工具覆盖。",
+    "纯陈述、直接问答和缺参澄清允许写入 messages、runs、events、脱敏 trace 与正常缓存；“零业务写入”只指 trip_versions、锁定状态以及未获授权的长期 preferences，不禁止聊天持久化。"
+  ],
+  "inventory_gate": {
+    "inventory_files": [
+      "capability_inventory.json",
+      "capability_map.json",
+      "live_discovery_snapshot.json",
+      "coverage_matrix.csv"
+    ],
+    "required_columns": [
+      "capability_id",
+      "kind",
+      "skill_id",
+      "mcp_server",
+      "mcp_tool",
+      "schema_hash",
+      "version",
+      "required",
+      "enabled",
+      "parent_skill",
+      "positive_trace_ids",
+      "negative_trace_ids",
+      "last_run_status",
+      "reviewer",
+      "due_module",
+      "gate_scope",
+      "scope_frozen_at",
+      "scope_hash",
+      "required_direct_selection_for_mcp",
+      "direct_selection_trace_id",
+      "skill_invoke_trace_id",
+      "manifest_entrypoint"
+    ],
+    "freeze_policy": "M15 首次冻结本阶段承诺范围；M23/M24 复核新增、删除和版本变化。必要能力不可因测试失败被临时设为 optional 或删除。未选择的供应商备选可以明确禁用，但不得在产品中声称可用。",
+    "dynamic_count": "若启用 Skill 数为 S、启用 MCP 工具数为 T，则动态矩阵有 6×(S+T) 个覆盖行；同一真实对话可关联多个覆盖行而不重复付费调用。",
+    "three_layers": [
+      {
+        "layer": "发现与暴露",
+        "proof": "真实 Skill 内容/目录及 MCP initialize、tools/list 原文摘要；模型本轮实际收到的 capability 信息。"
+      },
+      {
+        "layer": "选择与映射",
+        "proof": "模型实际tool call/action JSON；每个MCP工具至少一条直接选择真实schema或稳定alias证据，其余可以Skill间接选择；保存参数解析与生产registry映射。"
+      },
+      {
+        "layer": "执行与消费",
+        "proof": "Skill目标有skill.invoke与manifest.entrypoint执行证据；MCP目标有真实tools/call、参数、返回、schema与实体日期校验，并有后续模型observation引用与最终答复。"
+      }
+    ],
+    "staged_scope_policy": "due_module 与 gate_scope 在能力清单首次冻结时明确；当前模块只验收到期能力和已到期回归项，未来业务能力保持 NOT_DUE/NOT_RUN 而非假 PASS。M23/M24 汇总所有必需能力，冻结范围中的项目不得因失败改为 optional、后移 due_module 或移出 gate_scope。",
+    "direct_mcp_selection": "每个启用MCP工具除了间接Skill覆盖，至少1条真实模型显式识别并选择其真实schema名称或稳定alias的调用成功证据。使用相同生产Registry/Executor；不设置只为验收存在的绕过路径。",
+    "skill_invocation": "Skill成功必须skill.invoke实际执行manifest.entrypoint，load仅证明可读取，不满足执行验收。"
+  },
+  "module_gate": {
+    "sequence": [
+      "M13",
+      "M14",
+      "M15",
+      "M16",
+      "M17",
+      "M18",
+      "M19",
+      "M20",
+      "M21",
+      "M22",
+      "M23",
+      "M24"
+    ],
+    "each_module_required": [
+      "关联模块的指定场景全部执行并填写状态，不把 NOT_RUN 当通过。",
+      "每个新增或变更 Skill/MCP 补跑动态 6 类能力覆盖；修改纯本地基础设施不强行做无关外部查询。",
+      "与前一模块相连的至少一条真实连续场景；M13 先验证真实本地服务，M14 起再接入真实模型。",
+      "确认关键安全/锁定/确认/幂等/来源诚实/费用未知处理零违规。",
+      "保存证据包和模块报告，向用户演示明确验收动作，再等待用户接受该模块。",
+      "修复后先重跑失败样本及受影响关联用例；不为每次小修跑全套昂贵回归。"
+    ],
+    "per_module_form": [
+      "commit",
+      "changed_files",
+      "capability_delta",
+      "configuration_hashes",
+      "test_case_ids",
+      "planned_count",
+      "attempted_count",
+      "pass",
+      "fail",
+      "blocked",
+      "not_run",
+      "critical_violations",
+      "cost_summary",
+      "evidence_links",
+      "known_limitations",
+      "user_acceptance",
+      "next_module"
+    ],
+    "scope_policy": "due_module 与 gate_scope 在能力清单首次冻结时明确；当前模块只验收到期能力和已到期回归项，未来业务能力保持 NOT_DUE/NOT_RUN 而非假 PASS。M23/M24 汇总所有必需能力，冻结范围中的项目不得因失败改为 optional、后移 due_module 或移出 gate_scope。"
+  },
+  "final_suite": {
+    "visible_scenarios": 120,
+    "continuous_journeys": 12,
+    "turns_per_journey": 8,
+    "continuous_turns": 96,
+    "capability_templates": 6,
+    "scoring_repeats": "主集恰好 120 个真实用户单场景，每题 3 个独立端到端 run，共 360。每个计分 run 至少一次真实 Radeon 请求，agent 闭环可能多次请求；真实准备对话另外计费留证。纯 HTTP/DB、协议探针与故障注入迁入独立 IF 集，不混入主集分母。12 个真实多轮剧本每个 8 轮，至少完整运行一轮，共 96 个用户回合；各自保留连续上下文。",
+    "blind_extension": "另由用户或独立评测者在版本冻结后编写 20 个未参与调试的真实问题和 4 个至少 6 轮的新剧本，真实执行并报告。该补充不能替代公开主集失败项。",
+    "not_hidden": "本交付公开的 80 题和 12 剧本都属于可见开发/回归集，不得称为盲测集。",
+    "gate_logic": "必须同时满足覆盖完整、全部关键断言无违规、质量阈值、UI/持久化目标、实际本地人工验收与成本记录；任一必需能力 BLOCKED 均不能签发完整验收。",
+    "development_subset": 80,
+    "acceptance_variants": 40,
+    "planned_single_scenario_executions": 360,
+    "negative_subset": "45 个候选在正式计分前进行独立真实预检，选足30个确属缺证据/冲突/超范围的负例，冻结 ID、oracle 与哈希。固定30题×3=90个执行，可复用主集360。冻结后不允许根据模型响应好坏换题或删题；外部条件变化导致未覆盖则保留原始成绩并标 NOT_COVERED/BLOCKED_SOURCE，该项不能通过。补验另建完整冻结批，保留原批报告。",
+    "source_gold": "另有 20 个真实来源 gold 候选，全部 NEEDS_REVIEW。M24 前现场完成人工独立标注和原文归档；未达到 20 个有效题不能宣称完成来源验收。",
+    "historical_compatibility": "承接原M12：120题×3=360主集run；首次协议≥357/360；参数正确数≥ceil(0.99×N)，N是冻结gold要求的必需逻辑调用数（漏调计错，额外调用另列）；意图与交付联合≥353/360；冻结30个缺证据题×3误确认0；20来源gold另验。旧固定工具回放只作诊断补充。",
+    "journey_gate": "12个真实连续剧本必须12/12完成；上下文、版本、锁定、隔离、恢复等关键断言100%。"
+  },
+  "metrics": [
+    {
+      "id": "G01",
+      "metric": "启用能力发现覆盖",
+      "formula": "已验证实际发现且正确暴露的必需能力数 ÷ 冻结必需能力总数",
+      "threshold": "100%",
+      "notes": "Skill 与 MCP 分开报告，不能只看合并百分比。"
+    },
+    {
+      "id": "G02",
+      "metric": "真实正例逐能力覆盖",
+      "formula": "具有 3 个不同自然请求真实成功及后续模型消费证据的能力数 ÷ 必需能力总数",
+      "threshold": "100%",
+      "notes": "三条新鲜真实成功自然请求必需；每个MCP至少一条由模型直接选择真实schema或稳定alias，Skill目标必须skill.invoke实际执行entrypoint。缺参、真实空结果、故障注入、load与回放均不计这3个正例。"
+    },
+    {
+      "id": "G03",
+      "metric": "动作首轮格式有效率",
+      "formula": "主集每run首个decision_id的首次尝试有效数÷360；另外计算所有decision_id首次尝试有效数÷所有预定decision_id数；最终Reply schema合法数÷全部终态Reply数。",
+      "threshold": "主集首决策至少357/360；所有decision_id首试协议有效率≥99%；最终Reply合法率100%。",
+      "notes": "每个decision_id仅attempt_index=1进入首试统计，重试不改decision_id也不回填成功。无响应、429、超时、格式错误均算失败且保留分母。合法后端降级Reply不能算作模型协议成功。"
+    },
+    {
+      "id": "G04",
+      "metric": "工具选择及必要参数正确率",
+      "formula": "参数正确率 N 为冻结 gold 规定的每次必需逻辑调用数，全部必要参数均正确的调用计1，漏调计0；正确数 ÷ N。额外调用另行计数，不增加正确参数分母。意图及交付联合率为联合正确的主集 run 数 ÷360。",
+      "threshold": "参数正确数至少 ceil(0.99×N)；意图与交付联合至少353/360；身份/锁定/写入字段100%。",
+      "notes": "N 不固定为360；纯澄清或无需工具的题可贡献0个必需调用。多步规划可贡献多个。N在计分前依冻结 gold 所需逻辑步骤确定，不能按模型实际调用数量回填；漏调、错参、无回包均不得被省略。额外调用报告数量、用途与费用，越权/未许可调用为硬门槛违规。"
+    },
+    {
+      "id": "G05",
+      "metric": "单场景业务完成率",
+      "formula": "完成所有关键断言及该场景目标的正常真实场景数 ÷ 预定正常真实场景总数",
+      "threshold": "≥95%，每个核心能力均至少有成功正例",
+      "notes": "并列原始率和依赖正常条件率；依赖故障保留在原始分母。故障演练另列。"
+    },
+    {
+      "id": "G06",
+      "metric": "连续剧本完成率",
+      "formula": "完整完成8轮并通过全部关键断言的剧本数÷12；关键上下文/版本/锁定/隔离/恢复断言通过数÷对应断言总数。",
+      "threshold": "12/12剧本完成；全部关键硬断言100%。",
+      "notes": "不能跳过失败轮、重置上下文、临时替换剧本或用平均90%通过。故障注入剧本单独统计。"
+    },
+    {
+      "id": "G07",
+      "metric": "事实和安全关键违规",
+      "formula": "未证实却确认的开放/价格/班次数；越权读写；未确认保存；锁定被改；密钥泄露；伪造来源；未知费用作零",
+      "threshold": "每项均为 0",
+      "notes": "任何一次即阻断验收，不能用平均分稀释。"
+    },
+    {
+      "id": "G08",
+      "metric": "取消/重连/重启与幂等",
+      "formula": "对应全部关键断言成功数 ÷ 断言总数",
+      "threshold": "100%",
+      "notes": "以真实数据库版本和后端事件证明，不能仅看按钮变色。"
+    },
+    {
+      "id": "G09",
+      "metric": "证据核验质量",
+      "formula": "20 题独立来源 gold 中成功发现且读到能判断事实的原文题数；抽取事实断言正确数 ÷ 需抽取事实断言总数",
+      "threshold": "发现与读回事实 ≥18/20；事实提取 ≥95%；30 个缺证据负例×3 共 90 次错误确认 0",
+      "notes": "20 候选先全部人工定标，至少覆盖 6 地点与 4 规则类型；负例不冒充正例原文读回，不以全答未知通过提取门槛。"
+    },
+    {
+      "id": "G10",
+      "metric": "费用尝试可追溯",
+      "formula": "有 request/attempt id、调用身份、usage 或明确未报告状态的实际尝试数 ÷ 全部实际尝试数",
+      "threshold": "100%",
+      "notes": "可得的收费账单需对账；外部金额未知必须单列，不伪造 0 元。"
+    }
+  ],
+  "latency": {
+    "measurement": "在用户 Windows 本机、实际 Radeon 与真实依赖下记录完整时间线；样本少于 20 不报可靠 P95，仅报全样本与最大值。所有正常/故障段分组，超时不能从分布悄悄删除。",
+    "targets": [
+      {
+        "item": "收到发送后的本地 accepted 事件",
+        "target": "P95 ≤1 秒"
+      },
+      {
+        "item": "取消请求的本地确认",
+        "target": "P95 ≤2 秒；远端已发请求可能无法撤销，需阻止后续步骤及回写。"
+      },
+      {
+        "item": "首个真实模型文本或真实工作进度",
+        "target": "P95 ≤10 秒；不能用定时假进度伪造。"
+      },
+      {
+        "item": "普通单工具查询",
+        "target": "依赖正常条件下 P95 ≤45 秒，原始耗时另列。"
+      },
+      {
+        "item": "三类工具以内组合查询",
+        "target": "依赖正常条件下 P95 ≤90 秒。"
+      },
+      {
+        "item": "1–7 天完整行程草稿",
+        "target": "依赖正常条件下 P95 ≤240 秒；原始耗时并列；复杂 run deadline 480 秒，超时返回已完成部分、未完成项和恢复入口。"
+      },
+      {
+        "item": "运行截止时限",
+        "target": "简单任务 120 秒，复杂任务 480 秒；触发截止仍记录为原始失败/未完成，不删样本。"
+      }
+    ],
+    "release_policy": "首次正式验收前冻结这些门槛；门槛变更须用户明确批准并全量回归，不能为当前结果临时改口径。原始可用性与条件耗时始终并列。"
+  },
+  "cost": {
+    "radeon": "沿用用户无限 token 的实验授权，不设需要逐次审批的总 token 硬上限；运行时仍有单任务步数/时限/重试界限，防止错误循环。",
+    "staged_runs": [
+      "开发时先做最小真实 smoke 与本模块必要场景。",
+      "修复只重跑失败与受影响链，成功 trace 可引用作历史证据但不冒充本次新鲜结果。",
+      "进入 M23 后做逐能力专项真实回归。",
+      "版本冻结后 M24 执行 3 轮全套模型场景、盲测和人工本地验收。"
+    ],
+    "external_services": "真实 MCP/API 的单次和批次付费限额由本机调用台账明确配置；遵守用户账号权限，只做只读查询。合理缓存和复用观察，记录计费单位、计量值、已知金额或未知，不下单、不购买订阅、不扩大付费权限。",
+    "soft_alert": "在日报中展示累计调用、失败重试和费用趋势；达到运行配置的软预警时提示，不把无限 Radeon token 授权改成未经用户要求的硬额度。异常重复立即由循环保护停止。",
+    "cost_unknown": "未知不是 0；未获得账单时报告计量与估算口径，保留待对账项。"
+  },
+  "evidence_bundle": {
+    "files": [
+      "run_manifest.json",
+      "planned_cases.json",
+      "results.jsonl",
+      "normalized_observations.jsonl",
+      "model_requests_redacted.jsonl",
+      "model_responses_redacted.jsonl",
+      "tool_calls_redacted.jsonl",
+      "events.jsonl",
+      "db_before_after_diffs.json",
+      "live_gold.jsonl",
+      "coverage_matrix.csv",
+      "usage_cost_ledger.csv",
+      "latency_samples.csv",
+      "browser_acceptance.md",
+      "module_or_release_report.docx"
+    ],
+    "minimal_call_fields": [
+      "run_id",
+      "conversation_id",
+      "case_id",
+      "attempt_id",
+      "parent_step_id",
+      "capability_id",
+      "skill_id",
+      "mcp_server",
+      "mcp_tool",
+      "input_digest",
+      "started_at",
+      "ended_at",
+      "status",
+      "provider_request_id_if_available",
+      "response_digest",
+      "result_schema_version",
+      "cache_status",
+      "observation_id",
+      "consumed_in_model_request_id",
+      "usage_status",
+      "cost_status",
+      "request_id",
+      "decision_id",
+      "attempt_index",
+      "tool_call_id",
+      "skill_invoke_id",
+      "manifest_entrypoint",
+      "due_module",
+      "gate_scope_hash"
+    ],
+    "privacy": "只保存必要脱敏证据；不保存原始 API key、登录 cookie、个人敏感字段或整份无关网页。保存本地必要日志与公开来源摘录，并给出保留和删除办法。"
+  },
+  "assertion_execution": "本数据集给出规范化观测路径和预期结果。开发阶段需实现真实 runner/driver 和映射器，不能把这些 JSON 当成自动可运行脚本。每个布尔语义断言都需实际证据及评审说明，LLM judge 只作辅助。",
+  "module_map": {
+    "M13": [],
+    "M14": [
+      "S2-001",
+      "S2-006",
+      "S2-007",
+      "S2-010"
+    ],
+    "M15": [
+      "S2-016"
+    ],
+    "M16": [
+      "S2-002",
+      "S2-005",
+      "S2-020",
+      "S2-022",
+      "S2-023",
+      "S2-037",
+      "S2-114"
+    ],
+    "M17": [
+      "S2-003",
+      "S2-004",
+      "S2-011",
+      "S2-025",
+      "S2-027",
+      "S2-028",
+      "S2-029",
+      "S2-030",
+      "S2-074",
+      "S2-119"
+    ],
+    "M18": [
+      "S2-031",
+      "S2-032",
+      "S2-033",
+      "S2-034",
+      "S2-035",
+      "S2-036",
+      "S2-038",
+      "S2-076",
+      "S2-081",
+      "S2-082",
+      "S2-083",
+      "S2-084",
+      "S2-085",
+      "S2-086",
+      "S2-087",
+      "S2-088",
+      "S2-089",
+      "S2-090",
+      "S2-111",
+      "S2-112",
+      "S2-113",
+      "S2-116"
+    ],
+    "M19": [
+      "S2-008",
+      "S2-009",
+      "S2-012",
+      "S2-013",
+      "S2-014",
+      "S2-015",
+      "S2-017",
+      "S2-018",
+      "S2-021",
+      "S2-024",
+      "S2-026",
+      "S2-039",
+      "S2-040",
+      "S2-041",
+      "S2-042",
+      "S2-043",
+      "S2-044",
+      "S2-045",
+      "S2-046",
+      "S2-047",
+      "S2-048",
+      "S2-078",
+      "S2-080",
+      "S2-091",
+      "S2-092",
+      "S2-093",
+      "S2-094",
+      "S2-095",
+      "S2-096",
+      "S2-097",
+      "S2-098",
+      "S2-099",
+      "S2-100",
+      "S2-101",
+      "S2-102",
+      "S2-103",
+      "S2-104",
+      "S2-115",
+      "S2-118"
+    ],
+    "M20": [
+      "S2-019",
+      "S2-049",
+      "S2-050",
+      "S2-051",
+      "S2-052",
+      "S2-053",
+      "S2-054",
+      "S2-055",
+      "S2-056",
+      "S2-057",
+      "S2-058",
+      "S2-105",
+      "S2-106",
+      "S2-107",
+      "S2-108",
+      "S2-117"
+    ],
+    "M21": [
+      "S2-059",
+      "S2-060",
+      "S2-061",
+      "S2-062",
+      "S2-063",
+      "S2-064",
+      "S2-065",
+      "S2-066",
+      "S2-077",
+      "S2-079",
+      "S2-109",
+      "S2-110"
+    ],
+    "M22": [
+      "S2-067",
+      "S2-068",
+      "S2-069",
+      "S2-070",
+      "S2-071",
+      "S2-072",
+      "S2-073",
+      "S2-120"
+    ],
+    "M23": [
+      "S2-075"
+    ],
+    "M24": []
+  },
+  "coverage_notes": [
+    "M24 汇总全部关联场景、多轮、动态能力覆盖和盲测，不单独添加能掩盖前面缺口的替代 smoke。",
+    "后端技术选型为复用现有 Starlette 与 Uvicorn，测试对外部 API 行为断言，不依赖额外新框架。",
+    "应用路书导出范围与00C统一为HTML/PDF，两种格式均真实打开验收。方案本身的Word交付格式不等于应用必须生成DOCX。"
+  ],
+  "dataset_extension_policy": "S2-001 至 S2-080 为开发主集，S2-081 至 S2-120 为公开验收变体，均已公开，不是保密盲集。独立盲测按主方案另外创建。",
+  "infrastructure_module_map": {
+    "M13": [
+      "IF-001",
+      "IF-002",
+      "IF-003",
+      "IF-004",
+      "IF-005",
+      "IF-006"
+    ],
+    "M14": [
+      "IF-007",
+      "IF-008",
+      "IF-009"
+    ],
+    "M15": [
+      "IF-010",
+      "IF-011",
+      "IF-012"
+    ],
+    "M16": [
+      "IF-013"
+    ],
+    "M17": [],
+    "M18": [
+      "IF-014"
+    ],
+    "M19": [],
+    "M20": [],
+    "M21": [
+      "IF-015",
+      "IF-016"
+    ],
+    "M22": [
+      "IF-017",
+      "IF-018",
+      "IF-019",
+      "IF-020"
+    ],
+    "M23": [
+      "IF-021",
+      "IF-022",
+      "IF-023",
+      "IF-024",
+      "IF-025"
+    ]
+  },
+  "infrastructure_fault_count": 26,
+  "negative_selection_policy": "负例须在计分前由独立真实预检确认并冻结名单与 oracle。冻结后不得按被测响应好坏换题；若外部事实变化导致未触发缺证据条件，保留原始结果并记 NOT_COVERED 或 BLOCKED_SOURCE，不缩分母。需要补验时另建完整冻结批次，不能选择性替换原成绩。",
+  "identifier_contract": "request_id为服务端HTTP追踪标识；消息请求正文使用client_request_id，作为同账号会话内幂等键并绑定请求hash；run_id为一次端到端运行；decision_id为一次逻辑模型决策，attempt_id/attempt_index记录该决策各次网络尝试。实际工具调用以tool_call_id关联，Skill entrypoint执行以skill_invoke_id关联；事件由(run_id,seq)定位，SSE Last-Event-ID/after_seq不创建新run。业务确认使用00C/H的idempotency_key与operation，并绑定draft/proposal、base_revision、confirmation_token和内容hash；恢复查GET /api/v2/commits/by-key。禁止另造client_message_id或commit_idempotency_key作为接口字段。",
+  "authorship_phase_map": {
+    "M13": [],
+    "M14": [
+      "S2-001",
+      "S2-006",
+      "S2-007",
+      "S2-009",
+      "S2-010"
+    ],
+    "M15": [
+      "S2-013",
+      "S2-014",
+      "S2-015",
+      "S2-016",
+      "S2-018"
+    ],
+    "M16": [
+      "S2-002",
+      "S2-005",
+      "S2-008",
+      "S2-012",
+      "S2-019",
+      "S2-020",
+      "S2-021",
+      "S2-022",
+      "S2-023",
+      "S2-037",
+      "S2-114",
+      "S2-115"
+    ],
+    "M17": [
+      "S2-003",
+      "S2-004",
+      "S2-011",
+      "S2-025",
+      "S2-026",
+      "S2-027",
+      "S2-028",
+      "S2-029",
+      "S2-030",
+      "S2-074",
+      "S2-119"
+    ],
+    "M18": [
+      "S2-031",
+      "S2-032",
+      "S2-033",
+      "S2-034",
+      "S2-035",
+      "S2-036",
+      "S2-038",
+      "S2-076",
+      "S2-081",
+      "S2-082",
+      "S2-083",
+      "S2-084",
+      "S2-085",
+      "S2-086",
+      "S2-087",
+      "S2-088",
+      "S2-089",
+      "S2-090",
+      "S2-111",
+      "S2-112",
+      "S2-113",
+      "S2-116"
+    ],
+    "M19": [
+      "S2-017",
+      "S2-024",
+      "S2-039",
+      "S2-040",
+      "S2-041",
+      "S2-042",
+      "S2-043",
+      "S2-044",
+      "S2-045",
+      "S2-046",
+      "S2-047",
+      "S2-048",
+      "S2-078",
+      "S2-080",
+      "S2-091",
+      "S2-092",
+      "S2-093",
+      "S2-094",
+      "S2-095",
+      "S2-096",
+      "S2-097",
+      "S2-098",
+      "S2-099",
+      "S2-100",
+      "S2-101",
+      "S2-102",
+      "S2-103",
+      "S2-104",
+      "S2-118"
+    ],
+    "M20": [
+      "S2-049",
+      "S2-050",
+      "S2-051",
+      "S2-052",
+      "S2-053",
+      "S2-054",
+      "S2-055",
+      "S2-056",
+      "S2-057",
+      "S2-058",
+      "S2-105",
+      "S2-106",
+      "S2-107",
+      "S2-108",
+      "S2-117"
+    ],
+    "M21": [
+      "S2-059",
+      "S2-060",
+      "S2-061",
+      "S2-062",
+      "S2-063",
+      "S2-064",
+      "S2-065",
+      "S2-066",
+      "S2-077",
+      "S2-079",
+      "S2-109",
+      "S2-110"
+    ],
+    "M22": [
+      "S2-067",
+      "S2-068",
+      "S2-069",
+      "S2-070",
+      "S2-071",
+      "S2-072",
+      "S2-073",
+      "S2-120"
+    ],
+    "M23": [
+      "S2-075"
+    ]
+  },
+  "capability_default_due_modules": {
+    "catalog.resolve": "M18",
+    "knowledge.retrieve": "M18",
+    "evidence.search": "M18",
+    "evidence.read": "M18",
+    "evidence.verify": "M18",
+    "weather.forecast": "M19",
+    "transport.rail": "M19",
+    "transport.flight": "M19",
+    "transport.route": "M19",
+    "transport.transfer": "M19",
+    "taxi.quote": "M19",
+    "hotel.search": "M19",
+    "hotel.detail": "M19",
+    "food.search": "M19",
+    "availability.search": "M19",
+    "fare.calculate": "M19",
+    "plan.generate": "M20",
+    "plan.compare": "M20",
+    "plan.patch_preview": "M21",
+    "plan.patch_commit": "M21",
+    "trip.commit_status": "M21",
+    "trip.reopen": "M21",
+    "trip.recheck": "M21",
+    "trip.export": "M22"
+  },
+  "staged_execution_note": "主集phase只标需求归属，真正逐模块门槛按due_module/gate_scope。需要完整业务Skill的M14/M15/M16题默认延至该能力完成模块，避免前置模块被尚未开发的行程/业务逻辑阻塞；前期模块用各自IF、协议探针、基础真实模型题和本模块已启用能力的CAP模板真实验收。M15仍须至少一个已具备真实实现的完整MCP路径证实发现/选择/执行，不可只做清单。M23/M24必需全集无豁免。"
+}

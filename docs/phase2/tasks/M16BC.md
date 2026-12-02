@@ -1,0 +1,1 @@
+M16B 仅新增 backend/agent/airport_arguments.py。实现 normalize_airport(value)，输入城市或机场，复用 travel_catalog.public_catalog 和 M15 _airport_query。优先可信 IATA，贵阳翻译 Guiyang/KWE、北京都市圈 Beijing/BJS，从已有本机 flights_mcp 同源索引确认，不能把不认识的中文猜成代码。保留不符合或含歧义的输入供标准报错。只读当前隔离副本，不运行 shell、联网、读凭据或提交。直接落盘后结束，其他生产代码 Codex 实现和验收。

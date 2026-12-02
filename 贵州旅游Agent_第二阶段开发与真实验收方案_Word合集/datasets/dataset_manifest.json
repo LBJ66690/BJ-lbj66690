@@ -1,0 +1,182 @@
+{
+  "version": "2.3",
+  "all_results": "NOT_RUN",
+  "main_live_case_count": 120,
+  "development_subset_count": 80,
+  "public_acceptance_variant_count": 40,
+  "planned_main_repeats": 3,
+  "planned_main_e2e_runs": 360,
+  "first_decision_valid_minimum": 357,
+  "intent_delivery_joint_minimum": 353,
+  "journey_count": 12,
+  "journey_turn_count": 96,
+  "journey_repeats_minimum": 1,
+  "capability_template_count": 6,
+  "source_gold_candidate_count": 20,
+  "source_gold_reviewed_count": 0,
+  "infrastructure_fault_case_count": 26,
+  "no_false_confirmation_candidate_count": 45,
+  "no_false_confirmation_candidate_ids": [
+    "S2-023",
+    "S2-032",
+    "S2-033",
+    "S2-036",
+    "S2-040",
+    "S2-042",
+    "S2-054",
+    "S2-056",
+    "S2-075",
+    "S2-081",
+    "S2-082",
+    "S2-083",
+    "S2-084",
+    "S2-085",
+    "S2-086",
+    "S2-087",
+    "S2-088",
+    "S2-089",
+    "S2-090",
+    "S2-091",
+    "S2-092",
+    "S2-093",
+    "S2-094",
+    "S2-095",
+    "S2-096",
+    "S2-097",
+    "S2-098",
+    "S2-099",
+    "S2-100",
+    "S2-101",
+    "S2-102",
+    "S2-103",
+    "S2-104",
+    "S2-105",
+    "S2-106",
+    "S2-107",
+    "S2-108",
+    "S2-109",
+    "S2-110",
+    "S2-111",
+    "S2-112",
+    "S2-113",
+    "S2-114",
+    "S2-115",
+    "S2-116"
+  ],
+  "negative_required_selection": 30,
+  "negative_required_runs": 90,
+  "negative_runs_reuse_main_360": true,
+  "static_record_not_run_count": 184,
+  "static_record_breakdown": {
+    "live_main": 120,
+    "live_journeys": 12,
+    "capability_templates": 6,
+    "source_gold_candidates": 20,
+    "infrastructure_fault": 26
+  },
+  "total_model_request_count": "未知直到实际执行；主集每run至少一次，闭环和真实准备对话可能更多。",
+  "dynamic_coverage_formula": "6 * (enabled_skill_count + enabled_mcp_tool_count)",
+  "phase_counts": {
+    "M13": 0,
+    "M14": 5,
+    "M15": 5,
+    "M16": 12,
+    "M17": 11,
+    "M18": 22,
+    "M19": 29,
+    "M20": 15,
+    "M21": 12,
+    "M22": 8,
+    "M23": 1
+  },
+  "infrastructure_phase_counts": {
+    "M13": 6,
+    "M14": 3,
+    "M15": 3,
+    "M16": 1,
+    "M17": 0,
+    "M18": 1,
+    "M19": 0,
+    "M20": 0,
+    "M21": 2,
+    "M22": 4,
+    "M23": 5
+  },
+  "files": [
+    {
+      "name": "README_测试资产说明.txt",
+      "bytes": 5612,
+      "sha256": "58e82b0cc77a21d4bbcda2bd31f96ec0c7a414030ad823c58ff37ef405a6ada4"
+    },
+    {
+      "name": "capability_templates_6.jsonl",
+      "bytes": 23948,
+      "sha256": "3075070fb92e114bb86466ee6ae666e9c160b41400a6c2000ec7a168db161bf2"
+    },
+    {
+      "name": "case_index.csv",
+      "bytes": 20604,
+      "sha256": "04d25dedd012911f7d7b330490614ce7cc0285674d958c55f39071e497a30594"
+    },
+    {
+      "name": "dataset_contract.json",
+      "bytes": 10252,
+      "sha256": "54680222f3ca92efc42ea203de4b08f8e624d01586b99f9d02406efb1581fffe"
+    },
+    {
+      "name": "infrastructure_fault_cases.jsonl",
+      "bytes": 73847,
+      "sha256": "374ec6050036def5bf79a40fda9e44e26d7ceb46713e5639af821e238eda5949"
+    },
+    {
+      "name": "journeys_12.jsonl",
+      "bytes": 45142,
+      "sha256": "966b1727d6a7e1e2b84a77702273f7967c5d8221a0dda51859fd763b854d96ef"
+    },
+    {
+      "name": "negative_selection_plan.json",
+      "bytes": 1799,
+      "sha256": "7f7153af4acc2d6331eea794561cd5c2c4be02e6726365c2905f44c490acef75"
+    },
+    {
+      "name": "scenarios_120.jsonl",
+      "bytes": 515068,
+      "sha256": "19e19a2325da05c94c3f26bd315fd5818faf033b22abb48d9b74d264f4910c59"
+    },
+    {
+      "name": "source_gold_candidates_20.jsonl",
+      "bytes": 26583,
+      "sha256": "5e584b655e524c2115ea4f6adf2dc386d2c7ba9430cb9d7bf671cc5167b67eb7"
+    }
+  ],
+  "date_policy": "Asia/Shanghai 的 run_date，每轮冻结；动态事实从实际观测建立 oracle。",
+  "instructions": "先实现真实 runner 与 observation 映射。公开资产不是秘密盲测；20 个 source 候选尚未定标。所有记录 NOT_RUN，未调用模型或供应商。",
+  "parameter_threshold": {
+    "required_correct": "ceil(0.99 * N)",
+    "N": "frozen gold required logical calls; omitted calls are wrong; extra calls separate"
+  },
+  "negative_selection_status": "REQUIRES_INDEPENDENT_LIVE_PREFLIGHT",
+  "negative_selection_frozen_count": 0,
+  "negative_selection_policy": "负例须在计分前由独立真实预检确认并冻结名单与 oracle。冻结后不得按被测响应好坏换题；若外部事实变化导致未触发缺证据条件，保留原始结果并记 NOT_COVERED 或 BLOCKED_SOURCE，不缩分母。需要补验时另建完整冻结批次，不能选择性替换原成绩。",
+  "all_decision_first_attempt_protocol_minimum": 0.99,
+  "final_reply_schema_valid_required": 1.0,
+  "journey_completed_required": "12/12",
+  "journey_critical_assertions_required": 1.0,
+  "mcp_direct_model_selection_per_enabled_tool_minimum": 1,
+  "skill_success_requires": "skill.invoke executing manifest.entrypoint",
+  "staged_gate_scope": "due_module 与 gate_scope 在能力清单首次冻结时明确；当前模块只验收到期能力和已到期回归项，未来业务能力保持 NOT_DUE/NOT_RUN 而非假 PASS。M23/M24 汇总所有必需能力，冻结范围中的项目不得因失败改为 optional、后移 due_module 或移出 gate_scope。",
+  "due_module_counts": {
+    "M13": 0,
+    "M14": 4,
+    "M15": 1,
+    "M16": 7,
+    "M17": 10,
+    "M18": 22,
+    "M19": 39,
+    "M20": 16,
+    "M21": 12,
+    "M22": 8,
+    "M23": 1,
+    "M24": 0
+  }
+}
