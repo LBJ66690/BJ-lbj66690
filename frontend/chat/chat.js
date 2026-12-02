@@ -31,6 +31,18 @@ function currentTaskScope() {
   return JSON.stringify([state.me?.id, currentConversationId(), state.taskContextId, trip?.trip_id, trip?.revision]);
 }
 
+function mapNavigationContext() {
+  const conditions = [...$("trip-conditions-fields").elements]
+    .filter(field => state.formDirty.has(field.name)).map(field => [field.name, field.value]);
+  return {composer: $("input").value, tripRef: state.pendingTripRef, conditions,
+    conditionVersion: state.formVersion, composerDrafts: [...composerDrafts], skill: $("manual-skill").value};
+}
+
+function notifySessionChange() {
+  try { localStorage.setItem("travel.auth.changed", crypto.randomUUID()); }
+  catch { /* Other tabs also verify the session on focus. */ }
+}
+
 async function suggestionVersion(article, suggestion, conversationId) {
   const eligible = () => article.isConnected && conversationId === currentConversationId();
   if (!eligible()) return null;
@@ -807,6 +819,9 @@ async function loadConversations() {
 }
 
 async function enterApp() {
+  const navigationKey = "travel.map.workspace";
+  let savedNavigation;
+  try { savedNavigation = sessionStorage.getItem(navigationKey); } catch { /* Optional navigation state. */ }
   $("auth").hidden = true;
   $("app").hidden = false;
   $("fatal").hidden = true;
@@ -818,6 +833,35 @@ async function enterApp() {
   const target = state.conversations.find((item) => item.id === remembered) || state.conversations[0];
   if (target) await selectConversation(target.id);
   else showEmpty();
+  try {
+    if (!savedNavigation || savedNavigation !== sessionStorage.getItem(navigationKey)) return;
+    const navigation = JSON.parse(savedNavigation);
+    sessionStorage.removeItem(navigationKey);
+    if (navigation?.owner === currentConversationId() && JSON.parse(navigation.scope)[0] === state.me.id) {
+      $("input").value = navigation.composer || "";
+      state.pendingTripRef = navigation.tripRef || null;
+      const owners = new Set(state.conversations.map(item => item.id));
+      for (const [id, text] of navigation.composerDrafts || []) {
+        if (owners.has(id) && typeof text === "string") composerDrafts.set(id, text);
+      }
+      if (Number.isSafeInteger(navigation.conditionVersion) && navigation.conditions?.length) {
+        const fields = $("trip-conditions-fields").elements;
+        for (const [name, value] of navigation.conditions) {
+          const field = fields.namedItem(name);
+          if (!field) continue;
+          field.value = value;
+          state.formDirty.add(name);
+        }
+        if (state.formDirty.size) state.formVersion = navigation.conditionVersion;
+      }
+      for (const [id, value] of [["manual-skill", navigation.skill], ["reasoning-effort", navigation.reasoning]]) {
+        const select = $(id);
+        if ([...select.options].some(option => option.value === value)) select.value = value;
+      }
+      $("manual-skill").dispatchEvent(new Event("change"));
+      updateComposer();
+    }
+  } catch { /* Chat works without a saved workbench navigation. */ }
 }
 
 function showEmpty() {
@@ -1395,6 +1439,7 @@ async function authenticate(kind) {
     const me = await api("/auth/" + kind, { method: "POST", body: { username, password } });
     state.me = me;
     state.csrf = me.csrf_token;
+    notifySessionChange();
     $("auth-password").value = "";
     await enterApp();
   } catch (error) {
@@ -1426,6 +1471,7 @@ function bindEvents() {
     try { await api("/auth/logout", { method: "POST", body: {} }); } catch { /* session already gone */ }
     state.me = null;
     state.csrf = null;
+    notifySessionChange();
     showAuth("已退出登录。");
   });
 

@@ -70,6 +70,10 @@ def close_map(form):
 def reload_form(page, conversation):
     page.reload()
     page.wait_for_function("(id) => window.currentConversationId?.() === id", arg=conversation.rsplit("/", 1)[1])
+    if page.url.endswith("/map-workspace"):
+        form = page.locator("#map-workbench dialog[open] .map-form")
+        expect(form.locator("[name=origin]")).to_be_visible()
+        return form
     return open_form(page, "map")
 
 

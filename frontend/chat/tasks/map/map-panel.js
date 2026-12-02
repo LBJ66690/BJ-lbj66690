@@ -33,7 +33,7 @@ function options(select, rows, initial) {
   for (const row of rows) select.add(new Option(row.label, row.id));
 }
 
-export function buildMapPanel(fields, opts, saved = {}, persistence = null) {
+export function buildMapPanel(fields, opts, saved = {}, persistence = null, createMap = null) {
   const known = opts.map_places || opts.places;
   const points = new Map(known.map(point => [point.id, point]));
   const allowed = new Set(opts.places.map(point => point.id));
@@ -86,11 +86,12 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null) {
   }
 
   function ids(selection) {
-    return Object.fromEntries(sides.map(side => [side, selection?.[side]?.point_id || null]));
+    return {origin: selection?.origin?.point_id || null, destination: selection?.destination?.point_id || null,
+      active_point_id: selection?.active_point_id || null};
   }
 
   function samePair(a, b) {
-    return sides.every(side => (a?.[side] || null) === (b?.[side] || null));
+    return [...sides, "active_point_id"].every(side => (a?.[side] || null) === (b?.[side] || null));
   }
 
   function details(id) {
@@ -119,6 +120,12 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null) {
   function description(point) {
     return point ? kindLabel(point) + " · " + (point.address || point.region || "地址未收录") : "";
   }
+  function mapPoint(id) {
+    const point = pointPayload(id);
+    if (!point) return null;
+    const {point_id, label, longitude, latitude, coordinate_system} = point;
+    return {point_id, label, longitude, latitude, coordinate_system};
+  }
   function update() {
     const point = points.get(active) || recorded.get(active);
     detail.textContent = point ? (point.label || active) + " · " + details(active) +
@@ -136,12 +143,16 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null) {
     for (const button of list.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.placeId === active));
     }
-    map?.update(active, from.value, to.value, visible);
+    if (createMap) map?.update({origin: mapPoint(from.value), destination: mapPoint(to.value),
+      active_point_id: pair().active_point_id});
+    else map?.update(active, from.value, to.value, visible);
   }
   function choose(point, moveMap) {
+    const previous = pair().active_point_id;
     active = point.id;
-    update();
-    if (moveMap) map?.focus(point.id);
+    if (previous !== pair().active_point_id) changed();
+    else update();
+    if (moveMap) map?.focus?.(point.id);
   }
   function filter() {
     const term = search.value.trim().toLocaleLowerCase();
@@ -179,7 +190,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null) {
       }
       input.value = id || "";
     }
-    active = activeId || from.value || to.value;
+    active = activeId || "";
   }
 
   function restore(next, local, useFallback = false) {
@@ -270,20 +281,26 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null) {
   if (persistence) manage.append(saveButton, reloadButton, choices, saveStatus);
   manage.append(control("交换起终点", () => { [from.value, to.value] = [to.value, from.value]; changed(); }),
     control("清空选择", () => { active = ""; from.value = ""; to.value = ""; changed(); }));
-  area.append(surface, filters, list, current);
-  fields.append(area, fromBox, toBox, manage);
+  const controls = node("div", "map-sidebar");
+  controls.append(filters, list, current, fromBox, toBox, manage);
+  area.append(surface, controls);
+  fields.append(area);
   for (const input of [from, to]) input.addEventListener("change", changed);
   search.addEventListener("input", filter);
   region.addEventListener("change", filter);
   kind.addEventListener("change", filter);
   if (persistence) restore(snapshot, persistence.draft, true);
-  const markers = known.map(point => {
-    const stored = recorded.get(point.id);
-    return stored?.coordinate_system === "GCJ02"
-      ? {...point, coordinates: {system: "GCJ02", latitude: stored.latitude, longitude: stored.longitude}}
-      : point;
-  });
-  map = mapView(canvas, status, opts.map_config, markers, point => choose(point, false));
+  if (createMap) {
+    map = createMap(canvas, status, opts.map_config, id => choose({id}, false));
+  } else {
+    const markers = known.map(point => {
+      const stored = recorded.get(point.id);
+      return stored?.coordinate_system
+        ? {...point, coordinates: {system: stored.coordinate_system, latitude: stored.latitude, longitude: stored.longitude}}
+        : point;
+    });
+    map = mapView(canvas, status, opts.map_config, markers, point => choose(point, false));
+  }
   filter();
   return () => {
     disposed = true;

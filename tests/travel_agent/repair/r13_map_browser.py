@@ -12,14 +12,16 @@ ROOT = Path(__file__).resolve().parents[3]
 MAP_DIR = ROOT / "frontend" / "chat" / "tasks" / "map"
 BASE = "http://127.0.0.1:8769"
 FAKE_SDK = """
-window.record = { converted: [], markers: [], lines: [], destroy: 0 };
+window.record = { converted: [], markers: [], lines: [], destroy: 0, loads: 0, controls: [] };
 window.AMap = {
   convertFrom(batch, type, cb) {
     if (type !== 'gps') throw Error(type);
     record.converted.push(...batch);
     cb('complete', {locations: batch.map(([x,y]) => [x+.003,y-.002])});
   },
+  Scale: class {}, ToolBar: class {},
   Map: class {
+    addControl(control) {record.controls.push(control);}
     on(type, handler) { if (type === 'complete') setTimeout(handler); }
     add() {} setFitView() {} setZoomAndCenter() {} resize() {}
     destroy() {record.destroy++;}
@@ -32,7 +34,12 @@ window.AMap = {
   },
   Polyline: class {constructor(opts) {record.lines.push(opts);}}
 };
-window.travelAMapReady();
+window.AMapLoader = {load(options) {
+  if (options.version !== '2.0' || options.plugins.length !== 2 ||
+      !window._AMapSecurityConfig.serviceHost.endsWith('/_AMapService')) throw Error('loader options');
+  record.loads++;
+  return Promise.resolve(window.AMap);
+}};
 """
 
 
@@ -57,7 +64,9 @@ def main():
                     else:
                         route.fulfill(body=FAKE_SDK, content_type="text/javascript")
                 elif url.hostname == "127.0.0.1" and url.path == "/":
-                    route.fulfill(body='<form><div id="fields"></div></form><div id="log"></div>', content_type="text/html")
+                    route.fulfill(body='<link rel="stylesheet" href="/map.css"><form><div id="fields"></div></form><div id="log"></div>', content_type="text/html")
+                elif url.hostname == "127.0.0.1" and url.path == "/map.css":
+                    route.fulfill(body=(MAP_DIR / "map.css").read_bytes(), content_type="text/css")
                 elif url.hostname == "127.0.0.1" and url.path[1:] in ("map-panel.js", "map-route.js", "map-provider.js"):
                     route.fulfill(body=(MAP_DIR / url.path[1:]).read_bytes(), content_type="text/javascript")
                 else:
@@ -72,7 +81,7 @@ def main():
               const a=place('a','贵阳北站',106.67,26.62), b=place('b','贵阳东站',106.74,26.67);
               a.aliases=['北站别名'];
               window.opts = {places:[a,b], map_places:[a,b,{id:'c',label:'未测绘景区',kind:'poi',region:'铜仁'}],
-                map_config:{enabled,browser_key:key,service_host:'/_AMapService'}};
+                map_config:{enabled,browser_key:key,service_host:'/_AMapService',api_version:'2.0'}};
               window.api = async () => opts;
               window.dispose = mod.buildMapPanel(document.querySelector('#fields'),opts);
             }""", [mode != "disabled", uuid4().hex])
@@ -80,6 +89,7 @@ def main():
             if mode == "enabled":
                 expect(status).to_contain_text("点击地点标记")
                 assert page.evaluate("record.markers.length") == 2
+                assert page.evaluate("record.controls.length") == 2
                 assert page.evaluate("record.converted[0]") == [106.67, 26.62]
                 assert page.evaluate("record.markers[0].position[0] !== record.converted[0][0]")
                 page.evaluate("record.markers[0].clicked()")
@@ -115,7 +125,9 @@ def main():
                 page.wait_for_function("record.destroy === 2")
             else:
                 page.evaluate("dispose()")
-            assert len(loads) == (0 if mode == "disabled" else 1)
+            assert loads == ([] if mode == "disabled" else ["/loader.js"])
+            if mode == "enabled":
+                assert page.evaluate("record.loads") == 1
             assert not errors, errors
             page.close()
         browser.close()

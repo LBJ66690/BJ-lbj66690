@@ -20,7 +20,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 
 from travel_state_app import AuthRequired, Conflict, NotFound, TravelApplication
-from . import agent_storage, map_sdk, repository, structured_tasks
+from . import agent_storage, map_sdk, map_workspace, repository, structured_tasks
 from .agent_service import ChatService
 from .agent import memory
 from .agent.dates import clock as travel_clock, use_time
@@ -455,6 +455,7 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
         return await call_next(request)
 
     service.add_middleware(BaseHTTPMiddleware, dispatch=same_origin)
+    service.add_middleware(map_workspace.MapOrigin, port=port, settings=lambda: service.state.chat.settings)
 
     async def api_error_handler(request, exc):
         return _error(exc.status, exc.code, exc.message, exc.details, exc.retryable)
@@ -492,6 +493,10 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
     async def chat_page(request):
         return _chat_page(request.app.state.chat.settings)
 
+    @route("/map-workspace", "GET")
+    async def map_workbench(request):
+        return map_workspace.workbench_page(port)
+
     @route("/static/shared/{asset:path}", "GET")
     async def shared_asset(request):
         allowed = {"travel_result.js": ROOT / "frontend" / "travel_result.js"}
@@ -505,7 +510,7 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
     async def static_asset(request):
         directory = (ROOT / "frontend" / "chat").resolve()
         path = (directory / request.path_params["asset"]).resolve()
-        if directory not in path.parents or not path.is_file():
+        if directory not in path.parents or path in map_workspace.PRIVATE_ASSETS or not path.is_file():
             raise NotFound()
         return FileResponse(path, headers={"X-Content-Type-Options": "nosniff",
                                            "Cache-Control": "no-store"})
@@ -747,6 +752,15 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
         _, chat = await chat_owner(request)
         return await run_in_threadpool(map_sdk.forward, chat.settings, request.path_params["path"],
                                        request.query_params, f"http://127.0.0.1:{port}/")
+
+    @route("/api/v2/chat/map-frame", "GET")
+    async def map_frame_access(request):
+        _, chat = await chat_owner(request)
+        config = map_sdk.public_config(chat.settings)
+        if not config["enabled"]:
+            raise NotFound()
+        return JSONResponse({"key": config["browser_key"], "grant": map_workspace.make_grant()},
+                            headers={"Cache-Control": "private, no-store"})
 
     @route("/api/v2/chat/task-stations", "GET")
     async def task_stations(request):

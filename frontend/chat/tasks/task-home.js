@@ -7,6 +7,7 @@ import { catalogField, bindStation } from "./catalog-fields.js";
 import { suggestionCard } from "./task-suggestion.js";
 
 import { buildMapPanel } from "./map/map-panel.js";
+import { mapFrame } from "./map/frame-client.js";
 import { routeMap } from "./map/map-route.js";
 
 window.travelRouteMap = routeMap;
@@ -41,6 +42,8 @@ window.travelTaskSuggestion = (suggestion, checkVersion, owner, runId) => {
 };
 const drafts = new Map();
 const storedForms = new Set(["flight_search", "rail_search", "hotel_search"]);
+const mapWorkspace = document.getElementById("map-workbench");
+export const mapNavigationKey = "travel.map.workspace";
 let opening = false;
 function formKey(scope, kind, suggestionId) {
   return "travel.form." + JSON.stringify([scope, kind, suggestionId || null]);
@@ -60,9 +63,9 @@ function saveDraft(key, draft) {
   } catch { /* The page-local draft is still available. */ }
 }
 const dialog = document.createElement("dialog");
-dialog.className = "travel-task-dialog";
+dialog.className = mapWorkspace ? "travel-task-dialog workspace-inline" : "travel-task-dialog";
 dialog.setAttribute("aria-labelledby", "task-panel-title");
-document.body.append(dialog);
+(mapWorkspace || document.body).append(dialog);
 
 function element(tag, className, text) {
   const item = document.createElement(tag);
@@ -118,10 +121,21 @@ function renderSample(result, sample) {
   result.append(element("small", "", "此示例用于预览展示格式，未进行实时查询。"));
 }
 
-async function openTask(kind, opener, suggestion) {
+export async function openTask(kind, opener, suggestion) {
   if (opening || dialog.open) return;
   opening = true;
   try {
+    if (kind === "map" && !mapWorkspace) {
+      const owner = await window.ensureTaskConversation();
+      const scope = window.currentTaskScope();
+      const version = suggestion ? await suggestion.currentVersion() : null;
+      if (window.currentTaskScope() !== scope || (suggestion && version == null)) return;
+      const record = suggestion ? {values: suggestion.values, id: suggestion.id, draftId: suggestion.draftId, version} : null;
+      sessionStorage.setItem(mapNavigationKey, JSON.stringify({owner, scope, suggestion: record,
+        reasoning: document.getElementById("reasoning-effort").value, ...window.mapNavigationContext()}));
+      location.assign("/map-workspace");
+      return;
+    }
     await mountTask(kind, opener, suggestion);
   } catch (error) {
     document.getElementById("status").textContent = error.message;
@@ -155,6 +169,7 @@ async function mountTask(kind, opener, suggestion) {
   let submitted = !draft && Boolean(recorded);
   const form = element("form", "task-form");
   let destroyMap;
+  let submitting = false, returnAfterSubmit = false;
   if (kind === "map") form.classList.add("map-form");
   const header = element("header", "task-panel-head");
   const title = element("h2", "", task.title);
@@ -223,12 +238,13 @@ async function mountTask(kind, opener, suggestion) {
       };
       compose.disabled = true;
       fields.inert = true;
-      reasoningEffort ??= document.getElementById("reasoning-effort").value;
+      reasoningEffort ??= mapWorkspace ? window.mapWorkspaceReasoning : document.getElementById("reasoning-effort").value;
       const submittedId = requestId;
       saveDraft(draftKey, { values: Object.fromEntries(new FormData(form)), requestId, reasoningEffort, complete: true });
       status.textContent = "正在提交查询…";
       function expireMapSuggestion() {
         saveDraft(draftKey, null);
+        destroyMap?.();
         fields.replaceChildren();
         status.textContent = "表单已过期，请返回聊天，重新确认条件或重新描述这次查询。";
       }
@@ -242,6 +258,7 @@ async function mountTask(kind, opener, suggestion) {
           status.textContent = "表单已过期，已保留输入。请关闭后重新打开并确认。";
           return;
         }
+        submitting = true;
         const receipt = await window.submitTravelTask(task.prompt(data, label), {
           task_type: task.taskType, parameters: task.parameters(data),
         }, formContext, suggestion?.id, submittedId, reasoningEffort);
@@ -261,7 +278,9 @@ async function mountTask(kind, opener, suggestion) {
         status.textContent = error.message;
         compose.disabled = false;
       } finally {
+        submitting = false;
         fields.inert = false;
+        if (returnAfterSubmit) location.replace("/chat");
       }
       return;
     }
@@ -294,11 +313,24 @@ async function mountTask(kind, opener, suggestion) {
   dialog.returnValue = "";
   dialog.addEventListener("close", () => {
     destroyMap?.();
+    if (mapWorkspace) {
+      dialog.replaceChildren();
+      if (dialog.returnValue === "expired") return;
+      if (submitting) {
+        returnAfterSubmit = true;
+        const entry = document.getElementById("map-workbench-entry");
+        entry.hidden = false;
+        entry.querySelector("a").hidden = true;
+        document.getElementById("status").textContent = "正在提交路线查询，完成后将返回聊天。";
+      } else location.replace("/chat");
+      return;
+    }
     if (!document.getElementById("app").hidden) {
       (["compose", "sent"].includes(dialog.returnValue) ? document.getElementById("input") : opener).focus();
     }
   }, { once: true });
-  dialog.showModal();
+  if (mapWorkspace) dialog.show();
+  else dialog.showModal();
   const statePath = "/conversations/" + encodeURIComponent(owner) + "/state";
   const query = new URLSearchParams({form_type: task.taskType});
   if (suggestion?.id) query.set("suggestion_id", suggestion.id);
@@ -355,7 +387,7 @@ async function mountTask(kind, opener, suggestion) {
         compose.disabled = !formContext;
         status.textContent = formContext ? "" : "路线查询条件已过期，请重新打开工作台。";
       },
-    });
+    }, mapFrame);
   }
   for (const field of task.fields) {
     if (kind === "map" && field.type === "catalog") continue;
@@ -381,7 +413,7 @@ document.addEventListener("click", event => {
 });
 
 const app = document.getElementById("app");
-new MutationObserver(() => {
+if (app) new MutationObserver(() => {
   if (app.hidden) {
     if (dialog.open) dialog.close();
     dialog.replaceChildren();

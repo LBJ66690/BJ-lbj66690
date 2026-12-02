@@ -1,6 +1,7 @@
 """Exercise R13-11 from the real chat composer against the isolated UI fixture."""
 
 import argparse
+import json
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -8,6 +9,7 @@ from uuid import uuid4
 from playwright.sync_api import expect, sync_playwright
 
 from r12_ui_browser import CHROME_FLAGS, CLOCK
+from r14_03a_2_isolation import wait_for
 
 
 def send(page, question):
@@ -22,6 +24,8 @@ def send(page, question):
 
 def run(page, out):
     submissions, versions, stations, suggestion_ids = [], [], [], []
+    origin = urlsplit(page.url)
+    base = f"{origin.scheme}://{origin.netloc}"
 
     def observe(req):
         if "/chat/task-stations?" in req.url:
@@ -72,8 +76,8 @@ def run(page, out):
             dialog.locator("[name=origin]").select_option("guiyang-north")
             dialog.locator("[name=destination]").select_option("jiaxiu-entry")
             dialog.locator("[name=mode]").select_option("walk")
-            expect(card).to_have_attribute("data-task-state", "confirm")
             dialog.get_by_role("button", name="返回聊天").click()
+            expect(card).to_have_attribute("data-task-state", "confirm")
             expect(card).to_contain_text("等待你确认")
             open_form.click()
             # R14-02B restores unsaved map points only after an explicit choice.
@@ -120,7 +124,7 @@ def run(page, out):
         dialog.locator("[name=destination]").select_option("jiaxiu-entry")
         dialog.locator("[name=mode]").select_option("walk")
         peer = page.context.new_page()
-        peer.goto(page.url)
+        peer.goto(base + "/chat")
         current_card = peer.locator(".task-suggestion").last
         expect(current_card).to_be_visible()
         if change == "取消":
@@ -156,7 +160,6 @@ def run(page, out):
         assert page.context.request.get(base + "/api/v2/runs/" + other.json()["run_id"] + "/events").ok
         route.continue_()
 
-    base = page.url.split("/chat")[0]
     page.route("**/conversations/*/messages", change_before_commit, times=1)
     with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/messages")) as old_form:
         dialog.get_by_role("button", name="开始查询").click()
@@ -231,13 +234,18 @@ def run(page, out):
     dialog.locator("[name=origin]").select_option("guiyang-north")
     dialog.locator("[name=destination]").select_option("jiaxiu-entry")
     dialog.locator("[name=mode]").select_option("walk")
+    conversation = page.evaluate("() => window.currentConversationId()")
+    state_url = f"{base}/api/v2/conversations/{conversation}/state"
+    before = page.request.get(state_url).json()["version"]
     peer = page.context.new_page()
-    peer.goto(page.url)
+    peer.goto(base + "/chat")
+    assert wait_for(peer, peer, f"() => window.currentConversationId?.() === {json.dumps(conversation)}")
     send(peer, "重新开始一趟新的旅行。")
     peer.close()
+    assert page.request.get(state_url).json()["version"] > before
     with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/messages")) as stale:
         dialog.get_by_role("button", name="开始查询").click()
-    assert stale.value.status == 409
+    assert stale.value.status == 409, stale.value.status
     expect(dialog.locator(".task-status")).to_contain_text("已过期")
     expect(dialog.get_by_role("button", name="开始查询")).to_be_disabled()
     page.screenshot(path=out / "stale-manual-form.png")

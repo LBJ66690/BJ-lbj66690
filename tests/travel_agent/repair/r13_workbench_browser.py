@@ -116,8 +116,12 @@ def check_route_actions(page, out):
     dialog.locator("[name=mode]").select_option("walk")
     with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/messages")) as pending:
         dialog.get_by_role("button", name="开始查询").click()
-    assert pending.value.request.post_data_json["task_request"]["parameters"]["mode"] == "walk"
-    run = pending.value.json()["run_id"]
+    request = pending.value.request.post_data_json
+    assert pending.value.status == 202 and request["task_request"]["parameters"]["mode"] == "walk"
+    # The workbench returns to the chat document after the durable receipt.
+    runs_url = pending.value.url.removesuffix("/messages") + "/runs"
+    run = next(row["run_id"] for row in page.request.get(runs_url).json()["items"]
+               if row["client_request_id"] == request["client_request_id"])
     result = page.locator(f'[data-run-id="{run}"] .task-result-card').first
     expect(result).to_contain_text("步行")
     result.locator("details summary").click()

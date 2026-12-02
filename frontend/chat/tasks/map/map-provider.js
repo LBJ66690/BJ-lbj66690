@@ -1,37 +1,48 @@
 let sdkRequest;
+let loaderRequest;
+const TIMEOUT = 15000;
+// GCJ02 display projection of the catalogue's verified jiaxiu-entry WGS84 point.
+const GUIYANG_CENTER = [106.71991060217448, 26.57120299853366];
+
+function deadline(promise, code) {
+  let timer;
+  const expiry = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(code)), TIMEOUT);
+  });
+  return Promise.race([promise, expiry]).finally(() => clearTimeout(timer));
+}
+
+function officialLoader() {
+  if (!loaderRequest) {
+    const script = document.createElement("script");
+    script.src = "https://webapi.amap.com/loader.js";
+    loaderRequest = deadline(new Promise((resolve, reject) => {
+      script.onload = () => window.AMapLoader?.load ? resolve(window.AMapLoader) : reject(new Error("loader"));
+      script.onerror = () => reject(new Error("loader"));
+      document.head.append(script);
+    }), "loader_timeout").catch(error => {
+      script.remove();
+      loaderRequest = undefined;
+      throw error;
+    });
+  }
+  return loaderRequest;
+}
 
 function sdk(config) {
-  if (!config?.enabled || !config.browser_key) throw new Error("config");
+  if (!config?.enabled || !config.browser_key || config.api_version !== "2.0") throw new Error("config");
   const service = new URL(config.service_host, location.origin);
-  if (service.origin !== location.origin || service.pathname !== "/_AMapService") throw new Error("config");
-  window._AMapSecurityConfig = { serviceHost: service.href };
-  if (window.AMap?.Map) return Promise.resolve(window.AMap);
+  if (service.origin !== location.origin || service.pathname !== "/_AMapService" || service.search || service.hash) {
+    throw new Error("config");
+  }
   if (!sdkRequest) {
-    sdkRequest = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      const src = new URL("https://webapi.amap.com/maps");
-      const callback = "travelAMapReady";
-      src.search = new URLSearchParams({ v: "2.0", key: config.browser_key, callback });
-      const timeout = setTimeout(fail, 15000);
-      function finish() {
-        clearTimeout(timeout);
-        delete window[callback];
-        script.onerror = null;
-      }
-      function fail() {
-        finish();
-        script.remove();
-        sdkRequest = undefined;
-        reject(new Error("sdk"));
-      }
-      window[callback] = () => {
-        if (!window.AMap?.Map) return fail();
-        finish();
-        resolve(window.AMap);
-      };
-      script.onerror = fail;
-      script.src = src.href;
-      document.head.append(script);
+    window._AMapSecurityConfig = {serviceHost: service.href};
+    sdkRequest = officialLoader().then(loader => deadline(loader.load({
+      key: config.browser_key, version: config.api_version, plugins: ["AMap.Scale", "AMap.ToolBar"],
+    }), "sdk_timeout")).catch(error => {
+      sdkRequest = undefined;
+      if (/INVALID|AUTH|SIGNATURE|USERKEY/i.test(String(error))) throw new Error("auth");
+      throw error;
     });
   }
   return sdkRequest;
@@ -100,10 +111,14 @@ export function mapView(canvas, status, config, places, onPick, route = null) {
     }
     markers.clear();
   }
-  function fallback() {
+  function fallback(code) {
     release();
     canvas.hidden = true;
-    status.textContent = route ? "在线底图暂不可用，可查看下方位置示意。" : "在线底图暂不可用，请从地点目录选择起终点。";
+    const reason = {config: "高德地图配置无效", loader: "高德加载器请求失败", loader_timeout: "高德加载器超时",
+      sdk_timeout: "高德 SDK 超时", auth: "高德地图鉴权失败", map_timeout: "高德底图初始化超时",
+      size: "地图容器尺寸无效"}[code];
+    status.textContent = (reason ? reason + "，" : "") +
+      (route ? "在线底图暂不可用，可查看下方位置示意。" : "在线底图暂不可用，请从地点目录选择起终点。");
   }
   async function start() {
     if (!config?.enabled) {
@@ -115,21 +130,46 @@ export function mapView(canvas, status, config, places, onPick, route = null) {
     try {
       const A = await sdk(config);
       if (disposed) return;
+      canvas.hidden = false;
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      if (disposed) return;
+      if (!canvas.isConnected || !canvas.clientWidth || !canvas.clientHeight) throw new Error("size");
+      instance = new A.Map(canvas, {zoom: 12, center: GUIYANG_CENTER, resizeEnable: true,
+        viewMode: "2D", dragEnable: true, scrollWheel: true});
+      if (!route) {
+        instance.addControl(new A.Scale());
+        instance.addControl(new A.ToolBar());
+      }
+      const resize = () => instance?.resize?.();
+      observer = new ResizeObserver(resize);
+      observer.observe(canvas);
+      resize();
+      loadTimer = setTimeout(() => { if (!disposed) fallback("map_timeout"); }, TIMEOUT);
+      let loaded = false, markerError = false;
+      const updateStatus = () => {
+        if (!loaded) return;
+        status.textContent = markerError ? "底图已加载，部分目录地点坐标暂不可用。" :
+          route ? (route.geometry ? "供应商返回的路线轨迹" : "虚线为起终点位置示意，不是导航路径。") :
+          "点击地点标记可选择起点或终点。";
+      };
+      instance.on("complete", () => {
+        clearTimeout(loadTimer);
+        loaded = true;
+        updateStatus();
+      });
       const valid = places.filter(point => gps(point) || pointCoordinates(point, "GCJ02"));
       const geometry = coordinatesOfGeometry(route?.geometry);
-      const converted = await convert(A, [...valid.map(gps).filter(Boolean), ...(geometry || [])]);
+      const converted = await convert(A, [...valid.map(gps).filter(Boolean), ...(geometry || [])]).catch(() => {
+        markerError = true;
+        updateStatus();
+        return [];
+      });
       let gpsIndex = 0;
       const positions = valid.map(point => pointCoordinates(point, "GCJ02") || converted[gpsIndex++]);
       const path = geometry ? converted.slice(gpsIndex) : positions;
-      if (disposed) return;
-      canvas.hidden = false;
-      instance = new A.Map(canvas, { zoom: 7, center: [106.7, 26.6], resizeEnable: true, viewMode: "2D" });
-      loadTimer = setTimeout(() => { if (!disposed) fallback(); }, 15000);
-      instance.on("complete", () => {
-        clearTimeout(loadTimer);
-        status.textContent = route ? (geometry ? "供应商返回的路线轨迹" : "虚线为起终点位置示意，不是导航路径。") : "点击地点标记可选择起点或终点。";
-      });
+      if (disposed || !instance) return;
       valid.forEach((point, index) => {
+        if (!positions[index]) return;
         const content = document.createElement("span");
         content.className = "travel-map-pin";
         const marker = new A.Marker({ position: positions[index], content, title: point.label, anchor: "center" });
@@ -137,17 +177,15 @@ export function mapView(canvas, status, config, places, onPick, route = null) {
         instance.add(marker);
         markers.set(point.id, { marker, content, label: point.label });
       });
-      if (route && valid.length === 2) {
+      if (route && !markerError && valid.length === 2) {
         const line = new A.Polyline({ path,
           strokeColor: "#347a6b", strokeWeight: 4, strokeStyle: geometry ? "solid" : "dashed" });
         instance.add(line);
         instance.setFitView();
       }
       render();
-      observer = new ResizeObserver(() => instance?.resize?.());
-      observer.observe(canvas);
-    } catch {
-      if (!disposed) fallback();
+    } catch (error) {
+      if (!disposed) fallback(error?.message);
     }
   }
   start();
