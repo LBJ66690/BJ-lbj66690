@@ -134,6 +134,14 @@ class Fixtures:
         used = {row["tool_call_id"].removeprefix("ui-fixture-") for row in read}
         if options.get("tool_choice") != "none":
             calls = []
+            if "offer_travel_form" in names:
+                from backend.agent.chat_conditions import task_requests
+                for kind, clause in task_requests(question)[0]:
+                    if kind in used:
+                        continue
+                    status, response = self.tool("offer_travel_form", {"task_type": kind, "clause": clause})
+                    response["choices"][0]["message"]["tool_calls"][0]["id"] = "ui-fixture-" + kind
+                    return status, response
             if "天气" in question:
                 calls.append(("weather_forecast", {"place": "甲秀楼" if self.mark == "fault" else "贵阳",
                                                     "date": DATE}))

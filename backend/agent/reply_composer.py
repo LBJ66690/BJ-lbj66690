@@ -244,7 +244,11 @@ class ReplyComposer:
                                            "booking_status", "price_status", "checked_at", "source", "source_url")}
         data["options"] = [{"vehicle_class": row["vehicle_class"], "min_yuan": row["min_fen"] / 100,
                             "max_yuan": row["max_fen"] / 100} for row in quote["options"]]
-        messages.append({"role": "user", "content": json.dumps({"data": data, "evidence_id": ref}, ensure_ascii=False)})
+        messages.append({"role": "user", "content": json.dumps({
+            "data": data,
+            "reply_format": {"kind": "answer", "text": "根据以上报价，用中文答复游客",
+                             "uncertainties": [], "evidence_ids": [ref]},
+        }, ensure_ascii=False)})
         trace = packet["trace"]
         record = {"step": 1, "purpose": "selected_quote", "readback_ids": [trace["tools"][-1]["id"]],
                   "reasoning_effort": effort,

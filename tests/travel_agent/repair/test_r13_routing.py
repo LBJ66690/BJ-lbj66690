@@ -63,7 +63,7 @@ class TaskRouting(unittest.TestCase):
         result = self.client.get(f"/api/v2/runs/{run}").json()["result"]
         return result
 
-    def test_explicit_complex_queries_offer_forms_before_any_model_or_provider(self):
+    def test_model_can_offer_forms_without_querying_booking_providers(self):
         cases = [
             ("明天上海到贵阳有哪些车？", "rail_search", {"origin_city":"上海","destination_city":"贵阳","date":"2026-12-03"}, {"origin","destination","adults"}),
             ("帮我查上海到贵阳的航班。", "flight_search", {"origin":"上海","destination":"贵阳"}, {"depart_date"}),
@@ -80,8 +80,8 @@ class TaskRouting(unittest.TestCase):
                 self.assertTrue(missing.issubset(body["missing_inputs"]), body)
                 self.assertTrue(missing.isdisjoint(body["prefill"]), body)
                 self.call.assert_not_awaited()
-                self.discover.assert_not_awaited()
-                self.model.assert_not_awaited()
+                self.assertTrue({"rollinggo", "flights", "12306"}.isdisjoint(c.args[0] for c in self.discover.await_args_list))
+                self.model.assert_awaited()
 
     def test_tentative_conditions_are_left_for_form_confirmation(self):
         result = self.ask(text="帮我查上海到贵阳的航班，日期可能是后天，还没定。")["result"]
@@ -149,7 +149,7 @@ class TaskRouting(unittest.TestCase):
         self.assertEqual(packet["state"], "completed", packet["assistant_text"])
         self.assertTrue(packet["evidence_ids"])
         self.assertEqual([c.args[0] for c in self.call.await_args_list], ["weather_forecast"])
-        self.assertEqual([c.args[0] for c in self.discover.await_args_list], ["open-meteo"])
+        self.assertIn("open-meteo", [c.args[0] for c in self.discover.await_args_list])
 
     def test_validated_form_reuses_only_unexpired_same_parameters(self):
         form = {"task_type": "map_route", "parameters": {
@@ -181,7 +181,7 @@ class TaskRouting(unittest.TestCase):
         self.assertEqual(flight["result"]["task_type"], "flight_search")
         self.assertNotIn("place_id", flight["result"]["prefill"])
         self.call.assert_not_awaited()
-        self.discover.assert_not_awaited()
+        self.assertTrue({"rollinggo", "flights", "12306"}.isdisjoint(c.args[0] for c in self.discover.await_args_list))
 
     def test_separate_booking_requests_keep_their_own_parameters_and_order(self):
         packet = self.ask(text="先查明天上海到贵阳的航班，2位成人，再查后天贵阳甲秀楼附近的酒店。")
@@ -191,8 +191,8 @@ class TaskRouting(unittest.TestCase):
         self.assertEqual(flight["prefill"], {"origin": "上海", "destination": "贵阳",
                                            "depart_date": "2026-12-03", "adults": 2})
         self.assertEqual(hotel["prefill"], {"place_id": "jiaxiulou", "check_in": "2026-12-04"})
-        self.model.assert_not_awaited()
-        self.discover.assert_not_awaited()
+        self.model.assert_awaited()
+        self.assertTrue({"rollinggo", "flights", "12306"}.isdisjoint(c.args[0] for c in self.discover.await_args_list))
         self.call.assert_not_awaited()
         self.new_chat()
         result = self.ask(text="帮我查明天上海到贵阳的航班，同时查甲秀楼附近的酒店。")["result"]
@@ -205,7 +205,7 @@ class TaskRouting(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.new_chat()
                 result = self.ask(text=phrase)
-                self.assertEqual(result["trace"]["routing"]["route_type"], "natural_readonly")
+                self.assertEqual(result["trace"]["routing"]["route_type"], "agent")
                 self.assertEqual([c.args[0] for c in self.call.await_args_list], ["weather_forecast"])
                 self.assertTrue(result["evidence_ids"])
                 self.assertEqual(result["result"].get("task_suggestion", {}).get("task_type"), task)
@@ -220,6 +220,6 @@ class TaskRouting(unittest.TestCase):
                 self.assertEqual(suggestion["task_type"], "map_route")
                 self.assertEqual(suggestion["prefill"], confirmed)
                 self.assertIn(missing, suggestion["missing_inputs"])
-                self.model.assert_not_awaited()
-                self.discover.assert_not_awaited()
+                self.model.assert_awaited()
+                self.assertTrue({"rollinggo", "flights", "12306"}.isdisjoint(c.args[0] for c in self.discover.await_args_list))
                 self.call.assert_not_awaited()

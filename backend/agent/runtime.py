@@ -552,7 +552,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     memory_state=None, preferences=None, local_notice=False, bound=None, parsed_route=None, task_state=None,
                     trace=None, conversation_id=None, current_user_text=None, check_running=None,
                     budget=None, no_progress_limit=DEFAULT_NO_PROGRESS_LIMIT, permission_scope=None,
-                    observation_sanitizer=None, text_only=False, evidence_mode="live", composer=None):
+                    observation_sanitizer=None, free_chat=False, prepare_form=None, text_only=False, evidence_mode="live", composer=None):
     async def event(name, data):
         if emit is not None:
             await emit(name, data)
@@ -583,15 +583,15 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                  if (entry["service_id"], entry["original_name"]) == (NOTICE_SERVICE, NOTICE_NAME))
     tools.update((entry["alias"], entry) for entry in catalog if entry["service_id"] == QUOTE_SERVICE)
     from .memory import records_only
-    memory_only = bool(memory_state and records_only(question))
-    knowledge_only = KB_NAME in tools and bool(re.search(
+    memory_only = not free_chat and bool(memory_state and records_only(question))
+    knowledge_only = not free_chat and KB_NAME in tools and bool(re.search(
         r"只查(?:团队|贵州)?(?:贵州)?(?:知识库|资料)|仅查(?:团队|贵州)?(?:贵州)?(?:知识库|资料)", question
     ))
-    historical_only = KB_NAME in tools and bool(historical_comparison(question))
-    catalog_only = PLACE_NAME in tools and bool(re.search(r"地点目录(?:里|中)|(?:查|用|按|看)(?:贵州)?地点目录", question))
+    historical_only = not free_chat and KB_NAME in tools and bool(historical_comparison(question))
+    catalog_only = not free_chat and PLACE_NAME in tools and bool(re.search(r"地点目录(?:里|中)|(?:查|用|按|看)(?:贵州)?地点目录", question))
     explicit_notice = notice_intent(question)
     read_search_result = not skip_web_read and search_result_read_requested(user_text)
-    notice_requested = (NOTICE_NAME in tools and not read_search_result and not memory_only and not knowledge_only
+    notice_requested = (not free_chat and NOTICE_NAME in tools and not read_search_result and not memory_only and not knowledge_only
                         and not historical_only and (not rail_intent(question) or (composite and explicit_notice))
                         and (local_notice or explicit_notice))
     notice_only = notice_requested and not composite
@@ -625,9 +625,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         tools.clear()
     if forced:
         tools = {forced: tools[forced]} if forced in tools else {}
-    if not notice_requested and not public_transport_intent(question):
+    if not free_chat and not notice_requested and not public_transport_intent(question):
         tools.pop(NOTICE_NAME, None)
-    weather_only = not (composite or text_only) and bool(re.search(r"天气|气温|多少度|下雨|降雨|预报|带伞|户外是否合适", question)
+    weather_only = not free_chat and not (composite or text_only) and bool(re.search(r"天气|气温|多少度|下雨|降雨|预报|带伞|户外是否合适", question)
                         and not re.search(r"怎么走|怎么去|路线|接驳|门票|航班|列车|酒店", question))
     weather_dates = question_dates(question) if weather_only else set()
     weather_outside = bool(weather_dates) and all(
@@ -635,7 +635,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     if weather_outside:
         tools.clear()
     rail_alias = next((alias for alias, tool in tools.items() if tool["original_name"] == RAIL_TICKETS), None)
-    rail_only = bool(rail_alias and rail_only_intent(question))
+    rail_only = not free_chat and bool(rail_alias and rail_only_intent(question))
     if rail_only:
         tools = {rail_alias: tools[rail_alias]}
     purposes = TOOL_PURPOSES | DESCRIPTIONS | QUOTE_DESCRIPTIONS | {
@@ -643,6 +643,15 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     }
     capability_directory = CapabilityDirectory(tools.values())
     goal_entries = capability_directory.goal_entries
+    form_tool = "offer_travel_form"
+    if prepare_form is not None:
+        description = "用户想查航班、铁路、酒店新报价或需要地图选点时，可建议打开对应表单，由游客确认提交。仅讨论出行建议时可以直接回答。"
+        purposes[form_tool] = description
+        tools[form_tool] = {"alias": form_tool, "original_name": form_tool, "service_id": "workbench",
+                            "description": description, "input_schema": {"type": "object", "properties": {
+                                "task_type": {"type": "string", "enum": ["flight_search", "rail_search", "hotel_search", "map_route"]},
+                                "clause": {"type": "string", "description": "与这项查询相关的游客本轮原话"}},
+                                "required": ["task_type", "clause"], "additionalProperties": False}}
     visible = set(tools)
     if task_state is not None and not memory_only:
         task_state.reconcile(goal_entries)
@@ -676,6 +685,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     tools[READ_OBSERVATION] = READ_OBSERVATION_SPEC
     purposes[READ_OBSERVATION] = READ_OBSERVATION_SPEC["description"]
     local_tools = {READ, REGISTER, DISCOVER, READ_OBSERVATION}
+    if prepare_form is not None:
+        local_tools.add(form_tool)
     skill_reads = []
     selected_skills = []
     skill_capabilities = {
@@ -760,7 +771,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         )
     public_route = None
     public_stations = ()
-    if public_transport_intent(question) and rail_alias:
+    if not free_chat and public_transport_intent(question) and rail_alias:
         endpoints = parsed_route if parsed_route is not None else parse_route(question, directory)
         public_route = tuple(endpoints.get(side, {}).get("text") for side in ("origin", "destination"))
         points = tuple(location(directory, endpoints, side) for side in ("origin", "destination"))
@@ -790,7 +801,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 + f"。route 只查上述首段，不要从{public_stations[1].label}查询到{public_route[1]}；"
                   "末端接驳只能由公告核验工具查原文，缺证据就待核实。"
             )
-    if transport_comparison_intent(question):
+    if not free_chat and transport_comparison_intent(question):
         messages[0]["content"] += (
             "\n铁路与航班都要按同一日期、方向和用户成人数查询。城市不是实际门牌地址，"
             "路线只能使用工具返回中明确标注的城市参考点、参考车站和实际航段机场，mode 用 car 并标为驾车估时。"
@@ -917,7 +928,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         choice_mode = ("auto" if allow_tools else "none") if specs else None
         if allow_tools and notice_only and local_notice:
             choice_mode = {"type": "function", "function": {"name": NOTICE_NAME}}
-        public_notice_pending = (public_transport_intent(question) and NOTICE_NAME in tools
+        public_notice_pending = (not free_chat and public_transport_intent(question) and NOTICE_NAME in tools
                                  and RAIL_TICKETS in successful_tools and "route" in successful_tools
                                  and NOTICE_NAME not in successful_tools)
         if allow_tools and public_notice_pending:
@@ -1110,6 +1121,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                                 "tool_call_id": call_id, "content_hash": data["content_hash"]})
                             if len(skill_reads) == MAX_SKILL_READS:
                                 visible.discard(READ)
+                        elif original == form_tool:
+                            data = prepare_form(arguments["task_type"], arguments["clause"])
+                            tool_trace["arguments_sha256"] = digest(data)
                         elif original == REGISTER:
                             data = task_state.register(arguments["goals"])
                         else:

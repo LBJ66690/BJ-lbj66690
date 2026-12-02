@@ -20,6 +20,14 @@
   - 两个通过的会话共 9 次成功模型响应、5 次高德业务调用，逐轮耗时及调用记录在本地 `.phase2-local/r14-04a/{14ec15aa2,7e04634b0}/`。服务未返回账单金额。实测中修复了“经济型”与供应商车型名称的差异，以及正确报价被文案校验替换的问题。
   - 离线 M19B 18 项、打车回复回归 3 项通过。M19B 原用例补充了两次高德请求均使用同一时刻和车型的断言。
 
+### R14-04B-1 统一聊天入口 · PASS
+
+依据《贵州旅游智能体_后续开发总计划_Agent快速原型执行版_v3.docx》第 7 节，从已推送的 R14-04A（538b1b7）接手。正式消息经 `post_message → ChatService.launch → _run → run_agent`。自然聊天由模型选择回答、使用只读工具或建议表单。提交表单、手动 Skill、有效候选与确认操作沿用专项入口。
+
+- 真实 ModelArts max，正式 HTTP 本地会话。问候 10.6 秒，模型直接答复；地点目录查询 9.9 秒，两轮模型之间实际执行一次 resolve_guizhou_place，答复甲秀楼在贵阳并带本轮证据；酒店条件 11.7 秒，由模型建议确认表单。三次共五个成功模型响应。命令 `.venv-flight/Scripts/python -B -X utf8 .phase2-local/r14-04b1/probe.py <三条问句>`，退出 0。本地证据目录 `.phase2-local/r14-04b1/09453a4e`。
+- 单次授权实测，测试进程开启 TRAVEL_M08_AMAP。高德两次只读业务调用，选点、6 种整车报价成功。第一次报价文案使用已核实数据兜底，旧 probe 在模型文案断言退出 1。补全回复格式示例后，以同一次真报价回放，真实模型生成并经校验展示，quote_replay.py 退出 0。followup.py 从同一测试会话经服务入口追问，15.1 秒，模型正确回答差额 13.3 元，新增工具调用 0，退出 0。两项均位于 .phase2-local/r14-04b1，原始报价证据在 .phase2-local/r14-04a/2bf87211a。账单金额未知。
+- 离线回归保留查询确认、过期、跨会话、车型与价格断言，路由断言改为检查模型先决策。补回已选候选上下文，并修复第二张表单被误判无进展的问题。`.venv-flight/Scripts/python -B -X utf8 -m unittest tests.travel_agent.repair.test_r13_structured_messages tests.travel_agent.repair.test_r13_routing tests.travel_agent.m19b.test_m19b`，41 项 PASS，40.8 秒，退出 0。
+
 ## 第二阶段模块状态
 
 | 模块 | A | B | C |

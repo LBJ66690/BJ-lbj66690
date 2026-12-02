@@ -16,10 +16,9 @@ from starlette.concurrency import run_in_threadpool
 from backend import agent_storage
 from backend.agent import memory
 from backend.agent import task_handoff
-from backend.agent.form_queries import current as query_current
-from backend.agent.chat_choices import choice_prompt
-from backend.agent.chat_conditions import (PRICE_CHALLENGE, WEATHER, goal_conditions, hotel_intent, query_conditions,
-                                          knowledge_requested, public_search_requested, task_requests,
+from backend.agent.chat_choices import choice_prompt, displayed_choices
+from backend.agent.chat_conditions import (goal_conditions, query_conditions,
+                                          task_requests,
                                           suggestion_inputs, weather_reference)
 from backend.agent.context import text_only_intent
 from backend.agent.reply_composer import ReplyComposer
@@ -27,18 +26,18 @@ from backend.agent.dates import clock as travel_clock, use_time
 from backend.agent.task_state import TaskState
 from backend.agent.run_completion import DEFAULT_NO_PROGRESS_LIMIT, finish_trace
 from backend.tools.capabilities import CapabilityDirectory, valid_tool
-from backend.agent.journey import location, route_point, selection_index
+from backend.agent.journey import selection_index
 from travel_catalog import public_catalog
 from travel_candidate_context import ToolContextStore
 from travel_evidence import EvidenceCache
 from travel_state import BEIJING
 from backend.agent.knowledge import KnowledgeBase, PLACE_NAME, PLACE_TOOL, SERVICE as KB_SERVICE, TOOL as KB_TOOL
 from backend.agent.notice_verification import (
-    NAME as NOTICE_NAME, TOOL as NOTICE_TOOL, NoticeVerifier, discovery_services, local_notice_intent, notice_intent,
+    NAME as NOTICE_NAME, TOOL as NOTICE_TOOL, NoticeVerifier,
 )
 from backend.agent.official_corpus import OfficialCorpus
 from backend.agent.quotes import CANDIDATE_PROVIDERS, QUOTE_ENDPOINTS, QUOTE_SERVICE, QuoteCalls, build_quote_tools, quote_intent, quote_services
-from backend.agent.transport import PROVIDERS, RAIL_SERVICE, RAIL_STATION_CODES, RAIL_TICKETS, TransportCalls, adapt_catalog, flight_only_intent, public_transport_intent, rail_intent, rail_only_intent, transport_comparison_intent
+from backend.agent.transport import PROVIDERS, RAIL_SERVICE, RAIL_STATION_CODES, RAIL_TICKETS, TransportCalls, adapt_catalog, public_transport_intent, transport_comparison_intent
 from backend.providers.modelarts_runtime import MODELARTS_REASONING_TOKEN_RESERVE, ModelArtsRuntime
 from backend.providers.radeon_runtime import RadeonRuntime
 from backend.tools.model_probe import _ALLOWED
@@ -495,8 +494,6 @@ class ChatService:
         model_turns = []
         runtime_trace = {}
         routing = {"route_type": "chat"}
-        related_suggestion = None
-        additional_suggestions = []
         offered_forms = []
         handoff_rule = task_handoff.arrival_dependency(question)
         natural_token = NATURAL_CHAT.set(True)
@@ -540,7 +537,7 @@ class ChatService:
             return evidence_id
 
         async def execute():
-            nonlocal query, task_state, execution_started, question, related_suggestion
+            nonlocal query, task_state, execution_started
             from backend.agent.runtime import partial_from_observations
             from backend.agent.planning import PlanInput, TripPlanner, plan_reply
             from backend.agent.protocol import reply
@@ -592,6 +589,23 @@ class ChatService:
                     return {"kind": "task_suggestion", "task_type": kind, "prefill": prefill, "missing_inputs": missing,
                             "reason": reason, "trip_context_id": state.get("trip_context_id", 1),
                             "state_version": state["version"]}
+
+                def prepare_form(kind, clause):
+                    existing = next((f for f in offered_forms if f["task_type"] == kind), None)
+                    if existing:
+                        return existing
+                    # Use only text supplied by the visitor to prefill a confirmation form.
+                    form = suggest(kind, clause if clause and clause in question else "", separate=True)
+                    form.update(suggestion_id=f"{run_id}.{kind}", availability="ready")
+                    if handoff_rule and kind == handoff_rule.get("task_type", "hotel_search"):
+                        form.update(availability="waiting", reason="请先确认前置条件，再提交查询。")
+                        group, card = task_handoff.selected_flight(state, conversation, snapshot["turn_at"])
+                        if group and handoff_rule["condition"] != "manual":
+                            enabled, note = task_handoff.activate({"rule": handoff_rule, "suggestion": form},
+                                                                 card, state["version"])
+                            form.update(enabled or {}, reason=note)
+                    offered_forms.append(form)
+                    return form
 
                 def offer_form(suggestion):
                     routing.update(route_type="open_structured_task", task_type=suggestion["task_type"])
@@ -679,7 +693,7 @@ class ChatService:
                                                      "text": public_catalog().get(route_data[side]["id"]).label}
                                               for side in ("origin", "destination")}
                             task_state = TaskState(conversation, run_id, state["version"], goal_conditions(taxi_text, query, party))
-                            return await query_tools(taxi_text, query, party, None)
+                            return await query_tools(taxi_text, query, party)
                         if route_data and re.fullmatch(r"(?:从这里过去|从这儿过去)(?:大约|大概)?(?:要|需要)?多久[，。？?！! ]*|(?:那|如果)?打车呢[。？?！! ]*", question):
                             minutes = (route_data["duration_s"] + 59) // 60
                             mode = "驾车" if route_data["mode"] == "car" else "步行"
@@ -692,7 +706,7 @@ class ChatService:
                         composer.state = {**state, "selected_query_result": selected}
                         query, party, _, _ = query_conditions(question, state, previous_question, travel_clock())
                         task_state = TaskState(conversation, run_id, state["version"], ())
-                        result = await query_tools(question, query, party, None, text_only=True)
+                        result = await query_tools(question, query, party, text_only=True)
                         result["trace"].update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
                         query = None
                         return result
@@ -762,7 +776,7 @@ class ChatService:
                     packet["result"].update(observed, selected_id=selected["id"])
                     await composer.quote_draft(self.model, packet, snapshot.get("reasoning_effort"), budget, emit)
                     return packet
-                if index is not None and pending_field not in numeric_fields:
+                if previous_choice and index is not None and pending_field not in numeric_fields:
                     return clarify("当前没有等待选择的选项。请告诉我这个数字指什么，或重新查询候选。", "choice")
 
                 if skill == "weather":
@@ -798,7 +812,7 @@ class ChatService:
                     text = f"{place} {date} 预报约 {low}–{high}℃，降雨概率 {data['rain_probability_pct']}%。来源 Open-Meteo，覆盖{data['coverage']}。"
                     return reply(run_id, "completed", text, "answer", trace, ["具体降雨时段待核实。"], [evidence_id])
                 formats = [fmt for fmt in ("html", "pdf") if re.search(rf"\b{fmt}\b", question, re.I | re.ASCII)]
-                if self.exports is not None and token and (skill == "export" or (skill is None and formats and "导出" in question)):
+                if self.exports is not None and token and skill == "export":
                     routing.update(route_type="confirmed_action")
                     from travel_state_app import NotFound
                     trace = {"model": [], "tools": []}
@@ -822,52 +836,13 @@ class ChatService:
                     result["result"]["exports"] = cards
                     return result
                 record_only = skill is None and memory.records_only(question)
-                if skill is None and not record_only and self.application is not None and token and not text_only_intent(question):
+                if skill is None and (state.get("trip_ref") or state.get("revision_flow")) and not record_only and self.application is not None and token and not text_only_intent(question):
                     revision_text = replacement_question(question, state, previous_question)
                     if action := revision_intent(revision_text, state.get("trip_ref")):
                         routing.update(route_type="confirmed_action" if action == "confirm" else "revision_preview",
                                        confirmation_required=action != "confirm")
                         return await run_revision(self, owner, run_id, revision_text, snapshot, token, action)
-                if skill is None and not record_only:
-                    requests, related_question = task_requests(question)
-                    if requests:
-                        if handoff_rule and handoff_rule["condition"] != "manual" and all(kind != "flight_search" for kind, _ in requests):
-                            # Offer a prerequisite only when there is no live flight to choose.
-                            available = any(g["task_type"] == "flight_search" and g.get("evidence_ids")
-                                            and query_current(g, snapshot["turn_at"]) for g in active_groups(state))
-                            if not available:
-                                requests = [("flight_search", ""), *requests]
-                        for kind, form_text in requests:
-                            form = suggest(kind, form_text, separate=len(requests) > 1)
-                            form.update(suggestion_id=f"{run_id}.{kind}", availability="ready")
-                            if handoff_rule and kind == handoff_rule.get("task_type", "hotel_search"):
-                                reason = ("请先核实你提出的前置条件。条件确定后，可以重新提出这项查询。"
-                                          if handoff_rule["condition"] == "manual" else
-                                          "选定航班并核对到达条件后，再确认酒店查询。")
-                                form.update(availability="waiting", reason=reason)
-                            offered_forms.append(form)
-                        # A follow-up condition can refer to a flight the visitor already selected.
-                        if (handoff_rule and handoff_rule["condition"] != "manual"
-                                and [f["task_type"] for f in offered_forms] == ["hotel_search"]):
-                            group, card = task_handoff.selected_flight(state, conversation, snapshot["turn_at"])
-                            if group and not related_question:
-                                form = offered_forms[0]
-                                packet = offer_form(form)
-                                release_hotel(packet, form["suggestion_id"], {"rule": handoff_rule, "suggestion": form}, group, card)
-                                enabled = packet["result"].pop("task_suggestion", None)
-                                if enabled:
-                                    packet["result"].update(enabled)
-                                packet["result"]["reason"] = packet["assistant_text"]
-                                return packet
-                        suggestion, *extra = offered_forms
-                        additional_suggestions.extend(extra)
-                        if not related_question:
-                            return offer_form(suggestion)
-                        related_suggestion = suggestion
-                        routing.update(suggested_task_type=suggestion["task_type"])
-                    if related_question:
-                        question = related_question
-                if self.application is not None and token and planning_requested(question, state, previous_question, skill):
+                if self.application is not None and token and skill == "itinerary":
                     routing.update(route_type="planning")
                     query = {"kind": "plan"}
                     trace = {"model": [], "tools": []}
@@ -883,188 +858,34 @@ class ChatService:
                         result["result"]["field"] = error.field
                         return result
                     return plan_reply(run_id, draft, trace)
-                text_mode = text_only_intent(question) if skill is None and not record_only else None
-                query, party, effective_question, simple_map = query_conditions(
-                    question, state, previous_question, travel_clock())
-                if not (record_only or text_mode) and query["kind"] in {"route", "weather", "notice", "taxi", "fare"}:
-                    routing.update(route_type="natural_readonly")
-                if previous_question and effective_question != question and query["kind"] == "hotel":
-                    text_mode = None
-                if query["kind"] in {"hotel", "rail", "flight"} and skill is None and not record_only:
-                    # A discussion or a negated request must not revive a legacy
-                    # quote task or its missing-parameter prompts.
-                    text_mode = text_mode or "advice"
-                recheck_price = PRICE_CHALLENGE.fullmatch(question.strip())
-                if recheck_price:
-                    candidates = [o for o in state.get("candidate_context_refs", []) if o.get("category")]
-                    priced = {"hotel.search", "rail.tickets", "flight.search", "taxi.quote", "fare.family"}
-                    goals = (state.get("task_state") or {}).get("goals", [])
-                    if (effective_question == question or len(candidates) > 1 or
-                            sum(bool(priced.intersection(g.get("capability_ids", []))) for g in goals) > 1):
-                        return clarify("你想核对哪一项报价？", "quote_item")
-                previous_task = state.get("task_state") if effective_question != question and not recheck_price else None
-                task_state = TaskState(conversation, run_id, state["version"],
-                                       () if record_only or text_mode else goal_conditions(effective_question, query, party),
-                                       previous_task)
-                if text_mode:
-                    result = await query_tools(question, query, party, None, text_only=True)
-                    query = None
-                    return result
-                if record_only:
-                    return await query_tools(question, query, party, None)
-                if skill is None and (missing := task_state.clarification()) and not any(
-                        task_state.ready(goal) for goal in task_state.goals.values()):
-                    if (task_state.goals.keys() == {"taxi.quote"} or
-                            task_state.goals.keys() == {"hotel.search"} and "rollinggo" not in self.limits):
-                        return await query_tools(effective_question, query, party, None)
-                    prompt = missing[1]
-                    if query["kind"] == "hotel" and "贵阳" in question and re.search(r"住哪|哪里住", question):
-                        prompt = "想在贵阳市区连住，可以先看甲秀楼附近。" + prompt
-                    return clarify(prompt, missing[0])
-                route = query["route"]
-                map_parameters = None
-                if simple_map:
-                    directory = public_catalog()
-                    points = [location(directory, route, side) for side in ("origin", "destination")]
-                    for side, label, point in zip(("origin", "destination"), ("起点", "终点"), points):
-                        if point is None:
-                            return clarify(f"请告诉我具体{label}名称？", f"route_{side}")
-                    unmapped = [(side, label, point) for side, label, point in
-                                zip(("origin", "destination"), ("起点", "终点"), points)
-                                if route_point(directory, point) is None]
-                    if unmapped:
-                        side, label, point = unmapped[0]
-                        names = "、".join(item.label for _, _, item in unmapped)
-                        return clarify(f"目录没有{names}的已核实坐标。可以提供附近的具体{label}吗？",
-                                       f"route_{side}")
-                    map_parameters = {"origin": points[0].label, "destination": points[1].label,
-                                      "mode": route.get("mode", "car")}
-                return await query_tools(effective_question, query, party, map_parameters)
+                if self.model is None:
+                    # Offline workbench can still display a form; only its explicit submission is authorized.
+                    requests, _ = task_requests(question)
+                    if requests:
+                        forms = [prepare_form(kind, clause) for kind, clause in requests]
+                        return offer_form(forms[0])
+                # Explicit tasks and accepted choices have their own confirmation protocol.
+                # For a free-text turn only the model decides whether to use a tool.
+                routing.update(route_type="agent")
+                query, party, _, _ = query_conditions(question, state, previous_question, travel_clock())
+                task_state = TaskState(conversation, run_id, state["version"], ())
+                return await query_tools(question, query, party, prepare_form=prepare_form)
 
-        async def query_tools(question, query, party, map_parameters, *, text_only=False):
-            from backend.agent.protocol import reply
+        async def query_tools(question, query, party, *, text_only=False, prepare_form=None):
             from backend.agent.runtime import run_agent
-
-            services = discovery_services(question)
-            wants_public = public_transport_intent(question)
-            comparison = transport_comparison_intent(question)
-            flights_only = flight_only_intent(question) and not hotel_intent(question)
-            taxi_followup = (query["kind"] is None and not task_state.goals and
-                            (snapshot["state"].get("travel_query") or {}).get("kind") == "taxi")
-            quotes = not flights_only and (query["kind"] == "taxi" or quote_intent(question) or taxi_followup)
-            route_weather_service = None
-            if (query["kind"] == "route" and task_state.goals.keys() == {"map.route", "weather.forecast"}
-                    and not (wants_public or comparison or re.search(
-                        r"公交|地铁|接驳|末班|班次|攻略|游记|网页|网站|链接|搜索", question))):
-                route_goal = task_state.goals["map.route"]
-                if task_state.previously_satisfied == {"weather.forecast"} and task_state.ready(route_goal):
-                    route_weather_service = "osm"
-                elif route_goal.missing_slots == ["route_origin"]:
-                    directory = public_catalog()
-                    if route_point(directory, location(directory, query["route"], "destination")) is not None:
-                        route_weather_service = "open-meteo"
-            focused = wants_public or comparison or quotes or flights_only or route_weather_service is not None
-            wants_rail = rail_intent(question)
-            notice_requested = local_notice_intent(question)
             from backend.agent.url_policy import web_read_declined
             evidence_mode = self.settings.evidence_mode if self.settings else "live"
-            if notice_requested and web_read_declined(original_question):
+            if web_read_declined(original_question):
                 evidence_mode = "offline"
             official = self.official_corpus
             corpus_status = self.corpus_status
-            if map_parameters:
-                services = {"osm"}
-            elif route_weather_service:
-                services = {route_weather_service}
-            elif (not (quotes or wants_public or comparison or flights_only or wants_rail) and WEATHER.search(question)
-                  and not re.search(r"路线|怎么走|怎么去|公告|开放|地图|交通|查网页", question)):
-                today = travel_clock().date()
-                days = query["dates"]
-                outside = days and all(not 0 <= (date.fromisoformat(day) - today).days < 16 for day in days)
-                services = set() if outside else {"open-meteo"}
-            elif wants_rail and rail_only_intent(question) and not re.search(r"住宿|机票|航班|餐厅|门票", question):
-                services = {RAIL_SERVICE}
-            elif comparison:
-                services = set(self.limits) & {RAIL_SERVICE, "osm", "flights"}
-            elif wants_public:
-                services = set(self.limits) & {RAIL_SERVICE, "osm"}
-            elif flights_only:
-                services = {"flights"}
-            elif taxi_followup or (quotes and set(task_state.goals) == {"taxi.quote"}):
-                services = set(self.limits) & {"amap-taxi"}
-            elif quotes:
-                services = set(self.limits) & {"amap-taxi", "rollinggo", "osm", "travel-search"}
-            elif wants_rail and rail_only_intent(question):
-                services = {RAIL_SERVICE}
-            elif wants_rail:
-                services = (set(self.limits) if services is None else services) | {RAIL_SERVICE}
-            elif services is None:
-                # General travel guidance can use the local knowledge directory.
-                # No unrelated remote services need discovery for that conversation.
-                services = set()
-                if knowledge_requested(question):
-                    routing.update(route_type="natural_readonly")
-            if not notice_requested and public_search_requested(question):
-                services.update(set(self.limits) & {"travel-search", "parallel-search"})
-                if not text_only:
-                    routing.update(route_type="natural_readonly")
-            if quotes and wants_rail:
-                services.add(RAIL_SERVICE)
-            if quotes and re.search(r"机票|航班|飞机|直飞", question):
-                services.add("flights")
-            if task_state.composite:
-                service_for_goal = {
-                    "weather.forecast": {"open-meteo"}, "map.route": {"osm"}, "rail.tickets": {RAIL_SERVICE},
-                    "flight.search": {"flights"}, "hotel.search": {"rollinggo", "osm", "travel-search"},
-                    "dining.search": {"travel-search"},
-                    "taxi.quote": {"amap-taxi"}, "notice.verify": discovery_services(question) or set(),
-                }
-                for capability, goal in task_state.goals.items():
-                    if task_state.ready(goal):
-                        services.update(service_for_goal.get(capability, ()))
-            if notice_requested:
-                if evidence_mode == "offline":
-                    services.discard("parallel-search")
-                    if not (quotes and re.search(r"餐馆|餐厅|餐饮", question)):
-                        services.discard("travel-search")
-                elif not re.search(r"https?://", question):
-                    services.update(discovery_services(question) or {"travel-search"})
-            record_only = snapshot.get("skill") is None and memory.records_only(original_question)
-            use_tripmatch = wants_rail and bool(re.search(r"tripmatch|飞常准.{0,5}(?:铁路|火车|高铁)", question, re.I))
-            rail_provider = "flights" if use_tripmatch else RAIL_SERVICE
-            if use_tripmatch and not (record_only or text_only):
-                services.discard(RAIL_SERVICE)
-                services.add("flights")
-            catalog = [] if record_only or text_only else await self.catalog(services)
-            catalog = [entry for entry in catalog if entry["original_name"] != RAIL_TICKETS or entry["service_id"] == rail_provider]
-            business_goals = {"hotel.search": ("rollinggo", "hotel_search"), "rail.tickets": (rail_provider, RAIL_TICKETS),
-                              "flight.search": ("flights", "search_flights"), "map.route": ("osm", "route")}
-            diagnostics = {}
-            for goal in task_state.goals:
-                if goal in business_goals:
-                    service, tool = business_goals[goal]
-                    observed = next((row for row in reversed(discoveries) if row.get("service") == service), {})
-                    diagnostics[tool] = self.discovery_state(service, observed)
-                    if goal == "rail.tickets" and use_tripmatch and diagnostics[tool] == "ready" and "searchTrainTickets" not in observed.get("tools", ()):
-                        diagnostics[tool] = "no_allowed_tools"
-            query_goal = {"hotel": "hotel.search", "rail": "rail.tickets", "flight": "flight.search", "route": "map.route"}.get(query.get("kind"))
-            if (len(task_state.goals) == 1 and query_goal in task_state.goals
-                    and not (record_only or text_only or notice_requested)):
-                reason = next(iter(diagnostics.values()), None)
-                if reason in {"disabled", "credential_missing", "not_configured", "schema_invalid", "no_allowed_tools", "discovery_failed", "entry_missing", "invalid_endpoint", "configuration_conflict"}:
-                    packet = reply(run_id, "partial", "", "answer", {"model": [], "tools": [], "business_readiness": diagnostics})
-                    return composer.query_delivery(packet, task_state, question=question, query=query, map_parameters=map_parameters,
-                                                   bound={}, quotes=quotes, provider_log=provider_log, discoveries=discoveries)
+            services = set(self.limits)
+            if evidence_mode == "offline":
+                services.difference_update({"travel-search", "parallel-search"})
+            catalog = [] if text_only else await self.catalog(services)
             dining = bool(self.settings and self.settings.enabled("dining") and self.settings.get("AMAP_KEY"))
-            if quotes and not (record_only or text_only):
+            if not text_only:
                 catalog.extend(build_quote_tools(catalog, food=dining))
-            if comparison:
-                catalog = [entry for entry in catalog
-                           if entry["service_id"] != "flights" or entry["original_name"] in {"search_flights", RAIL_TICKETS}]
-                catalog = [{**entry, "provider_schema": entry["input_schema"],
-                            "description": "同日同方向航班查询。origin/destination 使用城市或实际机场代码，adults 必须与用户人数一致；返回实际航段、人数口径、税费未知和门到门未知字段。"}
-                           if (entry["service_id"], entry["original_name"]) == ("flights", "search_flights")
-                           else entry for entry in catalog]
             limits = self.limits
             registry, repo = self.registry, self.repo
             user_messages = [row["content"] for row in prior if row["role"] == "user"] + [question]
@@ -1073,12 +894,9 @@ class ChatService:
                                        weather_reference=weather_reference(snapshot["state"], prior))
             knowledge = self.knowledge
             public_evidence = self.public_evidence
-            if knowledge is not None and not focused and not text_only:
+            if knowledge is not None and not text_only:
                 catalog.extend((KB_TOOL, PLACE_TOOL))
-            if not text_only and (
-                (not (comparison or flights_only) and (not quotes or notice_requested))
-                or (task_state.composite and notice_intent(question))
-            ):
+            if not text_only:
                 catalog.append(NOTICE_TOOL)
             quote = QuoteCalls(registry, catalog, owner=owner, conversation=conversation,
                                store=self.candidate_store, limits=limits,
@@ -1142,31 +960,11 @@ class ChatService:
                                         _reasoning_effort=effort)
                 if effective_tokens is not None:
                     model.effective_max_tokens = partial(effective_tokens, reasoning_effort=effort)
-            bound = {}
-            if query.get("corrected_dates"):
-                bound["corrected_dates"] = query["corrected_dates"]
-            if map_parameters:
-                bound["route"] = map_parameters
-            elif route_weather_service == "osm" and transport.route_origin and transport.destination:
-                bound["route"] = {"origin": transport.route_origin.label, "destination": transport.destination.label,
-                                  "mode": query["route"].get("mode", "car")}
-            if query["kind"] in {"rail", "flight", "hotel", "fare"}:
-                bound["party"] = party
-            if query["kind"] == "rail":
-                bound["rail"] = {**query["route"], "dates": query["dates"], "seat": query.get("seat")}
-            if query["kind"] == "flight":
-                bound["search_flights"] = {**query["route"], "dates": query["dates"]}
-            if query["kind"] == "hotel":
-                bound["hotel_search"] = query["hotel_fields"]
-                if not re.search(r"航班|机票|高铁|门票|打车|费用合计|餐饮", question):
-                    bound["required_tool"] = "hotel_search"
-            if task_state.composite:
-                bound.pop("required_tool", None)
             result = await run_agent(question, model, LimitedCalls(), catalog,
                                    run_id=run_id, prior_messages=prior, emit=emit,
                                    memory_state=snapshot["state"], preferences=preferences["preferences"],
                                    route_origin=transport.route_origin.label if transport.route_origin else None,
-                                   local_notice=notice_requested, bound={} if text_only else bound,
+                                   local_notice=False, free_chat=not text_only, prepare_form=prepare_form,
                                    parsed_route=query["route"], text_only=text_only, evidence_mode=evidence_mode,
                                    task_state=task_state, trace=runtime_trace, conversation_id=conversation,
                                    permission_scope=(owner, conversation, run_id), budget=budget,
@@ -1175,27 +973,7 @@ class ChatService:
                                    observation_sanitizer=lambda value: public_run_data(value, secrets),
                                    no_progress_limit=(self.settings.no_progress_limit if self.settings
                                                       else DEFAULT_NO_PROGRESS_LIMIT))
-            if text_only:
-                return result
-            rows = result.get("trace", {}).get("tools", [])
-            for service, tool in (("rollinggo", "hotel_search"), (rail_provider, RAIL_TICKETS),
-                                  ("flights", "search_flights"), ("osm", "route")):
-                observed = next((d for d in reversed(discoveries) if d.get("service") == service), {})
-                calls = [r for r in rows if r.get("name") == tool]
-                if not observed and not calls and tool not in diagnostics:
-                    continue
-                outcome = self.discovery_state(service, observed)
-                if any(r.get("status") == "PASS" and r.get("observation_evidence_id") for r in calls):
-                    outcome = "available_with_data"
-                elif calls:
-                    errors = {r.get("error") for r in calls}
-                    errors.update(r.get("error") for r in provider_log if r.get("service") == service)
-                    outcome = business_failure(errors)
-                diagnostics[tool] = outcome
-            result["trace"]["business_readiness"] = diagnostics
-            return composer.query_delivery(result, task_state, question=question, query=query,
-                                           map_parameters=map_parameters, bound=bound, quotes=quotes,
-                                           provider_log=provider_log, discoveries=discoveries)
+            return task_state.link_choice(displayed_choices(run_id, result))
 
         try:
             result = await asyncio.wait_for(execute(), timeout=budget.remaining())
@@ -1240,10 +1018,15 @@ class ChatService:
             result["_offered_forms"] = {"suggestions": offered_forms, "rule": handoff_rule}
         if snapshot.get("suggestion_id"):
             result["result"]["suggestion_id"] = snapshot["suggestion_id"]
-        if related_suggestion:
-            result["result"]["task_suggestion"] = related_suggestion
-        if additional_suggestions:
-            result["result"]["task_suggestions"] = additional_suggestions
+        if offered_forms:
+            first, *others = offered_forms
+            if result["result"]["kind"] == "answer" and all(
+                    row.get("name") in {"offer_travel_form", "read_skill"} for row in result["trace"].get("tools", [])):
+                result["result"].update(first)
+            elif result["result"]["kind"] != "task_suggestion":
+                result["result"]["task_suggestion"] = first
+            if others:
+                result["result"]["task_suggestions"] = others
         self.record_business_calls(provider_log, result.get("trace", {}).get("tools", ()))
         result.setdefault("trace", {}).update(routing=routing, discovery=discoveries, timings=timings, provider_attempts=provider_log,
                                              dispatch_budget=budget.summary())
