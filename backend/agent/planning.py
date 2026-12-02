@@ -192,7 +192,8 @@ class TripPlanner:
         }
         function = {
             "name": "propose_trip_draft",
-            "description": "生成可在聊天中查看和确认保存的行程草案。" + system,
+            "description": "创建并返回聊天中的每日行程卡，适用于安排一日或多日游、按预算排日、把景点分配到每天。"
+                           "日期、同行人、预算和候选地点 ID 用于排日；未知费用和未核实事实可留待核实。" + system,
             "parameters": {"type":"object","properties":properties,
                            "required":list(properties),"additionalProperties":False},
         }

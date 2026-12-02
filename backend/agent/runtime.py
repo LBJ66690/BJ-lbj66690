@@ -58,6 +58,42 @@ PARAMETER_ERRORS = {
 }
 
 
+def tool_batch_rejection(calls, limit, previous_ids):
+    """Explain batch-level rejection without retaining tool arguments or message text."""
+    is_list = isinstance(calls, list)
+    issues = []
+    if not is_list:
+        issues.append({"reason": "tool_calls_not_list", "actual_type": type(calls).__name__})
+    elif len(calls) > limit:
+        issues.append({"reason": "batch_limit_exceeded", "limit": limit, "received": len(calls)})
+
+    names = []
+    first_position = {}
+    for position, call in enumerate(calls if is_list else [calls], start=1):
+        function = call.get("function") if isinstance(call, dict) else None
+        name = function.get("name") if isinstance(function, dict) else None
+        names.append(name[:128] if isinstance(name, str) else None)
+        if not isinstance(call, dict):
+            issues.append({"position": position, "reason": "call_not_object"})
+            continue
+        call_id = call.get("id")
+        if not isinstance(call_id, str) or not call_id:
+            reason = ("id_missing" if "id" not in call else
+                      "id_empty" if call_id == "" else "id_not_string")
+            issues.append({"position": position, "reason": reason})
+            continue
+        if call_id in first_position:
+            issues.append({"position": position, "reason": "duplicate_id_in_batch",
+                           "first_position": first_position[call_id]})
+        else:
+            first_position[call_id] = position
+        if call_id in previous_ids:
+            issues.append({"position": position, "reason": "id_reused_from_previous_batch"})
+    if issues:
+        return {"tool_names": names, "issues": issues}
+    return None
+
+
 def parameter_feedback(schema, arguments, reason, name, confirmed):
     allowed_keys = ("type", "format", "pattern", "minimum", "maximum", "minItems", "maxItems")
     properties = {name: {key: value for key, value in rule.items() if key in allowed_keys}
@@ -664,7 +700,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         purposes[draft_tool] = "生成行程草案"
         tools[draft_tool] = {"alias": draft_tool, "original_name": draft_tool, "service_id": "workbench",
                              "description": spec["description"], "input_schema": spec["parameters"]}
-        messages[0]["content"] += ("\n规划工具的可用地点如下，仅在决定生成草案时使用。"
+        messages[0]["content"] += ("\n规划工具的 candidates 给出可直接填进 plans 的景点 ID。若游客提到的地点有歧义，可自行选择查询目录或追问。"
                                    "工具返回的草案尚未保存，请用自然语言介绍安排和待核实项。\n"
                                    + json.dumps(directory, ensure_ascii=False, separators=(",", ":")))
     visible = set(tools)
@@ -1027,6 +1063,11 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     record.update(id=payload.get("id"), model=payload.get("model"),
                                   usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
                     message = answer
+                    calls = answer.get("tool_calls")
+                    if calls and allow_tools and record["finish_reason"] != "length":
+                        rejection = tool_batch_rejection(calls, max(max_tools, MAX_TOOLS), call_ids)
+                        if rejection:
+                            record["tool_batch_rejection"] = rejection
                     break
             except (IndexError, KeyError, TypeError, ValueError, TimeoutError, RuntimeError) as error:
                 record["error"] = getattr(error, "code", "model_response_failed")
@@ -1063,11 +1104,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             messages.append({"role": "user", "content": "上一次工具参数被截断，未执行。请重新提交一条简洁且完整的工具调用。"})
             continue
         if calls and allow_tools:
-            if (not isinstance(calls, list) or len(calls) > max(max_tools, MAX_TOOLS)
-                    or any(not isinstance(call, dict) or not isinstance(call.get("id"), str)
-                           or not call["id"] for call in calls)
-                    or len({call["id"] for call in calls}) != len(calls)
-                    or any(call["id"] in call_ids for call in calls)):
+            if "tool_batch_rejection" in record:
                 trace.setdefault("stop_reason", "unrecoverable_error")
                 errors.append("invalid_call_protocol")
                 break
