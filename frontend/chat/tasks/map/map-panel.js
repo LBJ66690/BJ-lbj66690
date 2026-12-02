@@ -33,7 +33,7 @@ function options(select, rows, initial) {
   for (const row of rows) select.add(new Option(row.label, row.id));
 }
 
-export function buildMapPanel(fields, opts, saved = {}) {
+export function buildMapPanel(fields, opts, saved = {}, persistence = null) {
   const known = opts.map_places || opts.places;
   const points = new Map(known.map(point => [point.id, point]));
   const allowed = new Set(opts.places.map(point => point.id));
@@ -62,6 +62,11 @@ export function buildMapPanel(fields, opts, saved = {}) {
   const current = node("div", "map-picked");
   const actions = node("div", "map-actions");
   const from = node("select"), to = node("select");
+  let snapshot = persistence?.snapshot;
+  let recorded = new Map();
+  let pending = null, saving = false, conflict = false, disposed = false;
+  const saveStatus = node("p", "map-save-status");
+  saveStatus.setAttribute("role", "status");
   function endpoint(input, name, title) {
     input.name = name; input.required = true;
     options(input, opts.places, "请选择" + title);
@@ -73,16 +78,61 @@ export function buildMapPanel(fields, opts, saved = {}) {
   const fromInfo = node("small", "map-address"), toInfo = node("small", "map-address");
   fromBox.append(fromInfo); toBox.append(toInfo);
   let active = "", visible = new Set(), map;
+  const sides = ["origin", "destination"];
+
+  function pair() {
+    return {origin: from.value || null, destination: to.value || null,
+      active_point_id: [from.value, to.value].includes(active) && active ? active : null};
+  }
+
+  function ids(selection) {
+    return Object.fromEntries(sides.map(side => [side, selection?.[side]?.point_id || null]));
+  }
+
+  function samePair(a, b) {
+    return sides.every(side => (a?.[side] || null) === (b?.[side] || null));
+  }
+
+  function details(id) {
+    const point = recorded.get(id);
+    const row = points.get(id);
+    if (!point && !row) return "";
+    const coords = point?.coordinate_system ? point : row?.coordinates;
+    const coordinates = coords ? " · " + (coords.coordinate_system || coords.system) +
+      " " + coords.longitude + ", " + coords.latitude + " · " + (point?.source || "catalog") : "";
+    const stale = row ? "" : "地点资料已更新，请重新确认。";
+    return [stale, point?.address || description(row)].filter(Boolean).join(" ") + coordinates;
+  }
+
+  function pointPayload(id) {
+    if (!id) return null;
+    const existing = recorded.get(id);
+    if (existing?.coordinate_system) {
+      const {confirmed_at, ...payload} = existing;
+      return payload;
+    }
+    const row = points.get(id);
+    return row && {point_id: id, label: row.label, address: row.address,
+      longitude: row.coordinates.longitude, latitude: row.coordinates.latitude,
+      coordinate_system: row.coordinates.system, source: "catalog"};
+  }
   function description(point) {
     return point ? kindLabel(point) + " · " + (point.address || point.region || "地址未收录") : "";
   }
   function update() {
-    const point = points.get(active);
-    detail.textContent = point ? point.label + " · " + description(point) +
+    const point = points.get(active) || recorded.get(active);
+    detail.textContent = point ? (point.label || active) + " · " + details(active) +
       (allowed.has(active) ? "" : " · 此地点尚无可用于路线查询的目录端点") : "请选择列表中的地点或点击地图标记";
     for (const button of [setFrom, setTo]) button.disabled = !allowed.has(active);
-    fromInfo.textContent = description(points.get(from.value));
-    toInfo.textContent = description(points.get(to.value));
+    fromInfo.textContent = details(from.value);
+    toInfo.textContent = details(to.value);
+    if (persistence) {
+      saveButton.disabled = saving || conflict || !snapshot || Boolean(pending) ||
+        samePair(pair(), ids(snapshot.map_selection)) ||
+        [from.value, to.value].some(id => id && !allowed.has(id));
+      reloadButton.disabled = saving;
+      choices.hidden = !pending;
+    }
     for (const button of list.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.placeId === active));
     }
@@ -99,7 +149,7 @@ export function buildMapPanel(fields, opts, saved = {}) {
       (!kind.value || (kind.value === "scenic" ? ["poi", "entrance"].includes(p.kind) : p.kind === kind.value)) &&
       [p.label, p.address, p.region, ...(p.aliases || [])].some(value => (value || "").toLocaleLowerCase().includes(term)));
     visible = new Set(found.map(p => p.id));
-    if (!visible.has(active)) active = "";
+    if (!visible.has(active) && active !== from.value && active !== to.value) active = "";
     list.replaceChildren();
     for (const point of found) {
       const button = control(point.label, () => choose(point, true));
@@ -112,23 +162,131 @@ export function buildMapPanel(fields, opts, saved = {}) {
     update();
   }
   function changed() {
+    if (persistence && !pending) {
+      const local = pair();
+      persistence.remember(samePair(local, ids(snapshot?.map_selection)) ? null : local);
+      if (!conflict) saveStatus.textContent = "请保存地点以便下次恢复。";
+    }
     from.dispatchEvent(new Event("input", { bubbles: true }));
     update();
+  }
+
+  function apply(selection, activeId) {
+    for (const [index, input] of [from, to].entries()) {
+      const id = selection?.[sides[index]];
+      if (id && !allowed.has(id) && !Array.from(input.options).some(option => option.value === id)) {
+        input.add(new Option(recorded.get(id)?.label || id, id));
+      }
+      input.value = id || "";
+    }
+    active = activeId || from.value || to.value;
+  }
+
+  function restore(next, local, useFallback = false) {
+    snapshot = next;
+    const selection = next?.map_selection;
+    recorded = new Map(sides.map(side => selection?.[side]).filter(point => point?.point_id)
+      .map(point => [point.point_id, point]));
+    const remote = ids(selection);
+    pending = local && !samePair(local, remote) ? local : null;
+    apply(useFallback && !pending && !selection?.version ? saved : remote, selection?.active_point_id);
+    if (!pending && local) persistence.remember(null);
+    conflict = false;
+    saveStatus.textContent = pending ? "有未保存的地点草稿。请选择保留草稿或使用服务器记录。" :
+      selection?.version ? "已加载保存版本 " + selection.version + "。" :
+      next ? "尚无已保存地点。" : "暂时无法读取已保存的地点。";
+    update();
+  }
+
+  function setBusy(busy) {
+    saving = busy;
+    manage.inert = area.inert = busy;
+    from.disabled = to.disabled = busy;
+    persistence.setBusy(busy);
+    update();
+  }
+
+  async function saveSelection() {
+    if (saveButton.disabled) return;
+    const local = pair();
+    setBusy(true);
+    saveStatus.textContent = "正在保存地点…";
+    try {
+      const result = await persistence.save({origin: pointPayload(local.origin), destination: pointPayload(local.destination),
+        active_point_id: local.active_point_id}, snapshot.version);
+      if (disposed) return;
+      restore(result, local);
+      saveStatus.textContent = "地点已保存，版本 " + result.map_selection.version + "。";
+      persistence.refreshRouteContext(result.version);
+    } catch (error) {
+      conflict = error.status === 409 && error.code !== "MAP_SELECTION_BUSY";
+      saveStatus.textContent = conflict ? "其他页面已更新，请重新加载。当前地点已保留。" :
+        ({403: "会话授权失效，当前地点已保留。", 404: "会话不存在，当前地点已保留。",
+          409: "本会话有任务正在运行，结束后可重试保存。",
+          422: "地点资料无效，请重新确认地点。"}[error.status] || "保存失败。当前地点已保留，可以重试。");
+    } finally {
+      if (!disposed) setBusy(false);
+    }
+  }
+
+  async function reloadSelection() {
+    if (saving) return;
+    const local = pending || persistence.draftForReload();
+    setBusy(true);
+    try {
+      const next = await persistence.load();
+      if (disposed) return;
+      restore(next, local);
+      persistence.refreshRouteContext(next.version);
+    } catch {
+      saveStatus.textContent = "重新加载失败，当前地点已保留。";
+    } finally {
+      if (!disposed) setBusy(false);
+    }
+  }
+
+  function resolveDraft(keep) {
+    const local = pending;
+    pending = null;
+    if (keep && local) {
+      apply(local, local.active_point_id);
+      changed();
+    } else {
+      persistence.remember(null);
+      saveStatus.textContent = "已加载服务器记录，版本 " + snapshot.map_selection.version + "。";
+      update();
+    }
   }
   const setFrom = control("设为起点", () => { from.value = active; changed(); });
   const setTo = control("设为终点", () => { to.value = active; changed(); });
   actions.append(setFrom, setTo);
   current.append(detail, actions);
   const manage = node("div", "map-actions");
+  const saveButton = control("保存地点", saveSelection);
+  const reloadButton = control("重新加载地点", reloadSelection);
+  const choices = node("div", "map-actions");
+  choices.append(control("保留草稿", () => resolveDraft(true)),
+    control("使用服务器记录", () => resolveDraft(false)));
+  if (persistence) manage.append(saveButton, reloadButton, choices, saveStatus);
   manage.append(control("交换起终点", () => { [from.value, to.value] = [to.value, from.value]; changed(); }),
     control("清空选择", () => { active = ""; from.value = ""; to.value = ""; changed(); }));
   area.append(surface, filters, list, current);
   fields.append(area, fromBox, toBox, manage);
-  for (const input of [from, to]) input.addEventListener("change", update);
+  for (const input of [from, to]) input.addEventListener("change", changed);
   search.addEventListener("input", filter);
   region.addEventListener("change", filter);
   kind.addEventListener("change", filter);
-  map = mapView(canvas, status, opts.map_config, known, point => choose(point, false));
+  if (persistence) restore(snapshot, persistence.draft, true);
+  const markers = known.map(point => {
+    const stored = recorded.get(point.id);
+    return stored?.coordinate_system === "GCJ02"
+      ? {...point, coordinates: {system: "GCJ02", latitude: stored.latitude, longitude: stored.longitude}}
+      : point;
+  });
+  map = mapView(canvas, status, opts.map_config, markers, point => choose(point, false));
   filter();
-  return () => map.destroy();
+  return () => {
+    disposed = true;
+    map.destroy();
+  };
 }

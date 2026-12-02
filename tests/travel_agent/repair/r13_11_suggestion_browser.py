@@ -76,6 +76,10 @@ def run(page, out):
             dialog.get_by_role("button", name="返回聊天").click()
             expect(card).to_contain_text("等待你确认")
             open_form.click()
+            # R14-02B restores unsaved map points only after an explicit choice.
+            dialog.get_by_role("button", name="保留草稿").click()
+            expect(dialog.locator("[name=origin]")).to_have_value("guiyang-north")
+            expect(dialog.locator("[name=destination]")).to_have_value("jiaxiu-entry")
             expect(dialog.locator("[name=mode]")).to_have_value("walk")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             # Keep the outgoing message in flight while the visitor returns to chat.

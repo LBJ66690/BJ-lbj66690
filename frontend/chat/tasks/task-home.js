@@ -184,8 +184,9 @@ async function mountTask(kind, opener, suggestion) {
   if (task.note) form.append(element("p", "task-note", task.note));
   form.append(fields, result, status, actions);
   let version = 0;
-  form.addEventListener("input", () => {
-    for (const field of task.fields) form.elements.namedItem(field.name).setCustomValidity("");
+  form.addEventListener("input", event => {
+    if (kind === "map" && !task.fields.some(field => field.name === event.target.name)) return;
+    for (const field of task.fields) form.elements.namedItem(field.name)?.setCustomValidity("");
     requestId = crypto.randomUUID();
     reasoningEffort = undefined;
     if (submitted) {
@@ -298,13 +299,17 @@ async function mountTask(kind, opener, suggestion) {
     }
   }, { once: true });
   dialog.showModal();
+  const statePath = "/conversations/" + encodeURIComponent(owner) + "/state";
+  const query = new URLSearchParams({form_type: task.taskType});
+  if (suggestion?.id) query.set("suggestion_id", suggestion.id);
+  const readForm = () => window.api(statePath + "?" + query);
+  let mapState;
   if (task.taskType) {
     compose.disabled = true;
     status.textContent = "正在核对旅行条件…";
     try {
-      const query = new URLSearchParams({form_type: task.taskType});
-      if (suggestion?.id) query.set("suggestion_id", suggestion.id);
-      const snapshot = await window.api("/conversations/" + encodeURIComponent(owner) + "/state?" + query);
+      const snapshot = await readForm();
+      if (kind === "map") mapState = snapshot;
       if (!dialog.open || !form.isConnected) return;
       if (window.currentTaskScope() === scope) formContext = snapshot.form_context;
     } catch {
@@ -324,12 +329,34 @@ async function mountTask(kind, opener, suggestion) {
     }
     if (!dialog.open || !form.isConnected) return;
   }
+  if (kind === "map" && !mapState) mapState = await window.api(statePath).catch(() => null);
+  if (!dialog.open || !form.isConnected) return;
   if (task.taskType) {
     compose.disabled = submitted || !formContext;
     status.textContent = submitted ? "条件已确认并保存，尚未执行查询。" :
       formContext ? "" : "表单已过期，已保留输入。请关闭后重新打开并确认。";
   }
-  if (kind === "map") destroyMap = buildMapPanel(fields, options, saved);
+  if (kind === "map") {
+    const mapDraftKey = formKey(JSON.parse(scope).slice(0, 2), "map-selection");
+    destroyMap = buildMapPanel(fields, options, suggestion?.values, {
+      snapshot: mapState,
+      draft: readDraft(mapDraftKey),
+      remember: draft => saveDraft(mapDraftKey, draft),
+      draftForReload: () => readDraft(mapDraftKey),
+      load: () => window.api(statePath),
+      save: (selection, version) => window.saveMapSelection(owner, selection, version),
+      setBusy: busy => { compose.disabled = busy || !formContext; },
+      refreshRouteContext: async version => {
+        formContext = null;
+        compose.disabled = true;
+        const snapshot = await readForm().catch(() => null);
+        if (!dialog.open || !form.isConnected || window.currentTaskScope() !== scope) return;
+        if (snapshot?.version === version) formContext = snapshot.form_context;
+        compose.disabled = !formContext;
+        status.textContent = formContext ? "" : "路线查询条件已过期，请重新打开工作台。";
+      },
+    });
+  }
   for (const field of task.fields) {
     if (kind === "map" && field.type === "catalog") continue;
     const catalog = ["city", "station", "area", "catalog"].includes(field.type);

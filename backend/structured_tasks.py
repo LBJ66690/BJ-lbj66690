@@ -2,6 +2,7 @@
 from datetime import date
 from functools import lru_cache
 import re
+from math import isfinite
 
 from jsonschema import Draft202012Validator
 
@@ -55,6 +56,48 @@ def build_task_snapshot(task, reference_version, confirmed_at, trip_context_id):
         "confirmation": {"confirmed": True, "confirmed_at": confirmed_at, "source": "frontend_form"},
         "reference_version": reference_version, "trip_context_id": trip_context_id,
     }
+
+
+MAP_POINT = object_schema({
+    "point_id": NAME, "label": NAME, "address": {"type": "string", "minLength": 1, "maxLength": 300},
+    "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+    "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+    "coordinate_system": {"enum": ["WGS84", "GCJ02"]},
+    "source": {"enum": ["catalog", "amap_poi", "amap_click"]},
+}, ["label", "address", "longitude", "latitude", "coordinate_system", "source"])
+MAP_ENDPOINT = {"anyOf": [{"type": "null"}, MAP_POINT]}
+MAP_SELECTION = Draft202012Validator(object_schema({
+    "origin": MAP_ENDPOINT, "destination": MAP_ENDPOINT,
+    "active_point_id": {"anyOf": [{"type": "null"}, NAME]},
+}, ["origin", "destination"]))
+
+
+def validate_map_selection(selection):
+    if not MAP_SELECTION.is_valid(selection):
+        raise ValueError("invalid map selection")
+    directory = {row["id"]: row for row in task_options()["places"]}
+    origin, destination = selection["origin"], selection["destination"]
+    sides = [point for point in (origin, destination) if point is not None]
+    for point in sides:
+        # AMap provenance needs its own verification before it can be admitted.
+        row = directory.get(point.get("point_id")) if point["source"] == "catalog" else None
+        if (not row or point["label"] != row["label"] or point["address"] != row["address"]
+                or not all(isfinite(point[key]) for key in ("longitude", "latitude"))):
+            raise ValueError("unverified map point")
+        coords = row["coordinates"]
+        if not any(point["coordinate_system"] == candidate.get("system")
+                   and all(point[key] == candidate.get(key) for key in ("longitude", "latitude"))
+                   for candidate in (coords, coords.get("cross_check") or {})):
+            raise ValueError("unverified map coordinates")
+    ids = {point["point_id"] for point in sides}
+    locations = {(point["coordinate_system"], point["longitude"], point["latitude"]) for point in sides}
+    if len(ids) != len(sides) or len(locations) != len(sides):
+        raise ValueError("map endpoints must differ")
+    active = selection.get("active_point_id")
+    if active is not None and active not in ids:
+        raise ValueError("invalid active map point")
+    return {"origin": origin, "destination": destination,
+            "active_point_id": active or (sides[0]["point_id"] if sides else None)}
 
 
 VALIDATORS = {key: Draft202012Validator(schema) for key, schema in TASK_SCHEMAS.items()}

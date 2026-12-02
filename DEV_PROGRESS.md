@@ -8,7 +8,9 @@
 - R00–R12 修复记录见 [关卡索引](docs/repair/progress.json)。R12 首批五例已通过，扩展批次阶段性结果见 [审阅快照](docs/review/R12_CODE_REVIEW.md)，真实界面验收在该快照中尚未运行。
 - 正式开发分支为 `codex/guizhou-travel-r13-natural-conversation`。已交付代码到 [R13-12](docs/review/R13-12.md)。后续 [架构纠偏](docs/architecture-correction/README.md) 的接手点是 R13-13A 审计。分支和资料整合见 [整合交接](docs/handoff/git-consolidation-20261202.md)。
 
-- 当前 R14 开发已完成 R14-01 审计（`9174f6c43e4c0de42eeddd31616766fccc4d58cd`）。R14-02A 本地技术验收 PASS，72 项指定及受影响回归、30 项真实 Chrome / HTTP / SQLite 检查、两组既有注入浏览器回归均通过。任务确认快照复用 SQLite v4，正式航班、铁路、酒店本阶段只保存条件。下一关 R14-02B 等待用户确认。[R14-02A 提交协议和验收](docs/architecture/R14-02A-task-submission.md)
+- R14-02A：COMPLETED。[任务提交协议和验收](docs/architecture/R14-02A-task-submission.md)
+- R14-02B：COMPLETED。SQLite v4 地图选点保存和恢复通过。28 项单元及集成回归、28 项真实 Chrome / HTTP / SQLite 检查和上关回归均通过。[地图选点持久化验收](docs/architecture/R14-02B-map-selection-persistence.md)
+- R14-03：PENDING，等待用户确认。
 
 ## 第二阶段模块状态
 

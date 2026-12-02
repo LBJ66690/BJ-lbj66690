@@ -1164,6 +1164,13 @@ async function ensureTaskConversation() {
   return created.id;
 }
 
+function saveMapSelection(conversation, selection, expectedVersion) {
+  if (currentConversationId() !== conversation) throw new Error("会话已切换，请重新打开地图工作台。");
+  return api("/conversations/" + encodeURIComponent(conversation) + "/state/map-selection", {
+    method: "PATCH", body: selection, expectedVersion,
+  });
+}
+
 async function submitTravelTask(text, taskRequest, formContext, suggestionId, clientId, reasoningEffort) {
   if (state.running) throw new Error("请等待当前查询完成，或先回到聊天停止查询。");
   return submit(text, clientId, { append: true, taskRequest, expectedVersion: formContext.version,

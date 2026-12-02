@@ -37,12 +37,16 @@ function sdk(config) {
   return sdkRequest;
 }
 
-export function gps(place) {
+function pointCoordinates(place, system) {
   const value = place?.coordinates;
-  if (value?.system !== "WGS84") return null;
+  if (value?.system !== system) return null;
   const { longitude, latitude } = value;
   return Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
     Number.isFinite(longitude) && Math.abs(longitude) <= 180 ? [longitude, latitude] : null;
+}
+
+export function gps(place) {
+  return pointCoordinates(place, "WGS84");
 }
 
 async function convert(A, coordinates) {
@@ -111,9 +115,12 @@ export function mapView(canvas, status, config, places, onPick, route = null) {
     try {
       const A = await sdk(config);
       if (disposed) return;
-      const valid = places.filter(gps);
+      const valid = places.filter(point => gps(point) || pointCoordinates(point, "GCJ02"));
       const geometry = coordinatesOfGeometry(route?.geometry);
-      const positions = await convert(A, [...valid.map(gps), ...(geometry || [])]);
+      const converted = await convert(A, [...valid.map(gps).filter(Boolean), ...(geometry || [])]);
+      let gpsIndex = 0;
+      const positions = valid.map(point => pointCoordinates(point, "GCJ02") || converted[gpsIndex++]);
+      const path = geometry ? converted.slice(gpsIndex) : positions;
       if (disposed) return;
       canvas.hidden = false;
       instance = new A.Map(canvas, { zoom: 7, center: [106.7, 26.6], resizeEnable: true, viewMode: "2D" });
@@ -131,7 +138,7 @@ export function mapView(canvas, status, config, places, onPick, route = null) {
         markers.set(point.id, { marker, content, label: point.label });
       });
       if (route && valid.length === 2) {
-        const line = new A.Polyline({ path: geometry ? positions.slice(2) : positions.slice(0, 2),
+        const line = new A.Polyline({ path,
           strokeColor: "#347a6b", strokeWeight: 4, strokeStyle: geometry ? "solid" : "dashed" });
         instance.add(line);
         instance.setFitView();

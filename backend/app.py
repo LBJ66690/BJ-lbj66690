@@ -664,6 +664,19 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
         snapshot["form_context"] = {"version": version, "token": f"{version}.{expires}.{signature}"}
         return JSONResponse(snapshot, headers={"Cache-Control": "private, no-store"})
 
+    @route("/api/v2/conversations/{conversation_id}/state/map-selection", "PATCH")
+    async def patch_map_selection(request):
+        owner, chat = await chat_owner(request, write=True)
+        version_tag = re.fullmatch(r'"([0-9]{1,18})"', request.headers.get("if-match", ""))
+        if not version_tag:
+            raise ValueError("invalid map selection version")
+        selection = structured_tasks.validate_map_selection(await _json_body(request))
+        try:
+            return await run_in_threadpool(agent_storage.save_map_selection, chat.repo, owner,
+                                           request.path_params["conversation_id"], int(version_tag[1]), selection)
+        except agent_storage.MapSelectionBusy:
+            raise ApiError(409, "MAP_SELECTION_BUSY", "Wait for the current conversation run to finish") from None
+
     @route("/api/v2/conversations/{conversation_id}", "DELETE")
     async def delete_conversation(request):
         owner, chat = await chat_owner(request, write=True)

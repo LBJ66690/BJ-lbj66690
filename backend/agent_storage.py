@@ -99,6 +99,36 @@ def _persist_state(db, conversation, version, state):
         raise Conflict()
 
 
+class MapSelectionBusy(Conflict):
+    pass
+
+
+def _map_selection(state):
+    return state.get("map_selection", {"version": 0, "origin": None, "destination": None,
+                                       "active_point_id": None, "updated_at": None})
+
+
+def save_map_selection(repo, owner, conversation, expected_version, selection):
+    with repo.transaction() as db:
+        _check_conversation(db, owner, conversation)
+        version, state = _read_state(db, conversation)
+        if version != expected_version:
+            raise Conflict()
+        # Advancing the conversation version must not invalidate finish() for a live run.
+        if db.execute("""SELECT 1 FROM runs WHERE owner_id=? AND conversation_id=? AND state='running'""",
+                      (owner, conversation)).fetchone():
+            raise MapSelectionBusy()
+        stamp = now()
+        saved = {"version": _map_selection(state)["version"] + 1, "updated_at": stamp,
+                 "active_point_id": selection["active_point_id"]}
+        for side in ("origin", "destination"):
+            point = selection[side]
+            saved[side] = {**point, "confirmed_at": stamp} if point is not None else None
+        state["map_selection"] = saved
+        _persist_state(db, conversation, version, state)
+        return {"version": version + 1, "map_selection": saved}
+
+
 def conversation_snapshot(repo, owner, conversation):
     with repo.connection() as db:
         _check_conversation(db, owner, conversation)
@@ -128,6 +158,7 @@ def conversation_snapshot(repo, owner, conversation):
                 if latest and latest["state"] in {"failed", "interrupted", "cancelled"}:
                     value = "cancelled" if latest["state"] == "cancelled" else "failed"
             states[key] = value
+        state["map_selection"] = _map_selection(state)
         state["suggestion_states"] = states
         state.pop("form_suggestions", None)
         state.pop("structured_results", None)
@@ -270,7 +301,10 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         note = state.pop("scope_note", None) if previous_scope else None
         matches = memory.trip_reference(text, entries, active, previous_id)
         new_trip = memory.starts_trip(text) and not matches
-        if not version and not current["slots"] and not old_trip:
+        if not current["slots"] and not old_trip and (not version or (
+                "map_selection" in state and not db.execute(
+                    "SELECT 1 FROM messages WHERE conversation_id=? AND role='user' LIMIT 1",
+                    (conversation,)).fetchone())):
             new_trip = False  # The first declaration already belongs to the initial context.
             if matches == [] and memory.starts_trip(text):
                 matches = None
@@ -290,7 +324,10 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         if switching:
             old_slots = state["slots"]
             archive[str(active)] = current
+            map_selection = state.get("map_selection")
             state = memory.empty_state()
+            if map_selection is not None:
+                state["map_selection"] = map_selection
             state["previous_trip_id"] = active
             if target != active:
                 restored = archive.pop(str(target))
@@ -387,6 +424,7 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         state.pop("trip_archive", None)
         state.pop("prior_trip", None)
         state.pop("scope_note", None)
+        state.pop("map_selection", None)
         return run_id, message_id, {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
                                     "state": {"version": version+1, **state}, "reasoning_effort": reasoning_effort,
                                     "skill": skill, "previous_choice": waiting_choice, "turn_at": stamp,
@@ -498,6 +536,7 @@ def regenerate(repo, owner, run_id, request_id, *, execute_structured_fixtures=F
         _event(db, new_id, "run.started",
                {"regenerated_from": run_id, **({"reasoning_effort": options["reasoning_effort"]}
                                                if options.get("reasoning_effort") is not None else {})})
+        state.pop("map_selection", None)
         return new_id, {"trip_scope_unclear": unclear, "conversation_id": conversation, "question": source["request_text"],
                         "message_id": source["message_id"],
                         "history": [dict(row) for row in reversed(previous)],
