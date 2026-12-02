@@ -490,6 +490,10 @@ class TransportCalls:
             target = self.reference_target(destination, origin)
         else:
             destination_place = resolve_endpoint(self.destination, arguments["destination"])
+            # A verified entrance is a more precise endpoint for its own scenic area.
+            requested = self.directory.resolve(arguments["destination"])
+            if len(requested) == 1 and requested[0].parent_id == destination_place.id:
+                destination_place = requested[0]
             target = route_point(self.directory, destination_place)
             if target is None:
                 raise MCPRegistryError("location_missing_or_ambiguous")

@@ -187,6 +187,15 @@ class ReplyComposer:
             if not 0 <= index < len(refs) or refs[index] not in facts or refs[index] in used:
                 raise ValueError("unknown_evidence")
             row = facts[refs[index]]
+            if row["name"] == "resolve_guizhou_place":
+                observed = row.get("observed", {})
+                matches = observed.get("matches", [])
+                if observed.get("status") == "resolved" and len(matches) == 1:
+                    place = matches[0]
+                    labels = [point["label"] for point in place.get("access_points", [])]
+                    used.add(refs[index])
+                    return (f"地点目录中，{place['label']}的出入口和停车点有{'、'.join(labels)}。"
+                            if labels else f"地点目录已核对{place['label']}。")
             if row["name"] not in {"weather_forecast", "route", "hotel_search", "get-tickets", "search_flights",
                                    "taxi_quote", "family_fare", "cost_summary", "dining_search"}:
                 raise ValueError("invalid_final_text")

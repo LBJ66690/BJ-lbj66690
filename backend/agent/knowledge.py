@@ -64,7 +64,7 @@ TOOL = {"service_id": SERVICE, "original_name": NAME, "alias": NAME,
 PLACE_DESCRIPTION = (
     "按名称核对贵州景点、景区出入口、停车场和火车站。传准确的景区/站名和类别；"
     "只有用户给了市州才传 region。同名返回多个候选时只问一句，禁止擅选。"
-    "若要核对两个地方是否相同，分别查两个名字。"
+    "查景区本名也会返回目录中所属的入口、停车场及已有坐标。若要核对两个地方是否相同，分别查两个名字。"
 )
 PLACE_SCHEMA = {
     "type": "object", "required": ["query"], "additionalProperties": False,
@@ -166,6 +166,13 @@ class KnowledgeBase:
                                                  "coordinates", "source_url", "collected_at")}
             for item in entities
         ]
+        for match in matches:
+            if match["kind"] == "poi":
+                match["access_points"] = [
+                    {"id": point.id, "label": point.label, "kind": point.kind, "coordinates": point.coordinates}
+                    for point in self.catalog.entities.values()
+                    if point.parent_id == match["id"] and point.kind in {"entrance", "parking"}
+                ]
         status = "not_found" if not matches else "resolved" if len(matches) == 1 else "ambiguous"
         return {"status": status, "catalog_version": self.catalog.version, "matches": matches}
 

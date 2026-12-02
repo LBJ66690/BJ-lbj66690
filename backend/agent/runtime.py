@@ -1424,6 +1424,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": raw,
                                  **({"name": alias} if tool is not None else {})})
                 await event("tool.finished", tool_trace)
+                if free_chat and original == PLACE_NAME and observation.get("status") == "ambiguous":
+                    return reply(run_id, "needs_input", "你指的是哪一处？", "clarification", trace)
             if trace.get("stop_reason") in {"deadline_exceeded", "cancelled"}:
                 break
             if progress.stalled(task_state, visible, trace["tools"][tools_before:], skill_reads[reads_before:]):
@@ -1451,7 +1453,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             previous = message.get("content")
             if isinstance(previous, str) and previous.strip():
                 messages.append({"role": "assistant", "content": previous[:FINAL_TEXT_LIMIT]})
-            messages.append({"role": "user", "content": final_repair_instruction(evidence)})
+            instruction = final_repair_instruction(evidence)
+            if record["format_error"] == "invalid_final_text":
+                instruction += "请用地点名称及工具给出的数值直接写正文，省略资料占位符、工具名、内部字段与标识；证据 ID 只放在 evidence_ids 数组。"
+            messages.append({"role": "user", "content": instruction})
             continue
         if text_only:
             final = composer.conversational_draft(final, intent)
