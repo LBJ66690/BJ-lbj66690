@@ -181,19 +181,25 @@ class TripPlanner:
                                     for e in candidates.values()],
                      "stations": station_choices}
         properties = {
-            **{name: {"type": ["string", "null"]} for name in
-               ("destination", "start_date", "origin_id", "return_at", "return_id")},
-            **{name: {"type": ["integer", "null"]} for name in ("days", "adults", "children", "budget_fen")},
-            "budget_scope": {"enum": ["person", "group", None]},
-            "plans": {"type": "array", "items": {
-                "type": "array", "minItems": 1, "maxItems": 2,
-                "items": {"type": "string", "enum": list(candidates)},
-            }},
+            "destination": {"type": ["string", "null"], "description": "用户要游览的城市、地区或目的地；未知填 null。"},
+            "start_date": {"type": ["string", "null"], "description": "开始日期，格式 YYYY-MM-DD；未提供且无法从上下文确定时填 null。"},
+            "days": {"type": ["integer", "null"], "description": "行程天数；未知填 null。"},
+            "adults": {"type": ["integer", "null"], "description": "成人数量；只知道总人数而无法区分成人儿童时填 null。"},
+            "children": {"type": ["integer", "null"], "description": "儿童数量；用户未提儿童时填 0。"},
+            "budget_fen": {"type": ["integer", "null"], "description": "预算金额，单位为人民币分；自然语言中的元需乘 100，未知填 null。"},
+            "budget_scope": {"type": ["string", "null"], "enum": ["person", "group", None],
+                             "description": "预算口径：group 为全团，person 为每人；用户未说明口径时填 null。"},
+            "origin_id": {"type": ["string", "null"], "description": "用户明确指定当天从已登记车站或机场出发时填写对应目录 ID，否则填 null。"},
+            "return_at": {"type": ["string", "null"], "description": "用户明确已订返程或要求到站时刻时填写北京时间 ISO 8601，否则填 null。"},
+            "return_id": {"type": ["string", "null"], "description": "与 return_at 对应的已登记车站或机场 ID，否则填 null。"},
+            "plans": {"type": "array", "description": "按日期顺序排列每日景点；数组长度应与 days 一致，每天选 1 至 2 个下方候选目录中的 ID。信息不足时可为空数组。",
+                      "items": {"type": "array", "minItems": 1, "maxItems": 2,
+                                "items": {"type": "string", "enum": list(candidates)}}},
         }
         function = {
             "name": "propose_trip_draft",
-            "description": "创建并返回聊天中的每日行程卡，适用于安排一日或多日游、按预算排日、把景点分配到每天。"
-                           "日期、同行人、预算和候选地点 ID 用于排日；未知费用和未核实事实可留待核实。" + system,
+            "description": "为游客生成并返回可保存的聊天行程草案卡。适用于用户明确委托安排一日游或多日游、按预算排日、把景点分配到每天；不适用于单纯咨询或比较玩法。"
+                           "直接使用本工具附带的候选地点 ID。S1/S2 规程不是调用前置条件；天气、公告、票价未知可留待核实。" + system,
             "parameters": {"type":"object","properties":properties,
                            "required":list(properties),"additionalProperties":False},
         }
