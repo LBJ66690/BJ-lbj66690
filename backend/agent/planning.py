@@ -151,7 +151,7 @@ class TripPlanner:
                 if (not regions or e.region in regions)
                 and (e.region != "黔南" or "荔波" not in hint or "黔南" in hint or key in LIBO_POIS)}
 
-    async def select(self, text, prior, form, trace, effort):
+    def proposal_context(self, text, prior, form):
         hint = text + str(form or "") + " ".join(row["content"] for row in prior[-6:] if row["role"] == "user")
         excluded = excluded_places(form)
         for place in excluded:
@@ -159,7 +159,7 @@ class TripPlanner:
         candidates = {key: point for key, point in self.choices(hint).items() if not excluded_point(point, excluded)}
         today = self.clock().date()
         system = (
-            "你负责给贵州旅行助手提取需求并挑选候选景点。只输出 JSON。"
+            "根据游客原话填写旅行条件并挑选每日候选景点。"
             "字段 destination,start_date,days,adults,children,budget_fen,budget_scope,origin_id,return_at,return_id,plans。"
             "用户未给的信息填 null，children 未提到填0。只知道总人数时，成人和儿童构成填 null。"
             "从文字提取的金额按元乘100填 budget_fen。表单 budget_fen 已经是分，直接沿用。"
@@ -177,13 +177,9 @@ class TripPlanner:
         )
         station_choices = [{"id": e.id, "name": e.label} for e in self.catalog.entities.values()
                            if e.kind in {"station", "airport"} and e.coordinates]
-        user = json.dumps({"question": text,
-                           "previous_user_messages": [r["content"] for r in prior[-6:] if r["role"] == "user"],
-                           "form": form,
-                           "candidates": [{"id": e.id, "name": e.label, "region": e.region}
-                                          for e in candidates.values()],
-                           "stations": station_choices}, ensure_ascii=False)
-        kwargs = {"reasoning_effort": effort} if effort else {}
+        directory = {"candidates": [{"id": e.id, "name": e.label, "region": e.region}
+                                    for e in candidates.values()],
+                     "stations": station_choices}
         properties = {
             **{name: {"type": ["string", "null"]} for name in
                ("destination", "start_date", "origin_id", "return_at", "return_id")},
@@ -196,10 +192,19 @@ class TripPlanner:
         }
         function = {
             "name": "propose_trip_draft",
-            "description": "Return stated trip inputs and an array of candidate POI ID arrays, one array per day.",
+            "description": "生成可在聊天中查看和确认保存的行程草案。" + system,
             "parameters": {"type":"object","properties":properties,
                            "required":list(properties),"additionalProperties":False},
         }
+        return candidates, directory, function
+
+    async def select(self, text, prior, form, trace, effort):
+        candidates, directory, function = self.proposal_context(text, prior, form)
+        system = function["description"] + "只输出 JSON。"
+        user = json.dumps({"question": text, "form": form, **directory,
+                           "previous_user_messages": [r["content"] for r in prior[-6:] if r["role"] == "user"]},
+                          ensure_ascii=False)
+        kwargs = {"reasoning_effort": effort} if effort else {}
         for attempt in range(1, 3):
             started = time.monotonic()
             entry = {"attempt": attempt}
@@ -558,7 +563,7 @@ class TripPlanner:
                                                days=[i+1,i+2]))
                     break
 
-    async def draft(self, token, owner, text, prior, form, trace, effort=None):
+    async def draft(self, token, owner, text, prior, form, trace, effort=None, *, proposal=None):
         now = self.clock()
         booked = self.booked_return(text, prior, form, now)
         spans = date_spans(text, now=now)
@@ -576,7 +581,10 @@ class TripPlanner:
         if explicit_length is not None and explicit_length > 7:
             raise PlanInput("days", "这趟超过 7 天了，可以先排前 7 天，再继续排后面几天吗？")
         try:
-            selected, candidates = await self.select(text, prior, form, trace, effort)
+            if proposal is None:
+                selected, candidates = await self.select(text, prior, form, trace, effort)
+            else:
+                selected, candidates = proposal
         except PlanInput as error:
             if error.field != "planner":
                 raise
@@ -622,6 +630,8 @@ class TripPlanner:
         try:
             plans = self.validate_selection(selected, candidates, values, visit_text)
         except PlanInput:
+            if proposal is not None:
+                raise
             if re.search(r"保证.{0,8}不超预算",text):
                 raise PlanInput("planner","这趟的住宿或门票等费用还没查全，我不能保证不超预算。"
                                 "我可以先按你的预算排草稿，等价格核实后再算总额。") from None

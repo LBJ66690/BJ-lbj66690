@@ -552,7 +552,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     memory_state=None, preferences=None, local_notice=False, bound=None, parsed_route=None, task_state=None,
                     trace=None, conversation_id=None, current_user_text=None, check_running=None,
                     budget=None, no_progress_limit=DEFAULT_NO_PROGRESS_LIMIT, permission_scope=None,
-                    observation_sanitizer=None, free_chat=False, prepare_form=None, text_only=False, evidence_mode="live", composer=None):
+                    observation_sanitizer=None, free_chat=False, prepare_form=None, draft_action=None, text_only=False, evidence_mode="live", composer=None):
     async def event(name, data):
         if emit is not None:
             await emit(name, data)
@@ -656,6 +656,17 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                 "task_type": {"type": "string", "enum": ["flight_search", "rail_search", "hotel_search", "map_route"]},
                                 "clause": {"type": "string", "description": "与这项查询相关的游客本轮原话"}},
                                 "required": ["task_type", "clause"], "additionalProperties": False}}
+    draft_packet = None
+    draft_tool = None
+    if draft_action is not None:
+        spec, directory, execute_proposal = draft_action
+        draft_tool = spec["name"]
+        purposes[draft_tool] = "生成行程草案"
+        tools[draft_tool] = {"alias": draft_tool, "original_name": draft_tool, "service_id": "workbench",
+                             "description": spec["description"], "input_schema": spec["parameters"]}
+        messages[0]["content"] += ("\n规划工具的可用地点如下，仅在决定生成草案时使用。"
+                                   "工具返回的草案尚未保存，请用自然语言介绍安排和待核实项。\n"
+                                   + json.dumps(directory, ensure_ascii=False, separators=(",", ":")))
     visible = set(tools)
     if task_state is not None and not memory_only:
         task_state.reconcile(goal_entries)
@@ -679,7 +690,14 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     skill_registry = {} if memory_only or weather_outside or text_only else load_runtime_registry(include_documents=False)
     goal_capabilities = {entry["alias"]: key for key, entry in goal_entries.items()}
     capability_by_alias = {entry["alias"]: key for key, entry in capability_directory.entries.items()}
-    index = skill_index(skill_registry, set(capability_by_alias.values()))
+    capabilities = set(capability_by_alias.values())
+    if draft_action is not None:
+        capabilities.add("trip.draft")
+    index = skill_index(skill_registry, capabilities)
+    if draft_action is not None:
+        for row in index:
+            if row["id"] in {"S1", "S2"}:
+                row["draft_tool"] = draft_tool
     if index:
         messages[0]["content"] += "\nSkill 索引（复杂任务按需读取规程，简单问句直接处理）：\n" + json.dumps(
             index, ensure_ascii=False, separators=(",", ":"))
@@ -691,6 +709,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     local_tools = {READ, REGISTER, DISCOVER, READ_OBSERVATION}
     if prepare_form is not None:
         local_tools.add(form_tool)
+    if draft_action is not None:
+        local_tools.add(draft_tool)
+        visible.add(draft_tool)
     skill_reads = []
     selected_skills = []
     skill_capabilities = {
@@ -1097,6 +1118,22 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         if not Draft202012Validator(tool["input_schema"]).is_valid(arguments):
                             raise ProbeError("invalid_arguments", "arguments")
                         tool_trace["name"] = original
+                        if original == draft_tool:
+                            draft_packet = await execute_proposal(arguments, trace)
+                            result_kind = draft_packet["result"]["kind"]
+                            tool_trace["status"] = {"itinerary": "PASS", "clarification": "needs_input"}.get(
+                                result_kind, "FAIL")
+                            tool_trace["arguments_sha256"] = digest(arguments)
+                            evidence.update(draft_packet["evidence_ids"])
+                            data = {"kind": result_kind, "summary": draft_packet["assistant_text"],
+                                    "uncertainties": draft_packet["uncertainties"],
+                                    "evidence_ids": draft_packet["evidence_ids"]}
+                            raw = json.dumps(data, ensure_ascii=False)
+                            tool_trace["readback_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+                            messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
+                            trace["tools"].append(tool_trace)
+                            await event("tool.finished", tool_trace)
+                            continue
                         if original == READ_OBSERVATION:
                             page = observation_store.read(arguments["observation_id"], arguments["cursor"])
                             if not observation_store.has_unread_pages():
@@ -1475,6 +1512,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 instruction += "请用地点名称及工具给出的数值直接写正文，省略资料占位符、工具名、内部字段与标识；证据 ID 只放在 evidence_ids 数组。"
             messages.append({"role": "user", "content": instruction})
             continue
+        if draft_packet is not None:
+            draft_packet["assistant_text"] = final["text"]
+            composer.offer(final)
+            return draft_packet
         if ids := final.get("place_option_ids"):
             from datetime import datetime as choice_time, timezone as choice_zone
             from travel_candidate_context import CONTEXT_TTL

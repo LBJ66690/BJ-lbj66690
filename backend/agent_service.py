@@ -844,15 +844,18 @@ class ChatService:
                         routing.update(route_type="confirmed_action" if action == "confirm" else "revision_preview",
                                        confirmation_required=action != "confirm")
                         return await run_revision(self, owner, run_id, revision_text, snapshot, token, action)
-                if self.application is not None and token and skill == "itinerary":
+                planner = TripPlanner(self, self.application) if self.application is not None and token else None
+                form = memory.planner_form(state)
+
+                async def create_draft(trace, proposal=None):
+                    nonlocal query
                     routing.update(route_type="planning")
                     query = {"kind": "plan"}
-                    trace = {"model": [], "tools": []}
                     if skill:
                         trace["manual_skill"] = skill
                     try:
-                        draft = await TripPlanner(self, self.application).draft(
-                            token, owner, question, prior, memory.planner_form(state), trace, snapshot.get("reasoning_effort"))
+                        draft = await planner.draft(token, owner, question, prior, form, trace,
+                                                    snapshot.get("reasoning_effort"), proposal=proposal)
                     except PlanInput as error:
                         if error.field == "planner":
                             return reply(run_id, "partial", str(error), "answer", trace)
@@ -860,6 +863,9 @@ class ChatService:
                         result["result"]["field"] = error.field
                         return result
                     return plan_reply(run_id, draft, trace)
+
+                if self.application is not None and token and skill == "itinerary":
+                    return await create_draft(trace)
                 if self.model is None:
                     # Offline workbench can still display a form; only its explicit submission is authorized.
                     requests, _ = task_requests(question)
@@ -871,9 +877,21 @@ class ChatService:
                 routing.update(route_type="agent")
                 query, party, _, _ = query_conditions(question, state, previous_question, travel_clock())
                 task_state = TaskState(conversation, run_id, state["version"], ())
-                return await query_tools(question, query, party, prepare_form=prepare_form)
+                draft_action = None
+                if planner is not None:
+                    candidates, directory, spec = planner.proposal_context(question, prior, form)
 
-        async def query_tools(question, query, party, *, text_only=False, prepare_form=None):
+                    async def execute_proposal(arguments, trace):
+                        plan_trace = {"model": [], "tools": []}
+                        packet = await create_draft(plan_trace, (arguments, candidates))
+                        trace["tools"].extend(plan_trace["tools"])
+                        packet["trace"] = trace
+                        return packet
+
+                    draft_action = (spec, directory, execute_proposal)
+                return await query_tools(question, query, party, prepare_form=prepare_form, draft_action=draft_action)
+
+        async def query_tools(question, query, party, *, text_only=False, prepare_form=None, draft_action=None):
             from backend.agent.runtime import run_agent
             from backend.agent.url_policy import web_read_declined
             evidence_mode = self.settings.evidence_mode if self.settings else "live"
@@ -962,7 +980,7 @@ class ChatService:
                                    run_id=run_id, prior_messages=prior, emit=emit,
                                    memory_state=snapshot["state"], preferences=preferences["preferences"],
                                    route_origin=transport.route_origin.label if transport.route_origin else None,
-                                   local_notice=False, free_chat=not text_only, prepare_form=prepare_form,
+                                   local_notice=False, free_chat=not text_only, prepare_form=prepare_form, draft_action=draft_action,
                                    parsed_route=query["route"], text_only=text_only, evidence_mode=evidence_mode,
                                    task_state=task_state, trace=runtime_trace, conversation_id=conversation,
                                    permission_scope=(owner, conversation, run_id), budget=budget,
@@ -971,6 +989,8 @@ class ChatService:
                                    observation_sanitizer=lambda value: public_run_data(value, secrets),
                                    no_progress_limit=(self.settings.no_progress_limit if self.settings
                                                       else DEFAULT_NO_PROGRESS_LIMIT))
+            if result["result"]["kind"] == "itinerary":
+                return result
             return task_state.link_choice(displayed_choices(run_id, result))
 
         try:
