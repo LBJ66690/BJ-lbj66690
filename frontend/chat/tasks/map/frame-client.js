@@ -1,4 +1,4 @@
-export function mapFrame(canvas, status, config, onPick, onResults, onSelected) {
+export function mapFrame(canvas, status, config, onPick, onResults, onSelected, onClick) {
   if (!config?.enabled) {
     status.textContent = "未配置高德网页地图。仍可使用地点目录。";
     return {update() {}, destroy() {}};
@@ -54,7 +54,34 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected) 
     onResults?.(msg.status,places);
   }
 
+  let click = null, lastClick = 0;
+  function cancelClick() {
+    if (click && ready) post({type:"click-clear", id:click.id});
+    click = null;
+    onClick?.(null);
+  }
+
+  function handleClick(message) {
+    if (!Number.isSafeInteger(message.id)) return;
+    if (message.type === "click-start" && message.id > lastClick && Object.keys(message).length === 4 &&
+        Number.isFinite(message.longitude) && Math.abs(message.longitude) <= 180 &&
+        Number.isFinite(message.latitude) && Math.abs(message.latitude) <= 90) {
+      lastClick = message.id;
+      click = {id:lastClick, longitude:message.longitude, latitude:message.latitude, status:"loading"};
+    } else if (message.type === "click-address" && click?.id === message.id && click.status === "loading" &&
+               Object.keys(message).length === 3) {
+      const address = message.address;
+      if (address !== null && (!address || Object.keys(address).length !== 5 ||
+          !["formatted_address","province","city","district","township"].every(k =>
+            typeof address[k] === "string" && address[k].length <= 300) || !address.formatted_address.trim())) return;
+      click = {...click, address, status:address ? "ready" : "failed"};
+    } else return;
+    onClick?.(click);
+  }
+
   function removeFrame() {
+    cancelClick();
+    lastClick = 0;
     resetSearch();
     clearTimeout(timer);
     ready = configured = false;
@@ -77,6 +104,10 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected) 
     if (!iframe || event.source !== iframe.contentWindow || event.origin !== mapOrigin) return;
     const message = event.data;
     if (!message || typeof message !== "object") return;
+    if (ready && (message.type === "click-start" || message.type === "click-address")) {
+      handleClick(message);
+      return;
+    }
     if (ready && requestId && message.request_id === requestId) {
       if (message.type === "place-search-results") handlePlaceResults(message);
       if (message.type === "place-selected" && Object.keys(message).length === 3 &&
@@ -90,7 +121,7 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected) 
     } else if (count === 1 && message.type === "map-loaded" && configured && !ready) {
       ready = true;
       clearTimeout(timer);
-      status.textContent = "高德地图 · 可拖动、滚轮缩放或点击已选标记";
+      status.textContent = "高德地图 · 可拖动、滚轮缩放，点击地图选择上下车位置";
       post(state);
     } else if (count === 1 && message.type === "map-failed") {
       showError();
@@ -130,7 +161,7 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected) 
   retry.addEventListener("click", load, {signal: lifecycle.signal});
   load();
   return {
-    sendSearchRequest, resetSearch, selectPlace,
+    sendSearchRequest, resetSearch, selectPlace, cancelClick,
     update(selection) {
       const serialized = JSON.stringify(selection);
       if (serialized === previousSelection) return;

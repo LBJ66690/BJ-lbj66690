@@ -53,6 +53,7 @@ def _failure(code, status):
     return Response(status_code=status, headers={"X-AMap-Error": code, "Cache-Control": "no-store"})
 
 
+REVERSE_PATH = "v3/geocode/regeo"
 POI_PATH = "v3/place/text"
 _poi_lock = Lock()
 _poi_calls = deque()
@@ -67,6 +68,10 @@ def admit_search(params):
             or any(params.get(k) != v for k, v in {"city": "贵阳", "citylimit": "true", "page": "1",
                                                     "offset": "10", "extensions": "base"}.items())):
         return False
+    return admit_map_call()
+
+
+def admit_map_call():
     with _poi_lock:
         now = time.monotonic()
         while _poi_calls and _poi_calls[0] <= now - 60:
@@ -102,9 +107,36 @@ def remember_places(payload):
                 _poi_points.popitem(last=False)
 
 
+def reverse_coordinates(params):
+    allowed = {"appname", "callback", "csid", "extensions", "key", "language", "location",
+               "logversion", "platform", "radius", "s", "sdkversion"}
+    location = params.get("location", "")
+    if (set(params) - allowed or params.get("extensions") != "base" or params.get("radius") != "500"
+            or not re.fullmatch(r"-?\d{1,3}(?:\.\d{1,6})?,-?\d{1,2}(?:\.\d{1,6})?", location)):
+        return None
+    lng, lat = map(float, location.split(","))
+    return (lng, lat) if abs(lng) <= 180 and abs(lat) <= 90 else None
+
+
+def remember_click(position, payload):
+    geo = payload.get("regeocode")
+    address = geo.get("formatted_address") if isinstance(geo, dict) else None
+    if str(payload.get("status")) != "1" or not isinstance(address, str) or not 1 <= len(address.strip()) <= 300:
+        return
+    lng, lat = position
+    point_id = f"amap:click:{round(lng * 1e6)}_{round(lat * 1e6)}"
+    point = dict(point_id=point_id, label=address[:120], address=address, longitude=lng, latitude=lat,
+                 coordinate_system="GCJ02", source="amap_click")
+    with _poi_lock:
+        _poi_points[point_id] = (time.monotonic(), point)
+        _poi_points.move_to_end(point_id)
+        if len(_poi_points) > 1024:
+            _poi_points.popitem(last=False)
+
+
 def known_place(point):
     with _poi_lock:
-        entry = _poi_points.get(point.get("provider_id"))
+        entry = _poi_points.get(point.get("provider_id") or point.get("point_id"))
         return bool(entry and time.monotonic() - entry[0] < 1800 and entry[1] == point)
 
 
@@ -116,6 +148,14 @@ def forward(settings, path, query, origin, isolated=False):
         host = "restapi.amap.com"
         if not admit_search(dict(query)):
             return _failure("search_limit", 429)
+    reverse = isolated and path == REVERSE_PATH
+    if reverse:
+        position = reverse_coordinates(dict(query))
+        if position is None:
+            return _failure("invalid_request", 400)
+        if not admit_map_call():
+            return _failure("request_limit", 429)
+        host = "restapi.amap.com"
     if not host:
         return _failure("path_not_allowed", 404)
     if not settings or not settings.get(KEY_NAME):
@@ -144,7 +184,7 @@ def forward(settings, path, query, origin, isolated=False):
             return _failure("upstream_auth", 502)
         if result.status != 200:
             return _failure("upstream_status", 502)
-        limit = 256 * 1024 if poi else MAX_RESPONSE
+        limit = 256 * 1024 if poi or reverse else MAX_RESPONSE
         body = result.read(limit + 1)
         if len(body) > limit:
             return _failure("response_limit", 502)
@@ -157,6 +197,8 @@ def forward(settings, path, query, origin, isolated=False):
                 return _failure("upstream_auth", 502)
             if poi and isinstance(payload, dict):
                 remember_places(payload)
+            if reverse and isinstance(payload, dict):
+                remember_click(position, payload)
             if callback:
                 body = f"{callback}({json.dumps(payload, ensure_ascii=True, allow_nan=False)});".encode()
                 mime = "application/javascript"

@@ -81,11 +81,15 @@ def validate_map_selection(selection, saved=None):
     origin, destination = selection["origin"], selection["destination"]
     sides = [point for point in (origin, destination) if point is not None]
     for point in sides:
-        if point["source"] == "amap_poi":
+        if point["source"] in ("amap_poi", "amap_click"):
             provider_id = point.get("provider_id")
-            if (not provider_id or point.get("point_id") != "amap:" + provider_id
-                    or point["coordinate_system"] != "GCJ02"
-                    or not all(isfinite(point[k]) for k in ("longitude", "latitude"))):
+            if point["source"] == "amap_click":
+                expected = f"amap:click:{round(point['longitude'] * 1e6)}_{round(point['latitude'] * 1e6)}"
+                if provider_id or not point["address"].strip() or point.get("point_id") != expected:
+                    raise ValueError("invalid map click")
+            elif not provider_id or point.get("point_id") != "amap:" + provider_id:
+                raise ValueError("invalid provider ID")
+            if point["coordinate_system"] != "GCJ02" or not all(isfinite(point[k]) for k in ("longitude", "latitude")):
                 raise ValueError("invalid provider point")
             previous = [(saved or {}).get(side) for side in ("origin", "destination")]
             if not known_place(point) and not any(

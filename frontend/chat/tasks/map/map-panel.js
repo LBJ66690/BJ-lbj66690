@@ -95,6 +95,10 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     return [...sides, "active_point_id"].every(side => (a?.[side] || null) === (b?.[side] || null));
   }
 
+  function externalPoint(point) {
+    return point?.source === "amap_poi" || point?.source === "amap_click";
+  }
+
   function details(id) {
     const point = recorded.get(id) || chosen.get(id);
     const row = points.get(id);
@@ -102,7 +106,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     const coords = point?.coordinate_system ? point : row?.coordinates;
     const coordinates = coords ? " · " + (coords.coordinate_system || coords.system) +
       " " + coords.longitude + ", " + coords.latitude + " · " + (point?.source || "catalog") : "";
-    const stale = row || point?.source === "amap_poi" ? "" : "地点资料已更新，请重新确认。";
+    const stale = row || externalPoint(point) ? "" : "地点资料已更新，请重新确认。";
     return [stale, point?.address || description(row)].filter(Boolean).join(" ") + coordinates;
   }
 
@@ -141,7 +145,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     if (persistence) {
       saveButton.disabled = saving || conflict || !snapshot || Boolean(pending) ||
         samePair(pair(), ids(snapshot.map_selection)) ||
-        [from.value, to.value].some(id => id && !allowed.has(id) && pointPayload(id)?.source !== "amap_poi");
+        [from.value, to.value].some(id => id && !allowed.has(id) && !externalPoint(pointPayload(id)));
       reloadButton.disabled = saving;
       choices.hidden = !pending;
     }
@@ -181,7 +185,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     if (persistence && !pending) {
       const local = pair();
       const poi = sides.map(side => chosen.get(local[side]) || recorded.get(local[side]))
-        .filter(point => point?.source === "amap_poi");
+        .filter(externalPoint);
       persistence.remember(samePair(local, ids(snapshot?.map_selection)) ? null : {...local, poi});
       if (!conflict) saveStatus.textContent = "请保存地点以便下次恢复。";
     }
@@ -193,7 +197,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     for (const [index, input] of [from, to].entries()) {
       const id = selection?.[sides[index]];
       const poi = recorded.get(id) || chosen.get(id);
-      if (poi?.source === "amap_poi") addOption(poi);
+      if (externalPoint(poi)) addOption(poi);
       if (id && !allowed.has(id) && !Array.from(input.options).some(option => option.value === id)) {
         input.add(new Option(recorded.get(id)?.label || id, id));
       }
@@ -209,7 +213,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
       .map(point => [point.point_id, point]));
     const remote = ids(selection);
     for (const point of (Array.isArray(local?.poi) ? local.poi.slice(0,2) : [])) {
-      if (point?.source === "amap_poi" && sides.some(side => local[side] === point.point_id)) chosen.set(point.point_id, point);
+      if (externalPoint(point) && sides.some(side => local[side] === point.point_id)) chosen.set(point.point_id, point);
     }
     pending = local && !samePair(local, remote) ? local : null;
     apply(useFallback && !pending && !selection?.version ? saved : remote, selection?.active_point_id);
@@ -329,7 +333,8 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     chosen.set(point.point_id, point);
     addOption(point);
     active = input.value = point.point_id;
-    map.selectPlace(active);
+    if (point.source === "amap_poi") map.selectPlace(active);
+    map.cancelClick?.();
     changed();
     saveSelection();
   }
@@ -351,8 +356,28 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     for (const row of results.children) row.firstChild.setAttribute("aria-pressed",String(row.dataset.pointId === id));
   }
 
+  const clickPanel = node("section","click-panel");
+  clickPanel.setAttribute("aria-live","polite");
+  function displayClick(click) {
+    clickPanel.hidden = !click;
+    clickPanel.replaceChildren();
+    if (!click) return;
+    const {longitude,latitude} = click;
+    const address = click.address?.formatted_address;
+    const title = address || (click.status === "loading" ? "正在识别地址…" : "暂时无法识别地址，请重新点击地图。");
+    clickPanel.append(node("strong","",title), node("small","map-address",
+      "GCJ02 · " + longitude.toFixed(6) + ", " + latitude.toFixed(6)));
+    if (address) {
+      const point = {point_id:"amap:click:" + Math.round(longitude * 1e6) + "_" + Math.round(latitude * 1e6),
+        label:address.slice(0,120), address, longitude, latitude, coordinate_system:"GCJ02", source:"amap_click"};
+      clickPanel.append(control("设为上车地点",() => setPlace(point,from)),
+        control("设为下车地点",() => setPlace(point,to)));
+    }
+    clickPanel.append(control("取消选择",() => map.cancelClick()));
+  }
+  clickPanel.hidden = true;
   const controls = node("div", "map-sidebar");
-  if (createMap && opts.map_config?.enabled) controls.append(panel);
+  if (createMap && opts.map_config?.enabled) controls.append(clickPanel,panel);
   controls.append(filters, list, current, fromBox, toBox, manage);
   area.append(surface, controls);
   fields.append(area);
@@ -362,7 +387,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   kind.addEventListener("change", filter);
   if (persistence) restore(snapshot, persistence.draft, true);
   if (createMap) {
-    map = createMap(canvas, status, opts.map_config, id => choose({id}, false), displayResults, highlightPlace);
+    map = createMap(canvas, status, opts.map_config, id => choose({id}, false), displayResults, highlightPlace, displayClick);
   } else {
     const markers = known.map(point => {
       const stored = recorded.get(point.id);

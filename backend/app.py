@@ -677,7 +677,7 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
             raise ValueError("invalid map selection version")
         body = await _json_body(request)
         previous = None
-        if isinstance(body, dict) and any(isinstance(body.get(side), dict) and body[side].get("source") == "amap_poi"
+        if isinstance(body, dict) and any(isinstance(body.get(side), dict) and body[side].get("source") in ("amap_poi", "amap_click")
                                           for side in ("origin","destination")):
             snapshot = await run_in_threadpool(agent_storage.conversation_snapshot, chat.repo, owner,
                                                request.path_params["conversation_id"])

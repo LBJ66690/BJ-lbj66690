@@ -12,7 +12,7 @@ function exact(data, fields) {
 }
 
 function pointId(id) {
-  return typeof id === "string" && /^(?:[a-zA-Z0-9_-]{1,100}|amap:[A-Za-z0-9]{1,64})$/.test(id);
+  return typeof id === "string" && /^(?:[a-zA-Z0-9_-]{1,100}|amap:[A-Za-z0-9]{1,64}|amap:click:-?\d{1,9}_-?\d{1,8})$/.test(id);
 }
 
 function coordinates(point) {
@@ -45,6 +45,7 @@ async function initialize(key, grant) {
   if (closed) return;
   map = new sdk.Map(root, {center: [106.704, 26.610], zoom: 14, viewMode: "2D", resizeEnable: true,
     dragEnable: true, scrollWheel: false});
+  map.on("click", pickCoordinate);
   map.on("complete", () => emit("map-loaded"));
   map.addControl(new sdk.Scale());
   map.addControl(new sdk.ToolBar());
@@ -61,6 +62,55 @@ async function initialize(key, grant) {
     if (event.deltaY < 0) map.zoomIn();
     else map.zoomOut();
   }, {capture: true, passive: false, signal: lifetime.signal});
+}
+
+let clickId = 0, clickMarker, clickTimer, geocoder;
+
+function clearClick() {
+  clearTimeout(clickTimer);
+  if (clickMarker) map.remove(clickMarker);
+  clickMarker = null;
+}
+
+function pickCoordinate(event) {
+  if (!event.lnglat || event.originalEvent?.target?.closest?.("button,.amap-marker,.amap-toolbar")) return;
+  const longitude = Number(event.lnglat.getLng().toFixed(6));
+  const latitude = Number(event.lnglat.getLat().toFixed(6));
+  const position = [longitude, latitude];
+  clearClick();
+  const id = ++clickId;
+  const pin = document.createElement("button");
+  pin.type = "button";
+  pin.setAttribute("aria-label", "待确认地点");
+  pin.className = "poi-pin click-pin";
+  pin.textContent = "选";
+  clickMarker = new sdk.Marker({position, content:pin, anchor:"center", bubble:false});
+  map.add(clickMarker);
+  emit("click-start", {id, longitude, latitude});
+  let finished = false;
+  function finish(address) {
+    if (id !== clickId || !clickMarker || closed || finished) return;
+    finished = true;
+    clearTimeout(clickTimer);
+    emit("click-address", {id, address});
+  }
+  clickTimer = setTimeout(() => finish(null), 10000);
+  sdk.plugin("AMap.Geocoder", () => {
+    if (id !== clickId || !clickMarker || finished || closed) return;
+    try {
+      geocoder ??= new sdk.Geocoder({radius:500, extensions:"base"});
+      geocoder.getAddress(position, (status, result) => {
+        const geo = result?.regeocode;
+        if (status !== "complete" || !geo?.formattedAddress?.trim()) return finish(null);
+        const address = {formatted_address:geo.formattedAddress};
+        for (const field of ["province","city","district","township"]) {
+          const value = geo.addressComponent?.[field];
+          address[field] = typeof value === "string" ? value : "";
+        }
+        finish(address);
+      });
+    } catch { finish(null); }
+  });
 }
 
 function convert(point) {
@@ -199,6 +249,7 @@ function searchMessage(data) {
 window.addEventListener("message", event => {
   if (event.source !== parent || event.origin !== parentOrigin) return;
   const data = event.data;
+  if (exact(data, ["type","id"]) && data.type === "click-clear" && data.id === clickId) clearClick();
   searchMessage(data);
   if (!initialized && exact(data, ["type", "key", "grant"]) && data.type === "map-config" &&
       typeof data.key === "string" && /^[a-zA-Z0-9]{1,64}$/.test(data.key) &&
@@ -218,6 +269,7 @@ window.addEventListener("message", event => {
 window.addEventListener("pagehide", () => {
   closed = true;
   clearSearch();
+  clearClick();
   lifetime.abort();
   map?.destroy();
 }, {once: true});

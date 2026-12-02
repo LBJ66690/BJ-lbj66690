@@ -16,7 +16,7 @@ _FILES = ROOT / "frontend" / "chat" / "tasks" / "map"
 PRIVATE_ASSETS = {_FILES / name for name in ("workbench.html", "frame.html", "frame.js", "frame.css")}
 _GRANT_KEY = secrets.token_bytes(32)
 _GRANT_AGE = 1800
-_PROXY = {map_sdk.POI_PATH, "v3/log/init", "v3/assistant/coordinate/convert"}
+_PROXY = {map_sdk.REVERSE_PATH, map_sdk.POI_PATH, "v3/log/init", "v3/assistant/coordinate/convert"}
 _STYLE = "sha256-1gVIG4aTDLDD8S61E9bq6qJJZSWqYTdMiqmwLw6vCk0="
 _JS_URL = "sha256-rRMdkshZyJlCmDX27XnL7g3zXaxv7ei6Sg+yt4R3svU="
 
