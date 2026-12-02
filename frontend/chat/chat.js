@@ -311,8 +311,22 @@ function appendCandidateText(body, text, options) {
   body.append(el("span", text.slice(0, ranges[0].start)));
   const list = el("ol", null, "candidate-options");
   ranges.forEach(({ start, id }, i) => {
-    const item = el("li", text.slice(start, ranges[i + 1]?.start ?? end));
-    item.dataset.candidateId = id;
+    const item = el("li");
+    const button = el("button", text.slice(start, ranges[i + 1]?.start ?? end).replace(/；$/, ""));
+    button.type = "button";
+    button.dataset.candidateId = id;
+    button.disabled = true;
+    button.addEventListener("click", () => {
+      const waiting = state.waitingChoice;
+      if (state.running || !waiting || waiting.run_id !== button.closest("[data-run-id]")?.dataset.runId ||
+          waiting.options[i]?.id !== id || Date.parse(waiting.expires_at) <= Date.now()) return;
+      const label = waiting.options[i].label;
+      const unique = waiting.options.filter(option => option.label === label).length === 1;
+      submit(unique ? "选" + label : "选第" + (i + 1) + "个", crypto.randomUUID(), {
+        append: true, reasoningEffort: $("reasoning-effort").value, expectedVersion: state.choiceVersion,
+      });
+    });
+    item.append(button);
     list.append(item);
   });
   body.append(list, el("span", text.slice(end)));
@@ -996,10 +1010,8 @@ function refreshChoicePrompts() {
   for (const hint of log.querySelectorAll(".candidate-prompt")) {
     const card = hint.closest("[data-run-id]");
     const available = card.dataset.runId === state.waitingChoice?.run_id;
-    if (!available) {
-      for (const item of card.querySelectorAll("[data-candidate-id]")) delete item.dataset.candidateId;
-    }
-    hint.textContent = available ? "请回复候选序号。" : "这组候选已结束。";
+    for (const button of card.querySelectorAll("button[data-candidate-id]")) button.disabled = !available || state.running;
+    hint.textContent = available ? "点击地点或回复序号。" : "这组候选已结束。";
   }
 }
 
@@ -1011,6 +1023,7 @@ async function refreshConditions(id) {
   state.selectedCandidate = snapshot.selected_query_candidate || null;
   syncSuggestionStates(snapshot);
   for (const control of log.querySelectorAll('button[data-result-id]')) markSelected(control);
+  state.choiceVersion = snapshot.version;
   const waiting = snapshot.waiting_choice;
   state.waitingChoice = waiting?.status === "waiting" ? waiting : null;
   refreshChoicePrompts();

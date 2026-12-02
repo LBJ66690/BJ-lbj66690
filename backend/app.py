@@ -797,8 +797,8 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
         expected_version = None
         if "if-match" in request.headers:
             version_tag = re.fullmatch(r'"([0-9]{1,18})"', request.headers["if-match"])
-            if task is None or not version_tag:
-                raise ValueError("invalid form version")
+            if entry_point not in ("frontend_form", "chat") or not version_tag:
+                raise ValueError("invalid message version")
             expected_version = int(version_tag.group(1))
         suggestion_id = request.headers.get("x-task-suggestion")
         if suggestion_id is not None and (not task or expected_version is None or len(suggestion_id) > 100 or not suggestion_id):
