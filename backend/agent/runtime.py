@@ -70,25 +70,12 @@ def tool_batch_rejection(calls, limit, previous_ids):
     names = []
     first_position = {}
     for position, call in enumerate(calls if is_list else [calls], start=1):
-        if not isinstance(call, dict):
-            names.append(None)
-            issues.append({"position": position, "reason": "call_not_object"})
-            continue
-        function = call.get("function")
+        function = call.get("function") if isinstance(call, dict) else None
         name = function.get("name") if isinstance(function, dict) else None
         names.append(name[:128] if isinstance(name, str) else None)
-        if call.get("type") != "function":
-            actual_type = call.get("type")
-            issues.append({"position": position, "reason": "call_type_invalid",
-                           "actual_type": actual_type if isinstance(actual_type, str) else type(actual_type).__name__})
-        if not isinstance(function, dict):
-            issues.append({"position": position, "reason": "function_not_object"})
-        else:
-            if not isinstance(name, str) or not name:
-                issues.append({"position": position, "reason": "function_name_missing_or_invalid"})
-            if not isinstance(function.get("arguments"), str):
-                issues.append({"position": position, "reason": "arguments_not_string",
-                               "actual_type": type(function.get("arguments")).__name__})
+        if not isinstance(call, dict):
+            issues.append({"position": position, "reason": "call_not_object"})
+            continue
         call_id = call.get("id")
         if not isinstance(call_id, str) or not call_id:
             reason = ("id_missing" if "id" not in call else
@@ -710,10 +697,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     if draft_action is not None:
         spec, directory, execute_proposal = draft_action
         draft_tool = spec["name"]
-        purposes[draft_tool] = (
-            "游客明确委托按天安排一日或多日行程、需要交付聊天行程卡时使用；单纯咨询或比较玩法时不调用。"
-            "本工具直接创建草案卡，S1/S2 是补充规程而非前置步骤；天气、公告、票价未知可留待核实。"
-        )
+        purposes[draft_tool] = "生成行程草案"
         tools[draft_tool] = {"alias": draft_tool, "original_name": draft_tool, "service_id": "workbench",
                              "description": spec["description"], "input_schema": spec["parameters"]}
         messages[0]["content"] += ("\n规划工具的 candidates 给出可直接填进 plans 的景点 ID。若游客提到的地点有歧义，可自行选择查询目录或追问。"
@@ -776,16 +760,11 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     exhausted_repairs = set()
 
     def native_specs():
-        aliases = list(tools)
-        # Keep the deliverable tool easy for the model to find without forcing its use.
-        if draft_tool in visible and draft_tool in aliases:
-            aliases.remove(draft_tool)
-            aliases.insert(0, draft_tool)
         return [{"type": "function", "function": {"name": alias,
-                 "description": purposes[tools[alias]["original_name"]] + "\n" + tools[alias]["description"],
-                 "parameters": tools[alias]["input_schema"]}}
-                for alias in aliases if alias in visible and local_available(alias) and alias not in exhausted_repairs
-                and (task_state is None or task_state.permits(tools[alias]["original_name"]))]
+                 "description": purposes[tool["original_name"]] + "\n" + tool["description"],
+                 "parameters": tool["input_schema"]}}
+                for alias, tool in tools.items() if alias in visible and local_available(alias) and alias not in exhausted_repairs
+                and (task_state is None or task_state.permits(tool["original_name"]))]
     capability_text = "\n".join(f"{alias}：{purposes[tool['original_name']]}"
                                  for alias, tool in tools.items() if alias in visible)
     messages[0]["content"] += "\n本轮已启用的工具如下：\n" + (capability_text or "无")
@@ -1126,8 +1105,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             continue
         if calls and allow_tools:
             if "tool_batch_rejection" in record:
-                trace["stop_reason"] = "invalid_call_protocol"
-                trace["tool_batch_rejection"] = record["tool_batch_rejection"]
+                trace.setdefault("stop_reason", "unrecoverable_error")
                 errors.append("invalid_call_protocol")
                 break
             followup = {"role": "assistant", "content": message.get("content"), "tool_calls": calls}
