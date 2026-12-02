@@ -16,7 +16,7 @@ _FILES = ROOT / "frontend" / "chat" / "tasks" / "map"
 PRIVATE_ASSETS = {_FILES / name for name in ("workbench.html", "frame.html", "frame.js", "frame.css")}
 _GRANT_KEY = secrets.token_bytes(32)
 _GRANT_AGE = 1800
-_PROXY = {"v3/log/init", "v3/assistant/coordinate/convert"}
+_PROXY = {map_sdk.POI_PATH, "v3/log/init", "v3/assistant/coordinate/convert"}
 _STYLE = "sha256-1gVIG4aTDLDD8S61E9bq6qJJZSWqYTdMiqmwLw6vCk0="
 _JS_URL = "sha256-rRMdkshZyJlCmDX27XnL7g3zXaxv7ei6Sg+yt4R3svU="
 
@@ -88,8 +88,10 @@ class MapOrigin:
             if (not _valid_grant(parts[1]) or request.headers.get("sec-fetch-site") != "same-origin"
                     or len(request.scope["query_string"]) > 8192):
                 return Response(status_code=403)
+            if parts[3] == map_sdk.POI_PATH and not request.query_params.get("keywords"):
+                return Response(status_code=404)
             response = await run_in_threadpool(map_sdk.forward, self.settings(), parts[3], request.query_params,
-                                               self.origin + "/")
+                                               self.origin + "/", True)
             response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
             return response
         return Response(status_code=404)

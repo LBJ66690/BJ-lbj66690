@@ -28,6 +28,10 @@
 .travel-map-pin { display: inline-grid; place-items: center; color: var(--brand); background: #fffefa; border: 2px solid var(--river);
   border-radius: 100%; font: bold 12px/1 sans-serif; width: 20px; height: 20px; box-shadow: 0 1px 5px #22483442; }
 .travel-map-pin.endpoint, .travel-map-pin.is-active { color: #fff; background: var(--forest); width: 26px; height: 26px; }
+.poi-results { display:grid; max-height: 13rem; overflow:auto; gap:.4rem; }
+.poi-row { border-bottom:1px solid var(--line); padding:.35rem; }
+.poi-row small { display:block; }
+.poi-row [aria-pressed=true] { color:var(--brand); font-weight:bold; }
 .map-result { padding-block: .5rem; font-size: .85rem; }
 .map-result summary { cursor: pointer; color: var(--brand); }
 .map-figure { background: var(--mist); border: 1px solid var(--line); border-radius: .6rem; margin: .5rem 0; padding: .4rem; }

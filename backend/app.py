@@ -675,7 +675,14 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
         version_tag = re.fullmatch(r'"([0-9]{1,18})"', request.headers.get("if-match", ""))
         if not version_tag:
             raise ValueError("invalid map selection version")
-        selection = structured_tasks.validate_map_selection(await _json_body(request))
+        body = await _json_body(request)
+        previous = None
+        if isinstance(body, dict) and any(isinstance(body.get(side), dict) and body[side].get("source") == "amap_poi"
+                                          for side in ("origin","destination")):
+            snapshot = await run_in_threadpool(agent_storage.conversation_snapshot, chat.repo, owner,
+                                               request.path_params["conversation_id"])
+            previous = snapshot["map_selection"]
+        selection = structured_tasks.validate_map_selection(body, previous)
         try:
             return await run_in_threadpool(agent_storage.save_map_selection, chat.repo, owner,
                                            request.path_params["conversation_id"], int(version_tag[1]), selection)

@@ -1,4 +1,4 @@
-export function mapFrame(canvas, status, config, onPick) {
+export function mapFrame(canvas, status, config, onPick, onResults, onSelected) {
   if (!config?.enabled) {
     status.textContent = "未配置高德网页地图。仍可使用地点目录。";
     return {update() {}, destroy() {}};
@@ -15,7 +15,47 @@ export function mapFrame(canvas, status, config, onPick) {
   let previousSelection = "";
   let state = {type: "map-state", revision: 0, origin: null, destination: null, active_point_id: null};
 
+  let requestId, awaiting = false, places = [];
+  function resetSearch() {
+    if (ready && requestId) post({type:"place-clear",request_id:requestId});
+    requestId = null;
+    awaiting = false;
+    places = [];
+    onResults?.("idle", places);
+  }
+  function sendSearchRequest(keyword) {
+    resetSearch();
+    if (!ready) return onResults?.("unavailable", []);
+    if (!keyword || keyword.length > 64) return onResults?.("invalid", []);
+    requestId = crypto.randomUUID();
+    awaiting = true;
+    post({type:"place-search", request_id:requestId, keyword, city:"贵阳"});
+    onResults?.("loading", []);
+  }
+  function selectPlace(id) {
+    if (places.some(p => p.point_id === id)) post({type:"place-focus",request_id:requestId,point_id:id});
+  }
+  function validPlace(p) {
+    if (!p || Object.keys(p).length !== 11 || typeof p.provider_id !== "string" ||
+        !/^[A-Za-z0-9]{1,64}$/.test(p.provider_id) || p.point_id !== "amap:" + p.provider_id ||
+        p.coordinate_system !== "GCJ02" || p.source !== "amap_poi" ||
+        typeof p.label !== "string" || !p.label.trim() || p.label.length > 120) return false;
+    return Number.isFinite(p.longitude) && Math.abs(p.longitude) <= 180 &&
+      Number.isFinite(p.latitude) && Math.abs(p.latitude) <= 90 &&
+      ["address","city","district","poi_type"].every(k => typeof p[k] === "string" && p[k].length <= 300);
+  }
+  function handlePlaceResults(msg) {
+    if (!awaiting || Object.keys(msg).length !== 4 || !Array.isArray(msg.places) || msg.places.length > 10 ||
+        !["ok","empty","timeout","error"].includes(msg.status) || (msg.status === "ok") !== Boolean(msg.places.length) ||
+        !msg.places.every(validPlace) || new Set(msg.places.map(p => p.point_id)).size !== msg.places.length ||
+        new TextEncoder().encode(JSON.stringify(msg)).length > 65536) return;
+    awaiting = false;
+    places = msg.places;
+    onResults?.(msg.status,places);
+  }
+
   function removeFrame() {
+    resetSearch();
     clearTimeout(timer);
     ready = configured = false;
     iframe?.remove();
@@ -37,6 +77,12 @@ export function mapFrame(canvas, status, config, onPick) {
     if (!iframe || event.source !== iframe.contentWindow || event.origin !== mapOrigin) return;
     const message = event.data;
     if (!message || typeof message !== "object") return;
+    if (ready && requestId && message.request_id === requestId) {
+      if (message.type === "place-search-results") handlePlaceResults(message);
+      if (message.type === "place-selected" && Object.keys(message).length === 3 &&
+          places.some(p => p.point_id === message.point_id)) onSelected?.(message.point_id);
+      return;
+    }
     const count = Object.keys(message).length;
     if (count === 1 && message.type === "map-ready" && !configured) {
       configured = true;
@@ -84,6 +130,7 @@ export function mapFrame(canvas, status, config, onPick) {
   retry.addEventListener("click", load, {signal: lifecycle.signal});
   load();
   return {
+    sendSearchRequest, resetSearch, selectPlace,
     update(selection) {
       const serialized = JSON.stringify(selection);
       if (serialized === previousSelection) return;

@@ -1,3 +1,5 @@
+.poi-pin { border: 2px solid white; border-radius: 50%; background: #215881; color: white; width: 26px; height: 26px; cursor: pointer; }
+.poi-pin[aria-pressed=true] { background: #984107; outline: 3px solid #ffbd72; }
 html, body, #map { width: 100%; height: 100%; margin: 0; overscroll-behavior: none; }
 .map-pin { display: grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid #fff;
   border-radius: 50%; color: #fff; font: bold .875rem sans-serif; box-shadow: 0 1px 5px #162b45; cursor: pointer; }

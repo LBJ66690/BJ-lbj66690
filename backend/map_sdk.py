@@ -1,4 +1,7 @@
 """Browser-only AMap configuration and narrowly scoped, authenticated SDK proxy."""
+from collections import deque, OrderedDict
+from threading import Lock
+import time
 import http.client
 import json
 import re
@@ -50,9 +53,69 @@ def _failure(code, status):
     return Response(status_code=status, headers={"X-AMap-Error": code, "Cache-Control": "no-store"})
 
 
-def forward(settings, path, query, origin):
+POI_PATH = "v3/place/text"
+_poi_lock = Lock()
+_poi_calls = deque()
+_poi_points = OrderedDict()
+
+
+def admit_search(params):
+    allowed = {"keywords", "city", "citylimit", "page", "offset", "extensions", "children", "type_", "antiCrab",
+               "appname", "callback", "csid", "key", "logversion", "platform", "s", "sdkversion"}
+    keyword = params.get("keywords", "")
+    if (set(params) - allowed or not 1 <= len(keyword.strip()) <= 64 or len(keyword) > 64
+            or any(params.get(k) != v for k, v in {"city": "贵阳", "citylimit": "true", "page": "1",
+                                                    "offset": "10", "extensions": "base"}.items())):
+        return False
+    with _poi_lock:
+        now = time.monotonic()
+        while _poi_calls and _poi_calls[0] <= now - 60:
+            _poi_calls.popleft()
+        if len(_poi_calls) >= 40:
+            return False
+        _poi_calls.append(now)
+    return True
+
+
+def remember_places(payload):
+    rows = payload.get("pois")
+    if not isinstance(rows, list):
+        return
+    with _poi_lock:
+        for row in rows[:10]:
+            if not isinstance(row, dict):
+                continue
+            pid = row.get("id")
+            if not isinstance(pid, str) or not re.fullmatch(r"[A-Za-z0-9]{1,64}", pid):
+                continue
+            try:
+                lng, lat = map(float, row["location"].split(","))
+            except (ValueError, KeyError, AttributeError):
+                continue
+            address = row.get("address")
+            point = dict(point_id="amap:" + pid, provider_id=pid, label=row.get("name"),
+                         address=address if isinstance(address,str) else "", longitude=lng,
+                         latitude=lat, source="amap_poi", coordinate_system="GCJ02")
+            _poi_points[pid] = (time.monotonic(),point)
+            _poi_points.move_to_end(pid)
+            if len(_poi_points) > 1024:
+                _poi_points.popitem(last=False)
+
+
+def known_place(point):
+    with _poi_lock:
+        entry = _poi_points.get(point.get("provider_id"))
+        return bool(entry and time.monotonic() - entry[0] < 1800 and entry[1] == point)
+
+
+def forward(settings, path, query, origin, isolated=False):
     """Only public read operations, fixed upstreams, no redirects, cookies or URL logs."""
     host = ENDPOINTS.get(path)
+    poi = isolated and path == POI_PATH
+    if poi:
+        host = "restapi.amap.com"
+        if not admit_search(dict(query)):
+            return _failure("search_limit", 429)
     if not host:
         return _failure("path_not_allowed", 404)
     if not settings or not settings.get(KEY_NAME):
@@ -81,8 +144,9 @@ def forward(settings, path, query, origin):
             return _failure("upstream_auth", 502)
         if result.status != 200:
             return _failure("upstream_status", 502)
-        body = result.read(MAX_RESPONSE + 1)
-        if len(body) > MAX_RESPONSE:
+        limit = 256 * 1024 if poi else MAX_RESPONSE
+        body = result.read(limit + 1)
+        if len(body) > limit:
             return _failure("response_limit", 502)
         if secret.encode() in body:
             return _failure("invalid_response", 502)
@@ -91,6 +155,8 @@ def forward(settings, path, query, origin):
             payload = json.loads(body)
             if isinstance(payload, dict) and str(payload.get("infocode")) in AUTH_CODES:
                 return _failure("upstream_auth", 502)
+            if poi and isinstance(payload, dict):
+                remember_places(payload)
             if callback:
                 body = f"{callback}({json.dumps(payload, ensure_ascii=True, allow_nan=False)});".encode()
                 mime = "application/javascript"

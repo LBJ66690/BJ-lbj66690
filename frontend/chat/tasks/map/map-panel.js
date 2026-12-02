@@ -63,6 +63,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   const actions = node("div", "map-actions");
   const from = node("select"), to = node("select");
   let snapshot = persistence?.snapshot;
+  const chosen = new Map();
   let recorded = new Map();
   let pending = null, saving = false, conflict = false, disposed = false;
   const saveStatus = node("p", "map-save-status");
@@ -95,21 +96,25 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   }
 
   function details(id) {
-    const point = recorded.get(id);
+    const point = recorded.get(id) || chosen.get(id);
     const row = points.get(id);
     if (!point && !row) return "";
     const coords = point?.coordinate_system ? point : row?.coordinates;
     const coordinates = coords ? " · " + (coords.coordinate_system || coords.system) +
       " " + coords.longitude + ", " + coords.latitude + " · " + (point?.source || "catalog") : "";
-    const stale = row ? "" : "地点资料已更新，请重新确认。";
+    const stale = row || point?.source === "amap_poi" ? "" : "地点资料已更新，请重新确认。";
     return [stale, point?.address || description(row)].filter(Boolean).join(" ") + coordinates;
   }
 
   function pointPayload(id) {
     if (!id) return null;
-    const existing = recorded.get(id);
+    const existing = recorded.get(id) || chosen.get(id);
     if (existing?.coordinate_system) {
       const {confirmed_at, ...payload} = existing;
+      if (payload.source === "amap_poi") {
+        const {city,district,poi_type,...persisted} = payload;
+        return persisted;
+      }
       return payload;
     }
     const row = points.get(id);
@@ -127,7 +132,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     return {point_id, label, longitude, latitude, coordinate_system};
   }
   function update() {
-    const point = points.get(active) || recorded.get(active);
+    const point = points.get(active) || recorded.get(active) || chosen.get(active);
     detail.textContent = point ? (point.label || active) + " · " + details(active) +
       (allowed.has(active) ? "" : " · 此地点尚无可用于路线查询的目录端点") : "请选择列表中的地点或点击地图标记";
     for (const button of [setFrom, setTo]) button.disabled = !allowed.has(active);
@@ -136,7 +141,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     if (persistence) {
       saveButton.disabled = saving || conflict || !snapshot || Boolean(pending) ||
         samePair(pair(), ids(snapshot.map_selection)) ||
-        [from.value, to.value].some(id => id && !allowed.has(id));
+        [from.value, to.value].some(id => id && !allowed.has(id) && pointPayload(id)?.source !== "amap_poi");
       reloadButton.disabled = saving;
       choices.hidden = !pending;
     }
@@ -175,7 +180,9 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   function changed() {
     if (persistence && !pending) {
       const local = pair();
-      persistence.remember(samePair(local, ids(snapshot?.map_selection)) ? null : local);
+      const poi = sides.map(side => chosen.get(local[side]) || recorded.get(local[side]))
+        .filter(point => point?.source === "amap_poi");
+      persistence.remember(samePair(local, ids(snapshot?.map_selection)) ? null : {...local, poi});
       if (!conflict) saveStatus.textContent = "请保存地点以便下次恢复。";
     }
     from.dispatchEvent(new Event("input", { bubbles: true }));
@@ -185,6 +192,8 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   function apply(selection, activeId) {
     for (const [index, input] of [from, to].entries()) {
       const id = selection?.[sides[index]];
+      const poi = recorded.get(id) || chosen.get(id);
+      if (poi?.source === "amap_poi") addOption(poi);
       if (id && !allowed.has(id) && !Array.from(input.options).some(option => option.value === id)) {
         input.add(new Option(recorded.get(id)?.label || id, id));
       }
@@ -199,6 +208,9 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     recorded = new Map(sides.map(side => selection?.[side]).filter(point => point?.point_id)
       .map(point => [point.point_id, point]));
     const remote = ids(selection);
+    for (const point of (Array.isArray(local?.poi) ? local.poi.slice(0,2) : [])) {
+      if (point?.source === "amap_poi" && sides.some(side => local[side] === point.point_id)) chosen.set(point.point_id, point);
+    }
     pending = local && !samePair(local, remote) ? local : null;
     apply(useFallback && !pending && !selection?.version ? saved : remote, selection?.active_point_id);
     if (!pending && local) persistence.remember(null);
@@ -281,7 +293,66 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   if (persistence) manage.append(saveButton, reloadButton, choices, saveStatus);
   manage.append(control("交换起终点", () => { [from.value, to.value] = [to.value, from.value]; changed(); }),
     control("清空选择", () => { active = ""; from.value = ""; to.value = ""; changed(); }));
+  const poiInput = node("input");
+  poiInput.type = "search";
+  poiInput.id = "poi-keyword";
+  const poiStatus = node("p","poi-status");
+  poiStatus.setAttribute("role","status");
+  const results = node("div","poi-results");
+  const panel = node("section","poi-search");
+  let debounce;
+  function searchNow() {
+    clearTimeout(debounce);
+    map?.sendSearchRequest?.(poiInput.value.trim());
+  }
+  function clearResults() {
+    clearTimeout(debounce);
+    map?.resetSearch?.();
+  }
+  poiInput.oninput = () => {
+    clearResults();
+    if (poiInput.value.trim()) debounce = setTimeout(searchNow,550);
+  };
+  poiInput.onkeydown = event => {
+    if (event.key === "Enter") { event.preventDefault(); searchNow(); }
+  };
+  panel.append(field("高德地点搜索（贵阳市）",poiInput),control("搜索高德",searchNow),
+    control("清空搜索",() => { poiInput.value=""; clearResults(); }),poiStatus,results);
+  function addOption(point) {
+    for (const input of [from,to]) {
+      if (!Array.from(input.options).some(o => o.value === point.point_id))
+        input.add(new Option(point.label,point.point_id));
+    }
+  }
+  function setPlace(point, input) {
+    if (!snapshot || saving || conflict || pending) return;
+    chosen.set(point.point_id, point);
+    addOption(point);
+    active = input.value = point.point_id;
+    map.selectPlace(active);
+    changed();
+    saveSelection();
+  }
+  function displayResults(status, places) {
+    poiStatus.textContent = {idle:"",loading:"正在搜索…",empty:"没有找到匹配地点。",error:"高德搜索失败，请重试。",
+      timeout:"搜索超时，请重试。",unavailable:"地图尚未就绪，请稍后搜索。",invalid:"请输入 1 至 64 个字符。",
+      ok:"找到 " + places.length + " 个地点"}[status];
+    results.replaceChildren();
+    for (const place of places) {
+      const row = node("div","poi-row");
+      row.dataset.pointId = place.point_id;
+      row.append(control(place.label,() => map.selectPlace(place.point_id)),
+        node("small","map-address",[place.address,place.city,place.district,place.poi_type].filter(Boolean).join(" · ")),
+        control("设为起点",() => setPlace(place,from)),control("设为终点",() => setPlace(place,to)));
+      results.append(row);
+    }
+  }
+  function highlightPlace(id) {
+    for (const row of results.children) row.firstChild.setAttribute("aria-pressed",String(row.dataset.pointId === id));
+  }
+
   const controls = node("div", "map-sidebar");
+  if (createMap && opts.map_config?.enabled) controls.append(panel);
   controls.append(filters, list, current, fromBox, toBox, manage);
   area.append(surface, controls);
   fields.append(area);
@@ -291,7 +362,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   kind.addEventListener("change", filter);
   if (persistence) restore(snapshot, persistence.draft, true);
   if (createMap) {
-    map = createMap(canvas, status, opts.map_config, id => choose({id}, false));
+    map = createMap(canvas, status, opts.map_config, id => choose({id}, false), displayResults, highlightPlace);
   } else {
     const markers = known.map(point => {
       const stored = recorded.get(point.id);
@@ -303,6 +374,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   }
   filter();
   return () => {
+    clearTimeout(debounce);
     disposed = true;
     map.destroy();
   };

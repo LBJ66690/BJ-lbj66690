@@ -12,7 +12,7 @@ function exact(data, fields) {
 }
 
 function pointId(id) {
-  return typeof id === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(id);
+  return typeof id === "string" && /^(?:[a-zA-Z0-9_-]{1,100}|amap:[A-Za-z0-9]{1,64})$/.test(id);
 }
 
 function coordinates(point) {
@@ -109,9 +109,97 @@ async function render(state) {
   }
 }
 
+let searchId = null;
+let searchMarkers = [];
+let searchTimer;
+let placeService;
+
+function clearSearch() {
+  clearTimeout(searchTimer);
+  searchId = null;
+  if (searchMarkers.length) map.remove(searchMarkers.map(entry => entry.marker));
+  searchMarkers = [];
+}
+
+function normalizePlace(p) {
+  const lng = p?.location?.getLng(), lat = p?.location?.getLat();
+  if (typeof p?.id !== "string" || !/^[A-Za-z0-9]{1,64}$/.test(p.id) ||
+      typeof p.name !== "string" || !p.name.trim() || p.name.length > 120 ||
+      !Number.isFinite(lng) || Math.abs(lng) > 180 || !Number.isFinite(lat) || Math.abs(lat) > 90) return null;
+  const field = v => typeof v === "string" ? v.slice(0,300) : "";
+  return {point_id: "amap:" + p.id, label: p.name, address: field(p.address), longitude: lng,
+    latitude: lat, coordinate_system: "GCJ02", source: "amap_poi", provider_id: p.id,
+    city: field(p.cityname), district: field(p.adname), poi_type: field(p.type)};
+}
+
+function focusPlace(id) {
+  const selected = searchMarkers.find(entry => entry.place.point_id === id);
+  if (!selected) return;
+  for (const entry of searchMarkers) entry.button.setAttribute("aria-pressed", String(entry === selected));
+  map.setZoomAndCenter(16, selected.marker.getPosition());
+  emit("place-selected", {request_id: searchId, point_id: id});
+}
+
+function showSearchMarkers(places) {
+  searchMarkers = places.map((place,index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "poi-pin";
+    button.textContent = String(index+1);
+    button.setAttribute("aria-label",place.label);
+    button.onclick = () => focusPlace(place.point_id);
+    const marker = new sdk.Marker({position:[place.longitude,place.latitude],content:button,anchor:"center"});
+    return {place,button,marker};
+  });
+  const pins = searchMarkers.map(entry => entry.marker);
+  if (pins.length) {
+    map.add(pins);
+    map.setFitView(pins,false,[40,40,40,40],16);
+  }
+}
+
+function searchPlaces(keyword, options) {
+  clearSearch();
+  const id = options.request_id;
+  searchId = id;
+  let finished = false;
+  function finish(status, places = []) {
+    if (finished || closed || searchId !== id) return;
+    finished = true;
+    clearTimeout(searchTimer);
+    showSearchMarkers(places);
+    emit("place-search-results", {request_id:id,status,places});
+  }
+  searchTimer = setTimeout(() => finish("timeout"), 9000);
+  sdk.plugin("AMap.PlaceSearch", () => {
+    if (finished || closed || searchId !== id) return;
+    try {
+      placeService ??= new sdk.PlaceSearch({city:options.city,citylimit:true,pageIndex:1,pageSize:10,extensions:"base"});
+      placeService.search(keyword,(status,result) => {
+        if (status === "no_data") return finish("empty");
+        if (status !== "complete" || !Array.isArray(result?.poiList?.pois)) return finish("error");
+        const rows = result.poiList.pois.slice(0,10).map(normalizePlace).filter(Boolean);
+        const places = [...new Map(rows.map(p=>[p.point_id,p])).values()];
+        finish(places.length ? "ok" : "empty", places);
+      });
+    } catch { finish("error"); }
+  });
+}
+
+function searchMessage(data) {
+  if (!map || typeof data?.request_id !== "string" || !/^[0-9a-f-]{36}$/.test(data.request_id)) return;
+  if (data.type === "place-search" && exact(data,["type","request_id","keyword","city"]) &&
+      data.city === "贵阳" && typeof data.keyword === "string" && data.keyword.trim() &&
+      data.keyword.length <= 64) searchPlaces(data.keyword.trim(),data);
+  if (data.request_id !== searchId) return;
+  if (data.type === "place-clear" && exact(data,["type","request_id"])) clearSearch();
+  if (data.type === "place-focus" && exact(data,["type","request_id","point_id"]) && pointId(data.point_id)) focusPlace(data.point_id);
+}
+
 window.addEventListener("message", event => {
   if (event.source !== parent || event.origin !== parentOrigin) return;
   const data = event.data;
+  searchMessage(data);
   if (!initialized && exact(data, ["type", "key", "grant"]) && data.type === "map-config" &&
       typeof data.key === "string" && /^[a-zA-Z0-9]{1,64}$/.test(data.key) &&
       typeof data.grant === "string" && /^[0-9]{1,16}\.[0-9a-f]{32}\.[0-9a-f]{64}$/.test(data.grant)) {
@@ -129,6 +217,7 @@ window.addEventListener("message", event => {
 
 window.addEventListener("pagehide", () => {
   closed = true;
+  clearSearch();
   lifetime.abort();
   map?.destroy();
 }, {once: true});

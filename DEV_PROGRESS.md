@@ -11,7 +11,7 @@
 - R14-02A：COMPLETED。[任务提交协议和验收](docs/architecture/R14-02A-task-submission.md)
 - R14-02B：COMPLETED。SQLite v4 地图选点保存和恢复通过。28 项单元及集成回归、28 项真实 Chrome / HTTP / SQLite 检查和上关回归均通过。[地图选点持久化验收](docs/architecture/R14-02B-map-selection-persistence.md)
 - R14-03A：COMPLETED。独立工作台与真实高德栅格底图通过 13 组正式 Chrome 验收，贵阳和青岩覆盖 z13–z15，累计 210 张真实瓦片。主聊天 CSP 相比接入前保持原样，地图及受影响回归通过。全量回归执行 424 项，54 个失败、12 个错误逐条复现于基线，新增失败与错误均为 0。本次按用户授权的地图及受影响回归门槛交付。[底图验收与全量对照](docs/architecture/R14-03A-amap-base-map.md)
-- R14-03B：PENDING。
+- R14-03B：COMPLETED。真实 Chrome 验证四个高德 POI 的搜索、定位、双向选点和刷新恢复。45 项 Python 回归、13 组 POI Chrome 验收、28 项保存恢复和 13 组地图隔离回归通过。[接口、测试与证据](docs/architecture/R14-03B-amap-poi-search.md)
 
 ## 第二阶段模块状态
 

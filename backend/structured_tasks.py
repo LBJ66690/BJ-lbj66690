@@ -7,6 +7,7 @@ from math import isfinite
 from jsonschema import Draft202012Validator
 
 from travel_catalog import public_catalog
+from backend.map_sdk import known_place
 from backend.agent.quotes import SCHEMAS
 from backend.agent.transport import RAIL_SERVICE, RAIL_TICKETS, TOOL_SCHEMAS
 from backend.tools.registry import MCPRegistryError
@@ -59,7 +60,8 @@ def build_task_snapshot(task, reference_version, confirmed_at, trip_context_id):
 
 
 MAP_POINT = object_schema({
-    "point_id": NAME, "label": NAME, "address": {"type": "string", "minLength": 1, "maxLength": 300},
+    "provider_id": {"type":"string","pattern":"^[A-Za-z0-9]{1,64}$"},
+    "point_id": NAME, "label": NAME, "address": {"type": "string", "minLength": 0, "maxLength": 300},
     "longitude": {"type": "number", "minimum": -180, "maximum": 180},
     "latitude": {"type": "number", "minimum": -90, "maximum": 90},
     "coordinate_system": {"enum": ["WGS84", "GCJ02"]},
@@ -72,14 +74,27 @@ MAP_SELECTION = Draft202012Validator(object_schema({
 }, ["origin", "destination"]))
 
 
-def validate_map_selection(selection):
+def validate_map_selection(selection, saved=None):
     if not MAP_SELECTION.is_valid(selection):
         raise ValueError("invalid map selection")
     directory = {row["id"]: row for row in task_options()["places"]}
     origin, destination = selection["origin"], selection["destination"]
     sides = [point for point in (origin, destination) if point is not None]
     for point in sides:
-        # AMap provenance needs its own verification before it can be admitted.
+        if point["source"] == "amap_poi":
+            provider_id = point.get("provider_id")
+            if (not provider_id or point.get("point_id") != "amap:" + provider_id
+                    or point["coordinate_system"] != "GCJ02"
+                    or not all(isfinite(point[k]) for k in ("longitude", "latitude"))):
+                raise ValueError("invalid provider point")
+            previous = [(saved or {}).get(side) for side in ("origin", "destination")]
+            if not known_place(point) and not any(
+                old and point == {k: v for k, v in old.items() if k != "confirmed_at"} for old in previous
+            ):
+                raise ValueError("unverified provider point")
+            continue
+        if "provider_id" in point:
+            raise ValueError("invalid catalog metadata")
         row = directory.get(point.get("point_id")) if point["source"] == "catalog" else None
         if (not row or point["label"] != row["label"] or point["address"] != row["address"]
                 or not all(isfinite(point[key]) for key in ("longitude", "latitude"))):
