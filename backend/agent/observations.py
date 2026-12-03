@@ -126,7 +126,8 @@ def citation_scope(name, data, status, now):
         return "document" if any(row.get("data_mode") != "snapshot" for row in usable) else "historical"
     if status == "no_evidence":
         return "none"
-    if data.get("historical_only") or expired(data, now):
+    # A travel note can support the author's past experience alongside a live forecast.
+    if expired(data, now) or (data.get("historical_only") and name != "search_guizhou_knowledge"):
         return "historical"
     if name in {"search_guizhou_knowledge", "resolve_guizhou_place", "resolve_airports", "family_fare", "web_fetch"}:
         return "document"

@@ -32,6 +32,7 @@ SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["query"],
     "properties": {
         "query": {"type": "string", "minLength": 2, "maxLength": 360},
+        "historical_only": {"type": "boolean", "description": "只查游客过往经验。和天气、现行公告一起问时，query 只传经验部分。"},
         "city": {"type": "string", "minLength": 1, "maxLength": 30},
         "poi_ids": {"type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 100}},
         "trip_dates": {"type": "array", "minItems": 2, "maxItems": 2,
@@ -192,8 +193,10 @@ class KnowledgeBase:
         q = Query(arguments["query"].strip(), city=arguments.get("city"), poi_ids=ids,
                   **({"trip_dates": dates} if dates else {}))
         private = PRIVATE.search(original_question) or PRIVATE.search(q.query)
-        live = requires_freshness(original_question) or requires_freshness(q.query)
+        live_query = requires_freshness(q.query)
+        live = live_query or requires_freshness(original_question)
         historical = historical_comparison(original_question) if live and not private else None
+        experience_only = bool(historical or (arguments.get("historical_only") and not live_query))
         if historical:
             q.query = historical
         elif not live and PERSONAL_ACCOUNT.search(original_question) and len(original_question) <= 360:
@@ -201,7 +204,7 @@ class KnowledgeBase:
         city, ids, reason = scope(q, self.cards)
         if private:
             reason = "没有可公开核实的资料"
-        elif live and not historical:
+        elif live and not experience_only:
             reason = FRESHNESS_NOTICE
         candidates = []
         if not reason:
@@ -224,8 +227,8 @@ class KnowledgeBase:
                 "index_version": self.index_version,
                 "retrieval_mode": mode,
                 "vector_index_version": self.vectors.version if semantic else None,
-                "historical_only": bool(historical),
-                "freshness_notice": FRESHNESS_NOTICE if historical else None,
+                "historical_only": experience_only,
+                "freshness_notice": FRESHNESS_NOTICE if experience_only else None,
                 "candidate_count": len(candidates), "elapsed_ms": round((time.monotonic()-started)*1000),
                 "reason": None if hits else reason or "库里没有找到足够相关的资料",
                 "hits": hits}

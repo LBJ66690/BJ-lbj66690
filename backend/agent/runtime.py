@@ -196,14 +196,38 @@ def sanitize_notice_arguments(arguments, question, directory):
     return values
 
 
+def online_notice_original(item):
+    return (item.get("source_kind") in {"official", "operator"} and item.get("data_mode") == "live"
+            and item.get("provider") != "cache" and bool(item.get("excerpt") and item.get("source_url")))
+
+
 def with_notice_source(text, tools):
-    """Append the actually read notice URL when the model summarized it without a link."""
-    urls = [item["source_url"]
-            for row in tools if row.get("name") == NOTICE_NAME and row.get("status") == "PASS"
-            for item in row.get("observed", {}).get("evidence", [])
-            if item.get("excerpt") and item.get("source_url")]
-    if urls and not any(url in text for url in urls):
-        text += "\n\n接驳原文来源：" + urls[0]
+    """Credit the supporting source for each notice, keeping snapshots and snippets identifiable."""
+    for row in tools:
+        if row.get("name") != NOTICE_NAME or row.get("status") != "PASS":
+            continue
+        report = row["observed"]
+        claim = report.get("claim", {})
+        support = claim.get("evidence_ids", [])
+        sources = [item for item in report.get("evidence", []) if item.get("excerpt") and item.get("source_url")]
+        if not sources:
+            continue
+        source = min(sources, key=lambda item: (item.get("evidence_id") not in support, not online_notice_original(item)))
+        url = source["source_url"]
+        if url in text:
+            continue
+        if source.get("source_kind") == "provider_excerpt":
+            label = "供应商摘录"
+        elif source.get("data_mode") == "snapshot":
+            label = "历史快照"
+        elif source.get("provider") == "cache":
+            label = "此前读取的公告"
+        elif online_notice_original(source):
+            supported = claim.get("status") in {"confirmed", "contradicted"} and source.get("evidence_id") in support
+            label = "已核实的公告原文" if supported else "已读公告原文（适用性待核实）"
+        else:
+            label = "公告资料来源"
+        text += f"\n\n{label}：{url}"
     return text
 
 
@@ -225,7 +249,7 @@ def with_knowledge_source(text, tools):
     searched = [row["observed"] for row in tools if row.get("name") == KB_NAME and row.get("status") == "PASS"]
     hits = [hit for row in searched for hit in row["hits"]]
     if hits and not any(hit["source_url"] in text for hit in hits):
-        text += "\n\n游客经验原帖：" + hits[0]["source_url"]
+        text += "\n\n贵州知识库收录的游客原帖：" + hits[0]["source_url"]
     if searched and not hits:
         text += "\n\n团队知识库未找到适用证据。"
     return text
@@ -350,6 +374,12 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                 scope = " ".join(filter(None, (query.get("target_date"), query.get("subject"))))
                 reason = "公告核验超时" if result.get("error") == "timeout" else "公告原文核验未完成"
                 lines.append(f"{scope} {reason}，目标日情况待核实。".strip())
+            if (result.get("name") == "weather_forecast" and result.get("status") == "FAIL"
+                    and not result.get("recovered_by_tool_call_id")):
+                query = result.get("parameters", {})
+                scope = " ".join(str(query[key]) for key in ("place", "date") if query.get(key))
+                reason = "超出预报范围" if result.get("error") == "out_of_window" else "未取得天气预报"
+                lines.append(f"{scope} {reason}，气温和降雨概率待查。".strip())
             continue
         if result["name"] == "weather_forecast":
             low, high = data["temperature_c"]
@@ -359,12 +389,14 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
         elif result["name"] == KB_NAME:
             hit = next((h for h in data.get("hits", ()) if h.get("excerpt") and h.get("source_url")), None)
             if hit:
-                source = f'团队资料《{hit["title"]}》' if hit.get("title") else "团队资料"
+                source = f'贵州知识库收录的游记《{hit["title"]}》' if hit.get("title") else "贵州知识库收录的游客经验"
                 line = f'{source}摘录：“{hit["excerpt"]}”\n原文：{hit["source_url"]}'
                 if line not in lines:
                     lines.append(line)
             if data.get("freshness_notice") and data["freshness_notice"] not in lines:
                 lines.append(data["freshness_notice"])
+            if not hit:
+                lines.append(data.get("reason") or "贵州知识库未找到相关资料。")
         elif result["name"] == "route":
             minutes = (data["duration_s"] + 59) // 60
             mode = {"car": "驾车", "walk": "步行"}[data["mode"]]
@@ -538,6 +570,11 @@ def web_verification_reply(question, run_id, state, trace, uncertainties):
     originals = [row for row in tools if row.get("name") == "web_fetch" and row.get("observation_evidence_id")]
     searches = [row for row in tools if row.get("name") in WEB_SEARCH_TOOLS]
     explicit_read = search_result_read_requested(question)
+    if not originals and not explicit_read and any(
+            online_notice_original(item) for row in tools if row.get("name") == NOTICE_NAME
+            for item in row["observed"].get("evidence", ())):
+        # The notice verifier already read its original. A discovery search adds no separate reading obligation.
+        return None
     needs_original = re.search(r"原文|(?:打开|读取|阅读|查看|核对|核实)(?:.{0,6})?(?:网页|链接)", question)
     if not originals and not (explicit_read or searches and needs_original):
         return None
@@ -890,6 +927,14 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         messages[0]["content"] += (
             "\n天气结论必须来自天气工具成功回读，按覆盖区和日期作答，逐日缺项待查。"
             "超出预报范围或查询失败时说明原因，不用历史均值、印象或猜测补具体温度与时段。"
+        )
+    if free_chat and NOTICE_NAME in tools:
+        messages[0]["content"] += (
+            "\n游客同时问天气、过往玩法和现行规则时，按实际问题分别调用对应工具；"
+            "查游记用 search_guizhou_knowledge 的 historical_only=true，查公告用 verify_travel_notice。"
+            "回复标明预报的目标日和地点、知识库游记的原帖，以及官方原文支持的具体规则和适用期。"
+            "在线读取、缓存或历史快照、搜索摘要按实际来源表述。只有 claim 确认且有相应原文才能说规则已核实。"
+            "哪一项查不到就单独说明；个人出行建议与查到的事实分开表述。"
         )
     if any(tool["original_name"] == RAIL_TICKETS for tool in tools.values()):
         messages[0]["content"] += (
