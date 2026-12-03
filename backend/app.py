@@ -840,8 +840,6 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
             request_id.strip(), question.strip(), body.get("form_patch"), body.get("trip_ref"), reasoning_effort, skill,
             task, action, expected_version, suggestion_id,
             verified_form=entry_point == "frontend_form",
-            capture_only=bool(task and task["task_type"] in structured_tasks.SUBMISSION_ONLY_TASKS
-                              and not execute_structured_fixtures),
             choice_action=choice,
         )
         if prior is not None:

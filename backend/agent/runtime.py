@@ -273,14 +273,23 @@ def quote_answer_guard(text, tools, question):
     if any(row.get("kind") == "family_fare" and row.get("totals", {}).get("total_fen") is None
            for row in observed) and re.search(r"(?:合计|一共|总计|总共)[^。；\n]{0,10}[0-9０-９]+\s*(?:元|块)", text):
         return "unverified_family_total"
-    if "门票" in question and re.search(r"免费|0\s*元", text):
+    if "门票" in question and re.search(r"免费|(?<![\d.])0\s*元", text):
         free = [line for row in observed if row.get("kind") == "family_fare"
                 for line in row.get("lines", []) if line.get("price_status") == "free_by_policy"]
         if not free:
             return "unverified_free_claim"
     if re.search(r"每人[^。；\n]{0,12}[0-9０-９]+\s*元", text) and any(
             row.get("kind") in {"taxi_points", "taxi_quote"} for row in observed):
-        return "per_person_vehicle_quote"
+        # A combined answer may also contain verified per-person tickets or meal prices.
+        unit_prices = {line["unit_fen"] for row in observed for line in row.get("lines", ())
+                       if line.get("unit_fen") is not None}
+        unit_prices.update(option["price_per_person_fen"] for row in observed
+                           for option in row.get("candidates", ()) if option.get("price_per_person_fen") is not None)
+        for clause in re.split(r"[，。；\n]", text):
+            claim = re.search(r"每人[^\d]{0,12}(\d+(?:\.\d+)?)\s*元", clause)
+            if claim and (re.search(r"打车|网约车|出租车|整车|车型", clause)
+                          or round(float(claim[1]) * 100) not in unit_prices):
+                return "per_person_vehicle_quote"
     return None
 
 
@@ -460,7 +469,9 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                 label = {"adults": "成人门票", "shuttle": "观光车"}.get(
                     row["item_id"], "儿童门票" if row["item_id"].startswith("child-")
                     else "老人门票" if row["item_id"].startswith("older-") else row["item_id"])
-                parts.append(f"{label} {row['quantity']} 人 {amount}")
+                unit = row.get("unit_fen")
+                per_person = f"每人 {unit/100:g} 元，" if unit is not None else ""
+                parts.append(f"{label}{per_person}{row['quantity']} 人 {amount}")
             total = data.get("totals", {}).get("total_fen")
             lines.append(f"{data['park_label']} {data['date']}（{data['season']['label']}）："
                          + "；".join(parts) + f"。合计 {'待核实' if total is None else f'{total/100:g} 元'}。")
@@ -481,18 +492,34 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
             lines.append("推广与独立到访资料分别标记；没有独立资料时不声称口碑已证实。")
         elif result["name"] == "cost_summary":
             totals = data.get("currency_totals") or {}
-            known = "、".join(f"{value/100:g} {code}" for code, value in totals.items()) or "暂无确定金额"
+            known = "、".join(f"{value/100:g} {'元' if code == 'CNY' else code}"
+                             for code, value in totals.items()) or "暂无确定金额"
             total = data.get("total_fen")
             ranges = data.get("range_items") or []
             missing = data.get("missing_items") or []
-            for item in data.get("alternative_items", ()):
+            detailed = {row["name"] for row in tools if row.get("status", "PASS") == "PASS" and row.get("observed")}
+            for item in data.get("items", ()):
+                if item.get("kind") != "hotel" or "hotel_search" in detailed:
+                    continue
                 currency = "元" if item["currency"] == "CNY" else item["currency"]
                 price = f"{item['amount_fen']/100:g} {currency}" if item["amount_fen"] is not None else "价格待核实"
-                lines.append(f"{item['label']}：{price}。")
-            lines.append(f"已查确定金额合计 {known}；单一总额"
+                nightly = item.get("nightly_reference_fen")
+                reference = f"每晚参考 {nightly/100:g} {currency}，" if nightly is not None else ""
+                lines.append(f"{item['label']}：{reference}整段入住{price}。")
+            for item in data.get("items", ()):
+                if "family_fare" not in detailed and item.get("kind") == "fare" and item.get("unit_fen") is not None:
+                    lines.append(f"{item['label']}每人 {item['unit_fen']/100:g} 元，"
+                                 f"{item['quantity']} 人共 {item['amount_fen']/100:g} 元。")
+                if "dining_search" in detailed:
+                    continue
+                for option in item.get("per_person_options", ()):
+                    lines.append(f"{option['label']}平台人均参考 {option['price_per_person_fen']/100:g} 元。")
+            for item in ranges:
+                lines.append(f"{item['label']}估价 {item['min_fen']/100:g}–{item['max_fen']/100:g} 元。")
+            lines.append(f"全团已知费用小计 {known}；全团总价"
                          + ("待核实" if total is None else f" {total/100:g} 元")
                          + (f"；区间价 {len(ranges)} 项未计入总额" if ranges else "")
-                         + (f"；缺项 {'、'.join(missing[:3])}" if missing else "") + "。")
+                         + (f"；缺项 {'、'.join(missing)}" if missing else "") + "。")
         elif result["name"] == NOTICE_NAME:
             lines.append(notice_delivery_text(data, public_catalog()))
         elif result["name"] == "web_fetch":
@@ -884,8 +911,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             "门票调用 family_fare，一次给全成人数、儿童年龄和老人年龄，不要重复调用；按官方政策分列门票与观光车；"
             "资格缺年龄或学生证明时按成人票或写待核实，"
             "只有 price_status=free_by_policy 才能写免费或 0 元；不得引用模拟算例。"
-            "用户问费用合计时，先完成各项查询再调用 cost_summary，只引用它返回的 total_fen 或 known_lower_fen；"
-            "总额为 null 时说明缺项并给已知下界，不自行相加或编造。"
+            "用户问费用合计时，先完成本轮需要的各项查询再调用 cost_summary，categories 要涵盖游客要计入的全部项目，包括暂缓或查不到的。只引用它返回的 total_fen 或 known_lower_fen；"
+            "全团总额未知时列出已知小计、整车区间和缺项；无确定报价就直说。餐馆人均与酒店每晚参考不得当作全团价。"
             "餐饮调用 dining_search，只按直线距离、已知人均和用户明确偏好排序；营业时间只是查询快照，"
             "口味、排队、当晚营业和过敏安全均写待核实；推广资料与独立到访资料分列，不得据宣传推断口碑。"
             "先用游客熟悉的单位和说法回答。只交代会影响选择的价格缺口，别复述内部字段。"

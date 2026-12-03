@@ -83,6 +83,8 @@ def quote_services(settings=None, configured=None):
     return services
 
 
+COST_CATEGORIES = {"taxi": "打车整车估价", "hotel": "整段住宿费", "dining": "全团餐费", "fare": "门票与观光车"}
+
 SCHEMAS = {
     "taxi_points": {
         "type": "object", "additionalProperties": False,
@@ -156,7 +158,13 @@ SCHEMAS = {
         "required": ["place_id", "meal_at"],
     },
     "cost_summary": {
-        "type": "object", "additionalProperties": False, "properties": {}, "required": [],
+        "type": "object", "additionalProperties": False,
+        "properties": {
+            "categories": {"type": "array", "items": {"enum": list(COST_CATEGORIES)},
+                           "minItems": 1, "uniqueItems": True},
+            "selected_hotel": {"type": "string", "minLength": 1, "maxLength": 180,
+                               "description": "仅在游客明确选定某个酒店时，填写该候选的完整名称。"},
+        },
     },
 }
 DESCRIPTIONS = {
@@ -164,8 +172,8 @@ DESCRIPTIONS = {
     "taxi_quote": "用户选中上下车点后查整车行前预估区间。可传上一步的 context_id 和 choice_id；跨轮时可省略，改传用户选的第 N 个 choice_index（从 1 开始），服务端按本会话最近一次选点解析。金额为整数分，按整车计，不乘人数；5 分钟后过期。只查询，不订车。",
     "hotel_search": "RollingGo 只读住宿查询。place_id 用 guiyang、qingyan 或 jiaxiulou；必须给入住日期、房晚、成人数和房间数，儿童需同时给年龄。服务端先搜索再查房型，并查酒店到 next_stop_id 的次日驾车估时。入住总价只在供应商返回 totalPrice 时给出。",
     "family_fare": "官方票价与观光车确定性计算。park_id 目前为 huangguoshu。按 2026 年贵州国有 A 级景区政策核对儿童、学生和老人资格；缺年龄或证件条件时该项金额保持 null，不按 0 计算。",
-    "dining_search": "高德地点只读餐饮候选。place_id 用甲秀楼入口等有坐标的地点；meal_at 用 YYYY-MM-DDTHH:MM。返回步行距离、平台人均参考、营业时间快照和电话，最多 5 家。营业、口味、排队与过敏安全均须另行核实。",
-    "cost_summary": "汇总已经查到的打车、酒店、门票与观光车费用。同币种相加，异币种分列。区间价、缺项或尚未选择的多个住宿候选使单一总额保持 null。",
+    "dining_search": "高德地点只读餐饮候选。place_id 用甲秀楼入口等有坐标的地点；meal_at 用 YYYY-MM-DDTHH:MM。返回直线距离、平台人均参考、营业时间快照和电话，最多 5 家。营业、口味、排队与过敏安全均须另行核实。",
+    "cost_summary": "按游客要求传 categories，包括仍未取得报价的项目；fare 表示门票及观光车。餐馆人均参考与全团餐费分列。同币种相加，异币种分列。区间价、缺项或尚未选择的多个住宿候选使单一总额保持 null。",
 }
 
 
@@ -363,6 +371,7 @@ class QuoteCalls:
         quotes = [{"id": row["id"], "vehicle_class": row["vehicle_class"], "min_fen": row["min_fen"],
                    "max_fen": row["max_fen"], "unit": "vehicle"} for row in rows]
         basis = data.get("basis", {})
+        self._clear_quotes("taxi")
         for quote in quotes:
             self._record("taxi", f"taxi:{quote['vehicle_class']}", "range", {
                 "category": "transport", "label": f"打车（{quote['vehicle_class']}，整车）",
@@ -413,6 +422,7 @@ class QuoteCalls:
         adapter = HotelAdapter(self._call("rollinggo"), self.clock, mode="live", route=self._hotel_route,
                                city_center=place_id == "guiyang" and bool(re.search(r"贵阳(?:市区|市内)|市中心", self.question)),
                                fill_details=compare_two)
+        self._clear_quotes("hotel")
         packet = await adapter.query({
             "place_id": place_id, "check_in": arguments["check_in"],
             "nights": arguments["nights"], "adults": arguments["adults"], "rooms": arguments["rooms"],
@@ -449,7 +459,7 @@ class QuoteCalls:
             else:
                 self._record("hotel", f"hotel:{row['id']}", "missing", {
                     "category": "hotel", "label": f"住宿（{row['label']}）", "currency": row.get("currency", "CNY"),
-                    "amount_fen": None,
+                    "amount_fen": None, "nightly_reference_fen": row.get("nightly_reference_fen"),
                 })
         details = sum(bool(row["room_name"]) for row in candidates)
         detail_target = 2 if compare_two else len(candidates)
@@ -530,6 +540,7 @@ class QuoteCalls:
                             for age, flag in zip(ages, students)]
         potential_saving = season["adult_fen"] * sum(student_eligible)
         summary = summarize_costs(lines)
+        self._clear_quotes("fare")
         for line in lines:
             self._record("fare", f"fare:{line['item_id']}",
                          "missing" if line["subtotal_fen"] is None else "amount", {
@@ -538,6 +549,7 @@ class QuoteCalls:
                                  line["item_id"], "儿童门票" if line["item_id"].startswith("child-")
                                  else "老人门票" if line["item_id"].startswith("older-") else line["item_id"]),
                              "currency": line["currency"], "amount_fen": line["subtotal_fen"],
+                             "unit_fen": line["unit_fen"], "quantity": line["quantity"],
                          })
         if student_free:
             alternatives.append({"condition": "儿童无学生证明时",
@@ -640,6 +652,7 @@ class QuoteCalls:
             raise MCPRegistryError("invalid_arguments") from None
         region = {"黔南": "黔南布依族苗族自治州", "黔东南": "黔东南苗族侗族自治州"}.get(place.region, place.region)
         region_args = (region,) if region and region != "贵阳" else ()
+        self._clear_quotes("dining")
         pois, (anchor_lat, anchor_lon) = await self._amap_places(place.coordinates, "餐厅", *region_args)
         rows = []
         for poi in pois:
@@ -685,13 +698,22 @@ class QuoteCalls:
                 elif role == "sponsored_claims":
                     row["sponsored_claims"].append(item["evidence_id"])
                     row["promotion_status"] = "declared"
+        self._record("dining", "dining:meal", "missing", {
+            "label": COST_CATEGORIES["dining"], "currency": "CNY", "amount_fen": None,
+            "per_person_options": [{"label": row["label"], "price_per_person_fen": row["price_per_person_fen"]}
+                                   for row in rows if row["price_per_person_fen"] is not None],
+        })
         return {"kind": "dining_candidates", "place_id": place.id, "place_label": place.label,
-                "meal_at": format_time(meal), "party_size": arguments.get("party_size", 2),
+                "meal_at": format_time(meal), "party_size": arguments.get("party_size"),
                 "budget_fen": arguments.get("budget_fen"), "preferences": arguments.get("preferences", []),
                 "candidates": rows, "provider_calls": list(self.provider_calls),
                 "booking_status": "not_booked", "inventory_status": "unverified",
                 "note": "最多 5 家按直线距离排序；平台人均和营业时间只是查询快照。推广与独立到访分别标记，"
                         "没有独立资料时不声称口碑证实，也不保证目标日营业或无过敏交叉接触。"}
+
+    def _clear_quotes(self, kind):
+        for key in [key for key, row in self.ledger.items() if row["kind"] == kind]:
+            del self.ledger[key]
 
     def _record(self, kind, key, record_type, values):
         self.ledger[key] = {"kind": kind, "record": record_type,
@@ -700,24 +722,30 @@ class QuoteCalls:
 
     async def cost_summary(self, arguments):
         totals, ranges, missing, items, active = {}, [], [], [], []
-        cutoff = self.clock().timestamp() - 30 * 60
+        categories = arguments.get("categories", [])
+        now = self.clock().timestamp()
         for key, item in list(self.ledger.items()):
             if item.get("condition_version", 0) != self.quote_versions.get(item["kind"], 0):
                 self.ledger.pop(key, None)
                 continue
             try:
-                if datetime.fromisoformat(item.get("recorded_at", "")).timestamp() < cutoff:
+                age = now - datetime.fromisoformat(item.get("recorded_at", "")).timestamp()
+                if age >= (5 if item["kind"] == "taxi" else 30) * 60:
                     self.ledger.pop(key, None)
                     continue
             except ValueError:
                 self.ledger.pop(key, None)
                 continue
-            active.append(item)
+            if not categories or item["kind"] in categories:
+                active.append(item)
+        present = {item["kind"] for item in active}
+        missing.extend(COST_CATEGORIES[kind] for kind in categories if kind not in present)
         hotels = [item for item in active if item["kind"] == "hotel"]
         selection = re.match(r"\s*(?:我(?:们)?)?\s*(?:就选|(?:已经)?选定|已选|确定选)\s*([^，。；！？\n]+)",
                              self.question)
-        selected = [item for item in hotels if selection and
-                    item.get("label", "").removeprefix("住宿（").removesuffix("）") == selection[1].strip()]
+        hotel_name = arguments.get("selected_hotel") or (selection[1].strip() if selection else None)
+        selected = [item for item in hotels if
+                    item.get("label", "").removeprefix("住宿（").removesuffix("）") == hotel_name]
         alternatives = len(hotels) > 1 and len(selected) != 1
         alternative_items = []
         if alternatives:

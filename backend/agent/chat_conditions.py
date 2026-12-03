@@ -366,7 +366,15 @@ def quote_changes(question, state, pending, clock, previous_slots):
     changed = {key for key in slots.keys() | previous_slots.keys() if slots.get(key) != previous_slots.get(key)}
     scopes = set()
     if changed & (PARTY_FIELDS | {"start_date", "destination"}):
-        scopes.update(("hotel", "fare", "taxi"))
+        scopes.update(("fare", "taxi", "dining"))
+        # A confirmed room query can already contain guests newly mentioned in chat.
+        hotel = next((group.get("parameters", {}) for group in reversed(state.get("structured_results", {}).values())
+                      if group.get("task_type") == "hotel_search"
+                      and group.get("trip_context_id", 1) == state.get("trip_context_id", 1)), {})
+        confirmed_guests = {**hotel, "travelers_total": hotel.get("adults", 0) + hotel.get("children", 0)}
+        if changed & {"start_date", "destination"} or any(
+                slots.get(key) != confirmed_guests.get(key) for key in changed & PARTY_FIELDS):
+            scopes.add("hotel")
     if "origin" in changed:
         scopes.add("taxi")
 

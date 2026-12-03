@@ -55,7 +55,7 @@ class RuntimeSettings:
         "TRAVEL_M19_QUOTES", "TRAVEL_M19_FOOD", "TRAVEL_M10_NETWORK",
         "TRAVEL_M10_NOTICES", "TRAVEL_M10_HOTEL", "TRAVEL_DEMO_DEFAULTS",
     }
-    DEMO_FLAGS = {"TRAVEL_M19_QUOTES", "TRAVEL_M10_NETWORK", "TRAVEL_M10_NOTICES"}
+    DEMO_FLAGS = {"TRAVEL_M19_QUOTES", "TRAVEL_M19_FOOD", "TRAVEL_M10_NETWORK", "TRAVEL_M10_NOTICES"}
 
     def __init__(self, values, sources, project=ROOT):
         self._values = values

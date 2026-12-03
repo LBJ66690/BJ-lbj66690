@@ -365,7 +365,7 @@ async function mountTask(kind, opener, suggestion, mapSearch) {
   if (!dialog.open || !form.isConnected) return;
   if (task.taskType) {
     compose.disabled = submitted || !formContext;
-    status.textContent = submitted ? "条件已确认并保存，尚未执行查询。" :
+    status.textContent = submitted ? "条件已提交，查询结果请查看聊天。" :
       formContext ? "" : "表单已过期，已保留输入。请关闭后重新打开并确认。";
   }
   if (kind === "map") {

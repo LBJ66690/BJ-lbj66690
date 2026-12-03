@@ -36,7 +36,7 @@ TASK_SCHEMAS = {
 }
 ENTRY_POINTS = frozenset({"chat", "frontend_form", "controlled_action"})
 INTERCITY_TASKS = frozenset({"rail_search", "flight_search"})
-SUBMISSION_ONLY_TASKS = frozenset({"hotel_search"})
+CONFIRMED_QUERY_TASKS = INTERCITY_TASKS | {"hotel_search"}
 TASK_SCHEMA_VERSION = 1
 
 

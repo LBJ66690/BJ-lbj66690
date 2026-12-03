@@ -58,6 +58,48 @@ class Module19C(unittest.TestCase):
         self.assertIsNone(summary["total_fen"])
         self.assertIn("住宿（示例酒店）", summary["missing_items"])
 
+    def test_requested_costs_distinguish_per_person_from_group_and_missing_quotes(self):
+        quote = calls()
+        asyncio.run(quote.family_fare(dict(park_id="huangguoshu", date="2026-12-08", adults=2)))
+        async def places(*args):
+            return ([{"id": "A", "name": "面馆", "location": "106.7000,26.5700",
+                      "business": {"cost": "25"}}], (26.57, 106.70))
+
+        async def originals(*args):
+            return []
+
+        quote._amap_places, quote._originals = places, originals
+        asyncio.run(quote.dining_search(dict(place_id="jiaxiu-entry", meal_at="2026-12-08T18:00")))
+        summary = asyncio.run(quote.cost_summary({"categories": ["fare", "dining", "taxi", "hotel"]}))
+        self.assertIsNone(summary["total_fen"])
+        self.assertEqual(summary["known_lower_fen"], 40000)
+        food = next(row for row in summary["items"] if row["kind"] == "dining")
+        self.assertEqual(food["per_person_options"], [{"label": "面馆", "price_per_person_fen": 2500}])
+        self.assertEqual(set(summary["missing_items"]), {"全团餐费", "打车整车估价", "整段住宿费"})
+        tickets = asyncio.run(quote.cost_summary({"categories": ["fare"]}))
+        self.assertEqual(tickets["total_fen"], 40000)
+        self.assertFalse(tickets["missing_items"])
+
+    def test_matching_confirmed_hotel_guests_keep_their_quote(self):
+        from backend.agent.chat_conditions import quote_changes
+
+        party = dict(adults=2, children=0, child_ages=[], travelers_total=2)
+        state = {"slots": {k: {"value": v} for k, v in party.items()}, "structured_results": {
+            "hotel": {"task_type": "hotel_search", "parameters": dict(adults=2, children=0, child_ages=[]),
+                      "trip_context_id": 1}}}
+        question = "我们这两位成人去黄果树，查门票和观光车。"
+        self.assertNotIn("hotel", quote_changes(question, state, None, CLOCK, {}))
+        state["slots"]["adults"]["value"] = 3
+        self.assertIn("hotel", quote_changes("改成三位成人", state, None, CLOCK, party))
+
+    def test_ticket_unit_does_not_turn_the_same_vehicle_amount_into_a_per_person_price(self):
+        observed = [{"status": "PASS", "observed": {"kind": "taxi_quote"}},
+                    {"status": "PASS", "observed": {"kind": "family_fare", "totals": {"total_fen": 30000},
+                                                     "lines": [{"unit_fen": 15000}]}}]
+        self.assertIsNone(quote_answer_guard("门票每人150元，打车整车估价150元。", observed, "门票和打车"))
+        self.assertEqual(quote_answer_guard("门票每人150元，打车每人150元。", observed, "门票和打车"),
+                         "per_person_vehicle_quote")
+
     def test_dining_provider_failure_leaves_other_results(self):
         ledger = {}
         fare = calls(ledger)
