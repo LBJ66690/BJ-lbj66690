@@ -9,7 +9,7 @@ FINAL_LIST_LIMIT = 16
 FINAL_ITEM_LIMIT = 400
 FINAL_EXAMPLE = {"kind": "answer", "text": "给游客的中文答复", "uncertainties": [], "evidence_ids": []}
 FINAL_INSTRUCTIONS = (
-    "只输出一个 JSON 对象，字段为 kind、text、uncertainties、evidence_ids。"
+    "只输出一个 JSON 对象，必需字段为 kind、text、uncertainties、evidence_ids。"
     f"格式示例：{json.dumps(FINAL_EXAMPLE, ensure_ascii=False, separators=(',', ':'))}。"
     "kind 按游客要求本轮交付的内容判断。任务已完成或直接回答时用 answer，已交付一部分且仍有本轮请求未完成时用 partial，"
     "并说明具体缺项。确实缺少关键输入、需要游客补充时用 clarification。"
@@ -100,6 +100,8 @@ def decode_final(text, known_evidence, *, fallback_question=None, place_options=
     if questions > 1:
         raise ValueError("multiple_questions")
     if item["kind"] == "clarification" and not questions:
+        if ids:
+            fallback_question = "你想选哪一个？"
         if fallback_question is None:
             raise ValueError("missing_question")
         item["text"] = message.rstrip("。；; ") + "。" + fallback_question

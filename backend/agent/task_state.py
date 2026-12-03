@@ -118,10 +118,12 @@ class TaskState:
     def clarification(self):
         return next(iter(self.questions.values()), None)
 
-    def ready(self, goal):
+    def ready(self, goal, *, allow_place_refinement=False):
+        queryable = goal.status in {"pending", "running"} or (
+            allow_place_refinement and goal.status == "needs_input"
+            and goal.blocked_reason == "location_missing_or_ambiguous")
         by_id = {row.goal_id: row for row in self.goals.values()}
-        return goal.status in {"pending", "running"} and all(
-            by_id[dependency].status == "satisfied" for dependency in goal.depends_on)
+        return queryable and all(by_id[dependency].status == "satisfied" for dependency in goal.depends_on)
 
     def actionable(self, available):
         for capability, goal in self.goals.items():
@@ -142,11 +144,13 @@ class TaskState:
                    "known": slots, "tool": available[capability]["alias"]}
 
     def permits(self, tool_name, *, seen_goals=None):
-        if tool_name == "resolve_guizhou_place" and "place.resolve" in self.previously_satisfied:
+        place_lookup = tool_name == "resolve_guizhou_place"
+        if place_lookup and "place.resolve" in self.previously_satisfied:
             # A retained destination does not resolve a newly supplied origin.
             return True
         matching = [goal for capability, goal in self.goals.items() if CAPABILITIES[capability][1] == tool_name]
-        return not matching or any((self.ready(goal) and (seen_goals is None or seen_goals.issuperset(goal.depends_on)))
+        return not matching or any((self.ready(goal, allow_place_refinement=place_lookup)
+                                    and (seen_goals is None or seen_goals.issuperset(goal.depends_on)))
                                    or (goal.status == "satisfied" and
                                    goal.capability_ids[0] not in self.previously_satisfied) for goal in matching)
 

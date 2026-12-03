@@ -10,6 +10,8 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from tests.travel_agent.form_client import FormTestClient
+from tests.travel_agent.repair.test_r02_loop import call, message
+from backend.agent.knowledge import KnowledgeBase, PLACE_NAME
 from backend.agent_service import ChatService
 from backend.app import create_service
 from scripts.travel_agent.run_repair_ui_fixture import Fixtures
@@ -69,6 +71,90 @@ class TaskRouting(unittest.TestCase):
         self.assertEqual(stream.status_code, 200)
         result = self.client.get(f"/api/v2/runs/{run}").json()["result"]
         return result
+
+    def use_place_directory(self):
+        path = Path(__file__).resolve().parents[3] / "data/guizhou_kb_snapshot.json"
+        with patch("backend.agent.knowledge.load_vectors", return_value=None):
+            self.client.app.state.chat.knowledge = KnowledgeBase(path)
+
+    def test_place_ambiguity_delivers_the_whole_batch_and_the_models_choice(self):
+        self.use_place_directory()
+        text = "甲秀楼在贵阳。文昌阁有两处，你要查铜仁的还是贵阳的？"
+        candidate_ids = ["yinjiang-wenchang", "guiyang-wenchang"]
+
+        async def turn(messages, **options):
+            read = {row["tool_call_id"]: json.loads(row["content"]) for row in messages if row["role"] == "tool"}
+            if not read:
+                return message(call("ambiguous", PLACE_NAME, "文昌阁"),
+                               call("independent", PLACE_NAME, raw='{"query":"甲秀楼","kind":"poi"}'))
+            self.assertEqual(read["ambiguous"]["status"], "ambiguous")
+            self.assertEqual({x["id"] for x in read["ambiguous"]["data"]["matches"]}, set(candidate_ids))
+            self.assertEqual(read["independent"]["data"]["matches"][0]["id"], "jiaxiulou")
+            return model_stop({"kind": "clarification", "text": text, "uncertainties": [],
+                               "evidence_ids": [row["evidence_id"] for row in read.values()],
+                               "place_option_ids": candidate_ids})
+
+        self.model.side_effect = turn
+        packet = self.ask(text="核对甲秀楼在哪，同时查有哪些文昌阁让我选择。")
+        self.assertEqual([row["readback_ids"] for row in packet["trace"]["model"]], [[], ["ambiguous", "independent"]])
+        self.assertEqual((packet["state"], packet["result"]["kind"]), ("needs_input", "candidate_choices"))
+        self.assertEqual([item["id"] for item in packet["result"]["options"]], candidate_ids)
+        self.assertEqual(packet["assistant_text"], text)
+        self.assertEqual(len(packet["evidence_ids"]), 2)
+        self.assertEqual(packet["trace"]["reply_composer"]["source"], "agent")
+
+    def test_place_refinement_does_not_reopen_the_earlier_ambiguous_choices(self):
+        self.use_place_directory()
+        text = "已核对，贵阳的文昌阁就是你要查的地点。"
+
+        async def turn(messages, **options):
+            read = {row["tool_call_id"]: json.loads(row["content"]) for row in messages if row["role"] == "tool"}
+            if not read:
+                return message(call("plan", "register_goals", raw='{"goals":[{"capability_id":"place.resolve","depends_on":[]}]}'),
+                               call("broad", PLACE_NAME, "文昌阁"))
+            if "refined" not in read:
+                self.assertEqual(read["broad"]["status"], "ambiguous")
+                self.assertIn(PLACE_NAME, {tool["function"]["name"] for tool in options["tools"]})
+                return message(call("refined", PLACE_NAME, raw='{"query":"文昌阁","region":"贵阳"}'))
+            self.assertEqual(read["refined"]["data"]["matches"][0]["id"], "guiyang-wenchang")
+            return model_stop({"kind": "answer", "text": text, "uncertainties": [],
+                               "evidence_ids": [read["refined"]["evidence_id"]]})
+
+        self.model.side_effect = turn
+        packet = self.ask(text="帮我核对文昌阁，我想去贵阳那处。")
+        self.assertEqual((packet["state"], packet["result"]["kind"]), ("completed", "answer"))
+        self.assertEqual(packet["assistant_text"], text)
+        self.assertEqual([row["readback_ids"] for row in packet["trace"]["model"]],
+                         [[], ["plan", "broad"], ["plan", "broad", "refined"]])
+        self.assertEqual(packet["trace"]["reply_composer"]["source"], "agent")
+        state = self.client.get(f"/api/v2/conversations/{self.cid}/state").json()
+        self.assertFalse(state.get("waiting_choice"))
+
+    def test_place_choice_does_not_bypass_unverified_booking_guard(self):
+        self.use_place_directory()
+        self.model.side_effect = [
+            message(call("ambiguous", PLACE_NAME, "文昌阁")),
+            model_stop({"kind": "clarification", "text": "酒店房价300元。你要选哪处文昌阁？", "uncertainties": [],
+                        "evidence_ids": [], "place_option_ids": ["guiyang-wenchang", "yinjiang-wenchang"]}),
+        ]
+        packet = self.ask(text="请查文昌阁并给我候选。")
+        self.assertNotIn("300", packet["assistant_text"])
+        self.assertEqual(packet["trace"].get("answer_guard"), "unverified_booking_claim")
+        self.assertEqual(packet["result"]["kind"], "candidate_choices")
+        self.assertEqual([item["id"] for item in packet["result"]["options"]], ["guiyang-wenchang", "yinjiang-wenchang"])
+        self.call.assert_not_awaited()
+
+    def test_explicit_place_choice_does_not_require_a_second_model_turn_for_punctuation(self):
+        self.use_place_directory()
+        self.model.side_effect = [
+            message(call("ambiguous", PLACE_NAME, "文昌阁")),
+            model_stop({"kind": "clarification", "text": "请在贵阳与铜仁的文昌阁中选一处。", "uncertainties": [],
+                        "evidence_ids": [], "place_option_ids": ["guiyang-wenchang", "yinjiang-wenchang"]}),
+        ]
+        packet = self.ask(text="请查文昌阁并给我能点击的候选。")
+        self.assertEqual(packet["result"]["kind"], "candidate_choices")
+        self.assertEqual(packet["assistant_text"].count("？"), 1)
+        self.assertEqual(len(packet["trace"]["model"]), 2)
 
     def test_model_can_offer_forms_without_querying_booking_providers(self):
         cases = [

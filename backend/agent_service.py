@@ -1031,9 +1031,9 @@ class ChatService:
                                    observation_sanitizer=lambda value: public_run_data(value, secrets),
                                    no_progress_limit=(self.settings.no_progress_limit if self.settings
                                                       else DEFAULT_NO_PROGRESS_LIMIT))
-            if result["result"]["kind"] == "itinerary":
+            if result["result"]["kind"] in {"itinerary", "candidate_choices"}:
                 return result
-            return task_state.link_choice(displayed_choices(run_id, result))
+            return task_state.link_choice(displayed_choices(run_id, result, infer_place_choice=False))
 
         try:
             result = await asyncio.wait_for(execute(), timeout=budget.remaining())

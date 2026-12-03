@@ -2,6 +2,48 @@
 
 后续由 Codex 按原始门槛独立验收，无需用户逐关确认。
 
+2026-12-03 R14-06 第二项，正式聊天的地点歧义回读与继续决策 **PASS**。主循环执行完整批次并按原调用 ID 回传。模型自行细化地点或提交已经回读的候选 ID，服务端校验并展示。已登记地点的歧义保留为任务事实，同一查询可在依赖和预算限制内细化。混合文案触发事实校验时，保留核实内容和模型选定的有效候选。候选已明确时，缺问号可以直接补齐。26 项定向测试 **PASS**，全量 **NOT_RUN**。
+
+<details>
+<summary>R14-06 第二项运行与证据</summary>
+
+来源为 v3 总计划第 12 节、Word 合集 `01_公共规范/00B_单智能体编排与运行时.docx` 和 `00F_真实测试成本与验收总则.docx`、`datasets/scenarios_120.jsonl` 的 S2-017，以及本页第一项的验收证据。
+
+正式 Chrome 运行 67.67 秒，使用真实 ModelArts `deepseek-v4.1-flash-1017`、max。第一轮 `r_339ec934d81941f7847084550e5d0302`，模型读到目录返回的两个入口后交付可点选候选，路线和天气调用均为 0。点选南端 `r_28d3f9e29a404de1be92329ad138a0f9`，回执记录同一候选 ID。续问 `r_1a6786192e354d8d8cc9ef0bfac0542e` 把起点从贵阳东站改为贵阳北站。OSM 返回 13,337 米、10,693 秒。一次天气地点参数校验失败后，模型根据失败回执改用“贵阳”，Open-Meteo 返回 12 月 4 日贵阳市区 13.5–23.7 ℃、降雨概率 25%。页面显示已完成，路线和预报数字匹配回执。正文中备用证据文字重复，最终构建的刷新检查 **NOT_RUN**。
+
+通过案例共 6 次真实模型成功响应、2 次真实供应商业务调用、0 次注入。计入同一场景的中间调试，共 15 次模型成功响应、4 次真实供应商业务调用。中间一次因目录先以景区类别唯一命中而未实际覆盖歧义，一次因缺问号导致格式修复只交付文字澄清，均保留原始证据。最终 Chrome 探针在页面已显示结果后，因硬匹配“天气”而页面使用“预报”退出 1。用同次已保存的 Chrome 正文、截图、回执和事件复核，退出 0。账单金额未返回。
+
+定向命令退出 0，用时 14.377 秒。新回归先复现截断、旧歧义覆盖、候选正文校验和缺问号导致的候选丢失。独立代码复审 **PASS**。
+
+```powershell
+.\.venv-flight\Scripts\python.exe -B -X utf8 -m unittest `
+  tests.travel_agent.repair.test_r14_multistep `
+  tests.travel_agent.repair.test_r08_goal_review `
+  tests.travel_agent.repair.test_r02_loop `
+  tests.travel_agent.repair.test_r14_weather_knowledge `
+  tests.travel_agent.repair.test_r14_choice_action `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_place_ambiguity_delivers_the_whole_batch_and_the_models_choice `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_place_refinement_does_not_reopen_the_earlier_ambiguous_choices `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_place_choice_does_not_bypass_unverified_booking_guard `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_explicit_place_choice_does_not_require_a_second_model_turn_for_punctuation `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_mixed_read_and_form_keep_both_deliverables `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_ready_flight_form_keeps_the_agents_partial_for_unverified_bus
+```
+
+真实测试脚本、三轮截图及复核摘要位于本地 `.phase2-local/r14-06-place-readback-20261203-accepted/`。
+
+```powershell
+$caseDir = '.phase2-local/r14-06-place-readback-20261203-accepted'
+$env:TRAVEL_DEMO_DEFAULTS = '1'
+$env:TRAVEL_M07_WEATHER_ENTRY = (Get-Content -Encoding utf8 .mcp.json -Raw | ConvertFrom-Json).mcpServers.'open-meteo'.args[0]
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\accept.py"
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\verify-capture.py"
+```
+
+地点点选会写入会话，在本次实跑中由下一条游客消息触发主 Agent 续办。静态核查还发现，预算档位在模型登记目标之前选定，恢复整份旧计划时缺少显式重开单个已完成目标的能力。
+
+</details>
+
 2026-12-03 R14-06 第一项，多步骤任务 **PASS**。Chrome 同一段对话中，主 Agent 把请求拆成游记、入口、天气和路线。先读甲秀楼游记，再从地点目录选浮玉桥北端步行口，另查贵阳市区天气。网页首轮交付三项，明确还缺起点，路线调用为 0。补充贵阳北站后，在原会话重答，OSM 返回步行 13,426 米、10,764 秒，网页显示已完成，游记和天气重查均为 0。18 项定向测试 **PASS**，全量 **NOT_RUN**。
 
 <details>

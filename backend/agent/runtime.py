@@ -29,6 +29,7 @@ from travel_catalog import public_catalog
 
 from . import revision_tool
 from .airport_arguments import normalize_airport
+from .chat_choices import with_place_choice
 from .context import lookup_promise
 from .reply_composer import ReplyComposer
 from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE
@@ -45,6 +46,12 @@ from .quotes import DESCRIPTIONS as QUOTE_DESCRIPTIONS, QUOTE_SERVICE
 from .transport import (DESCRIPTIONS, RAIL_TICKETS, has_numeric_door_to_door_total, public_transport_intent,
                         rail_intent, rail_only_intent, requested_adults, transport_comparison_intent)
 from .journey import location, parse_route
+
+PLACE_CHOICE_INSTRUCTIONS = (
+    "需要游客点击选择本轮地点目录返回的地点或出入口时，使用 kind=clarification，"
+    "并添加 place_option_ids 数组。按选项顺序填入未消歧 matches 或 access_points 的原始 id。"
+    "其他已查到的结果可和选点问题一起交付。"
+)
 
 MAX_STEPS = 5
 MAX_TOOLS = 4
@@ -698,9 +705,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         composer = ReplyComposer(question, prior_messages, memory_state)
     messages, prompt_hash, skills = composer.messages(question, preferences, bound)
     if free_chat:
-        messages[0]["content"] += (
-            "\n需要游客从本轮地点目录返回的多个出入口中选择时，回复 clarification，"
-            "同时增加 place_option_ids 数组，按展示顺序填写供选择的 access_points 原始 id。")
+        messages[0]["content"] += "\n" + PLACE_CHOICE_INSTRUCTIONS
     composite = task_state is not None and task_state.composite
     required_tool = None if composite else "route" if "route" in bound else bound.get("required_tool")
     forced = next((entry["alias"] for entry in catalog if entry["original_name"] == required_tool), None)
@@ -1054,7 +1059,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             )
     if PLACE_NAME in tools:
         messages[0]["content"] += ("\n用户问站点、景区入口或同名地点是否相同时，先查实体目录。"
-                                   "查询分别使用完整名称和正确类别。歧义只问一句，坐标空值保持未知。")
+                                   "查询分别使用完整名称和正确类别。地点仍无法区分时问一句，坐标空值保持未知。")
+        if free_chat:
+            messages[0]["content"] += "\n地点匹配有歧义时，可按游客已给的条件缩小范围后再次查询。"
         if catalog_only:
             messages[0]["content"] += ("\n本轮按地点目录回答，只使用目录字段。没有字段时保留未知。"
                                        "比较时查齐两处后作答。同名未消歧时返回 kind=clarification，evidence_ids 可留空。")
@@ -1325,8 +1332,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 if isinstance(reasoning := message.get("reasoning_content"), str):
                     followup["reasoning_content"] = reasoning
             messages.append(followup)
-            batch_has_card = any(call["function"]["name"] in {draft_tool, revision_tool.NAME}
-                                 and "error" not in check.structure for call, check in zip(native_calls, checks))
             for call, check in zip(native_calls, checks):
                 call_id = call["id"]
                 call_ids.add(call_id)
@@ -1762,9 +1767,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": raw,
                                  **({"name": alias} if tool is not None else {})})
                 await event("tool.finished", tool_trace)
-                if (free_chat and not composite and original == PLACE_NAME and observation.get("status") == "ambiguous"
-                        and draft_packet is None and edit_packet is None and not batch_has_card):
-                    return reply(run_id, "needs_input", "你指的是哪一处？", "clarification", trace)
             if trace.get("stop_reason") in {"deadline_exceeded", "cancelled"}:
                 break
             if progress.stalled(task_state, visible, trace["tools"][tools_before:], skill_reads[reads_before:]):
@@ -1775,12 +1777,17 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         try:
             if calls or record.get("finish_reason") != "stop":
                 raise ValueError("invalid_final_finish")
-            place_options = {
-                point["id"]: point for row in trace["tools"]
-                if row.get("name") == PLACE_NAME and row.get("status") == "PASS"
-                for match in row.get("observed", {}).get("matches", [])
-                for point in match.get("access_points", [])
-            } if free_chat else None
+            place_options = None
+            if free_chat:
+                place_options = {}
+                for row in trace["tools"]:
+                    if row.get("name") != PLACE_NAME or row.get("status") != "PASS":
+                        continue
+                    data = row.get("observed", {})
+                    for match in data.get("matches", []):
+                        if data.get("status") == "ambiguous":
+                            place_options[match["id"]] = match
+                        place_options.update((point["id"], point) for point in match.get("access_points", []))
             final = decode_final(message.get("content"), evidence, place_options=place_options,
                                  fallback_question="你选哪一个？" if quote_points_pending else None)
             composer.expand_facts(final, trace["tools"], composite=composite)
@@ -1799,6 +1806,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             if isinstance(previous, str) and previous.strip():
                 messages.append({"role": "assistant", "content": previous[:FINAL_TEXT_LIMIT]})
             instruction = final_repair_instruction(evidence)
+            if free_chat:
+                instruction += "\n" + PLACE_CHOICE_INSTRUCTIONS
             if record["format_error"] == "invalid_final_text":
                 instruction += "请用地点名称及工具给出的数值直接写正文，省略资料占位符、工具名、内部字段与标识；证据 ID 只放在 evidence_ids 数组。"
             messages.append({"role": "user", "content": instruction})
@@ -1814,13 +1823,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             draft_packet["assistant_text"] = final["text"]
             composer.offer(final)
             return draft_packet
-        if ids := final.get("place_option_ids"):
-            from datetime import datetime as choice_time, timezone as choice_zone
-            from travel_candidate_context import CONTEXT_TTL
-            from .chat_choices import choice_prompt
-            expires = (choice_time.now(choice_zone.utc) + CONTEXT_TTL).isoformat()
-            return choice_prompt(run_id, trace, PLACE_NAME, [place_options[key] for key in ids], expires,
-                                 evidence=final["evidence_ids"])
         if text_only:
             final = composer.conversational_draft(final, intent)
             composer.offer(final)
@@ -1843,6 +1845,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             continue
         if trace.get("stop_reason") in HARD_STOPS:
             break
+        place_choices = [place_options[key] for key in final.get("place_option_ids", ())]
         if final["kind"] == "answer" and not observations and lookup_promise(user_text, final["text"]):
             if allow_tools and not lookup_followup:
                 lookup_followup = True
@@ -1870,16 +1873,18 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 trace["answer_guard"] = "unverified_numeric_buffer"
                 text = partial_from_observations(
                     trace["tools"], ending="进出站、候机和换乘缓冲均待核实；门到门总时长与总价不按未知项为零计算。")
-                return reply(run_id, "partial" if observations else "failed", text,
-                             "answer" if observations else "failure", trace,
-                             list(dict.fromkeys(errors)), observations)
+                packet = reply(run_id, "partial" if observations else "failed", text,
+                               "answer" if observations else "failure", trace,
+                               list(dict.fromkeys(errors)), observations)
+                return with_place_choice(packet, place_choices)
         focused_transport = public_transport_intent(question) or transport_comparison_intent(question)
         if focused_transport and has_numeric_door_to_door_total(final["text"]):
             trace["answer_guard"] = "unverified_door_to_door_total"
             text = partial_from_observations(
                 trace["tools"], ending="门到门总时长和总价仍待核实。")
-            return reply(run_id, "partial", text, "answer", trace,
-                         [*errors, "unverified_door_to_door_total"], observations)
+            packet = reply(run_id, "partial", text, "answer", trace,
+                           [*errors, "unverified_door_to_door_total"], observations)
+            return with_place_choice(packet, place_choices)
         if focused_transport and observations and not form_prepared and (not free_chat or any(
                 row.get("name") in {RAIL_TICKETS, "search_flights", "route"} and row.get("status") == "PASS"
                 for row in trace["tools"])):
@@ -1907,14 +1912,14 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 trace["answer_guard"] = "incomplete_transport_delivery"
                 text = partial_from_observations(
                     trace["tools"], ending="到达端末段、进出站、候机和换乘缓冲待核实；门到门总时长与总价保持未知。")
-                return reply(run_id, "partial", text, "answer", trace,
-                             list(dict.fromkeys(errors)), observations)
+                packet = reply(run_id, "partial", text, "answer", trace, list(dict.fromkeys(errors)), observations)
+                return with_place_choice(packet, place_choices)
         guard = quote_answer_guard(final["text"], trace["tools"], question)
         if unverified_transit_duration(question, final["text"], trace["tools"]):
             guard = "unverified_transit_duration"
         if free_chat and not (successful_tools & {RAIL_TICKETS, "search_flights", "hotel_search"}) and unverified_booking_claim(final["text"]):
             guard = "unverified_booking_claim"
-        if form_prepared or not historical_evidence.isdisjoint(final["evidence_ids"]):
+        if form_prepared or place_choices or not historical_evidence.isdisjoint(final["evidence_ids"]):
             from .forecast_delivery import forecast_claims_supported
 
             forecasts = [row["observed"] for row in trace["tools"] if row.get("name") == "weather_forecast"
@@ -1928,8 +1933,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             minutes = (selected_route["duration_s"] + 59) // 60
             mode = {"walk": "步行", "car": "驾车"}[selected_route["mode"]]
             text = f"上次查询的路线{mode}估时约 {minutes} 分钟。"
-            return reply(run_id, "partial", text, "answer", trace,
-                         [*errors, "inconsistent_historical_route"], selected_candidate["evidence_ids"])
+            packet = reply(run_id, "partial", text, "answer", trace,
+                           [*errors, "inconsistent_historical_route"], selected_candidate["evidence_ids"])
+            return with_place_choice(packet, place_choices)
         if guard:
             if guard == "unverified_stay_total" and final["kind"] != "clarification":
                 # The hotel's scoped prose validator may replace the offending total.
@@ -1938,7 +1944,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             trace["answer_guard"] = guard
             facts = partial_from_observations(trace["tools"], ending="").strip()
             text = "\n".join(filter(None, (facts, delivery_gap(guard, facts))))
-            return reply(run_id, "partial", text, "answer", trace, [*errors, guard], observations)
+            packet = reply(run_id, "partial", text, "answer", trace, [*errors, guard], observations)
+            return with_place_choice(packet, place_choices)
+        if place_choices:
+            composer.offer(final)
+            packet = reply(run_id, "needs_input", final["text"], "clarification", trace,
+                           list(dict.fromkeys(final["uncertainties"] + errors)), final["evidence_ids"])
+            return with_place_choice(packet, place_choices)
         if catalog_read and catalog_ambiguous:
             # Only the user can choose among unresolved same-name candidates.
             unresolved = next(row["observed"]["matches"] for row in reversed(trace["tools"])
@@ -1949,7 +1961,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                          evidence_ids=[])
         state = {"clarification": "needs_input", "partial": "partial", "answer": "completed"}[final["kind"]]
         kind = "answer" if final["kind"] == "partial" else final["kind"]
-        if not (catalog_ambiguous or notice_only or read_search_result):
+        if not ((catalog_read and catalog_ambiguous) or notice_only or read_search_result):
             composer.offer(final)
         if missing_route_origin and "weather_forecast" in successful_tools and (
             final["kind"] != "clarification" or "出发" not in final["text"]
