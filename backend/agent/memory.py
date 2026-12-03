@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from .journey import selection_index
+from .journey import numeric_answer, selection_index
 from .dates import DATE_TOKEN, day_value as civil_day
 
 from travel_state import PREFERENCE_FIELDS, build_context
@@ -48,6 +48,10 @@ NEW_TRIP = re.compile(
     r"(?:下一趟(?:想|计划|打算|准备|去|带)|未来另一次)|(?:还想|另外.{0,25})(?:再去一趟|另一次旅行)|另一趟(?:旅行|贵州游|带|去)|另一次旅行|"
     r"(?:重新开始|开始|再聊|另开|另外计划|另外安排)(?:一趟|一个)?(?:新的旅行|新行程)|新的一趟旅行")
 HYPOTHESIS = re.compile(r"(?:如果|假如|假设|要是|万一)")
+TRIP_REFERENCE = re.compile(
+    r"^(?:说回|回到|我是说|指的是|我说的是)?"
+    r"(情侣游|带爸妈|带父母|带老人|国庆|春节|暑假|寒假|五一|清明|端午|中秋|之前|上|前|下|这|当前这|那|其中一|第[一二三四五六七八九十0-9]+)(?:的)?(?:那|一)?[趟次]"
+)
 PREFERENCES = {
     "同行关系": r"和(?:女朋友|男朋友|伴侣|爱人)(?:一起|两个人)?",
     "旅行重点": r"(?:不喜欢|更想|喜欢|偏爱|偏好|更想看)(?:看)?(?:自然风景|自然风光|人文历史|历史人文|轻松度假)",
@@ -71,7 +75,7 @@ def starts_trip(text):
 
 def trip_reference(text, entries, active, previous):
     """Resolve only explicit descriptors from this conversation, before applying edits."""
-    prefix = re.match(r"^(?:说回|回到|我是说|指的是|我说的是)?(情侣游|带爸妈|带父母|带老人|国庆|春节|暑假|寒假|五一|清明|端午|中秋|之前|上|前|下|这|当前这|那|其中一|第[一二三四五六七八九十0-9]+)(?:的)?(?:那|一)?[趟次]", text)
+    prefix = TRIP_REFERENCE.match(text)
     if not prefix:
         return None
     term = prefix[1]
@@ -120,8 +124,88 @@ def condition_clauses(parts):
     return "，".join(confirmed), "，".join(tentative)
 
 
+BUDGET_LABEL = r"(?:人均(?:预算)?|每人(?:预算)?|全团(?:总?预算)?|总预算|预算)"
+BUDGET_DIGIT = r"[一二两三四五六七八九1-9]"
+BUDGET_AMOUNT = rf"(?:\d{{2,7}}|{BUDGET_DIGIT}千(?:{BUDGET_DIGIT}百)?)"
+BUDGET_UNIT = r"(?:元|块钱?)"
+BUDGET_PREVIOUS = rf"从\s*{BUDGET_AMOUNT}\s*{BUDGET_UNIT}?\s*"
+BUDGET_DECLARATION = re.compile(
+    rf"(?:我(?:们)?的?)?\s*(?:现在|请|确认|决定|先)?\s*(?:(?:这趟|这次|本次)的?)?\s*"
+    rf"(?:(?P<previous>{BUDGET_PREVIOUS})?把\s*|而?是\s*)?"
+    rf"(?P<label>{BUDGET_LABEL})\s*"
+    rf"(?:(?:{BUDGET_PREVIOUS})?(?P<correction>改[成为到]|调整[为到])"
+    r"|定为|按|大概|大约|只有|只剩|约|是|为|不超过|最多|上限(?:是|为)?|[:：])?\s*"
+    rf"(?P<amount>{BUDGET_AMOUNT})\s*{BUDGET_UNIT}?(?:左右|来?算)?"
+)
+BUDGET_MENTION = re.compile(rf"{BUDGET_LABEL}\D{{0,8}}{BUDGET_AMOUNT}")
+BUDGET_REPORT = re.compile(r"^(?!(?:我|我们)说)[\u4e00-\u9fff]{1,8}(?:说|建议)")
+BUDGET_OPTIONS = re.compile(
+    rf"(?:还是|或者|可能|也许|或许|或)\s*(?:{BUDGET_LABEL}\s*)?{BUDGET_AMOUNT}(?![\d年月日号天晚人])"
+    rf"|(?:^|[，,；;])\s*{BUDGET_AMOUNT}\s*{BUDGET_UNIT}?(?:也|都)(?:可以|行|好)"
+    r"|(?:作为|两个|几[个种])备选"
+)
+QUOTED_TEXT = re.compile(
+    r'“[^”]*(?:”|$)|‘[^’]*(?:’|$)|「[^」]*(?:」|$)|『[^』]*(?:』|$)|"[^"]*(?:"|$)'
+    r"|'[^']*(?:'|$)"
+)
+
+
+def _without_unconfirmed_budget_options(text):
+    """Keep reported or undecided budget options out of the condition extractors."""
+    text = QUOTED_TEXT.sub(lambda quote: "\x00" if BUDGET_MENTION.search(quote[0]) else quote[0], text)
+    statements = re.split(r"([。！？!?\n])", text)
+    for index, statement in enumerate(statements):
+        if not BUDGET_MENTION.search(statement):
+            continue
+        parts = re.split(r"([，,；;])", statement)
+        undecided = BUDGET_OPTIONS.search(statement) or any(
+            TENTATIVE.fullmatch(part.strip().removeprefix("我们").removeprefix("我").strip())
+            for part in parts[::2]
+        )
+        for part_index in range(0, len(parts), 2):
+            part = parts[part_index]
+            budget_mentions = BUDGET_MENTION.findall(part)
+            if (budget_mentions and not HYPOTHESIS.search(part)
+                    and (len(budget_mentions) > 1 or undecided or BUDGET_REPORT.match(part.lstrip()))):
+                parts[part_index] = "\x00"
+        statements[index] = "".join(parts)
+    return "".join(statements)
+
+
+def _budget_facts(text):
+    """Validate evidence for the single budget slot before recording a source."""
+    claims = set()
+    # Keep a placeholder so a quotation cannot make surrounding text an assertion.
+    unquoted = HYPOTHESIS.split(QUOTED_TEXT.sub("\x00", text), maxsplit=1)[0]
+    for sentence in re.split(r"[。！!\n]", unquoted):
+        confirmed, tentative = condition_clauses(re.split(r"[，,；;]", sentence.strip().removesuffix(".")))
+        if BUDGET_OPTIONS.search(sentence) or re.search(BUDGET_LABEL, tentative):
+            continue
+        for clause in confirmed.split("，"):
+            trip = TRIP_REFERENCE.match(clause)
+            if trip:
+                clause = clause[trip.end():].strip().removeprefix("的")
+            claim = BUDGET_DECLARATION.fullmatch(clause)
+            if claim and (not claim["previous"] or claim["correction"]):
+                label, amount = claim["label"], claim["amount"]
+                scope = ("person" if label.startswith(("人均", "每人"))
+                         else "group" if label != "预算" else None)
+                if "千" in amount:
+                    thousands, hundreds = amount.split("千")
+                    amount = number(thousands) * 1000 + (number(hundreds[0]) * 100 if hundreds else 0)
+                claims.add((int(amount), scope))
+    if len(claims) != 1:
+        return {}
+    amount, scope = claims.pop()
+    facts = {"budget_yuan": amount}
+    if scope:
+        facts["budget_scope"] = scope
+    return facts
+
+
 def values_from(text, clock):
-    facts = {}
+    text = _without_unconfirmed_budget_options(text)
+    facts = _budget_facts(text)
     text = HYPOTHESIS.split(text, maxsplit=1)[0]
     if TENTATIVE.search(text):
         text, _ = condition_clauses(re.split(r"[，。；！？,;!\n]", text))
@@ -169,17 +253,6 @@ def values_from(text, clock):
                 n = number(match[1])
                 if (0 if key == "children" else 1) <= n <= 30:
                     facts[key] = n
-        budget = re.search(r"(人均|每人|全团|总预算|预算)[^\d，。]{0,9}(\d{2,7})\s*元?", clause)
-        cn_budget = re.search(r"(人均|每人|全团|总预算|预算)(?:预算)?(?:大概|大约|只有|只剩|改成|改为|约|是|为)?\s*([一二两三四五六七八九1-9])千(?:([一二两三四五六七八九1-9])百)?(?:元|块)?(?:左右)?$", clause.strip())
-        if cn_budget:
-            facts["budget_yuan"] = number(cn_budget[2]) * 1000 + (number(cn_budget[3]) * 100 if cn_budget[3] else 0)
-            if cn_budget[1] != "预算":
-                facts["budget_scope"] = "person" if cn_budget[1] in {"人均", "每人"} else "group"
-        if budget and not cn_budget:
-            facts["budget_yuan"] = int(budget[2])
-            qualifiers = re.findall(r"人均|每人|全团|总预算", budget[0])
-            if qualifiers:
-                facts["budget_scope"] = "person" if qualifiers[-1] in {"人均", "每人"} else "group"
         must = re.search(r"(?:必去|一定要去|必须去)\s*[：:]?\s*(.{1,120})", clause)
         if must:
             facts["must_visit"] = must[1].strip()
@@ -303,7 +376,7 @@ def update(state, version, text, message_id, stamp, patch):
     values = {**edits, **explicit}
     previous_total = slots.get("travelers_total", {}).get("value")
     total = values.get("travelers_total", previous_total)
-    response = selection_index(text)
+    response = numeric_answer(text)
     pending_field = (state.get("pending_question") or {}).get("field")
     if total and re.fullmatch(r"\s*(?:(?:全|都|全都|全部)是(?:成人|大人)|(?:成人|大人)(?:全部|全都|都)是)[。！!]?\s*", text):
         explicit.update(adults=total, children=0, child_ages=[])

@@ -11,7 +11,8 @@ ACTIVE_BATCH_BUDGET = ContextVar("travel_batch_dispatch_budget", default=None)
 _MODEL_DISPATCH = ContextVar("travel_model_dispatch", default=(True, False))
 _RETRY_DISPATCH = ContextVar("travel_retry_dispatch", default=False)
 LOCAL_LIMITS = {"local.read_skill": 2, "local.discover_capabilities": 2, "local.register_goals": 2,
-                "local.read_observation": 2, "local.offer_travel_form": 4, "local.propose_trip_draft": 1}
+                "local.read_observation": 2, "local.offer_travel_form": 4, "local.propose_trip_draft": 1,
+                "local.preview_saved_trip_edit": 1}
 
 
 class DispatchLimit(RuntimeError):

@@ -181,18 +181,107 @@ class StructuredMessages(unittest.TestCase):
         self.assertEqual([row["tool"] for row in self.fixtures.business], ["route", "route"])
         chat = self.client.app.state.chat
         prompts = []
-        turn = chat.model.turn
+        question = "关于刚才查询的" + selected["reference"] + "，这段路需要多久？"
+        text = "上次查询到浮玉桥的驾车估时约 15 分钟。"
 
-        async def observe(messages, **options):
-            prompts.append(json.dumps(messages, ensure_ascii=False))
-            return await turn(messages, **options)
+        async def turn(messages, **options):
+            prompts.append(messages[0]["content"])
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": text, "uncertainties": [],
+                 "evidence_ids": regenerated["evidence_ids"]}, ensure_ascii=False)}}]}
 
-        with patch.object(chat.model, "turn", observe):
-            question = "关于刚才查询的" + selected["reference"] + "，这段路需要多久？"
+        with patch.object(chat.model, "turn", turn):
             submitted = self.client.post(self.messages, json={"client_request_id": uuid4().hex, "text": question})
-            self.finish(submitted.json()["run_id"])
+            self.assertEqual(submitted.status_code, 202, submitted.text)
+            followup = self.finish(submitted.json()["run_id"])
+        self.assertEqual(followup["state"], "completed", followup)
+        self.assertEqual(followup["assistant_text"], text)
+        self.assertEqual(followup["evidence_ids"], regenerated["evidence_ids"])
+        self.assertEqual(followup["trace"]["reply_composer"]["source"], "agent")
+        self.assertEqual(followup["trace"]["tools"], [])
+        self.assertEqual(len(prompts), 1)
+        self.assertIn(second_id, prompts[0])
+        self.assertIn(selected["candidate_id"], prompts[0])
+        self.assertIn("15 分钟", prompts[0])
+        self.assertIn("浮玉桥", prompts[0])
+        self.assertIn(regenerated["evidence_ids"][0], prompts[0])
+        self.assertNotIn(original["evidence_ids"][0], prompts[0])
         self.assertEqual([row["tool"] for row in self.fixtures.business], ["route", "route"])
-        self.assertTrue(any("15 分钟" in prompt and "浮玉桥" in prompt for prompt in prompts))
+
+    def test_selected_route_supports_new_read_and_historical_explanation_in_main_agent(self):
+        from backend.agent.dates import clock
+
+        def submit(**body):
+            sent = self.client.post(self.messages, json={"client_request_id": uuid4().hex, **body})
+            self.assertEqual(sent.status_code, 202, sent.text)
+            run = sent.json()["run_id"]
+            self.assertEqual(self.client.get(f"/api/v2/runs/{run}/events").status_code, 200)
+            return self.client.get(f"/api/v2/runs/{run}").json()["result"]
+
+        result = submit(task_request={"task_type": "map_route", "parameters": {
+            "origin": "guiyang-north", "destination": "jiaxiu-entry", "mode": "walk"}})["result"]
+        card = result["cards"][0]
+        key = {"query_id": result["query_id"], "candidate_id": card["candidate_id"]}
+        submit(text="选这条", result_action={"action": "select", **key})
+        day = clock().date().isoformat()
+        cross = "沿用刚才选的路线，另外查一下甲秀楼今天的天气。"
+        explain = "从这里过去要多久？"
+        replay = "刚才那条步行路线的耗时是多少？"
+        wrong = "解释一下刚才步行路线的用时。"
+        readbacks = []
+
+        async def turn(messages, **options):
+            prompt = messages[0]["content"]
+            self.assertIn(card["candidate_id"], prompt)
+            self.assertIn(result["evidence_ids"][0], prompt)
+            names = {spec["function"]["name"] for spec in options.get("tools", ())}
+            self.assertIn("weather_forecast", names)
+            self.assertTrue({"search_flights", "hotel_search", "taxi_quote"}.isdisjoint(names))
+            history = [row for row in messages if row["role"] == "tool"]
+            latest = [row["content"] for row in messages if row["role"] == "user"][-1]
+            if latest == cross and not history:
+                return self.fixtures.tool("weather_forecast", {"place": "甲秀楼", "date": day})
+            if latest == replay and not history:
+                return self.fixtures.tool("route", {
+                    "origin": "贵阳北站", "destination": "浮玉桥南端步行口", "mode": "walk"})
+            evidence = list(result["evidence_ids"])
+            text = f"上次路线估计步行约 {99 if latest == wrong else 15} 分钟。"
+            if latest == replay:
+                row = json.loads(history[-1]["content"])
+                self.assertEqual(row["evidence_id"], result["evidence_ids"][0])
+                self.assertEqual(row["data_mode"], "snapshot")
+            if latest == cross:
+                readbacks.extend(row["tool_call_id"] for row in history)
+                evidence.append(json.loads(history[-1]["content"])["evidence_id"])
+                text += "我也核对了甲秀楼今天的天气，出门前可以留意降雨。"
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": text, "uncertainties": [], "evidence_ids": evidence},
+                ensure_ascii=False)}}]}
+
+        chat = self.client.app.state.chat
+        with patch.object(chat.model, "turn", turn):
+            combined = submit(text=cross)
+            self.assertEqual(combined["state"], "completed", combined)
+            self.assertEqual(readbacks, ["ui-fixture-weather_forecast"])
+            self.assertTrue(set(result["evidence_ids"]) < set(combined["evidence_ids"]))
+            self.assertEqual(combined["trace"]["routing"]["route_type"], "agent")
+            for action in ({}, {"result_action": {"action": "ask", **key}}):
+                old = submit(text=explain, **action)
+                self.assertEqual(old["state"], "completed", old)
+                self.assertEqual(old["evidence_ids"], result["evidence_ids"])
+                self.assertIn("步行约 15 分钟", old["assistant_text"])
+                self.assertEqual(old["trace"]["reply_composer"]["source"], "agent")
+                self.assertEqual(old["trace"]["tools"], [])
+            reused = submit(text=replay)
+            self.assertEqual(reused["state"], "completed", reused)
+            self.assertEqual(reused["trace"]["tools"][0]["status"], "reused")
+            self.assertEqual(reused["evidence_ids"], result["evidence_ids"])
+            corrected = submit(text=wrong)
+            self.assertEqual(corrected["state"], "partial")
+            self.assertNotIn("99 分钟", corrected["assistant_text"])
+            self.assertIn("15 分钟", corrected["assistant_text"])
+            self.assertEqual(corrected["evidence_ids"], result["evidence_ids"])
+        self.assertEqual([row["tool"] for row in self.fixtures.business], ["route", "weather_forecast"])
 
     def test_rail_followup_uses_selected_arrival_without_a_second_search(self):
         import asyncio
@@ -201,9 +290,13 @@ class StructuredMessages(unittest.TestCase):
         chat.limits["12306"] = asyncio.Semaphore(1)
         calls, prompts = [], []
         day = clock().date().isoformat()
+        question = "这班到达后还能赶上酒店入住吗？"
+        clarification = "你指的是 G111 还是 G222？"
+        explanation = "G222 计划 16:29 到荔波站，能否赶上入住还要核对接驳时间和酒店最晚入住时间。"
 
         async def discover(service):
-            self.assertEqual(service, "12306")
+            if service != "12306":
+                return await self.fixtures.discover(service)
             return [{"alias": name, "original_name": name, "service_id": service,
                      "input_schema": {"type": "object"}} for name in ("get-station-code-by-names", "get-tickets")]
 
@@ -211,16 +304,20 @@ class StructuredMessages(unittest.TestCase):
             calls.append(tool)
             if tool == "get-station-code-by-names":
                 return {"result": {"贵阳北": {"station_code": "AAA"}, "荔波": {"station_code": "BBB"}}}
+            self.assertEqual(tool, "get-tickets")
             return {"result": [{"start_train_code": code, "start_date": day, "arrive_date": day,
                                 "from_station": "贵阳北", "to_station": "荔波",
                                 "start_time": "13:00", "arrive_time": time}
                                for code, time in (("G111", "15:29"), ("G222", "16:29"))]}
 
-        turn = chat.model.turn
-
-        async def observe(messages, **kwargs):
-            prompts.append(json.dumps(messages, ensure_ascii=False))
-            return await turn(messages, **kwargs)
+        async def turn(messages, **options):
+            prompt = messages[0]["content"]
+            prompts.append(prompt)
+            ambiguous = "candidate_selection_hint" in prompt
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "clarification" if ambiguous else "answer",
+                 "text": clarification if ambiguous else explanation, "uncertainties": [],
+                 "evidence_ids": [] if ambiguous else task["evidence_ids"]}, ensure_ascii=False)}}]}
 
         def submit(body):
             sent = self.client.post(self.messages, json={"client_request_id": uuid4().hex, **body})
@@ -230,24 +327,46 @@ class StructuredMessages(unittest.TestCase):
             return self.client.get(f"/api/v2/runs/{run_id}").json()["result"]
 
         stations = {row["id"]: row["city"] for row in self.client.get("/api/v2/chat/task-options").json()["stations"]}
-        with patch.object(chat.registry, "discover", discover), patch.object(chat.registry, "call", call), patch.object(chat.model, "turn", observe):
+        with (patch.object(chat.registry, "discover", discover), patch.object(chat.registry, "call", call),
+              patch.object(chat.model, "turn", turn)):
             task = submit({"task_request": {"task_type": "rail_search", "parameters": {
                 "origin": "guiyang-north", "origin_city": stations["guiyang-north"], "destination": "libo-station",
                 "destination_city": stations["libo-station"], "date": day, "adults": 1, "children": 0}}})
             self.assertEqual(task["state"], "completed", task)
             cards = task["result"]["cards"]
-            question = "这班到达后还能赶上酒店入住吗？"
+            provider_calls = ["get-station-code-by-names", "get-tickets"]
+            self.assertEqual(calls, provider_calls)
             unclear = submit({"text": question})
-            self.assertEqual(unclear["state"], "needs_input")
-            self.assertIn("G111、G222", unclear["assistant_text"])
-            self.assertFalse(prompts)
-            submit({"text": "关于刚才查询的" + cards[1]["reference"] + "，" + question})
-            prompts.clear()
+            self.assertEqual(unclear["state"], "needs_input", unclear)
+            self.assertEqual(unclear["assistant_text"], clarification)
+            self.assertEqual(unclear["trace"]["reply_composer"]["source"], "agent")
+            self.assertEqual(unclear["evidence_ids"], [])
+            self.assertEqual(unclear["trace"]["tools"], [])
+            self.assertEqual(len(prompts), 1)
+            self.assertIn("candidate_selection_hint", prompts[0])
+            self.assertIn("G111", prompts[0])
+            self.assertIn("G222", prompts[0])
+            self.assertNotIn("selected_query_result", prompts[0])
+            self.assertNotIn(task["evidence_ids"][0], prompts[0])
+            self.assertEqual(calls, provider_calls)
+
+            key = {"query_id": task["result"]["query_id"], "candidate_id": cards[1]["candidate_id"]}
+            selected = submit({"text": "选 G222", "result_action": {"action": "select", **key}})
+            self.assertEqual(selected["result"]["kind"], "query_selection")
+            self.assertEqual(selected["result"]["candidate_id"], key["candidate_id"])
+            self.assertEqual(len(prompts), 1)
             resolved = submit({"text": question})
+            self.assertEqual(resolved["state"], "completed", resolved)
+            self.assertEqual(resolved["assistant_text"], explanation)
+            self.assertEqual(resolved["trace"]["reply_composer"]["source"], "agent")
+            self.assertEqual(resolved["trace"]["tools"], [])
+            self.assertEqual(resolved["evidence_ids"], task["evidence_ids"])
             self.assertEqual(resolved["trace"]["selected_query_ref"], cards[1]["reference"])
-            self.assertTrue(any("selected_query_result" in prompt and "16:29" in prompt and "接驳时间" in prompt
-                                for prompt in prompts))
-            self.assertEqual(calls, ["get-station-code-by-names", "get-tickets"])
+            self.assertEqual(resolved["trace"]["selected_query_candidate"], key)
+            self.assertEqual(len(prompts), 2)
+            for value in ("selected_query_result", key["candidate_id"], "16:29", "接驳时间", task["evidence_ids"][0]):
+                self.assertIn(value, prompts[1])
+            self.assertEqual(calls, provider_calls)
 
     def test_selected_flight_guides_followups_and_survives_an_independent_hotel_query(self):
         import asyncio
@@ -259,6 +378,40 @@ class StructuredMessages(unittest.TestCase):
         chat.limits["12306"] = asyncio.Semaphore(1)
         day = clock().date().isoformat()
         calls = []
+        landing_weather = "用这班航班的落地地点查天气。"
+
+        async def model_turn(messages, **options):
+            question = [row["content"] for row in messages if row["role"] == "user"][-1]
+            prompt = messages[0]["content"]
+            tools = [row for row in messages if row["role"] == "tool"]
+            if "candidate_selection_hint" in prompt:
+                self.assertNotIn('"selected_query_result":', prompt)
+                text = "这组航班候选需要重新选择，你想先重新查询吗？"
+                return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                    {"kind": "clarification", "text": text, "uncertainties": [], "evidence_ids": []},
+                    ensure_ascii=False)}}]}
+            self.assertIn(chosen["candidate_id"], prompt)
+            refs = list(flight["evidence_ids"])
+            text = "上次查询的 MU5445 计划 18:05 到达贵阳龙洞堡机场。"
+            if question == landing_weather:
+                self.assertIn('"arrival_city": "贵阳"', prompt)
+                if not tools:
+                    return self.fixtures.tool("weather_forecast", {"place": "贵阳", "date": day})
+                refs.append(json.loads(tools[-1]["content"])["evidence_id"])
+                text += "这次核对了贵阳市区天气。"
+            elif question == "到上海后怎么去酒店？":
+                text += "请确认你想查上海当地的接驳，还是这班航班在贵阳落地后的路线。"
+            elif question == "这班和高铁相比呢？" and "G1373" in prompt:
+                text += "上次查到 G1373 在 18:45 到站，航班计划落地早 40 分钟。"
+                refs.extend(rail["evidence_ids"])
+            elif question == "那帮我查一下酒店。":
+                if not tools:
+                    return self.fixtures.tool("offer_travel_form", {"task_type": "hotel_search", "clause": question})
+                text = "酒店表单已准备好，请确认入住条件再提交查询。"
+                refs = []
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": text, "uncertainties": [], "evidence_ids": refs},
+                ensure_ascii=False)}}]}
 
         async def discover(service):
             if service == "12306":
@@ -296,7 +449,8 @@ class StructuredMessages(unittest.TestCase):
             self.client.get(f"/api/v2/runs/{run}/events")
             return self.client.get(f"/api/v2/runs/{run}").json()["result"]
 
-        with patch.object(chat.registry, "discover", discover), patch.object(chat.registry, "call", provider):
+        with (patch.object(chat.registry, "discover", discover), patch.object(chat.registry, "call", provider),
+              patch.object(chat.model, "turn", model_turn)):
             flight = ask(task_request={"task_type": "flight_search", "parameters": {
                 "origin": "PVG", "destination": "KWE", "depart_date": day, "adults": 2, "cabin": "economy",
                 "max_results": 3, "currency": "CNY", "nonstop": True}})["result"]
@@ -310,12 +464,17 @@ class StructuredMessages(unittest.TestCase):
                 self.assertIn("MU5445", answer["assistant_text"], text)
                 self.assertEqual(answer["evidence_ids"], flight["evidence_ids"], text)
                 self.assertEqual(answer["trace"]["selected_query_candidate"], key)
+                self.assertEqual(answer["trace"]["reply_composer"]["source"], "agent")
             different_city = ask(text="到上海后怎么去酒店？")
             self.assertIn("贵阳龙洞堡机场", different_city["assistant_text"])
             self.assertIn("上海", different_city["assistant_text"])
             self.assertEqual(different_city["evidence_ids"], flight["evidence_ids"])
             self.assertEqual(calls.count("search_flights"), 1)
             self.assertEqual(len(calls), 3)
+            forecast = ask(text=landing_weather)
+            self.assertEqual(forecast["state"], "completed", forecast)
+            self.assertTrue(set(flight["evidence_ids"]) < set(forecast["evidence_ids"]))
+            self.assertEqual(calls.count("weather_forecast"), 1)
             rail = ask(task_request={"task_type": "rail_search", "parameters": {
                 "origin": "shanghai-hongqiao", "origin_city": "上海", "destination": "guiyang-north",
                 "destination_city": "贵阳", "date": day, "adults": 2, "children": 0}})
@@ -395,14 +554,25 @@ class StructuredMessages(unittest.TestCase):
         self.assertEqual(selected["result"]["candidate_id"], card["candidate_id"])
         state = self.client.get(f"/api/v2/conversations/{self.cid}/state").json()
         self.assertEqual(state["selected_query_candidate"]["candidate_id"], card["candidate_id"])
-        for question in ("从这里过去要多久？", "如果打车呢？"):
-            answer = self.finish(post({"text": question}).json()["run_id"])
-            self.assertIn("步行", answer["assistant_text"])
+        async def explain(messages, **options):
+            self.assertIn(card["candidate_id"], messages[0]["content"])
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": "上次查询的步行估时约 15 分钟。", "uncertainties": [],
+                 "evidence_ids": first["evidence_ids"]}, ensure_ascii=False)}}]}
+
+        with patch.object(self.client.app.state.chat.model, "turn", explain):
+            for question in ("从这里过去要多久？", "如果打车呢？"):
+                answer = self.finish(post({"text": question}).json()["run_id"])
+                self.assertIn("步行", answer["assistant_text"])
         self.assertEqual(len(self.fixtures.business), 1)
         other = self.client.post("/api/v2/conversations", json={}).json()["id"]
         self.assertEqual(post({"text": "选择", "result_action": action},
                               f"/api/v2/conversations/{other}/messages").status_code, 422)
-        newer = self.finish(post({"text": "重新查"}).json()["run_id"])["result"]
+        with patch.object(self.client.app.state.chat.model, "turn", explain):
+            self.finish(post({"text": "重新查"}).json()["run_id"])
+        self.assertEqual(len(self.fixtures.business), 1)
+        newer = self.finish(post({"text": "重新查", "result_action": {**action, "action": "requery"}})
+                            .json()["run_id"])["result"]
         self.assertNotEqual(newer["query_id"], action["query_id"])
         self.assertEqual(post({"text": "选择", "result_action": action}).status_code, 422)
         latest_action = {**action, "query_id": newer["query_id"], "candidate_id": newer["cards"][0]["candidate_id"]}
@@ -412,7 +582,8 @@ class StructuredMessages(unittest.TestCase):
             self.assertEqual(post({"text": "选择", "result_action": latest_action}).status_code, 422)
         self.assertEqual(len(self.fixtures.business), 2)
         with patch("backend.agent_storage.travel_clock", return_value=after):
-            fresh = self.finish(post({"text": "再查一次"}).json()["run_id"])
+            fresh = self.finish(post({"text": "再查一次", "result_action": {**latest_action, "action": "requery"}})
+                                .json()["run_id"])
         self.assertNotEqual(fresh["result"]["query_id"], newer["query_id"])
         self.assertEqual(len(self.fixtures.business), 3)
         from backend.agent.form_queries import selected_result

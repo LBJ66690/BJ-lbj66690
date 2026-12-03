@@ -115,3 +115,12 @@ def selection_index(text, waiting_choice=None):
         return number(matches[1])
     return None
 
+
+NUMERIC_INPUT_FIELDS = frozenset({"adults", "children", "travelers_total", "days", "child_ages"})
+
+
+def numeric_answer(text):
+    if re.fullmatch(r"\s*[0-9零一二两三四五六七八九十]+[。！!]?\s*", text):
+        return selection_index(text)
+    return None
+

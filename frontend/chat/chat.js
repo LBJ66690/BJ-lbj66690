@@ -14,7 +14,7 @@ const state = {
   running: false, activeRun: null, lastSeq: 0, source: null, streamDone: false,
   placeholder: null, renaming: null, schema: null, trips: [], openTrip: null, pendingTripRef: null,
   formVersion: null, formSlots: {}, formDirty: new Set(), taskContextId: null, taskTripRef: null,
-  waitingChoice: null, choiceExpiryTimer: null, suggestionStates: {}, suggestionOutcomes: new Map(),
+  waitingChoice: null, choiceVersion: null, choiceExpiryTimer: null, suggestionStates: {}, suggestionOutcomes: new Map(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -167,6 +167,7 @@ function showAuth(message) {
   $("rename-form").hidden = true;
   state.renaming = null;
   state.waitingChoice = null;
+  state.choiceVersion = null;
   clearTimeout(state.choiceExpiryTimer);
   $("app").hidden = true;
   $("auth").hidden = false;
@@ -295,41 +296,35 @@ function userNode(text) {
   return item;
 }
 
-// Add list semantics to server-authored option labels without regenerating their text.
-function appendCandidateText(body, text, options) {
-  const ranges = [];
-  let cursor = 0;
-  for (const [i, option] of (options || []).entries()) {
-    const marker = (i + 1) + "）" + option.label;
-    const start = text.indexOf(marker, cursor);
-    if (start < 0) return appendParagraphs(body, text);
-    ranges.push({ start, id: option.id });
-    cursor = start + marker.length;
-  }
-  const end = text.indexOf("。", cursor);
-  if (!ranges.length || end < 0) return appendParagraphs(body, text);
-  body.append(el("span", text.slice(0, ranges[0].start)));
-  const list = el("ol", null, "candidate-options");
-  ranges.forEach(({ start, id }, i) => {
+function choiceIsCurrent(runId, candidateId) {
+  const waiting = state.waitingChoice;
+  return Number.isSafeInteger(state.choiceVersion) && waiting?.run_id === runId &&
+    Date.parse(waiting?.expires_at) > Date.now() && waiting.options?.some(option => option.id === candidateId);
+}
+
+function candidateOptions(article, options, owner) {
+  const list = el("ol", null, "candidate-options candidate-card");
+  const runId = article.dataset.runId;
+  for (const [index, option] of (options || []).entries()) {
+    const role = { pickup: "上车点", dropoff: "下车点" }[option.role];
+    const qualifier = [role, option.region, option.county].filter(Boolean).join(" · ");
+    const label = option.label + (qualifier ? "（" + qualifier + "）" : "");
     const item = el("li");
-    const button = el("button", text.slice(start, ranges[i + 1]?.start ?? end).replace(/；$/, ""));
-    button.type = "button";
-    button.dataset.candidateId = id;
-    button.disabled = true;
-    button.addEventListener("click", () => {
-      const waiting = state.waitingChoice;
-      if (state.running || !waiting || waiting.run_id !== button.closest("[data-run-id]")?.dataset.runId ||
-          waiting.options[i]?.id !== id || Date.parse(waiting.expires_at) <= Date.now()) return;
-      const label = waiting.options[i].label;
-      const unique = waiting.options.filter(option => option.label === label).length === 1;
-      submit(unique ? "选" + label : "选第" + (i + 1) + "个", crypto.randomUUID(), {
+    const control = button((index + 1) + "）" + label, () => {
+      if (!article.isConnected || currentConversationId() !== owner ||
+          state.running || !choiceIsCurrent(runId, option.id)) return;
+      const selection = "选择" + option.label + (option.region ? "（" + option.region + "）" : "");
+      return submit(selection, crypto.randomUUID(), {
         append: true, reasoningEffort: $("reasoning-effort").value, expectedVersion: state.choiceVersion,
+        choiceAction: { run_id: runId, candidate_id: option.id }, tripRef: null,
       });
     });
-    item.append(button);
+    control.dataset.candidateId = option.id;
+    control.disabled = true;
+    item.append(control);
     list.append(item);
-  });
-  body.append(list, el("span", text.slice(end)));
+  }
+  return list;
 }
 
 function assistantNode({ text, run, runState }) {
@@ -347,12 +342,7 @@ function assistantNode({ text, run, runState }) {
   }
   head.append(stateBadge(queryLabel ? typed.query_status : runState, submission ? "条件已保存" : queryLabel),
     el("span", "助手", "hint"));
-  if (typed?.kind === "candidate_choices") {
-    body.classList.add("candidate-card");
-    appendCandidateText(body, text, typed.options);
-  } else {
-    appendParagraphs(body, text);
-  }
+  appendParagraphs(body, text);
   article.append(head, body);
   const first = typed?.kind === "task_suggestion" ? typed : typed?.task_suggestion;
   const additional = Array.isArray(typed?.task_suggestions) ? typed.task_suggestions : [];
@@ -373,7 +363,7 @@ function assistantNode({ text, run, runState }) {
     for (const card of typed.cards) article.append(taskResultCard(card, typed));
   }
   if (typed?.kind === "candidate_choices") {
-    article.append(el("p", "正在核对候选状态。", "candidate-prompt"));
+    article.append(candidateOptions(article, typed.options, owner), el("p", "正在核对候选状态。", "candidate-prompt"));
   }
   if (typed?.kind === "trip_exports") {
     for (const item of typed.exports || []) {
@@ -402,7 +392,7 @@ function assistantNode({ text, run, runState }) {
   if (notes.length) article.append(section("待核实", notes));
   const actions = el("div", null, "msg-actions");
   actions.append(button("复制", () => copyText(text, actions.firstChild)));
-  if (run && run.run_id && runState !== "running" && !submission) {
+  if (run && run.run_id && runState !== "running" && !submission && run.can_regenerate !== false) {
     actions.append(button("重新生成", () => regenerate(run.run_id)));
   }
   article.append(actions);
@@ -835,8 +825,12 @@ async function loadConversations() {
 
 async function enterApp() {
   const navigationKey = "travel.map.workspace";
-  let savedNavigation;
-  try { savedNavigation = sessionStorage.getItem(navigationKey); } catch { /* Optional navigation state. */ }
+  let savedNavigation, navigation;
+  try {
+    savedNavigation = sessionStorage.getItem(navigationKey);
+    const saved = JSON.parse(savedNavigation);
+    if (saved?.owner && JSON.parse(saved.scope)[0] === state.me.id) navigation = saved;
+  } catch { /* Optional navigation state. */ }
   $("auth").hidden = true;
   $("app").hidden = false;
   $("fatal").hidden = true;
@@ -844,15 +838,14 @@ async function enterApp() {
   state.schema = await api("/ui/reply-schema").catch(() => null);
   await loadConversations();
   await loadTrips().catch(() => { state.trips = []; renderTrips(); });
-  const remembered = localStorage.getItem("travel.conversation");
+  const remembered = navigation?.owner || localStorage.getItem("travel.conversation");
   const target = state.conversations.find((item) => item.id === remembered) || state.conversations[0];
   if (target) await selectConversation(target.id);
   else showEmpty();
   try {
     if (!savedNavigation || savedNavigation !== sessionStorage.getItem(navigationKey)) return;
-    const navigation = JSON.parse(savedNavigation);
     sessionStorage.removeItem(navigationKey);
-    if (navigation?.owner === currentConversationId() && JSON.parse(navigation.scope)[0] === state.me.id) {
+    if (navigation?.owner === currentConversationId()) {
       $("input").value = navigation.composer || "";
       state.pendingTripRef = navigation.tripRef || null;
       const owners = new Set(state.conversations.map(item => item.id));
@@ -912,6 +905,7 @@ async function selectConversation(id) {
   state.taskTripRef = null;
   state.selectedCandidate = null;
   state.waitingChoice = null;
+  state.choiceVersion = null;
   clearTimeout(state.choiceExpiryTimer);
   localStorage.setItem("travel.conversation", id);
   $("conversation-title").textContent = conversation.title;
@@ -1010,8 +1004,12 @@ function refreshChoicePrompts() {
   if (Number.isFinite(nextExpiry)) state.choiceExpiryTimer = setTimeout(refreshChoicePrompts, Math.min(nextExpiry, 2147483647));
   for (const hint of log.querySelectorAll(".candidate-prompt")) {
     const card = hint.closest("[data-run-id]");
-    const available = card.dataset.runId === state.waitingChoice?.run_id;
-    for (const button of card.querySelectorAll("button[data-candidate-id]")) button.disabled = !available || state.running;
+    let available = false;
+    for (const control of card.querySelectorAll("button[data-candidate-id]")) {
+      const current = choiceIsCurrent(card.dataset.runId, control.dataset.candidateId);
+      control.disabled = !current || state.running;
+      available ||= current;
+    }
     hint.textContent = available ? "点击地点或回复序号。" : "这组候选已结束。";
   }
 }
@@ -1101,23 +1099,23 @@ function onEvent(runId, type, event) {
   if (!TERMINAL.has(type)) return;
   state.streamDone = true;
   closeStream();
-  finishRun(runId, type.slice(4), data.result);
+  finishRun(runId, type.slice(4), data.result, data.can_regenerate);
 }
 
-function fallbackText(runState) {
+function fallbackText(runState, canRegenerate = true) {
   return {
     completed: "本轮已完成。",
     partial: "本轮部分完成，仍有信息待核实。",
     needs_input: "还需要你补充一项信息。",
-    failed: "本轮查询未完成，可以重新生成。",
-    cancelled: "已停止本轮查询，可以继续提问或重新生成。",
-    interrupted: "本轮查询因服务重启而中断，可以重新生成。",
+    failed: canRegenerate ? "本轮查询未完成，可以重新生成。" : "本轮查询未完成。",
+    cancelled: canRegenerate ? "已停止本轮查询，可以继续提问或重新生成。" : "已停止本轮查询。",
+    interrupted: canRegenerate ? "本轮查询因服务重启而中断，可以重新生成。" : "本轮查询因服务重启而中断。",
   }[runState] || "本轮状态待查。";
 }
 
-function finishRun(runId, runState, result) {
-  const text = (result && result.assistant_text) || fallbackText(runState);
-  const node = assistantNode({ text, run: { run_id: runId, state: runState, result }, runState });
+function finishRun(runId, runState, result, canRegenerate) {
+  const text = (result && result.assistant_text) || fallbackText(runState, canRegenerate);
+  const node = assistantNode({ text, run: { run_id: runId, state: runState, result, can_regenerate: canRegenerate }, runState });
   const stick = nearBottom();
   const placeholder = state.placeholder;
   state.placeholder = null;
@@ -1128,7 +1126,7 @@ function finishRun(runId, runState, result) {
     completed: "已完成。",
     partial: "已完成，部分信息待核实。",
     needs_input: "待你补充一项信息。",
-    failed: "查询失败，可重新生成。",
+    failed: canRegenerate === false ? "查询失败。" : "查询失败，可重新生成。",
     cancelled: "已停止。",
     interrupted: "已中断。",
   }[runState] || "");
@@ -1145,7 +1143,7 @@ function finishRun(runId, runState, result) {
   }
 }
 
-async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, resultAction, expectedVersion, suggestionId, formToken, tripRef = state.pendingTripRef }) {
+async function submit(text, clientId, { append, skill, reasoningEffort, formPatch, taskRequest, resultAction, choiceAction, expectedVersion, suggestionId, formToken, tripRef = state.pendingTripRef }) {
   clearRetry();
   const outgoing = append ? userNode(text) : null;
   if (outgoing) {
@@ -1154,6 +1152,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
   }
   state.running = true;
   updateComposer();
+  refreshChoicePrompts();
   setStatus("查询中，可停止。");
   const placeholder = assistantPlaceholder();
   appendNode(placeholder);
@@ -1164,9 +1163,10 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
       body: {
         client_request_id: clientId,
         text,
-        entry_point: taskRequest ? "frontend_form" : resultAction ? "controlled_action" : "chat",
+        entry_point: taskRequest ? "frontend_form" : (resultAction || choiceAction) ? "controlled_action" : "chat",
         ...(taskRequest ? { task_request: taskRequest } : {}),
         ...(resultAction ? { result_action: resultAction } : {}),
+        ...(choiceAction ? { choice_action: choiceAction } : {}),
         ...(formPatch ? { form_patch: formPatch } : {}),
         ...(tripRef ? { trip_ref: tripRef } : {}),
         ...(skill ? { skill } : {}),
@@ -1174,6 +1174,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
       },
     });
     if (currentConversationId() !== conversationId || !placeholder.isConnected) return response;
+    state.choiceVersion = null;
     if (tripRef === state.pendingTripRef) state.pendingTripRef = null;
     if (formPatch) state.formDirty.clear();
     state.activeRun = response.run_id;
@@ -1192,6 +1193,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
     placeholder.remove();
     state.running = false;
     updateComposer();
+    refreshChoicePrompts();
     if (error.status === 401) {
       showAuth("登录已过期，请重新登录。");
       if (!taskRequest) return;
@@ -1200,6 +1202,11 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
       outgoing?.remove();
       setStatus("");
       throw error;
+    }
+    if (choiceAction && [404, 409, 410, 422].includes(error.status)) {
+      await selectConversation(conversationId).catch(reportError);
+      if (conversationId === currentConversationId() && !state.running) setStatus("候选已变更或过期，请重新核对。");
+      return;
     }
     if (error.status === 409 && !resultAction) {
       setStatus("已有查询在进行，正在恢复进度…");
@@ -1211,7 +1218,7 @@ async function submit(text, clientId, { append, skill, reasoningEffort, formPatc
       return;
     }
     setStatus("发送失败：" + error.message);
-    showRetry(text, clientId, { tripRef, skill, reasoningEffort, formPatch, taskRequest, resultAction });
+    showRetry(text, clientId, { tripRef, skill, reasoningEffort, formPatch, taskRequest, resultAction, choiceAction, expectedVersion });
   }
 }
 

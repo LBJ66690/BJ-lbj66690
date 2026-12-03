@@ -153,13 +153,14 @@ def tripmatch_rail(payload, stations, day, adults, children, clock):
 
 class TransportCalls:
     def __init__(self, registry, user_messages, catalog=(), *, route=None, party=None, dates=None,
-                 weather_reference=None):
+                 weather_reference=None, weather_city=None):
         self.registry = registry
         self.directory = public_catalog()
         self.user_text = "\n".join(user_messages).casefold()
         self.question = user_messages[-1]
         self.weather_reference = weather_reference if weather_reference is not None else next(
             (message for message in reversed(user_messages[:-1]) if re.search(r"天气|预报|下雨|降雨", message)), "")
+        self.weather_city = weather_city
         self.route = parse_route(self.question, self.directory) if route is None else route
         self.origin = location(self.directory, self.route, "origin")
         self.destination = location(self.directory, self.route, "destination")
@@ -177,8 +178,13 @@ class TransportCalls:
         context = self.question
         if re.search(r"刚才|接着|那|户外.*调整", self.question):
             context += "\n" + self.weather_reference
+        city_from_candidate = self.weather_city and not any(
+            point.label in self.question for point in self.directory.entities.values()
+            if point.kind in {"city", "poi"}
+        )
         if (len(cities) == 1 and cities[0].id == "guiyang"
-                and re.search(r"贵阳(?:市)?(?!北站|东站|站|机场|龙洞堡)", context)):
+                and ((city_from_candidate and self.weather_city == cities[0].label)
+                     or re.search(r"贵阳(?:市)?(?!北站|东站|站|机场|龙洞堡)", context))):
             return self.directory.get("jiaxiu-entry")
         try:
             return self.point(requested, {"poi", "entrance"})

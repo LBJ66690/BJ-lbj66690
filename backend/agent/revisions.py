@@ -50,9 +50,7 @@ def revision_intent(question, attached):
         return "recheck"
     if re.fullmatch(r"(?:那就|请|帮我)?把[^，。？！?]{1,24}(?:安排进去|加入行程)[。！!]*", question):
         return "add_request"
-    if not ((attached or "已保存" in question) and re.search(r"换|改|调整",question)):
-        return None
-    return "edit"
+    return None
 
 
 def replacement_question(question, state, pending):
@@ -100,9 +98,145 @@ def visit_window(stop):
 
 PERIODS = {"day": ("00:00", "24:00"), "morning": ("00:00", "12:00"),
            "afternoon": ("12:00", "18:00"), "evening": ("18:00", "24:00")}
+STOP_NUMBER = re.compile(r"第\s*([1-9一二三四五六七八九])\s*站")
+PERIOD_WORD = re.compile(r"上午|早上|午前|正午|中午|下午|傍晚|晚上")
 
 
-async def model_choice(chat, trace, effort, question, action, choices, recheck_facts=(), *, itinerary=None):
+def target_time_text(question, days, day, stop):
+    """Bind clock quotes to literal itinerary references within each sentence."""
+    from backend.agent.memory import number
+
+    day_number = days.index(day) + 1
+    stop_number = day["stops"].index(stop) + 1
+    parts = []
+    current_day = current_stop = True
+    for clause, end in re.findall(r"([^，,。；;！？!?]*)([，,。；;！？!?]|$)", question):
+        dates = [number(ref[1]) for ref in DAY.finditer(clause)]
+        if dates:
+            current_day = all(value == day_number for value in dates)
+            current_stop = True
+        numbers = [number(ref[1]) for ref in STOP_NUMBER.finditer(clause)]
+        names = [s["label"] for s in day["stops"] if s["label"] in clause]
+        if numbers or names:
+            current_stop = all(n == stop_number for n in numbers) and all(name == stop["label"] for name in names)
+        if current_day and current_stop:
+            parts.append(clause)
+        parts.append(end)
+        if end not in {"，", ","}:
+            current_day = current_stop = True
+    return "".join(parts)
+
+
+def requested_time_fields(question, decision):
+    """Return the explicitly labelled endpoints, or None for inconsistent time evidence."""
+    from backend.agent.task_handoff import CLOCK, clock_minutes
+
+    arrival = r"到达|抵达|到场|入园|进场|签到|到站|到(?=[，。；、,;\s]|$)"
+    departure = r"离开|离场|离园|出园|出发|结束|走(?=[，。；、,;\s吧]|$)"
+    remaining = list(decision["exact_times"])
+    labelled = set()
+    for match in CLOCK.finditer(question):
+        minutes = clock_minutes(match)
+        if minutes is None:
+            continue
+        clock = f"{minutes // 60:02d}:{minutes % 60:02d}"
+        before = re.split(r"[，。；、,;]", question[:match.start()])[-1]
+        after = question[match.end():]
+        # A clock attached to an old or rejected arrangement is context, not a new appointment.
+        if (re.search(r"(?:原定|原来|原本|之前|本来|此前|不要|不用|不想|不是|别)(?:安排|计划|在|是|定在|就|再|调整到|改成|改到|改为|到达|离开|出发|到|让|这站)*\s*$", before)
+                or re.search(r"(?:列车|高铁|火车|航班|班车|末班车)(?:是|在|的)?\s*$", before)
+                or re.match(r"\s*(?:太早|太晚|不行|不合适|不去了|不用了)", after)
+                or re.match(r"\s*(?:调整|推迟|提前|改|挪)(?:到|为|至|成)", after)):
+            continue
+        stated = phrase = None
+        for field, action in (("arrival", arrival), ("departure", departure)):
+            if verb := re.match(r"\s*(?:就|准时|必须|整|再|才|左右)*\s*(?:" + action + ")", after):
+                stated = field
+                phrase = match[0].strip() + verb[0]
+                break
+        if stated is None:
+            for field, action in (("arrival", arrival), ("departure", departure)):
+                if verb := re.search(r"(?:" + action + r")(?:时间|时刻)?(?:定在|改到|改为|提前到|推迟到|是|为|在)?\s*$", before):
+                    stated = field
+                    phrase = verb[0] + match[0].lstrip()
+                    break
+        for item in remaining:
+            field, quote = item["field"], item["quote"]
+            if ((stated is None or stated == field) and item["time"] == clock
+                    and decision.get(field) == clock and quote and quote in question
+                    and match[0].strip() in quote):
+                remaining.remove(item)
+                if stated == field and phrase in quote:
+                    labelled.add(field)
+                break
+        else:
+            # Unlabelled clocks may describe trains, bookings or a previous plan.
+            if stated is not None:
+                return None
+    return None if remaining else labelled
+
+
+def retime_period(question, decision, labelled):
+    from backend.agent.task_handoff import CLOCK
+
+    def independent_period(text):
+        return PERIOD_WORD.search(CLOCK.sub("", text.replace("早上", "上午")))
+
+    period = decision["period"]
+    quote = decision.get("period_quote")
+    if quote and quote not in question:
+        return None
+    fixed_visit = labelled == {"arrival", "departure"}
+    if fixed_visit and not independent_period(question):
+        # Quoting the two verified endpoints again adds no separate part-of-day constraint.
+        return "exact"
+    if quote or fixed_visit:
+        if period == "day":
+            return None
+        if quote and not independent_period(quote):
+            return None
+    return period
+
+
+def scope_conflict(base, candidate, decision):
+    action, date, stop_id = decision["action"], decision["date"], decision["stop_id"]
+    protected = set(decision["protected"])
+    keep = set(decision["keep_ids"])
+    if base.get("return_leg") != candidate.get("return_leg"):
+        return "这项修改会改变返程接驳。要一起调整返程吗？"
+    for before, after in zip(base["days"], candidate["days"], strict=True):
+        for field, kind in (("lodging", "hotel"), ("meal", "meal")):
+            if before.get(field) != after.get(field) and (
+                kind != action or kind in protected or day_id(before)+"-"+kind in keep
+            ):
+                return f"这项修改还会影响{before['date']}的{'住宿' if kind=='hotel' else '用餐'}。要扩大修改范围吗？"
+        other_fields = before.keys() | after.keys()
+        if any(before.get(k) != after.get(k) for k in other_fields - {"stops","lodging","meal","day_id"}):
+            return f"这项修改会牵动{before['date']}的其他安排。要一起调整吗？"
+        for old, new in zip(before["stops"], after["stops"], strict=True):
+            if old == new:
+                continue
+            label = old["label"]
+            if old["stop_id"] in keep:
+                return f"这项修改会影响你要求保留的{label}。要一起调整吗？"
+            if date != before["date"] or stop_id != old["stop_id"] or action not in {"retime","attraction"}:
+                detail = "的接驳" if old["incoming_leg"] != new["incoming_leg"] else "的安排"
+                return f"这项修改还会改变{before['date']}{label}{detail}。要一起调整吗？"
+            window = visit_window(new)
+            if action == "retime":
+                time_fields = {"arrival_local","departure_local","suggested_start_local","suggested_end_local"}
+                if (window != (decision["arrival"], decision["departure"])
+                        or any(old.get(k) != new.get(k) for k in (old.keys() | new.keys()) - time_fields)):
+                    return f"{label}的实际改动超出了建议时段，请确认需要调整哪些安排。"
+            elif window != visit_window(old) and "retime" in protected:
+                return f"替换景点会改变你要求保留的游览时间。要一起调整吗？"
+            for item in decision["exact_times"]:
+                if window[0 if item["field"] == "arrival" else 1] != item["time"]:
+                    return f"{label}的实际时段与指定时间不一致，请确认游览时段。"
+    return None
+
+
+async def model_choice(chat, trace, effort, question, action, choices, recheck_facts=()):
     messages = [
         {"role":"system","content":"你协助修改已保存行程。只提交给定动作和候选景点ID。"
          "改时间时仅填写用户明确要求的新时段，格式 HH:MM。没有要求或无法确定的字段填 null。"
@@ -113,34 +247,15 @@ async def model_choice(chat, trace, effort, question, action, choices, recheck_f
     name = "choose_revision_candidate"
     fields = {"action":{"enum":[action]},"choice":{"enum":[None,*[r["id"] for r in choices]]},
               "arrival":{"type":["string","null"]},"departure":{"type":["string","null"]}}
-    if itinerary is not None:
-        messages[0]["content"] = (
-            "读游客原话和已保存的行程，区分要调整的安排、限定日期时段和明确要求保留的内容。"
-            "提出一项能满足目标的具体修改。retime 调整游览时段，attraction 替换景点，hotel 换住宿，meal 换餐。"
-            "日期、站点、替换候选均须来自输入。protected 填用户要求保留的类别。"
-            "调整节奏时可以建议新的 HH:MM 起止时间，例如腾出休息时间。遵守原话、锁定项和其他安排。"
-            "只有范围不清、需要多项修改或无法满足时选 clarify，说明需要确认什么。只生成预览。")
-        messages[1]["content"] = json.dumps(dict(request=question, itinerary=itinerary),ensure_ascii=False)
-        fields.update(action={"enum":["retime","attraction","hotel","meal","clarify"]},
-                      date={"enum":[None,*[d["date"] for d in itinerary]]},
-                      stop_id={"enum":[None,*[s["id"] for d in itinerary for s in d["stops"]]]},
-                      period={"enum":list(PERIODS)},
-                      protected={"type":"array","uniqueItems":True,
-                                 "items":{"enum":["hotel","meal","attraction","retime"]}},
-                      explanation={"type":"string","minLength":1})
     function = {"name":name,"description":"Return the supplied action and the selected candidate, if any.",
                 "parameters":{"type":"object","properties":fields,"required":list(fields),"additionalProperties":False}}
-    if itinerary is not None:
-        function["description"] = "根据游客希望改变和保留的安排，提出一个有明确范围的修改，或请求澄清。"
-    for attempt in ((1,) if itinerary is not None else (1,2)):
+    for attempt in (1,2):
         started = time.monotonic()
         call = {"attempt":attempt}
         trace["model"].append(call)
         options = ({"tools":[{"type":"function","function":function}],
                     "tool_choice":{"type":"function","function":{"name":name}}} if attempt==1
                    else {"response_format":{"type":"json_object"}})
-        if itinerary is not None:
-            options["tool_choice"] = "auto"
         try:
             status, body = await chat.model.turn(messages,max_tokens=4096,reasoning_effort=effort,**options)
             call["http_status"] = status
@@ -216,7 +331,7 @@ def requested_business(question):
 
 
 async def prepared_preview(chat, patch, owner, current, day, target, choices, selected, action, question, trace,
-                           source_recheck_id=None, *, conversation_id):
+                           source_recheck_id=None, *, conversation_id, candidate_guard=None):
     planner = TripPlanner(chat,chat.application)
     candidate = deepcopy(current.timeline)
     base = current.timeline["result"]
@@ -370,6 +485,8 @@ async def prepared_preview(chat, patch, owner, current, day, target, choices, se
         old!=new for old,new in zip(base["days"],result["days"],strict=True) if old["date"] not in dates
     ):
         raise ValueError("scope changed")
+    if candidate_guard and (reason := candidate_guard(candidate)):
+        return reason
     validate_reply(candidate,fixture_mode=False)
     details = dict(changes=changes,time_impact={"delta_min":None,"return_buffer_min":None},
                    cost_impact={"delta_fen":None,"currency":"CNY","status":"unknown"},
@@ -382,7 +499,7 @@ async def prepared_preview(chat, patch, owner, current, day, target, choices, se
                        {"candidate":candidate,"details":details},prepared=True,conversation_id=conversation_id)
 
 
-async def run_revision(chat, owner, run_id, question, snapshot, token, action):
+async def run_revision(chat, owner, run_id, question, snapshot, token, action, *, edit_decision=None):
     state = snapshot["state"]
     conversation_id = snapshot["conversation_id"]
     attached = state.get("trip_ref")
@@ -500,38 +617,40 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
             choices = attraction_choices(TripPlanner(chat,chat.application),days,target,planning_question)
     scoped = action == "edit"
     if scoped:
-        planner = TripPlanner(chat, chat.application)
-        itinerary, candidates = [], {}
-        for saved_day in days:
-            stops = []
-            for stop in saved_day["stops"]:
-                options = attraction_choices(planner, days, stop, question)
-                candidates[(saved_day["date"], stop["stop_id"])] = options
-                stops.append(dict(id=stop["stop_id"], name=stop["label"], window=visit_window(stop),
-                                  protected=any(stop.get(k) for k in ("locked","required","completed")),
-                                  replacements={key:p.label for key,p in options.items()}))
-            itinerary.append(dict(day=len(itinerary)+1, date=saved_day["date"], stops=stops,
-                                  hotel=(saved_day.get("lodging") or {}).get("label"),
-                                  meal=(saved_day.get("meal") or {}).get("label")))
-        ids = sorted({key for options in candidates.values() for key in options})
-        decision = await model_choice(chat, trace, snapshot.get("reasoning_effort"), question, action,
-                                      [{"id":key} for key in ids], itinerary=itinerary)
-        if decision:
-            action = decision["action"]
-            if action == "clarify":
-                return ask(decision["explanation"])
-            if action in decision["protected"]:
-                return ask("这项调整会碰到你要求保留的安排。你希望调整哪一处？")
-            day = next((d for d in days if d["date"] == decision["date"]), None)
-            target = next((s for s in (day or {}).get("stops", []) if s["stop_id"] == decision["stop_id"]), None)
-            choices = candidates.get((decision["date"], decision["stop_id"]), {})
-            low, high = PERIODS[decision["period"]]
-            if decision["period"] != "day":
-                if not target or action not in {"attraction","retime"}:
-                    return ask("这项修改需要跨出选定的游览时段。你想调整哪一站？")
-                start, end = visit_window(target)
-                if not low <= start < end <= high:
-                    return ask("这站的原安排超出了指定时段。你想改哪一站？")
+        decision = edit_decision
+        if not decision:
+            return ask("请说明想调整哪项安排。")
+        trace["selection"] = decision
+        action = decision["action"]
+        if action == "clarify":
+            return ask(decision["explanation"])
+        if action not in {"retime", "attraction", "hotel", "meal"}:
+            return ask("请说明想调整哪项安排。")
+        day = next((d for d in days if d["date"] == decision["date"]), None)
+        target = next((s for s in (day or {}).get("stops", []) if s["stop_id"] == decision["stop_id"]), None)
+        known_stops = {s["stop_id"] for d in days for s in d["stops"]}
+        known_stops.update(day_id(d)+"-"+kind for d in days for kind, field in
+                           (("hotel","lodging"),("meal","meal")) if d.get(field))
+        if not set(decision["keep_ids"]).issubset(known_stops):
+            return ask("这份行程里找不到你想保留的一站。你指的是哪一站？")
+        if action in decision["protected"] or (target and target["stop_id"] in decision["keep_ids"]):
+            return ask("这项调整会碰到你要求保留的安排。你希望调整哪一处？")
+        time_text = target_time_text(question, days, day, target) if action == "retime" and target else question
+        labelled = requested_time_fields(time_text, decision)
+        if labelled is None:
+            return ask("修改建议和原话里的时间没有对上。请确认要保留的到达或离开时间。")
+        period = retime_period(time_text, decision, labelled) if action == "retime" else decision["period"]
+        if period is None:
+            return ask("你给的游览时间和时段限制没有对上。请确认这站从几点到几点可以游览？")
+        low, high = (decision["arrival"], decision["departure"]) if period == "exact" else PERIODS[period]
+        if period not in {"day", "exact"}:
+            if not target or action not in {"attraction","retime"}:
+                return ask("这项修改需要跨出选定的游览时段。你想调整哪一站？")
+            start, end = visit_window(target)
+            if not low <= start < end <= high:
+                return ask("这站的原安排超出了指定时段。你想改哪一站？")
+        if target and action == "attraction":
+            choices = attraction_choices(TripPlanner(chat, chat.application), days, target, question)
     elif action in {"receipt","stale","confirm","discard","recheck"}:
         # These commands have exact, authenticated scope; their transaction or read does not need model approval.
         trace["tools"].append({"name":"saved_trip_command","action":action})
@@ -615,9 +734,19 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
         r.get("path")=="/return_leg" for r in current.timeline["result"].get("validation_report",{}).get("rule_results",())
     ):
         return answer("这趟行程有返程约束，但缺少可复核的路段。为保留返程，请先核对那段交通。")
+    def check_candidate(candidate):
+        return scope_conflict(current.timeline["result"], candidate["result"], decision)
+
     try:
         if action=="retime":
             arrival,departure = decision.get("arrival"),decision.get("departure")
+            if scoped:
+                old_arrival, old_departure = visit_window(target)
+                if arrival is None:
+                    arrival = old_arrival
+                if departure is None:
+                    departure = old_departure
+                decision = {**decision, "arrival": arrival, "departure": departure}
             if not all(isinstance(clock,str) and re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d",clock)
                        for clock in (arrival,departure)):
                 return ask("请告诉我改后的到达和离开时间，分别是几点？")
@@ -625,12 +754,13 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action):
                 return ask("这次建议没有在指定时段内形成有效改动。你想为哪一站多留些空闲时间？")
             packet = await patch.preview_retime(token,trip_id,date=day["date"],stop_id=target["stop_id"],
                                                  arrival=arrival,departure=departure,base_revision=revision,
-                                                 conversation_id=conversation_id)
+                                                 conversation_id=conversation_id,
+                                                 candidate_guard=check_candidate if scoped else None)
         else:
             packet = await prepared_preview(chat,patch,owner,current,day,target,choices,decision,
                                             "attraction" if action=="alternative" else action,question,trace,
                                             flow["recheck"]["id"] if action=="alternative" else None,
-                                            conversation_id=conversation_id)
+                                            conversation_id=conversation_id, candidate_guard=check_candidate if scoped else None)
     except (PatchError, ValueError, KeyError, TypeError) as exc:
         trace["tools"].append(dict(name="patch_preview",status="FAIL",reason=getattr(exc,"code",type(exc).__name__)))
         return answer("这次修改没有通过行程核对，原行程保持原样。",status="partial")

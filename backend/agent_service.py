@@ -26,7 +26,7 @@ from backend.agent.dates import clock as travel_clock, use_time
 from backend.agent.task_state import TaskState
 from backend.agent.run_completion import DEFAULT_NO_PROGRESS_LIMIT, finish_trace
 from backend.tools.capabilities import CapabilityDirectory, valid_tool
-from backend.agent.journey import selection_index
+from backend.agent.journey import NUMERIC_INPUT_FIELDS, selection_index
 from travel_catalog import public_catalog
 from travel_candidate_context import ToolContextStore
 from travel_evidence import EvidenceCache
@@ -645,8 +645,14 @@ class ChatService:
                     packet["result"]["field"] = field
                     return packet
 
-                from backend.agent.form_queries import CANDIDATE_REFERENCE, ROUTE_REFERENCE, active_groups, flight_guidance, resolve_action, selected_result
-                if skill is None and (state.get("structured_results") or snapshot.get("result_action") or CANDIDATE_REFERENCE.match(question)):
+                from backend.agent.form_queries import (
+                    CANDIDATE_REFERENCE, active_groups, candidate_snapshot, comparable_rail_groups, flight_guidance,
+                    resolve_action, selected_result,
+                )
+                selected = None
+                hint = None
+                if skill is None and (state.get("structured_results") or snapshot.get("result_action")
+                                      or CANDIDATE_REFERENCE.match(question)):
                     action = snapshot.get("result_action") or {}
                     if action:
                         group, selected = resolve_action(state, action, conversation, snapshot["turn_at"])
@@ -655,8 +661,14 @@ class ChatService:
                     else:
                         selected, hint = selected_result(state, question, snapshot["turn_at"], conversation=conversation)
                         if hint:
-                            return clarify(hint, "candidate")
-                        group = next((g for g in active_groups(state) if selected in g["cards"]), None)
+                            if self.model is None:
+                                return clarify(hint, "candidate")
+                            composer.state = {**state, "candidate_selection_hint": hint}
+                        group = next((g for g in active_groups(state)
+                                      if any(card is selected for card in g["cards"])), None)
+                    candidate_referenced = selected is not None
+                    if not (action or hint or selected) and (ref := state.get("selected_query_candidate")):
+                        group, selected = resolve_action(state, {**ref, "action": "ask"}, conversation, snapshot["turn_at"])
                     if selected:
                         if action.get("action") == "ask" and revision_intent(question, state.get("trip_ref")) == "map_add":
                             routing.update(route_type="revision_preview", confirmation_required=True)
@@ -671,8 +683,7 @@ class ChatService:
                                 sid, item = gate
                                 release_hotel(packet, sid, item, group, selected)
                             return packet
-                        if action.get("action") == "requery" or re.fullmatch(
-                                r"(?:请|帮我)?(?:重新查(?:询)?|再查一次|刷新)(?:一下)?[。！!？?]*", question):
+                        if action.get("action") == "requery":
                             if (not group.get("parameters") or not group.get("query_id")
                                     or group.get("conversation_id") != conversation):
                                 return clarify("请打开旅行工具重新填写查询条件。", "candidate")
@@ -682,41 +693,36 @@ class ChatService:
                             if any(day < travel_clock().date().isoformat() for day in dates):
                                 return offer_form(suggest(group["task_type"], ""))
                             return await structured(request, refresh=True)
-                        if group["task_type"] == "flight_search" and (guidance := flight_guidance(
+                        if self.model is None and group["task_type"] == "flight_search" and (guidance := flight_guidance(
                                 question, selected, state, group, snapshot["turn_at"])):
                             text, additional_evidence = guidance
                             trace.update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
                             return reply(run_id, "completed", text, "answer", trace,
                                          evidence_ids=[*group["evidence_ids"], *additional_evidence])
-                        route_data = selected.get("map_route")
-                        if route_data and ROUTE_REFERENCE.fullmatch(question) and "打车" in question and re.search(r"报价|多少钱|费用", question):
-                            taxi_text = "查询从" + route_data["origin"]["label"] + "到" + route_data["destination"]["label"] + "的打车报价"
-                            query, party, _, _ = query_conditions(taxi_text, state, previous_question, travel_clock())
-                            query["route"] = {side: {"ids": [route_data[side]["id"]],
-                                                     "text": public_catalog().get(route_data[side]["id"]).label}
-                                              for side in ("origin", "destination")}
-                            task_state = TaskState(conversation, run_id, state["version"], goal_conditions(taxi_text, query, party))
-                            return await query_tools(taxi_text, query, party)
-                        if route_data and re.fullmatch(r"(?:从这里过去|从这儿过去)(?:大约|大概)?(?:要|需要)?多久[，。？?！! ]*|(?:那|如果)?打车呢[。？?！! ]*", question):
-                            minutes = (route_data["duration_s"] + 59) // 60
-                            mode = "驾车" if route_data["mode"] == "car" else "步行"
-                            sentence = f"{selected['title']}，刚才查到的{mode}估时约 {minutes} 分钟。"
-                            if "打车" in question:
-                                sentence += "实际乘车还要考虑等车、上车点和路况，车费需要单独询价。"
-                            packet = reply(run_id, "completed", sentence, "answer", trace, evidence_ids=group.get("evidence_ids", []))
-                            packet["trace"].update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
-                            return packet
-                        composer.state = {**state, "selected_query_result": selected}
-                        query, party, _, _ = query_conditions(question, state, previous_question, travel_clock())
-                        task_state = TaskState(conversation, run_id, state["version"], ())
-                        result = await query_tools(question, query, party, text_only=True)
-                        result["trace"].update(selected_query_ref=selected["reference"], selected_query_candidate=identifier)
-                        query = None
-                        return result
+                        candidate = candidate_snapshot(group, selected)
+                        composer.state = {**state, "selected_query_result": candidate}
+                        if group["task_type"] == "flight_search":
+                            fields = {field["label"]: field["value"] for field in selected["fields"]}
+                            directory = public_catalog()
+                            if airport := directory.get(fields.get("到达机场", "").lower()):
+                                candidate["arrival_airport"] = airport.label
+                                arrival_cities = directory.resolve(airport.region or "", kind="city")
+                                if len(arrival_cities) == 1:
+                                    candidate["arrival_city"] = arrival_cities[0].label
+                            composer.state["related_query_results"] = [
+                                candidate_snapshot(rail, card)
+                                for rail in comparable_rail_groups(state, group, fields, snapshot["turn_at"])
+                                for card in rail["cards"]
+                            ][:8]
+                        if candidate_referenced:
+                            runtime_trace.update(selected_query_ref=selected["reference"],
+                                                 selected_query_candidate=identifier)
 
                 if snapshot.get("trip_scope_unclear"):
                     return clarify(snapshot["trip_scope_unclear"] if isinstance(snapshot["trip_scope_unclear"], str) else "你指的是哪一趟？", "trip_scope")
-                review = memory.candidate_opinion(question, state, previous_question, snapshot["turn_at"]) if skill is None else None
+                choice_action = snapshot.get("choice_action")
+                review = (memory.candidate_opinion(question, state, previous_question, snapshot["turn_at"])
+                          if skill is None and not (selected or hint or choice_action) else None)
                 if review is not None:
                     trace["candidate_review"] = True
                     if review.options:
@@ -726,11 +732,10 @@ class ChatService:
                         trace["candidate_source"] = {key: review.selected[key] for key in ("source_run_id", "observation_id", "id")}
                     return reply(run_id, "completed" if review.selected else "partial", review.text, "answer", trace)
                 previous_choice = snapshot.get("previous_choice")
-                index = selection_index(question, previous_choice)
                 current = state.get("waiting_choice") or {}
+                index = snapshot["choice_index"] if "choice_index" in snapshot else selection_index(question, previous_choice)
                 pending_field = (previous_question or {}).get("field")
-                numeric_fields = {"adults", "children", "travelers_total", "days", "child_ages"}
-                if index is not None and pending_field not in numeric_fields and current.get("status") == "invalidated":
+                if index is not None and pending_field not in NUMERIC_INPUT_FIELDS and current.get("status") == "invalidated":
                     return clarify("查询条件已变更。请重新查询候选后再选。", "choice")
                 if index is not None and previous_choice and previous_choice.get("status") == "waiting":
                     if current.get("status") == "expired":
@@ -740,6 +745,8 @@ class ChatService:
                     if current.get("consumed_by") != run_id:
                         return clarify("这组候选当前不可选。请重新查询。", "choice")
                     selected = previous_choice["options"][index - 1]
+                    if current.get("selected_id") != selected["id"]:
+                        return clarify("这组候选当前不可选。请重新查询。", "choice")
                     if previous_choice["task"] == PLACE_NAME:
                         packet = reply(run_id, "completed", f"已选中 {selected['label']}。", "place_selection", trace)
                         packet["result"]["place"] = selected
@@ -779,7 +786,7 @@ class ChatService:
                     packet["result"].update(observed, selected_id=selected["id"])
                     await composer.quote_draft(self.model, packet, snapshot.get("reasoning_effort"), budget, emit)
                     return packet
-                if previous_choice and index is not None and pending_field not in numeric_fields:
+                if previous_choice and index is not None and pending_field not in NUMERIC_INPUT_FIELDS:
                     return clarify("当前没有等待选择的选项。请告诉我这个数字指什么，或重新查询候选。", "choice")
 
                 if skill == "weather":
@@ -893,9 +900,28 @@ class ChatService:
                         return packet
 
                     draft_action = (spec, directory, execute_proposal)
-                return await query_tools(question, query, party, prepare_form=prepare_form, draft_action=draft_action)
+                edit_action = None
+                if skill is None and planner is not None and (ref := state.get("trip_ref")):
+                    from backend.agent import revision_tool
+                    from travel_state_app import NotFound
+                    patch = self.application.get_patch_service()
+                    try:
+                        version = await run_in_threadpool(patch.recent_version, token, ref["trip_id"])
+                    except NotFound:
+                        version = None
+                    if version is not None:
+                        directory = revision_tool.context(version, planner, question)
 
-        async def query_tools(question, query, party, *, text_only=False, prepare_form=None, draft_action=None):
+                        async def execute_edit(arguments):
+                            routing.update(route_type="revision_preview", confirmation_required=True)
+                            return await run_revision(self, owner, run_id, question, snapshot, token,
+                                                      "edit", edit_decision=arguments)
+
+                        edit_action = (directory, execute_edit)
+                return await query_tools(question, query, party, prepare_form=prepare_form,
+                                         draft_action=draft_action, edit_action=edit_action)
+
+        async def query_tools(question, query, party, *, prepare_form, draft_action=None, edit_action=None):
             from backend.agent.runtime import run_agent
             from backend.agent.url_policy import web_read_declined
             evidence_mode = self.settings.evidence_mode if self.settings else "live"
@@ -906,22 +932,21 @@ class ChatService:
             services = set(self.limits)
             if evidence_mode == "offline":
                 services.difference_update({"travel-search", "parallel-search"})
-            catalog = [] if text_only else await self.catalog(services)
+            catalog = await self.catalog(services)
             dining = bool(self.settings and self.settings.enabled("dining") and self.settings.get("AMAP_KEY"))
-            if not text_only:
-                catalog.extend(build_quote_tools(catalog, food=dining))
+            catalog.extend(build_quote_tools(catalog, food=dining))
             limits = self.limits
             registry, repo = self.registry, self.repo
             user_messages = [row["content"] for row in prior if row["role"] == "user"] + [question]
             transport = TransportCalls(registry, user_messages, catalog, route=query["route"],
                                        party=party, dates=query["dates"] or None,
-                                       weather_reference=weather_reference(snapshot["state"], prior))
+                                       weather_reference=weather_reference(snapshot["state"], prior),
+                                       weather_city=(composer.state.get("selected_query_result") or {}).get("arrival_city"))
             knowledge = self.knowledge
             public_evidence = self.public_evidence
-            if knowledge is not None and not text_only:
+            if knowledge is not None:
                 catalog.extend((KB_TOOL, PLACE_TOOL))
-            if not text_only:
-                catalog.append(NOTICE_TOOL)
+            catalog.append(NOTICE_TOOL)
             quote = QuoteCalls(registry, catalog, owner=owner, conversation=conversation,
                                store=self.candidate_store, limits=limits,
                                food=dining, settings=self.settings,
@@ -966,12 +991,13 @@ class ChatService:
                         if not await run_in_threadpool(agent_storage.is_running, repo, owner, run_id):
                             raise asyncio.CancelledError()
                         if "provider_schema" in tool:
-                            return await transport.call(tool, arguments, model_route=not text_only)
+                            return await transport.call(tool, arguments, model_route=True)
                         if tool["original_name"] == "search_flights":
                             arguments = transport.flight_arguments(arguments)
                         return await registry.call(alias, arguments)
 
-            preferences = await run_in_threadpool(agent_storage.preferences, repo, owner)
+            preferences = {} if snapshot.get("historical_replay") else (
+                await run_in_threadpool(agent_storage.preferences, repo, owner))["preferences"]
             model = self.model
             if (effort := snapshot.get("reasoning_effort")) is not None:
                 effective_tokens = getattr(model, "effective_max_tokens", None)
@@ -982,10 +1008,11 @@ class ChatService:
                     model.effective_max_tokens = partial(effective_tokens, reasoning_effort=effort)
             result = await run_agent(question, model, LimitedCalls(), catalog,
                                    run_id=run_id, prior_messages=prior, emit=emit,
-                                   memory_state=snapshot["state"], preferences=preferences["preferences"],
+                                   memory_state=snapshot["state"], preferences=preferences,
                                    route_origin=transport.route_origin.label if transport.route_origin else None,
-                                   local_notice=False, free_chat=not text_only, prepare_form=prepare_form, draft_action=draft_action,
-                                   parsed_route=query["route"], text_only=text_only, evidence_mode=evidence_mode,
+                                   local_notice=False, free_chat=True, prepare_form=prepare_form, draft_action=draft_action,
+                                   edit_action=edit_action,
+                                   parsed_route=query["route"], evidence_mode=evidence_mode,
                                    task_state=task_state, trace=runtime_trace, conversation_id=conversation,
                                    permission_scope=(owner, conversation, run_id), budget=budget,
                                    current_user_text=original_question, composer=composer,
@@ -1047,6 +1074,15 @@ class ChatService:
             result["result"]["suggestion_id"] = snapshot["suggestion_id"]
         if offered_forms:
             first, *others = offered_forms
+            if state == "failed":
+                state = result["state"] = "partial"
+                result["assistant_text"] = "\n".join(dict.fromkeys(form["reason"] for form in offered_forms))
+                result["assistant_text"] += "\n本轮其余内容未完成。"
+                result["result"]["kind"] = "answer"
+                result["trace"]["reply_composer"]["source"] = "workflow"
+            elif result["trace"]["reply_composer"]["source"] not in {"agent", "agent_repaired"}:
+                reasons = dict.fromkeys(form["reason"] for form in offered_forms)
+                result["assistant_text"] = "\n".join(filter(None, (result["assistant_text"], *reasons)))
             if result["result"]["kind"] == "answer" and all(
                     row.get("name") in {"offer_travel_form", "read_skill"} for row in result["trace"].get("tools", [])):
                 result["result"].update(first)

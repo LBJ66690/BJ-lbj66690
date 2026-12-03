@@ -785,6 +785,7 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
         skill = body.get("skill")
         task = body.get("task_request")
         action = body.get("result_action")
+        choice = body.get("choice_action")
         entry_point = structured_tasks.validate_entry_point(body)
         conversation = request.path_params["conversation_id"]
         if "result_action" in body:
@@ -794,12 +795,19 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
                     or any(not isinstance(action[key], str) or not 1 <= len(action[key]) <= 128
                            for key in ("query_id", "candidate_id"))):
                 raise ValueError("invalid result action")
+        if "choice_action" in body and (
+                set(body) - {"client_request_id", "choice_action", "text", "reasoning_effort", "entry_point"}
+                or not isinstance(choice, dict) or set(choice) != {"run_id", "candidate_id"}
+                or any(not isinstance(value, str) or not 1 <= len(value) <= 128 for value in choice.values())):
+            raise ValueError("invalid choice action")
         expected_version = None
         if "if-match" in request.headers:
             version_tag = re.fullmatch(r'"([0-9]{1,18})"', request.headers["if-match"])
-            if entry_point not in ("frontend_form", "chat") or not version_tag:
+            if entry_point not in ("frontend_form", "chat", "controlled_action") or not version_tag:
                 raise ValueError("invalid message version")
             expected_version = int(version_tag.group(1))
+        if choice and expected_version is None:
+            raise ValueError("candidate selection requires a conversation version")
         suggestion_id = request.headers.get("x-task-suggestion")
         if suggestion_id is not None and (not task or expected_version is None or len(suggestion_id) > 100 or not suggestion_id):
             raise ValueError("invalid form reference")
@@ -815,7 +823,8 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
             expected_version = reference_version
         elif "x-task-form" in request.headers:
             raise ValueError("unexpected form proof")
-        if (set(body) - {"client_request_id", "text", "form_patch", "trip_ref", "reasoning_effort", "skill", "task_request", "result_action", "entry_point"}
+        if (set(body) - {"client_request_id", "text", "form_patch", "trip_ref", "reasoning_effort", "skill",
+                         "task_request", "result_action", "choice_action", "entry_point"}
                 or ("skill" in body and skill not in MANUAL_SKILLS)
                 or ("reasoning_effort" in body and reasoning_effort not in CHAT_REASONING_EFFORTS)
                 or not isinstance(request_id, str)
@@ -833,9 +842,10 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
             verified_form=entry_point == "frontend_form",
             capture_only=bool(task and task["task_type"] in structured_tasks.SUBMISSION_ONLY_TASKS
                               and not execute_structured_fixtures),
+            choice_action=choice,
         )
         if prior is not None:
-            chat.launch(owner, run_id, question.strip(), prior, request.path_params["conversation_id"],
+            chat.launch(owner, run_id, prior.get("question", question.strip()), prior, request.path_params["conversation_id"],
                         token=_request_token(request))
         return JSONResponse({"run_id": run_id, "message_id": message_id,
                              "events_url": f"/api/v2/runs/{run_id}/events"}, status_code=202)
@@ -916,7 +926,8 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
             agent_storage.regenerate, chat.repo, owner, request.path_params["run_id"], request_id.strip(),
             execute_structured_fixtures=execute_structured_fixtures,
         )
-        chat.launch(owner, run_id, snapshot["question"], snapshot, snapshot["conversation_id"])
+        if not snapshot.get("already_started"):
+            chat.launch(owner, run_id, snapshot["execution_question"], snapshot, snapshot["conversation_id"])
         return JSONResponse({"run_id": run_id, "message_id": snapshot["message_id"],
                              "events_url": f"/api/v2/runs/{run_id}/events"}, status_code=202)
 

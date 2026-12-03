@@ -1,5 +1,6 @@
 """R11 itinerary and saved-trip checks through the authenticated application API."""
 import asyncio
+from copy import deepcopy
 from datetime import datetime, timedelta
 import json
 from pathlib import Path
@@ -171,6 +172,174 @@ class PlannedTrips(unittest.TestCase):
                 "confirmed": True, "idempotency_key": uuid4().hex, **fields}
         return self.client.post(f"/api/v2/trips/{trip['trip_id']}/patch/commit", json=body)
 
+    def test_saved_trip_preview_returns_to_model_before_explicit_commit(self):
+        from backend.agent.revision_tool import NAME
+
+        saved = self.confirm_draft(self.form_draft())
+        self.assertEqual(saved.status_code, 200, saved.text)
+        original = self.trip(saved.json()["trip_id"])
+        trip_id = original["trip_id"]
+        day = original["timeline"]["result"]["days"][1]
+        stop = day["stops"][0]
+        decision = {"action": "retime", "date": day["date"], "stop_id": stop["stop_id"], "period": "day",
+                    "choice": None, "arrival": "11:00", "departure": "12:30", "protected": ["hotel"],
+                    "keep_ids": [], "exact_times": [], "explanation": "给第二天多留一点空闲时间"}
+        turns = []
+        final_text = "第二天的游览时间已有调整预览。地图查询还需确认地点条件，行程也待你确认保存。"
+
+        def call(identifier, name, args):
+            return {"id": identifier, "type": "function",
+                    "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False)}}
+
+        async def decide(messages, **options):
+            turns.append((deepcopy(messages), options["tool_choice"]))
+            if len(turns) == 1:
+                return 200, {"choices": [{"finish_reason": "tool_calls", "message": {"tool_calls": [
+                    call("preview-1", NAME, decision),
+                    call("form-1", "offer_travel_form", {"task_type": "map_route", "clause": "想看看地图路线"}),
+                ]}}]}
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": final_text, "uncertainties": [], "evidence_ids": []},
+                ensure_ascii=False)}}]}
+
+        model = self.app.state.chat.model.turn
+        model.side_effect = decide
+        preview = self.ask("酒店别动，把第二天青岩古镇的游览时间调晚一点，另外想看看地图路线。", trip=original)
+        self.assertEqual(len(turns), 2, preview)
+        self.assertEqual([choice for _, choice in turns], ["auto", "auto"])
+        reply_tools = [(m["tool_call_id"], json.loads(m["content"])) for m in turns[1][0] if m["role"] == "tool"]
+        self.assertEqual([identifier for identifier, _ in reply_tools], ["preview-1", "form-1"])
+        observed = reply_tools[0][1]
+        card = preview["result"]
+        self.assertEqual((observed["kind"], observed["saved"], observed["requires_confirmation"]),
+                         ("patch_preview", False, True))
+        self.assertEqual(observed["changes"][0]["after"], card["changes"][0]["after"])
+        self.assertEqual(preview["assistant_text"], final_text)
+        self.assertEqual(preview["trace"]["reply_composer"]["source"], "agent")
+        self.assertEqual(preview["trace"]["model"][-1]["readback_ids"], ["preview-1", "form-1"])
+        self.assertEqual(card["task_suggestion"]["task_type"], "map_route")
+        self.assertEqual(self.trip(trip_id), original)
+
+        def revisions():
+            with self.app.state.application.repository.connection() as db:
+                return [row["revision"] for row in db.execute(
+                    "SELECT revision FROM trip_versions WHERE trip_id=? ORDER BY revision", (trip_id,))]
+
+        base = original["revision"]
+        self.assertEqual(revisions(), [base])
+        response = self.commit(original, card, conversation_id=self.conversation, idempotency_key="scoped-confirm-once")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["revision"], base + 1)
+        replay = self.commit(original, card, conversation_id=self.conversation, idempotency_key="scoped-confirm-once")
+        self.assertEqual(replay.status_code, 200, replay.text)
+        self.assertEqual(replay.json()["revision"], base + 1)
+        self.assertEqual(revisions(), [base, base + 1])
+        later = self.trip(trip_id)["timeline"]["result"]["days"]
+        self.assertEqual(later[0], original["timeline"]["result"]["days"][0])
+        self.assertEqual(later[1].get("lodging"), day.get("lodging"))
+
+    def cross_noon_preview(self, trip, question, arrival_quote, departure_quote, **changes):
+        from backend.agent.revision_tool import NAME
+        from scripts.travel_agent.run_repair_ui_fixture import Fixtures
+
+        day = trip["timeline"]["result"]["days"][1]
+        decision = dict(action="retime", date=day["date"], stop_id=day["stops"][0]["stop_id"],
+                        period="morning", choice=None, arrival="11:00", departure="12:30", protected=["hotel"],
+                        keep_ids=[], explanation="仅调整第二天第一站的游览时间，酒店及其他安排保持不变。",
+                        exact_times=[{"field": field, "time": clock, "quote": quote} for field, clock, quote in
+                                     (("arrival", "11:00", arrival_quote), ("departure", "12:30", departure_quote))
+                                     if quote])
+        decision.update(changes)
+        observations = []
+
+        async def decide(messages, **options):
+            if messages[-1]["role"] != "tool":
+                return Fixtures.tool(NAME, decision)
+            receipt = json.loads(messages[-1]["content"])
+            observations.append(receipt)
+            text = json.dumps({"kind": "answer", "text": receipt["summary"], "uncertainties": [], "evidence_ids": []})
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": text}}]}
+
+        self.app.state.chat.model.turn.side_effect = decide
+        reply = self.ask(question, trip=trip)
+        self.assertEqual(len(observations), 1, reply["assistant_text"])
+        self.assertEqual(reply["trace"]["model"][-1]["readback_ids"], ["ui-fixture-" + NAME])
+        return reply["result"], observations[0]
+
+    def saved_three_day_trip(self):
+        self.model_return = {"days": 3, "plans": [["qingyan"], ["qianling-park", "jiaxiulou"], ["guiyang-wenchang"]]}
+        with self.priced_lodging():
+            saved = self.confirm_draft(self.form_draft(days=3))
+        self.assertEqual(saved.status_code, 200, saved.text)
+        return self.trip(saved.json()["trip_id"])
+
+    def test_exact_visit_across_noon_previews_then_commits_once(self):
+        original = self.saved_three_day_trip()
+        days = original["timeline"]["result"]["days"]
+        self.assertEqual(days[1]["stops"][0]["label"], "黔灵山公园")
+        self.assertTrue(days[1]["lodging"] and days[1]["stops"][1:])
+        question = "酒店别动，只把第二天第一站的游览时间调整到11:00到、12:30离开。先给我看预览。"
+        card, observed = self.cross_noon_preview(original, question, "第二天第一站的游览时间调整到11:00到", "12:30离开")
+        self.assertEqual(observed["kind"], "patch_preview", observed["summary"])
+        self.assertTrue(observed["requires_confirmation"])
+        self.assertFalse(observed["saved"])
+        self.assertEqual(card["save_status"], "awaiting_confirmation")
+        self.assertEqual(len(card["changes"]), 1)
+        self.assertEqual(self.trip(original["trip_id"]), original)
+
+        for _ in range(2):
+            response = self.commit(original, card, conversation_id=self.conversation, idempotency_key="cross-noon-once")
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.json()["revision"], 2)
+        with self.app.state.application.repository.connection() as db:
+            self.assertEqual([r[0] for r in db.execute("SELECT revision FROM trip_versions WHERE trip_id=? ORDER BY revision",
+                                                        (original["trip_id"],))], [1, 2])
+        after = self.trip(original["trip_id"])["timeline"]["result"]["days"]
+        self.assertEqual((after[0], after[2:]), (days[0], days[2:]))
+        self.assertEqual(after[1]["lodging"], days[1]["lodging"])
+        self.assertEqual(after[1]["stops"][1:], days[1]["stops"][1:])
+        stop = after[1]["stops"][0]
+        self.assertEqual(stop["stop_id"], days[1]["stops"][0]["stop_id"])
+        self.assertEqual(((stop["arrival_local"] or stop["suggested_start_local"])[11:16],
+                          (stop["departure_local"] or stop["suggested_end_local"])[11:16]), ("11:00", "12:30"))
+
+    def test_cross_noon_requires_grounded_endpoints_and_respects_visit_scope(self):
+        original = self.saved_three_day_trip()
+        cases = [
+            ("酒店别动，只把第二天第一站的游览时间调整到11:00到、12:30离开。先给我看预览。",
+             "11:00到", "12:30离开",
+             {"period": "day", "period_quote": "只把第二天第一站的游览时间调整到11:00到、12:30离开"}, True),
+            ("第二天第一站改成上午十一点到、中午十二点半离开。", "上午十一点到", "中午十二点半离开", {}, True),
+            ("第二天第一站改成早上十一点到、中午十二点半离开。", "早上十一点到", "中午十二点半离开", {}, True),
+            ("下午第二站照旧，只把第二天第一站改成11:00到、12:30离开。", "11:00到", "12:30离开", {}, True),
+            ("第二天第一站改成11:00到、12:30离开。第三天只允许在上午游览，保持照旧。", "11:00到", "12:30离开", {"period": "day"}, True),
+            ("当前站必须在中午前结束。第二天第一站改成11:00到、12:30离开。", "11:00到", "12:30离开", {"period": "day"}, False),
+            ("第二天第一站只改游览时间，请给建议。第二站11:00到、12:30离开，照旧别动。", "11:00到", "12:30离开", {}, False),
+            ("第二天第一站请帮我推荐时间。甲秀楼11:00到、12:30离开，照旧别动。", "11:00到", "12:30离开", {}, False),
+            ("第二天第一站请帮我推荐时间。另外第二站，11:00到、12:30离开，照旧别动。", "11:00到", "12:30离开", {}, False),
+            ("第二天第一站只允许在上午游览。改成11:00到、12:30离开。", "11:00到", "12:30离开",
+             {"period_quote": "只允许在上午游览"}, False),
+            ("第二天第一站改成11:00到、12:30离开。", "11:00到", "12:30离开", {"period_quote": "限上午"}, False),
+            ("第二天第一站改成11:00到、12:30离开。", "11:00到", "12:30离开", {"period_quote": None}, True),
+            ("第二天第一站改游览时间，但不要让这站11:00到、12:30离开。", "11:00到", "12:30离开", {}, False),
+            ("第二天第一站改成11:00到、12:30离开。", "11:00", "12:30", {}, False),
+            ("只改第二天第一站，十一点到，离开时间你推荐。", "十一点到", None, {}, False),
+            ("第二天第一站的时间调晚一点。", None, None, {}, False),
+            ("第二天第一站改成11:00到、12:30离开。", "11:00到", "12:35离开", {}, False),
+            ("第二天第一站只允许在上午游览。改成11:00到、12:30离开。", "11:00到", "12:30离开", {}, False),
+            ("第二天第一站只允许在上午游览。改成11:00到、12:30离开。", "11:00到", "12:30离开", {"period": "day"}, False),
+            ("第二天第一站的时间调晚一点，列车11:00、12:30。", "11:00", "12:30", {}, False),
+            ("预览第二天第一站11:00到、12:30离开，也请保留原站。", "11:00到", "12:30离开",
+             {"keep_ids": [original["timeline"]["result"]["days"][1]["stops"][0]["stop_id"]]}, False),
+        ]
+        for question, arrive, leave, changes, permitted in cases:
+            with self.subTest(question=question, changes=changes):
+                self.conversation = self.new_conversation()
+                card, observed = self.cross_noon_preview(original, question, arrive, leave, **changes)
+                self.assertEqual(observed["kind"] == "patch_preview", permitted, observed["summary"])
+                self.assertEqual("proposal_id" in card, permitted)
+                self.assertEqual(self.trip(original["trip_id"]), original)
+
     def test_selected_route_from_one_saved_trip_cannot_attach_to_another(self):
         first, second = [self.confirm_draft(self.form_draft()).json() for _ in range(2)]
         self.assertNotEqual(first["trip_id"], second["trip_id"])
@@ -299,7 +468,7 @@ class PlannedTrips(unittest.TestCase):
                 self.assertEqual(result["result"]["kind"], "clarification", result["assistant_text"])
                 self.assertEqual(result["result"]["field"], "return_at")
 
-    def test_t11_11_scoped_revision_keeps_other_day_cost_and_return_lock(self):
+    def priced_lodging(self):
         from backend.agent.planning_logistics import DailyLogistics
 
         # Seed the same priced lodging an already saved pre-R13-11 trip can contain.
@@ -313,7 +482,10 @@ class PlannedTrips(unittest.TestCase):
                         check_in=day, nights=nights, nightly_reference_fen=24000, stay_total_fen=24000,
                         next_stop_leg=None, evidence_ids=[ref])
 
-        with patch.object(DailyLogistics, "lodging", prior_lodging):
+        return patch.object(DailyLogistics, "lodging", prior_lodging)
+
+    def test_t11_11_scoped_revision_keeps_other_day_cost_and_return_lock(self):
+        with self.priced_lodging():
             original = self.saved_trip(locked=True)
         trip_id = original["trip_id"]
         before = original["timeline"]["result"]

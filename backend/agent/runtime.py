@@ -27,6 +27,7 @@ from backend.agent.run_completion import (
 from backend.tools.capabilities import CapabilityDirectory, DISCOVER, DISCOVERY_SPEC
 from travel_catalog import public_catalog
 
+from . import revision_tool
 from .airport_arguments import normalize_airport
 from .context import lookup_promise
 from .reply_composer import ReplyComposer
@@ -236,6 +237,7 @@ ANSWER_FACT_GAPS = {
     "unverified_free_claim": "只有官方条款明确免费的项目才按 0 计算，其余费用待核实。",
     "per_person_vehicle_quote": "打车费用指整车预估区间，不按人数乘算。",
     "unverified_transit_duration": "公交或地铁耗时待核实。地图估时仅适用于所列出行方式。",
+    "unverified_booking_claim": "新的班次、房价和库存需在确认条件并提交查询后核实。",
 }
 
 
@@ -279,6 +281,35 @@ def quote_answer_guard(text, tools, question):
             row.get("kind") in {"taxi_points", "taxi_quote"} for row in observed):
         return "per_person_vehicle_quote"
     return None
+
+
+def unverified_booking_claim(text):
+    """Recognize supplier result claims in prose, independently of the user's intent."""
+    scope = r"(?:航班|机票|车次|火车票|高铁票|列车|酒店|客房|房型)"
+    return any(
+        re.search(rf"(?:已(?:经)?|刚刚|本轮)(?:实际)?(?:查到|查得|查出|查询到|核实了?)[^。！？\n]{{0,15}}{scope}", clause)
+        or re.search(rf"{scope}[^。！？\n]{{0,22}}(?:票价|房价|售价|报价|起价)[^。！？\n]{{0,10}}\d+\s*元", clause)
+        or re.search(r"(?:还|仍|尚)\s*有\s*[一二两三四五六七八九十百\d]+\s*(?:张余票|张票|间房)|\d+\s*(?:张余票|间可订)", clause)
+        for clause in re.findall(r"[^。！？\n]+", text)
+        if not re.search(r"上次查询|此前查询|历史(?:报价|结果)|查询时|^\s*(?:如果|若|假如|即使|除非|只有)", clause)
+    )
+
+
+def selected_route_matches(route, arguments, directory):
+    if not route or route["mode"] != arguments["mode"]:
+        return False
+    for side in ("origin", "destination"):
+        endpoint = route[side]
+        matches = directory.resolve(arguments[side])
+        if arguments[side] != endpoint["label"] and not (len(matches) == 1 and matches[0].id == endpoint["id"]):
+            return False
+    return True
+
+
+def inconsistent_historical_route(text, route):
+    minutes = route["duration_s"] / 60
+    claims = re.findall(r"(?:步行|驾车|乘车|耗时|用时|估时)(?:预计|大约|需要|要|约)?\s*(\d+(?:\.\d+)?)\s*分钟", text)
+    return any(abs(float(value) - minutes) > 1 for value in claims)
 
 
 def unverified_transit_duration(question, text, tools):
@@ -586,7 +617,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     memory_state=None, preferences=None, local_notice=False, bound=None, parsed_route=None, task_state=None,
                     trace=None, conversation_id=None, current_user_text=None, check_running=None,
                     budget=None, no_progress_limit=DEFAULT_NO_PROGRESS_LIMIT, permission_scope=None,
-                    observation_sanitizer=None, free_chat=False, prepare_form=None, draft_action=None, text_only=False, evidence_mode="live", composer=None):
+                    observation_sanitizer=None, free_chat=False, prepare_form=None, draft_action=None, edit_action=None,
+                    text_only=False, evidence_mode="live", composer=None):
     async def event(name, data):
         if emit is not None:
             await emit(name, data)
@@ -690,7 +722,11 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                 "task_type": {"type": "string", "enum": ["flight_search", "rail_search", "hotel_search", "map_route"]},
                                 "clause": {"type": "string", "description": "与这项查询相关的游客本轮原话"}},
                                 "required": ["task_type", "clause"], "additionalProperties": False}}
+        messages[0]["content"] += ("\noffer_travel_form 成功只表示表单已准备好。回读后说明需要游客确认并提交，"
+                                   "已有其他工具结果时一并回答；不能声称已查询该供应商。")
+    form_prepared = False
     draft_packet = None
+    edit_packet = None
     draft_tool = None
     if draft_action is not None:
         spec, plan_directory, execute_proposal = draft_action
@@ -703,6 +739,16 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                              "description": spec["description"], "input_schema": spec["parameters"]}
         messages[0]["content"] += ("\npropose_trip_draft 可直接使用下列候选景点和站点。plans 每天一组景点 ID。\n"
                                    + json.dumps(plan_directory, ensure_ascii=False, separators=(",", ":")))
+    if edit_action is not None:
+        itinerary, execute_edit = edit_action
+        tools[revision_tool.NAME] = revision_tool.spec()
+        purposes[revision_tool.NAME] = revision_tool.DESCRIPTION
+        messages[0]["content"] += (
+            "\n游客当前打开了下列已保存行程。根据上下文区分咨询和对已有安排提出的修改。"
+            "要调整时用 preview_saved_trip_edit 交付预览；游客指定的时刻须严格采用，"
+            "未提及的起止时刻优先沿用原安排。仅要求改善节奏时，可提出合适的局部调整。"
+            "读回预览后说明实际差异和待确认事项，收到预览不代表已保存。\n"
+            + json.dumps(itinerary, ensure_ascii=False, separators=(",", ":")))
     visible = set(tools)
     if task_state is not None and not memory_only:
         task_state.reconcile(goal_entries)
@@ -749,6 +795,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     if draft_action is not None:
         local_tools.add(draft_tool)
         visible.add(draft_tool)
+    if edit_action is not None:
+        local_tools.add(revision_tool.NAME)
+        visible.add(revision_tool.NAME)
     skill_reads = []
     selected_skills = []
     skill_capabilities = {
@@ -825,8 +874,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             "\n本轮启用只读报价工具。需要新的打车估价或重选地点时，读 E2 规程，按对话中的起终点调用 taxi_points。结合当前北京时间理解出发时刻，明确时间才传 departure_at；下午等不足以确定钟点的表达应向用户确认。明确车型才传 vehicle_class。若仅追问已有报价，引用本次会话的实际价格比较车型。"
             "返回 taxi_clarification 时按 matches 中的目录地点让用户澄清；返回真正上下车候选时用 kind=clarification 请用户回复序号或名称，页面会按顺序展示。"
             "起终点不可交换，整车预估不乘人数，不承诺最终扣款。"
-            "酒店先调用 hotel_search，必须带入住日期、房晚、成人数和房间数，儿童要同时给年龄；"
-            "只有 stay_total_fen 有数值才写入住总价，搜索页单晚参考价不得乘房晚，库存与家庭入住政策写待核实。"
             "门票调用 family_fare，一次给全成人数、儿童年龄和老人年龄，不要重复调用；按官方政策分列门票与观光车；"
             "资格缺年龄或学生证明时按成人票或写待核实，"
             "只有 price_status=free_by_policy 才能写免费或 0 元；不得引用模拟算例。"
@@ -836,6 +883,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             "口味、排队、当晚营业和过敏安全均写待核实；推广资料与独立到访资料分列，不得据宣传推断口碑。"
             "先用游客熟悉的单位和说法回答。只交代会影响选择的价格缺口，别复述内部字段。"
         )
+    if "hotel_search" in quote_tools:
+        messages[0]["content"] += ("\n酒店查询必须带入住日期、房晚、成人数和房间数，儿童要同时给年龄。"
+                                   "只有 stay_total_fen 有数值才写入住总价。搜索页单晚参考价不得乘房晚，库存与家庭入住政策写待核实。")
     public_route = None
     public_stations = ()
     if not free_chat and public_transport_intent(question) and rail_alias:
@@ -939,7 +989,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     await event("stage.changed", {"stage": "model", "prompt_sha256": prompt_hash})
 
     observation_store = ObservationStore(run_id, trace, sanitize=observation_sanitizer)
-    attempted, call_ids, evidence = set(), set(), set()
+    selected_candidate = composer.state.get("selected_query_result") or {}
+    selected_route = selected_candidate.get("map_route")
+    historical_evidence = composer.historical_evidence()
+    attempted, call_ids, evidence = set(), set(), set(historical_evidence)
     observations, errors, repair = [], [], False
     validation_errors = {}
     successful_tools = set()
@@ -1150,8 +1203,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 if isinstance(reasoning := message.get("reasoning_content"), str):
                     followup["reasoning_content"] = reasoning
             messages.append(followup)
-            batch_has_draft = any(call["function"]["name"] == draft_tool and "error" not in check.structure
-                                  for call, check in zip(native_calls, checks))
+            batch_has_card = any(call["function"]["name"] in {draft_tool, revision_tool.NAME}
+                                 and "error" not in check.structure for call, check in zip(native_calls, checks))
             for call, check in zip(native_calls, checks):
                 call_id = call["id"]
                 call_ids.add(call_id)
@@ -1176,20 +1229,33 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         raise ProbeError("goal_blocked", "tool")
                     if original in local_tools:
                         tool_trace["name"] = original
-                        if original == draft_tool:
-                            draft_packet = await execute_proposal(arguments, trace)
-                            result_kind = draft_packet["result"]["kind"]
-                            tool_trace["status"] = {"itinerary": "PASS", "clarification": "needs_input"}.get(
-                                result_kind, "FAIL")
+                        if original in {revision_tool.NAME, draft_tool}:
+                            if original == revision_tool.NAME:
+                                packet = edit_packet = await execute_edit(arguments)
+                                trace["tools"].extend(packet["trace"]["tools"])
+                                trace["selection"] = arguments
+                                packet["trace"] = trace
+                                visible.discard(alias)
+                            else:
+                                packet = draft_packet = await execute_proposal(arguments, trace)
+                            result = packet["result"]
+                            result_kind = result["kind"]
+                            tool_trace["status"] = {
+                                "itinerary": "PASS", "patch_preview": "PASS", "clarification": "needs_input",
+                            }.get(result_kind, "FAIL")
                             tool_trace["arguments_sha256"] = digest(arguments)
-                            evidence.update(draft_packet["evidence_ids"])
-                            data = {"kind": result_kind, "summary": draft_packet["assistant_text"],
-                                    "uncertainties": draft_packet["uncertainties"],
-                                    "evidence_ids": draft_packet["evidence_ids"]}
-                            if result_kind == "itinerary":
+                            evidence.update(packet["evidence_ids"])
+                            data = {"kind": result_kind, "summary": packet["assistant_text"],
+                                    "uncertainties": packet["uncertainties"], "evidence_ids": packet["evidence_ids"]}
+                            if original == revision_tool.NAME or result_kind == "itinerary":
                                 data["saved"] = False
-                            elif result_kind == "clarification":
-                                data["field"] = draft_packet["result"].get("field")
+                            if result_kind == "patch_preview":
+                                data.update(bounded({key: result[key] for key in (
+                                    "changes", "time_impact", "cost_impact", "rule_status", "pending",
+                                )}))
+                                data["requires_confirmation"] = result["rule_status"] != "conflict"
+                            if result_kind == "clarification":
+                                data["field"] = result.get("field")
                             raw = json.dumps(data, ensure_ascii=False)
                             tool_trace["readback_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
                             messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
@@ -1226,6 +1292,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                 visible.discard(READ)
                         elif original == form_tool:
                             data = prepare_form(arguments["task_type"], arguments["clause"])
+                            form_prepared = True
                             tool_trace["arguments_sha256"] = digest(data)
                         elif original == REGISTER:
                             data = task_state.register(arguments["goals"])
@@ -1305,6 +1372,17 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     capability = capability_by_alias.get(alias, original)
                     query_id = query_fingerprint(capability, tool, lookup, bound,
                                                  permission_scope or (conversation_id, run_id))
+                    if original == "route" and selected_route_matches(selected_route, arguments, directory):
+                        raw = json.dumps({"status": "ok", "data_mode": "snapshot", "data": selected_route,
+                                          "evidence_id": selected_candidate["evidence_ids"][0]}, ensure_ascii=False)
+                        messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
+                        tool_trace.update(name=original, status="reused", query_fingerprint=query_id,
+                                          historical_query_id=selected_candidate["query_id"],
+                                          readback_sha256=hashlib.sha256(raw.encode()).hexdigest())
+                        trace["query_cache_hits"] += 1
+                        trace["tools"].append(tool_trace)
+                        await event("tool.finished", tool_trace)
+                        continue
                     cached_before = query_id in successful_reads.entries
                     cached = successful_reads.get(query_id)
                     if cached is not None:
@@ -1539,7 +1617,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                  **({"name": alias} if tool is not None else {})})
                 await event("tool.finished", tool_trace)
                 if (free_chat and original == PLACE_NAME and observation.get("status") == "ambiguous"
-                        and draft_packet is None and not batch_has_draft):
+                        and draft_packet is None and edit_packet is None and not batch_has_card):
                     return reply(run_id, "needs_input", "你指的是哪一处？", "clarification", trace)
             if trace.get("stop_reason") in {"deadline_exceeded", "cancelled"}:
                 break
@@ -1579,6 +1657,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 instruction += "请用地点名称及工具给出的数值直接写正文，省略资料占位符、工具名、内部字段与标识；证据 ID 只放在 evidence_ids 数组。"
             messages.append({"role": "user", "content": instruction})
             continue
+        if edit_packet is not None:
+            if edit_packet["state"] != "needs_input" or final["kind"] == "clarification":
+                edit_packet["assistant_text"] = final["text"]
+                for field in ("uncertainties", "evidence_ids"):
+                    edit_packet[field] = list(dict.fromkeys(edit_packet[field] + final[field]))
+                composer.offer(final)
+            return edit_packet
         if draft_packet is not None:
             draft_packet["assistant_text"] = final["text"]
             composer.offer(final)
@@ -1649,7 +1734,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 trace["tools"], ending="门到门总时长和总价仍待核实。")
             return reply(run_id, "partial", text, "answer", trace,
                          [*errors, "unverified_door_to_door_total"], observations)
-        if focused_transport and observations:
+        if focused_transport and observations and not form_prepared and (not free_chat or any(
+                row.get("name") in {RAIL_TICKETS, "search_flights", "route"} and row.get("status") == "PASS"
+                for row in trace["tools"])):
             text = final["text"]
             incomplete = False
             for row in trace["tools"]:
@@ -1679,6 +1766,24 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         guard = quote_answer_guard(final["text"], trace["tools"], question)
         if unverified_transit_duration(question, final["text"], trace["tools"]):
             guard = "unverified_transit_duration"
+        if free_chat and not (successful_tools & {RAIL_TICKETS, "search_flights", "hotel_search"}) and unverified_booking_claim(final["text"]):
+            guard = "unverified_booking_claim"
+        if form_prepared or not historical_evidence.isdisjoint(final["evidence_ids"]):
+            from .forecast_delivery import forecast_claims_supported
+
+            forecasts = [row["observed"] for row in trace["tools"] if row.get("name") == "weather_forecast"
+                         and row.get("observation_evidence_id")]
+            if not forecast_claims_supported(final["text"], forecasts):
+                guard = "unverified_weather_claim"
+        if (selected_route and not guard and final["evidence_ids"]
+                and set(final["evidence_ids"]) <= set(selected_candidate["evidence_ids"])
+                and inconsistent_historical_route(final["text"], selected_route)):
+            trace["answer_guard"] = "inconsistent_historical_route"
+            minutes = (selected_route["duration_s"] + 59) // 60
+            mode = {"walk": "步行", "car": "驾车"}[selected_route["mode"]]
+            text = f"上次查询的路线{mode}估时约 {minutes} 分钟。"
+            return reply(run_id, "partial", text, "answer", trace,
+                         [*errors, "inconsistent_historical_route"], selected_candidate["evidence_ids"])
         if guard:
             if guard == "unverified_stay_total" and final["kind"] != "clarification":
                 # The hotel's scoped prose validator may replace the offending total.
@@ -1712,6 +1817,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                          "answer", trace, errors, observations)
         only_forecast_observed = (
             not composite and successful_tools == {"weather_forecast"}
+            and not form_prepared and historical_evidence.isdisjoint(final["evidence_ids"])
             and not (task_state and set(task_state.goals) - {"weather.forecast"}))
         if (weather_only or only_forecast_observed) and not memory_only and final["kind"] in {"answer", "partial"}:
             forecasts = [row for row in trace["tools"] if row.get("name") == "weather_forecast"
@@ -1731,7 +1837,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 else:
                     final["text"] = verified
                 final["evidence_ids"] = [row["observation_evidence_id"] for row in forecasts]
-        if state == "completed" and not memory_only:
+        if state == "completed" and not (free_chat or memory_only or form_prepared):
             required = {}
             if weather_only and (weather_dates or re.search(r"预报|查.*天气|现在.*气温", question)):
                 required["weather_forecast"] = "天气预报"
@@ -1749,7 +1855,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             return reply(run_id, "partial", "该日期超出当前铁路车票预售查询窗口，请临近出发再查。",
                          "answer", trace, errors, observations)
         if errors:
-            state = "partial" if observations else "failed"
+            state = "partial" if observations or form_prepared else "failed"
         if notice_only and notice_targets:
             return multiple_notice_reply(run_id, trace, directory, errors)
         if notice_only and notice_read:
@@ -1801,6 +1907,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         return reply(run_id, state, text, kind, trace,
                      list(dict.fromkeys(final["uncertainties"] + errors)), final["evidence_ids"])
     errors = list(dict.fromkeys([*errors, *error_history.codes()]))
+    if edit_packet is not None and trace.get("stop_reason") != "cancelled":
+        edit_packet["uncertainties"] = list(dict.fromkeys(edit_packet["uncertainties"] + errors))
+        return edit_packet
     if trace.get("stop_reason") in HARD_STOPS:
         reason = trace["stop_reason"]
         fallback = stopped_result(run_id, trace, task_state, reason, errors)

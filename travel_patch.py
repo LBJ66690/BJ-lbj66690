@@ -83,7 +83,7 @@ class PatchService:
             return self.app.repository.version(db,owner,trip_id)
 
     async def preview(self,token,trip_id,*,scope_dates,instruction,base_revision,trace=None,plan_factory=None,
-                      conversation_id=None, unlocated_poi_id=None):
+                      conversation_id=None, unlocated_poi_id=None, candidate_guard=None):
         check_request("preview",dict(scope_dates=scope_dates,instruction=instruction,base_revision=base_revision))
         current=self.recent_version(token,trip_id)
         if current.revision!=base_revision:
@@ -134,6 +134,8 @@ class PatchService:
         except (OSError,RuntimeError):
             return self.preview_failure(self.clock(),mode,"provider_error",trace,"暂时没有拿到可用的修改候选，原行程仍可查看。")
 
+        if candidate_guard and (reason := candidate_guard(candidate)):
+            return self.preview_failure(now,mode,"invalid_response",trace,reason)
         return self.stage(current,dates,expiry,checked,candidate,details,new_evidence,plan,trace=trace,
                           conversation_id=conversation_id)
 
@@ -162,13 +164,13 @@ class PatchService:
         return packet
 
     async def preview_retime(self,token,trip_id,*,date,stop_id,arrival,departure,base_revision,trace=None,
-                             conversation_id=None):
+                             conversation_id=None, candidate_guard=None):
         async def plan(*_):
             return dict(operations=[dict(op="retime",date=date,stop_id=stop_id,arrive=arrival,leave=departure)],
                         points=[],routes=[],unknown_cost_ids=[])
         return await self.preview(token,trip_id,scope_dates=[date],instruction="调整这一站的时间",
                                   base_revision=base_revision,trace=trace,plan_factory=plan,
-                                  conversation_id=conversation_id)
+                                  conversation_id=conversation_id, candidate_guard=candidate_guard)
 
     @staticmethod
     def preview_failure(now,mode,reason,trace,help_text):

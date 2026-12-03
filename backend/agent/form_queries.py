@@ -154,10 +154,10 @@ CANDIDATE_REFERENCE = re.compile(r"(?:这(?:一)?班|这趟(?:车|航班|高铁|
 FAMILY_FOLLOWUP = re.compile(r"(?:那|如果|要是)?(?:带|带上)(?:着)?(?:爸妈|父母|老人)(?:一起)?(?:出行|去|的话)?(?:呢|怎么样|合适吗)[。？！!?]*")
 
 
-def comparable_train(question, state, flight, fields, stamp):
+def comparable_rail_groups(state, flight, fields, stamp):
     params = flight.get("parameters") or {}
     if not all(params.get(key) for key in ("origin", "destination", "depart_date")):
-        return None
+        return
     directory = public_catalog()
 
     def same_city(name, endpoint, airport):
@@ -165,16 +165,25 @@ def comparable_train(question, state, flight, fields, stamp):
             return True
         return any(city.airport_id == airport.lower() for city in directory.resolve(name, kind="city"))
 
-    matches = []
     for group in active_groups(state):
         if (group.get("task_type") != "rail_search" or group.get("conversation_id") != flight["conversation_id"]
                 or not group.get("evidence_ids") or not current(group, stamp)):
             continue
         rail = group.get("parameters") or {}
         if not (rail.get("date") == params["depart_date"]
-                and same_city(rail.get("origin_city", ""), "origin", fields["出发机场"])
-                and same_city(rail.get("destination_city", ""), "destination", fields["到达机场"])):
+                and same_city(rail.get("origin_city", ""), "origin", fields.get("出发机场", ""))
+                and same_city(rail.get("destination_city", ""), "destination", fields.get("到达机场", ""))):
             continue
+        yield group
+
+
+def candidate_snapshot(group, card):
+    return {**card, **{key: group[key] for key in ("task_type", "query_id", "created_at", "expires_at", "evidence_ids")}}
+
+
+def comparable_train(question, state, flight, fields, stamp):
+    matches = []
+    for group in comparable_rail_groups(state, flight, fields, stamp):
         for card in group["cards"]:
             if "高铁" in question and not re.fullmatch(r"G[0-9]+", card["title"]):
                 continue
@@ -242,21 +251,19 @@ def selected_result(state, question, stamp, *, conversation=None):
         selected = matches[0] if matches else None
         return selected, None if selected else "这条候选已失效，请重新查询后再选择。"
     route = ROUTE_REFERENCE.fullmatch(question)
-    refresh = re.fullmatch(r"(?:请|帮我)?(?:重新查(?:询)?|再查一次|刷新)(?:一下)?[。！!？?]*", question)
     family = FAMILY_FOLLOWUP.fullmatch(question)
     transfer = ARRIVAL_TRANSFER.fullmatch(question)
     reference = CANDIDATE_REFERENCE.match(question)
-    if not (family or transfer or route or refresh or reference):
+    if not (family or transfer or route or reference):
         return None, None
-    category = (None if refresh or family else ("map_route",) if route else
+    category = (None if family else ("map_route",) if route else
                 ("flight_search",) if transfer or "航班" in (reference[0] if reference else "") else
                 ("hotel_search",) if "酒店" in question[:5] else ("rail_search", "flight_search"))
-    matching = [g for g in (groups if refresh else valid)
-                if (not category or g["task_type"] in category) and (not refresh or g.get("parameters"))]
+    matching = [g for g in valid if not category or g["task_type"] in category]
     identifier = state.get("selected_query_candidate")
     if identifier:
         scoped = next((g for g in groups if g.get("query_id") == identifier.get("query_id")), None)
-        if not refresh and scoped and scoped not in valid and (not category or scoped["task_type"] in category):
+        if scoped and scoped not in valid and (not category or scoped["task_type"] in category):
             return None, "上次选择的候选已失效，请重新查询后再选择。"
         selected = next((c for g in matching if g.get("query_id") == identifier["query_id"]
                          for c in g["cards"] if c.get("candidate_id") == identifier["candidate_id"]), None)
@@ -268,10 +275,10 @@ def selected_result(state, question, stamp, *, conversation=None):
     if family and not identifier and not any(g["task_type"] == "flight_search" for g in matching):
         return None, None
     if matching:
-        if len(matching) > 1 and not refresh:
+        if len(matching) > 1:
             return None, "有多次符合条件的查询，请从对应日期的结果卡片中选择。"
         group = matching[-1]
-        if refresh or len(group["cards"]) == 1:
+        if len(group["cards"]) == 1:
             return group["cards"][0], None
         names = "、".join(c["title"] for c in group["cards"])
         return None, f"上次查到{names}。你指哪一项？请从查询结果中选择要继续讨论的候选。"

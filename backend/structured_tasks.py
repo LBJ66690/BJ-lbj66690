@@ -42,7 +42,7 @@ TASK_SCHEMA_VERSION = 1
 def validate_entry_point(body):
     """Infer the source for older envelopes, while requiring proof for every new form."""
     expected = ("frontend_form" if "task_request" in body else
-                "controlled_action" if "result_action" in body else "chat")
+                "controlled_action" if "result_action" in body or "choice_action" in body else "chat")
     value = body.get("entry_point", expected)
     if not isinstance(value, str) or value not in ENTRY_POINTS or value != expected:
         raise ValueError("invalid entry point")

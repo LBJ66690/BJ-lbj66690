@@ -1,5 +1,6 @@
 """Authenticated routing checks; an installed provider is observable even when the model misbehaves."""
 import asyncio
+import json
 from datetime import datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,6 +13,12 @@ from tests.travel_agent.form_client import FormTestClient
 from backend.agent_service import ChatService
 from backend.app import create_service
 from scripts.travel_agent.run_repair_ui_fixture import Fixtures
+
+
+def model_stop(content):
+    if isinstance(content, dict):
+        content = json.dumps(content, ensure_ascii=False)
+    return 200, {"choices": [{"finish_reason": "stop", "message": {"content": content}}]}
 
 
 class TaskRouting(unittest.TestCase):
@@ -82,6 +89,219 @@ class TaskRouting(unittest.TestCase):
                 self.call.assert_not_awaited()
                 self.assertTrue({"rollinggo", "flights", "12306"}.isdisjoint(c.args[0] for c in self.discover.await_args_list))
                 self.model.assert_awaited()
+
+    def test_native_form_readback_is_delivered_as_pending_confirmation(self):
+        text = "帮我查上海到贵阳的航班。"
+        narration = "航班表单已准备好，请确认出发日期后提交查询。"
+        readbacks = []
+
+        async def turn(messages, **options):
+            if messages[-1]["role"] == "user":
+                return self.fixture.tool("offer_travel_form", {"task_type": "flight_search", "clause": text})
+            row = messages[-1]
+            readbacks.append(row["tool_call_id"])
+            body = json.loads(row["content"])
+            self.assertEqual(body["data"]["task_type"], "flight_search")
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": narration, "evidence_ids": [], "uncertainties": []},
+                ensure_ascii=False)}}]}
+
+        self.model.side_effect = turn
+        packet = self.ask(text=text)
+        self.assertEqual(readbacks, ["ui-fixture-offer_travel_form"])
+        self.assertEqual((packet["state"], packet["result"]["kind"]), ("completed", "task_suggestion"))
+        self.assertIn(narration, packet["assistant_text"])
+        card = packet["result"]
+        self.assertEqual(card["availability"], "ready")
+        self.assertIn("depart_date", card["missing_inputs"])
+        self.assertEqual(card["task_type"], "flight_search")
+        self.call.assert_not_awaited()
+
+    def test_flight_form_final_after_format_repair_uses_the_shared_instructions(self):
+        from backend.agent.protocol import FINAL_INSTRUCTIONS
+
+        question = "我们还想查上海到贵阳的航班，出发日期另定。请给我航班表单，等我补日期、确认后再提交。"
+        text = ("航班表单已经准备好，出发地“上海”和目的地“贵阳”已经预填。还缺出发日期、乘机人数、舱位和结果数量；"
+                "等你补充并确认后，再提交查询。现在还没有查询任何航班舱位、时刻或报价。")
+        gaps = ["出发日期尚未确定", "乘机人数、舱位和结果数量待确认", "尚未查询航班时刻、余票和票价"]
+        call_id = "chatcmpl-tool-8ac801f142d0ab9a"
+        offer = self.fixture.tool("offer_travel_form", {"task_type": "flight_search", "clause": question})
+        offer[1]["choices"][0]["message"]["tool_calls"][0]["id"] = call_id
+        self.model.side_effect = [
+            offer, model_stop(text),
+            model_stop({"kind": "answer", "text": text, "uncertainties": gaps, "evidence_ids": []}),
+        ]
+
+        packet = self.ask(text=question)
+        trace, card = packet["trace"], packet["result"]
+        self.assertEqual([m["readback_ids"] for m in trace["model"]], [[], [call_id], [call_id]])
+        self.assertEqual(trace["model"][1]["format_error"], "invalid_json")
+        first, _, repair = self.model.await_args_list
+        self.assertIn(FINAL_INSTRUCTIONS, first.args[0][0]["content"])
+        self.assertIn(FINAL_INSTRUCTIONS, repair.args[0][-1]["content"])
+        self.assertEqual(repair.kwargs["tool_choice"], "none")
+        offered = next(s["function"] for s in first.kwargs["tools"] if s["function"]["name"] == "offer_travel_form")
+        self.assertEqual(set(offered["parameters"]["properties"]), {"task_type", "clause"})
+        self.assertEqual((packet["state"], trace["stop_reason"]), ("completed", "goals_satisfied"))
+        self.assertEqual((packet["assistant_text"], packet["uncertainties"]), (text, gaps))
+        self.assertEqual((card["kind"], card["availability"]), ("task_suggestion", "ready"))
+        self.assertEqual(card["prefill"], {"origin": "上海", "destination": "贵阳"})
+        self.assertIn("depart_date", card["missing_inputs"])
+        self.assertIn("event: run.completed", self.client.get(f"/api/v2/runs/{packet['run_id']}/events").text)
+        context = self.client.get(f"/api/v2/conversations/{self.cid}/state",
+                                  params={"form_type": "flight_search", "suggestion_id": card["suggestion_id"]})
+        self.assertEqual(context.json()["suggestion_states"][card["suggestion_id"]], "ready")
+        self.assertEqual(trace["provider_attempts"], [])
+        self.call.assert_not_awaited()
+
+    def test_ready_flight_form_keeps_the_agents_partial_for_unverified_bus(self):
+        clause = "我们还想查上海到贵阳的航班，出发日期另定。请给我航班表单，等我补日期、确认后再提交。"
+        question = clause + "另外帮我核实机场大巴末班时间"
+        gap = "机场大巴末班时间尚未核实"
+        text = f"航班表单已准备好，补日期并确认后才会查询。{gap}，还需要确定机场和线路。"
+        for malformed_first in (False, True):
+            with self.subTest(malformed_first=malformed_first):
+                self.new_chat()
+                turns = [self.fixture.tool("offer_travel_form", {"task_type": "flight_search", "clause": clause})]
+                if malformed_first:
+                    turns.append(self.fixture.tool("verify_travel_notice", {"subject": "机场大巴"}))
+                    turns.append(model_stop(text))
+                turns.append(model_stop({"kind": "partial", "text": text, "uncertainties": [gap], "evidence_ids": []}))
+                self.model.side_effect = turns
+
+                packet = self.ask(text=question)
+                self.assertEqual(self.model.await_count, len(turns))
+                self.assertEqual((packet["state"], packet["assistant_text"]), ("partial", text))
+                self.assertIn(gap, packet["uncertainties"])
+                if malformed_first:
+                    notice = next(row for row in packet["trace"]["tools"] if row.get("name") == "verify_travel_notice")
+                    self.assertEqual(notice.get("error"), "ambiguous_or_unverified_subject")
+                    self.assertIn(notice["id"], packet["trace"]["model"][-1]["readback_ids"])
+                result = packet["result"]
+                card = result if result["kind"] == "task_suggestion" else result["task_suggestion"]
+                self.assertEqual((card["task_type"], card["availability"]), ("flight_search", "ready"))
+                self.assertIn("depart_date", card["missing_inputs"])
+                self.assertIn("event: run.partial", self.client.get(f"/api/v2/runs/{packet['run_id']}/events").text)
+                self.assertEqual(packet["trace"]["provider_attempts"], [])
+                self.call.assert_not_awaited()
+
+    def test_repeated_form_offers_keep_one_card_and_the_agents_final(self):
+        question = "给我上海到贵阳的航班表单，日期我稍后补。另外帮我核实机场大巴末班时间。"
+        text = "航班表单已准备好，请补日期并确认后提交。机场大巴末班时间尚未核实。"
+        offers = []
+        for call_id in ("first-offer", "repeat-offer"):
+            tool = self.fixture.tool("offer_travel_form", {"task_type": "flight_search", "clause": question})
+            tool[1]["choices"][0]["message"]["tool_calls"][0]["id"] = call_id
+            offers.append(tool)
+        self.model.side_effect = [*offers, model_stop({"kind": "partial", "text": text,
+                                                      "uncertainties": ["末班时间待核实"], "evidence_ids": []})]
+        packet = self.ask(text=question)
+        self.assertEqual(self.model.await_count, 3)
+        self.assertEqual(packet["trace"]["model"][-1]["readback_ids"], ["first-offer", "repeat-offer"])
+        self.assertEqual((packet["state"], packet["result"]["availability"], packet["assistant_text"]),
+                         ("partial", "ready", text))
+        state = self.client.get(f"/api/v2/conversations/{self.cid}/state").json()
+        self.assertEqual(state["suggestion_states"], {packet["result"]["suggestion_id"]: "ready"})
+        self.call.assert_not_awaited()
+
+    def test_mixed_read_and_form_keep_both_deliverables(self):
+        clause = "顺便查一下上海到贵阳的航班"
+        question = "查一下明天贵阳市区的天气，" + clause + "。"
+        narration = "我核对了贵阳市区明天的预报。航班表单已准备好，请确认条件后提交。"
+        answer = narration
+
+        async def turn(messages, **options):
+            readback = [row for row in messages if row["role"] == "tool"]
+            if not readback:
+                return self.fixture.tool("weather_forecast", {"place": "贵阳", "date": "2026-12-03"})
+            if len(readback) == 1:
+                return self.fixture.tool("offer_travel_form", {"task_type": "flight_search", "clause": clause})
+            self.assertEqual([row["tool_call_id"] for row in readback],
+                             ["ui-fixture-weather_forecast", "ui-fixture-offer_travel_form"])
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": answer, "evidence_ids": [json.loads(readback[0]["content"])["evidence_id"]],
+                 "uncertainties": []}, ensure_ascii=False)}}]}
+
+        self.model.side_effect = turn
+        packet = self.ask(text=question)
+        self.assertEqual((packet["state"], packet["result"]["kind"]), ("completed", "answer"))
+        self.assertEqual(packet["assistant_text"], narration)
+        self.assertEqual(packet["result"]["task_suggestion"]["task_type"], "flight_search")
+        self.assertTrue(packet["evidence_ids"])
+        self.assertEqual([call.args[0] for call in self.call.await_args_list], ["weather_forecast"])
+        self.new_chat()
+        answer = "贵阳明天气温 99℃。航班表单已准备好，请确认条件后提交。"
+        packet = self.ask(text=question)
+        card = packet["result"]["task_suggestion"]
+        self.assertNotIn("99℃", packet["assistant_text"])
+        self.assertIn(card["reason"], packet["assistant_text"])
+        self.assertIn("Open-Meteo", packet["assistant_text"])
+        self.assertTrue(packet["evidence_ids"])
+
+    def test_unverified_booking_claim_cannot_contradict_confirmation(self):
+        text = "帮我查上海到贵阳的航班。"
+        claim = "已查到航班，至少还有 10 张余票。"
+
+        async def turn(messages, **options):
+            if offer and not any(row["role"] == "tool" for row in messages):
+                return self.fixture.tool("offer_travel_form", {"task_type": "flight_search", "clause": text})
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": claim, "evidence_ids": [], "uncertainties": []},
+                ensure_ascii=False)}}]}
+
+        for offer in (False, True):
+            with self.subTest(offer=offer):
+                self.new_chat()
+                self.model.side_effect = turn
+                packet = self.ask(text=text)
+                self.assertNotIn(claim, packet["assistant_text"])
+                if offer:
+                    self.assertEqual(packet["result"]["kind"], "task_suggestion")
+                    self.assertIn(packet["result"]["reason"], packet["assistant_text"])
+                else:
+                    self.assertEqual(packet["state"], "partial")
+                self.call.assert_not_awaited()
+
+    def test_negated_candidate_reference_does_not_block_new_read(self):
+        question = "这班先不用查了，改查贵阳市区明天的天气。"
+
+        async def turn(messages, **options):
+            self.assertIn("candidate_selection_hint", messages[0]["content"])
+            tool = next((row for row in messages if row["role"] == "tool"), None)
+            if tool is None:
+                return self.fixture.tool("weather_forecast", {"place": "贵阳", "date": "2026-12-03"})
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
+                {"kind": "answer", "text": "这是贵阳市区明天的预报。", "uncertainties": [],
+                 "evidence_ids": [json.loads(tool["content"])["evidence_id"]]}, ensure_ascii=False)}}]}
+
+        self.model.side_effect = turn
+        packet = self.ask(text=question)
+        self.assertEqual(packet["state"], "completed")
+        self.assertEqual(packet["trace"]["routing"]["route_type"], "agent")
+        self.assertEqual([call.args[0] for call in self.call.await_args_list], ["weather_forecast"])
+        self.assertNotIn("没有可用的对应候选", packet["assistant_text"])
+
+    def test_form_is_still_confirmable_when_final_model_reply_fails(self):
+        text = "帮我查上海到贵阳的航班。"
+
+        async def turn(messages, **options):
+            if not any(row["role"] == "tool" for row in messages):
+                return self.fixture.tool("offer_travel_form", {"task_type": "flight_search", "clause": text})
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": "invalid"}}]}
+
+        self.model.side_effect = turn
+        packet = self.ask(text=text)
+        card = packet["result"]
+        self.assertEqual((packet["state"], card["kind"]), ("partial", "task_suggestion"))
+        self.assertIn(card["reason"], packet["assistant_text"])
+        self.assertEqual(card["availability"], "ready")
+        self.assertNotIn("未查到航班", packet["assistant_text"])
+        self.call.assert_not_awaited()
+        from backend import agent_storage
+        chat = self.client.app.state.chat
+        with chat.repo.connection() as db:
+            _, state = agent_storage._read_state(db, self.cid)
+        self.assertEqual(state["form_suggestions"]["items"][card["suggestion_id"]]["status"], "ready")
 
     def test_tentative_conditions_are_left_for_form_confirmation(self):
         result = self.ask(text="帮我查上海到贵阳的航班，日期可能是后天，还没定。")["result"]

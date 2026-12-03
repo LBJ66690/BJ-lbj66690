@@ -45,16 +45,33 @@ class ReplyComposer:
         self.draft_source = "agent"
         self.confirmed = {k: v["value"] for k, v in self.state.get("slots", {}).items()}
         self.constraints = (
-            "仅引用本轮证据，保留适用的日期、地点、人数、计价单位与未知项。",
+            "只引用本轮观察和已提供的有效历史证据，保留适用的日期、地点、人数、计价单位与未知项。",
             "不能声称已经预订、付款或改变正式行程。",
         )
 
     def messages(self, effective_question, preferences, bound):
-        memory = {k: v for k, v in self.state.items() if k not in {"task_state", "url_provenance", "trip_start_message", "review_options", "quote_context_versions", "structured_results"}}
+        hidden_fields = {"task_state", "url_provenance", "trip_start_message", "review_options",
+                         "quote_context_versions", "structured_results"}
+        if self.state.get("candidate_selection_hint"):
+            hidden_fields.update({"candidate_context_refs", "selected_candidate",
+                                  "selected_query_ref", "selected_query_candidate"})
+        memory = {k: v for k, v in self.state.items() if k not in hidden_fields}
         messages, prompt_hash, skills = context(effective_question, self.history, memory, preferences)
+        if memory.get("confirmed_map_points"):
+            messages[0]["content"] += ("\nconfirmed_map_points 是游客在本会话地图上亲自确认的地点。origin 是起点，"
+                                       "destination 是终点或下车点。询问选点时按已保存名称和完整地址回答，"
+                                       "没有选定的一端说明尚未选定。")
+        if memory.get("candidate_selection_hint"):
+            messages[0]["content"] += ("\ncandidate_selection_hint 表示没有可用的唯一候选。"
+                                       "只有当前请求仍依赖该候选时才请用户选择或重查，不能引用未选或过期结果。"
+                                       "用户已改问其他事项时，按新请求处理。")
         if memory.get("selected_query_result"):
-            messages[0]["content"] += ("\n游客正在追问所选的有效查询结果，请直接使用 selected_query_result。"
-                                       "没有查到的接驳时间、酒店入住截止时间、库存或费用都要明确说明未知。")
+            messages[0]["content"] += ("\nselected_query_result 是本会话中有效的历史候选，related_query_results 是可供比较的旧结果。"
+                                       "只在与本轮请求有关时使用。仅解释或比较历史结果时直接引用原 evidence_ids，不重新查询。"
+                                       "用户要求新事实时可调用适用的已授权只读工具。地点、日期以用户本轮明确表述为准。"
+                                       "本轮没有要求继续上次任务时，不额外查询。接驳时间、酒店入住截止时间等缺项保持未知。"
+                                       "旧结果不能作为当前库存或价格的保证；需要新航班、铁路或酒店查询时准备确认表单。"
+                                       "使用旧证据时在正文说明是上次查询，原证据 ID 仅放在 evidence_ids 数组，不用资料占位符。")
         goals = (self.state.get("task_state") or {}).get("goals", [])
         statuses = {cap: goal["status"] for goal in goals for cap in goal.get("capability_ids", [])}
         if statuses and text_only_intent(self.question) == "advice":
@@ -66,6 +83,11 @@ class ReplyComposer:
             self.confirmed.update(bound)
         messages[0]["content"] += "\n" + "".join(self.constraints)
         return messages, prompt_hash, skills
+
+    def historical_evidence(self):
+        selected = self.state.get("selected_query_result") or {}
+        related = self.state.get("related_query_results", ())
+        return {ref for result in (selected, *related) for ref in result.get("evidence_ids", ())}
 
     def conversational_draft(self, final, intent):
         """Remove a stock acknowledgement only when a substantive clause follows."""

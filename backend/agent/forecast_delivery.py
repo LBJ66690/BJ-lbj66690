@@ -17,6 +17,23 @@ _ADVICE = re.compile(r"建议|最好|可以|记得|不妨|出门|出发|路上|�
                      r"临出门再看一眼预报|临近出发再看一次预报")
 _RAIN_LIKELY = re.compile(r"(?:下雨|降雨|降水|雨)(?:的)?(?:可能性|概率|几率|机会)(?:比较|相对|偏|较)?(?:大|高|不小|不低)")
 _RAIN_UNLIKELY = re.compile(r"(?:下雨|降雨|降水)(?:的)?(?:可能性|概率|几率)(?:比较|相对|偏|较)?(?:低|小|不高)")
+_TEMPERATURE = re.compile(rf"({_NUMBER})\s*(?:℃|°C|摄氏度)", re.I)
+
+
+def forecast_claims_supported(text, forecasts):
+    """Check weather values without removing unrelated clauses in a mixed reply."""
+    if not forecasts:
+        return True
+    temperatures = {tuple(row["temperature_c"]) for row in forecasts}
+    endpoints = {value for pair in temperatures for value in pair}
+    probabilities = {row["rain_probability_pct"] for row in forecasts}
+    if any(tuple(float(match[key]) for key in ("low", "high")) not in temperatures
+           for match in _RANGE.finditer(text)):
+        return False
+    return (
+        all(float(value) in endpoints for value in _TEMPERATURE.findall(_RANGE.sub("", text)))
+        and all(float(match["pct"]) in probabilities for match in _RAIN.finditer(text))
+    )
 
 
 def forecast_text(draft, data, question):

@@ -8,8 +8,9 @@ from travel_state_app import Conflict, NotFound
 
 from . import structured_tasks
 from .agent import memory, task_handoff
-from .agent.chat_conditions import quote_changes
+from .agent.chat_conditions import absolute_dates, quote_changes
 from .agent.dates import clock as travel_clock
+from .agent.journey import NUMERIC_INPUT_FIELDS, numeric_answer
 
 
 def now():
@@ -108,6 +109,18 @@ def _map_selection(state):
                                        "active_point_id": None, "updated_at": None})
 
 
+def _include_confirmed_map_points(state):
+    """Expose the saved endpoint labels and addresses in the run's copy of the conversation."""
+    selection = state.pop("map_selection", None) or {}
+    points = {}
+    for side in ("origin", "destination"):
+        point = selection.get(side)
+        if point and point.get("confirmed_at"):
+            points[side] = {"label": point["label"], "address": point["address"]}
+    if points:
+        state["confirmed_map_points"] = points
+
+
 def save_map_selection(repo, owner, conversation, expected_version, selection):
     with repo.transaction() as db:
         _check_conversation(db, owner, conversation)
@@ -149,6 +162,9 @@ def conversation_snapshot(repo, owner, conversation):
                                   for g in active_groups(state)):
             state["selected_query_candidate"] = None
         stamp = travel_clock().isoformat()
+        waiting = state.get("waiting_choice") or {}
+        if waiting.get("status") == "waiting" and datetime.fromisoformat(waiting["expires_at"]) <= datetime.fromisoformat(stamp):
+            state["waiting_choice"] = {**waiting, "status": "expired"}
         states = {}
         for key, item in task_handoff.scoped(state).items():
             value = task_handoff.status(item, state, stamp)
@@ -205,11 +221,35 @@ def _check_conversation(db, owner, conversation):
         raise NotFound()
 
 
+def _turn_history(db, conversation, anchor, before=None):
+    rows = db.execute("""
+        SELECT role, content, created_at FROM messages
+        WHERE conversation_id=? AND uses_preferences=0
+          AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
+          AND (? IS NULL OR rowid < (SELECT rowid FROM messages WHERE id=?))
+          AND NOT EXISTS (
+              SELECT 1 FROM runs AS cancelled
+              WHERE cancelled.conversation_id=messages.conversation_id
+                AND cancelled.message_id=messages.id AND cancelled.state='cancelled'
+                AND NOT EXISTS (
+                    SELECT 1 FROM runs AS successful
+                    WHERE successful.conversation_id=messages.conversation_id AND successful.message_id=messages.id
+                      AND successful.state IN ('completed','needs_input','partial')
+                      AND successful.result_json IS NOT NULL))
+          AND NOT EXISTS (
+              SELECT 1 FROM runs WHERE runs.conversation_id=messages.conversation_id
+                AND messages.role='assistant'
+                AND json_extract(runs.result_json, '$._history_only_message_id')=messages.id)
+        ORDER BY rowid DESC LIMIT 12
+    """, (conversation, anchor, before, before)).fetchall()
+    return [dict(row) for row in reversed(rows)]
+
+
 def _insert_run(db, owner, conversation, request_id, text, state, version, stamp,
-                run_id, message_id, options, reasoning_effort, receipt=None):
+                run_id, message_id, options, reasoning_effort, receipt=None, message_text=None):
     _persist_state(db, conversation, version, state)
     db.execute("INSERT INTO messages(id,conversation_id,role,content,created_at) VALUES (?, ?, 'user', ?, ?)",
-               (message_id, conversation, text, stamp))
+               (message_id, conversation, text if message_text is None else message_text, stamp))
     db.execute("""INSERT INTO runs (id, conversation_id, owner_id, message_id, client_request_id,
                request_text, state, created_at, result_json, request_options, memory_version)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -225,7 +265,7 @@ def _insert_run(db, owner, conversation, request_id, text, state, version, stamp
 
 def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None, reasoning_effort=None, skill=None,
           task_request=None, result_action=None, expected_version=None, suggestion_id=None, *,
-          verified_form=False, capture_only=False):
+          verified_form=False, capture_only=False, choice_action=None):
     patch = memory.clean_patch(patch)
     options = {"form_patch": patch, "trip_ref": trip_ref}
     if suggestion_id:
@@ -234,6 +274,8 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         options["task_request"] = task_request
     if result_action is not None:
         options["result_action"] = result_action
+    if choice_action is not None:
+        options["choice_action"] = choice_action
     if reasoning_effort is not None:
         options["reasoning_effort"] = reasoning_effort
     if skill is not None:
@@ -248,8 +290,10 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
             previous_options = json.loads(old["request_options"] or "{}")
             previous_options.pop("task_snapshot", None)
             previous_options.pop("submission_only", None)
-            incoming = options if any(value is not None for value in options.values()) else {}
-            if old["request_text"] != text or previous_options != incoming:
+            previous_options.pop("_turn_input", None)
+            incoming = {key: value for key, value in options.items() if value is not None}
+            prior_request = {key: value for key, value in previous_options.items() if value is not None}
+            if old["request_text"] != text or prior_request != incoming:
                 raise Conflict()
             return old["id"], old["message_id"], None
         if db.execute("SELECT 1 FROM runs WHERE owner_id=? AND conversation_id=? AND state='running'",
@@ -260,6 +304,19 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         version, state = _read_state(db, conversation)
         if expected_version is not None and version != expected_version:
             raise Conflict()
+        clicked = None
+        clicked_index = None
+        if choice_action:
+            waiting = state.get("waiting_choice") or {}
+            if (expected_version is None or waiting.get("status") != "waiting"
+                    or waiting.get("run_id") != choice_action["run_id"]
+                    or datetime.fromisoformat(waiting["expires_at"]) <= datetime.fromisoformat(stamp)):
+                raise Conflict()
+            clicked_index, clicked = next(((i, item) for i, item in enumerate(waiting["options"], 1)
+                                           if item["id"] == choice_action["candidate_id"]), (None, None))
+            if clicked is None:
+                raise ValueError("candidate does not belong to the waiting choice")
+        input_text = "" if clicked else text
         attached = memory.attached_trip(repo, db, owner, trip_ref) if trip_ref is not None else None
         if expected_version is not None and attached:
             current_ref = state.get("trip_ref") or {}
@@ -299,14 +356,14 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         previous_id = state.get("previous_trip_id", 1 if legacy else None)
         previous_scope = (state.get("pending_question") or {}).get("field") == "trip_scope"
         note = state.pop("scope_note", None) if previous_scope else None
-        matches = memory.trip_reference(text, entries, active, previous_id)
-        new_trip = memory.starts_trip(text) and not matches
+        matches = memory.trip_reference(input_text, entries, active, previous_id)
+        new_trip = memory.starts_trip(input_text) and not matches
         if not current["slots"] and not old_trip and (not version or (
                 "map_selection" in state and not db.execute(
                     "SELECT 1 FROM messages WHERE conversation_id=? AND role='user' LIMIT 1",
                     (conversation,)).fetchone())):
             new_trip = False  # The first declaration already belongs to the initial context.
-            if matches == [] and memory.starts_trip(text):
+            if matches == [] and memory.starts_trip(input_text):
                 matches = None
         clarification = matches is not None and len(matches) != 1 and not new_trip
         scope_question = None
@@ -319,7 +376,7 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
             scope_question = ("你指的是哪一趟（" + "；".join(labels) + "）？" if labels else
                               "这段聊天里没有找到对应的旅行，你指的是哪一趟？")
         target = matches[0] if matches and len(matches) == 1 else active
-        effective = f"{note}。{text}" if note and matches == [target] else text
+        effective = f"{note}。{input_text}" if note and matches == [target] else input_text
         switching = new_trip or target != active or (old_trip and attached and attached["trip_id"] != old_trip)
         if switching:
             old_slots = state["slots"]
@@ -359,7 +416,7 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
             group, card = resolve_action(state, result_action, conversation, stamp)
             if not card or clarification:
                 raise ValueError("expired or unavailable result")
-        threshold = None if (task_request or result_action) else task_handoff.threshold_reply(state, text)
+        threshold = None if (task_request or result_action or clicked) else task_handoff.threshold_reply(state, text)
         if threshold:
             sid, minutes = threshold
             task_handoff.scoped(state)[sid]["rule"]["cutoff"] = minutes
@@ -369,16 +426,11 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                     or task_handoff.status(item, state, stamp) != "ready" or expected_version is None):
                 raise Conflict()
             item.update(status="submitted", message_id=message_id)
-        elif task_handoff.scoped(state) and not (result_action and result_action["action"] == "select"):
+        elif not clicked and task_handoff.scoped(state) and not (result_action and result_action["action"] == "select"):
             if (skill or task_request or patch or clarification or
                     not task_handoff.discusses_selected_flight(state, conversation, stamp, text, result_action)):
                 state.pop("form_suggestions", None)
-        previous = [] if switching else db.execute("""
-            SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
-              AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
-              AND NOT EXISTS (SELECT 1 FROM runs WHERE runs.message_id=messages.id AND runs.state='cancelled')
-            ORDER BY rowid DESC LIMIT 12
-        """, (conversation, state.get("trip_start_message"))).fetchall()
+        previous = [] if switching else _turn_history(db, conversation, state.get("trip_start_message"))
         if switching and note and matches == [target]:
             previous = [{"role": "user", "content": note, "created_at": stamp}]
         previous_question = state.get("pending_question")
@@ -386,21 +438,28 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         previous_slots = memory.slot_values(state)
         if clarification:
             state["scope_note"] = note or text
-        elif task_request is None:
+        elif task_request is None and not clicked:
             memory.update(state, version, effective, message_id, stamp, patch)
         clock = datetime.fromisoformat(stamp)
-        changed_quotes = set() if clarification or task_request else quote_changes(effective, state, previous_question, clock, previous_slots)
+        changed_quotes = set() if clarification or task_request or clicked else quote_changes(effective, state, previous_question, clock, previous_slots)
         if changed_quotes:
             versions = state.setdefault("quote_context_versions", {})
             for kind in changed_quotes:
                 versions[kind] = version + 1
-        if changed_quotes or re.search(r"查.*(?:航班|高铁|车次|酒店)|(?:航班|车次|酒店).*重新查", text):
+        if changed_quotes or re.search(r"查.*(?:航班|高铁|车次|酒店)|(?:航班|车次|酒店).*重新查", input_text):
             state["candidate_context_refs"] = [o for o in state["candidate_context_refs"] if not o.get("category")]
             state.pop("review_options", None)
+        pending_field = (previous_question or {}).get("field")
+        ordinary_number = pending_field in NUMERIC_INPUT_FIELDS and numeric_answer(input_text) is not None
+        index = clicked_index
+        if not (clicked or ordinary_number):
+            index = memory.selection_index(input_text, waiting_choice)
         if waiting_choice and waiting_choice.get("status") == "waiting":
-            index = memory.selection_index(text, waiting_choice)
             expired = datetime.fromisoformat(waiting_choice["expires_at"]) <= clock
-            if "taxi" in changed_quotes and waiting_choice["task"] == "taxi_quote":
+            if clicked:
+                state["waiting_choice"] = {**waiting_choice, "status": "consumed",
+                                           "selected_id": clicked["id"], "consumed_by": run_id}
+            elif "taxi" in changed_quotes and waiting_choice["task"] == "taxi_quote":
                 state["waiting_choice"] = {"task": waiting_choice["task"], "status": "invalidated"}
                 db.execute("DELETE FROM taxi_choice_contexts WHERE id=? AND owner_id=? AND conversation_id=?",
                            (waiting_choice["context_id"], owner, conversation))
@@ -410,32 +469,36 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                 skill is None and memory.candidate_opinion(text, state, previous_question, stamp) is not None
             ):
                 pass  # A read-only offer reference does not consume a taxi or POI selection.
-            elif index is None:
-                state["waiting_choice"] = {**waiting_choice, "status": "dismissed"}
-            elif 1 <= index <= len(waiting_choice["options"]):
+            elif index is not None and 1 <= index <= len(waiting_choice["options"]):
                 state["waiting_choice"] = {**waiting_choice, "status": "consumed",
                                            "selected_id": waiting_choice["options"][index - 1]["id"],
                                            "consumed_by": run_id}
         state["trip_archive"] = archive
         if not clarification:
             state["trip_updated_at"] = stamp
+        model_state = {key: value for key, value in state.items()
+                       if key not in {"trip_archive", "prior_trip", "scope_note"}}
+        _include_confirmed_map_points(model_state)
+        snapshot = {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": previous,
+                    "state": {"version": version+1, **model_state}, "reasoning_effort": reasoning_effort,
+                    "skill": skill, "previous_choice": waiting_choice, "choice_index": index, "turn_at": stamp,
+                    "conversation_id": conversation, "message_id": message_id,
+                    "task_request": task_request, "result_action": result_action,
+                    "suggestion_id": suggestion_id, "arrival_threshold": threshold}
+        if clicked:
+            display = f"选择{clicked['label']}" + (f"（{clicked['region']}）" if clicked.get("region") else "")
+            snapshot.update(choice_action=choice_action, question=display)
+        options["_turn_input"] = snapshot
         _insert_run(db, owner, conversation, request_id, text, state, version, stamp,
-                    run_id, message_id, options, reasoning_effort)
-        state.pop("trip_archive", None)
-        state.pop("prior_trip", None)
-        state.pop("scope_note", None)
-        state.pop("map_selection", None)
-        return run_id, message_id, {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": [dict(row) for row in reversed(previous)],
-                                    "state": {"version": version+1, **state}, "reasoning_effort": reasoning_effort,
-                                    "skill": skill, "previous_choice": waiting_choice, "turn_at": stamp,
-                                    "conversation_id": conversation, "task_request": task_request, "result_action": result_action, "suggestion_id": suggestion_id, "arrival_threshold": threshold}
+                    run_id, message_id, options, reasoning_effort, message_text=snapshot.get("question"))
+        return run_id, message_id, snapshot
 
 
 def _local_answer_available(db, conversation, text, options):
     if options.get("skill"):
         return False
     action = options.get("result_action")
-    if options.get("task_request") or (action and action["action"] in ("select", "requery")):
+    if options.get("task_request") or options.get("choice_action") or (action and action["action"] in ("select", "requery")):
         return True
 
     from .agent.chat_conditions import structured_parts
@@ -473,6 +536,41 @@ def can_regenerate_without_model(repo, owner, run_id):
         return _local_answer_available(db, source["conversation_id"], source["request_text"], options)
 
 
+def _legacy_turn_input(db, source, anchor, options, current_state):
+    """Recover only data with a recorded source before the question on older runs."""
+    conversation, message = source["conversation_id"], source["message_id"]
+    state = memory.empty_state()
+    state.update(trip_context_id=current_state.get("trip_context_id", 1), trip_start_message=anchor)
+    for row in db.execute("""
+        SELECT messages.id, messages.content, messages.created_at,
+               original.request_options AS options, original.memory_version
+        FROM messages LEFT JOIN runs AS original ON original.rowid=(
+            SELECT rowid FROM runs WHERE message_id=messages.id ORDER BY rowid LIMIT 1)
+        WHERE messages.conversation_id=? AND messages.role='user'
+          AND messages.rowid BETWEEN COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
+                                 AND (SELECT rowid FROM messages WHERE id=?)
+          AND (messages.id=? OR original.state IS NULL OR original.state!='cancelled'
+               OR EXISTS (SELECT 1 FROM runs WHERE message_id=messages.id
+                           AND state IN ('completed','needs_input','partial') AND result_json IS NOT NULL))
+        ORDER BY messages.rowid
+    """, (conversation, anchor, message, message)):
+        saved = json.loads(row["options"] or "{}")
+        if not (saved.get("task_request") or saved.get("choice_action")):
+            version = row["memory_version"]
+            form = saved.get("form_patch") if version is not None else None
+            memory.update(state, version - 1 if version is not None else 0,
+                          row["content"], row["id"], row["created_at"], form)
+    if options.get("trip_ref") and all(
+            (current_state.get("trip_ref") or {}).get(key) == value for key, value in options["trip_ref"].items()):
+        state["trip_ref"] = current_state["trip_ref"]
+    return {"state": {"version": source["memory_version"] or 0, **state},
+            "history": _turn_history(db, conversation, anchor, before=message),
+            "turn_at": db.execute("SELECT created_at FROM messages WHERE id=?", (message,)).fetchone()[0],
+            "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill"),
+            "task_request": options.get("task_request"), "result_action": options.get("result_action"),
+            "suggestion_id": options.get("suggestion_id")}
+
+
 def regenerate(repo, owner, run_id, request_id, *, execute_structured_fixtures=False):
     """Start a fresh run for an existing question without a second user message or form submit."""
     if not isinstance(request_id, str) or not 1 <= len(request_id.strip()) <= 128:
@@ -480,70 +578,77 @@ def regenerate(repo, owner, run_id, request_id, *, execute_structured_fixtures=F
     request_id = request_id.strip()
     with repo.transaction() as db:
         source = _owned_run(db, owner, run_id)
-        saved_options = json.loads(source["request_options"] or "{}")
-        task = saved_options.get("task_request") or {}
-        if (source["state"] == "running" or saved_options.get("submission_only")
+        options = json.loads(source["request_options"] or "{}")
+        task = options.get("task_request") or {}
+        if (source["state"] == "running" or options.get("submission_only") or options.get("choice_action")
                 or (task.get("task_type") in structured_tasks.SUBMISSION_ONLY_TASKS
                     and not execute_structured_fixtures)):
             raise Conflict()
         conversation = source["conversation_id"]
-        if db.execute("""SELECT 1 FROM runs WHERE owner_id=? AND conversation_id=?
-                       AND client_request_id=?""", (owner, conversation, request_id)).fetchone():
-            raise Conflict()
+        duplicate = db.execute("""SELECT id, message_id, request_options FROM runs
+                                  WHERE owner_id=? AND conversation_id=? AND client_request_id=?""",
+                               (owner, conversation, request_id)).fetchone()
+        if duplicate:
+            saved = json.loads(duplicate["request_options"] or "{}")
+            if saved.get("_regenerated_from") != run_id:
+                raise Conflict()
+            return duplicate["id"], {"message_id": duplicate["message_id"], "already_started": True}
         if db.execute("SELECT 1 FROM runs WHERE owner_id=? AND conversation_id=? AND state='running'",
                       (owner, conversation)).fetchone():
             raise Conflict()
-        question = db.execute("SELECT content, created_at FROM messages WHERE id=? AND conversation_id=?",
-                              (source["message_id"], conversation)).fetchone()
-        if question is None:
-            raise NotFound()
         version, state = _read_state(db, conversation)
-        state.pop("prior_trip", None)
-        state.pop("trip_archive", None)
-        unclear = state.pop("scope_note", None) == question["content"]
         anchor = state.get("trip_start_message")
         if anchor and db.execute("SELECT 1 FROM messages WHERE id=? AND rowid < (SELECT rowid FROM messages WHERE id=?)",
                                  (source["message_id"], anchor)).fetchone():
             raise Conflict()
-        previous = db.execute("""
-            SELECT role, content, created_at FROM messages WHERE conversation_id=? AND uses_preferences=0
-              AND NOT EXISTS (SELECT 1 FROM runs WHERE runs.message_id=messages.id AND runs.state='cancelled')
-              AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
-              AND rowid < (SELECT rowid FROM messages WHERE id=?)
-            ORDER BY rowid DESC LIMIT 12
-        """, (conversation, anchor, source["message_id"])).fetchall()
-        options = json.loads(source["request_options"]) if source["request_options"] else {}
+        latest = db.execute("""SELECT id FROM messages WHERE conversation_id=? AND role='user'
+                               ORDER BY rowid DESC LIMIT 1""", (conversation,)).fetchone()
+        saved_input = options.get("_turn_input") or _legacy_turn_input(db, source, anchor, options, state)
+        if saved_input["state"].get("trip_context_id", 1) != state.get("trip_context_id", 1):
+            raise Conflict()
+        from backend.agent.form_queries import resolve_action, trip_scope
+        active = bool(latest and latest["id"] == source["message_id"]
+                      and saved_input["state"]["version"] == version
+                      and trip_scope(saved_input["state"]) == trip_scope(state))
+        stamp = travel_clock().astimezone(timezone.utc).isoformat()
+        if action := options.get("result_action"):
+            if (action["action"] == "requery" and not active
+                    or resolve_action(state, action, conversation, stamp)[1] is None):
+                raise Conflict()
         suggestion_id = options.get("suggestion_id")
         if suggestion_id:
             item = task_handoff.scoped(state).get(suggestion_id)
-            if (not item or item["status"] != "submitted" or
+            if (not active or not item or item["status"] != "submitted" or
                     task_handoff.status({**item, "status": "ready"}, state, travel_clock().isoformat()) != "ready"):
                 raise Conflict()
         historical = (json.loads(source["result_json"] or "{}").get("result") or {})
         if historical.get("kind") == "structured_task" and historical.get("query_id"):
-            from backend.agent.form_queries import trip_scope
             if (historical.get("trip_ref") != trip_scope(state)
                     or historical.get("trip_context_id", 1) != state.get("trip_context_id", 1)):
                 raise Conflict()
-        state.pop("pending_question", None)
         new_id = "r_" + uuid4().hex
-        stamp = travel_clock().astimezone(timezone.utc).isoformat()
+        options.update(_regenerated_from=run_id, _turn_input=saved_input)
         db.execute("""INSERT INTO runs (id, conversation_id, owner_id, message_id, client_request_id,
                    request_text, state, created_at, result_json, request_options, memory_version)
                    VALUES (?, ?, ?, ?, ?, ?, 'running', ?, NULL, ?, ?)""",
                    (new_id, conversation, owner, source["message_id"], request_id,
-                    source["request_text"], stamp, source["request_options"], version))
+                    source["request_text"], stamp, encode(options), version if active else None))
         _event(db, new_id, "run.started",
                {"regenerated_from": run_id, **({"reasoning_effort": options["reasoning_effort"]}
                                                if options.get("reasoning_effort") is not None else {})})
-        state.pop("map_selection", None)
-        return new_id, {"trip_scope_unclear": unclear, "conversation_id": conversation, "question": source["request_text"],
-                        "message_id": source["message_id"],
-                        "history": [dict(row) for row in reversed(previous)],
-                        "state": {"version": version, **state},
-                        "reasoning_effort": options.get("reasoning_effort"), "skill": options.get("skill"), "turn_at": stamp,
-                        "task_request": options.get("task_request"), "result_action": options.get("result_action"),
-                        "suggestion_id": suggestion_id, "force_refresh": True}
+        source_time = datetime.fromisoformat(saved_input.get("turn_at") or source["created_at"])
+        question = source["request_text"]
+        replay_state = dict(saved_input["state"])
+        refs = [item for item in replay_state.get("candidate_context_refs", ())
+                if datetime.fromisoformat(item["expires_at"]) > datetime.fromisoformat(stamp)]
+        replay_state["candidate_context_refs"] = refs
+        if replay_state.get("selected_candidate") not in {item["id"] for item in refs}:
+            replay_state["selected_candidate"] = None
+        return new_id, {**saved_input, "conversation_id": conversation, "question": question,
+                        "execution_question": absolute_dates(question, source_time),
+                        "state": replay_state,
+                        "message_id": source["message_id"], "turn_at": stamp, "force_refresh": True,
+                        "historical_replay": not active}
 
 
 def _public_result(encoded):
@@ -552,6 +657,7 @@ def _public_result(encoded):
     result = json.loads(encoded)
     if isinstance(result, dict):
         result.pop("_observation_archive", None)
+        result.pop("_history_only_message_id", None)
     return result
 
 
@@ -566,6 +672,8 @@ def completed_query(repo, owner, conversation, query_id):
 def _run_task_fields(row):
     options = json.loads(row["request_options"] or "{}")
     fields = {}
+    if options.get("choice_action"):
+        fields["can_regenerate"] = False
     if sid := options.get("suggestion_id"):
         fields["suggestion_id"] = sid
     if snapshot := options.get("task_snapshot"):
@@ -632,6 +740,7 @@ def finish(repo, owner, run_id, state, result=None):
         row = _owned_run(db, owner, run_id)
         if row["state"] != "running":
             return row["state"]
+        options = json.loads(row["request_options"] or "{}")
         revision_flow = result.pop("_revision_flow",None) if isinstance(result,dict) else None
         travel_query = result.pop("_travel_query", None) if isinstance(result, dict) else None
         waiting_choice = result.pop("_waiting_choice", None) if isinstance(result, dict) else None
@@ -641,12 +750,15 @@ def finish(repo, owner, run_id, state, result=None):
         offered = result.pop("_offered_forms", None) if result else None
         gate = result.pop("_form_gate", None) if result else None
         stored = {**result, "_observation_archive": archive} if archive else result
+        assistant_id = "m_" + uuid4().hex if result and result.get("assistant_text") else None
+        if assistant_id and row["memory_version"] is None and options.get("_regenerated_from"):
+            stored = {**stored, "_history_only_message_id": assistant_id}
         db.execute("UPDATE runs SET state=?, result_json=? WHERE owner_id=? AND id=?",
                    (state, encode(stored) if stored is not None else None, owner, run_id))
-        if result and result.get("assistant_text"):
+        if assistant_id:
             db.execute("""INSERT INTO messages(id,conversation_id,role,content,created_at,uses_preferences)
                        VALUES (?, ?, 'assistant', ?, ?, ?)""",
-                       ("m_" + uuid4().hex, row["conversation_id"], result["assistant_text"], now(),
+                       (assistant_id, row["conversation_id"], result["assistant_text"], now(),
                         int(bool(result.get("trace", {}).get("authorized_preference_count")))))
         if state in {"completed","needs_input","partial"} and row["memory_version"] is not None:
             version, snapshot = _read_state(db, row["conversation_id"])
@@ -714,8 +826,8 @@ def finish(repo, owner, run_id, state, result=None):
                                                 if state == "needs_input" and not result.get("trace", {}).get("authorized_preference_count") else None)
                 db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
                            (encode(snapshot), row["conversation_id"], version))
-        elif state == "cancelled" and row["request_options"]:
-            sid = (json.loads(row["request_options"]) or {}).get("suggestion_id")
+        elif state == "cancelled":
+            sid = options.get("suggestion_id")
             if sid:
                 version, snapshot = _read_state(db, row["conversation_id"])
                 if version == row["memory_version"] and sid in task_handoff.scoped(snapshot):
@@ -729,6 +841,8 @@ def finish(repo, owner, run_id, state, result=None):
                 db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
                            (encode(snapshot), row["conversation_id"], version))
         terminal = {"result": result} if result is not None else {}
+        if options.get("choice_action"):
+            terminal["can_regenerate"] = False
         if state == "cancelled":
             terminal["trace"] = _cancel_trace(db, run_id)
         _event(db, run_id, "run." + state, terminal)
