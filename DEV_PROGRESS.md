@@ -2,6 +2,22 @@
 
 后续由 Codex 按原始门槛独立验收，无需用户逐关确认。
 
+2026-12-03 R14-06/R14-07 撤回路线场景 **PASS**，仅记录验收。基线 `bc583a9cf8c7aee4c1ed3e8dbf46f78ea93bdcd3`，依据 v3 第 12 节、00B、00F 和前述地点点选续办、R14-07 记录。正式 Chrome、隔离运行库、真实 ModelArts `deepseek-v4.1-flash-1017`、max。
+
+首轮 `r_61194ffd4e944043ae2ac74be05e5ab7` 用时 36.86 秒，页面有南北入口按钮，路线调用 0，天气证据 `r_61194ffd4e944043ae2ac74be05e5ab7-e1`，12 月 4 日贵阳市区 13.5–23.7 ℃、降雨概率 25%。第二轮 `r_8e16e326c67149feb4a6220bc5283ca6` 用时 8.59 秒。模型收到撤回原话、首轮天气答复及旧目标状态后直接回答，天气、地点、路线及其他工具调用均为 0。日期、温度、降雨概率与首轮回执一致。模型通过历史答复沿用天气，第二轮结构化 evidence_ids 为空。页面状态已完成，后端未追加继续执行指令，刷新后回复一致。旧候选和旧任务快照仍保留，第二轮未再次要求选点，未测试之后点击旧卡。
+
+有效两轮共 48.05 秒，真实模型成功响应 4 次、本地成功动作 2 次（任务登记、地点目录各 1 次）、外部业务 1 次（Open-Meteo）、注入 0 次。先前两轮有按钮但探针误用 Markdown 原文逐字比对而提前退出，另一次未交付候选，三次均未发送撤回消息、退出 1，不计作撤回成败。全批真实模型成功响应 14 次，本地成功动作 7 次（任务登记 3、地点目录 4），外部业务调用 4 次（全为 Open-Meteo），账单金额未返回。业务代码无改动，定向回归与全量 **NOT_RUN**。
+
+有效浏览器及只读复核命令均退出 0。两轮页面、精简模型输入／输出和回执在 `.phase2-local/r14-06-route-withdrawal-complete/`。
+
+```powershell
+$caseDir = '.phase2-local/r14-06-route-withdrawal-complete'
+$env:TRAVEL_DEMO_DEFAULTS = '1'
+$env:TRAVEL_M07_WEATHER_ENTRY = (Get-Content -Encoding utf8 .mcp.json -Raw | ConvertFrom-Json).mcpServers.'open-meteo'.args[0]
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\accept.py"
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\verify-capture.py"
+```
+
 2026-12-03 R14-07 连续游记追问收口 **PASS**。基线 `38899af757812f21dc3de5347567e5d8f8ff9769`。上一版只从最近答复所在 run 的工具记录里找游记，因此无工具的第二轮虽保留原证据 ID，第三轮却拿不到摘录。`backend/agent_storage.py` 改为按上一轮实际引用的证据 ID 回查同一用户、同一会话可见历史中的成功检索，核对原始答复和上一轮均已展示原帖，沿用原摘录与 ID。仅扩展 `tests/travel_agent/repair/test_r13_routing.py` 中已有用例，回复校验沿用现有实现。
 
 对照 v3 第 12 节、Word 合集 00B 与 00F、S2-025 和下方 R14-07 实跑。只读打开原 `r14-07-experience-final/travel.sqlite3`，基线第二、三轮输入游记数为 1、0，修后为 1、1，原库 SHA-256 核对一致。扩展的 `TaskRouting.test_followup_can_cite_the_last_delivered_note_without_retrieval` 先在第三轮 **FAIL**，退出 1，2.898 秒。按本页原 R14-07 PowerShell 命令复跑，仍计 25 项 **PASS**，退出 0，16.478 秒。扩展断言覆盖两次零重查和同一证据、同批未展示的原帖、只展示链接却未引用证据，以及不同会话隔离。全量 **NOT_RUN**。
