@@ -2,6 +2,8 @@
 
 后续由 Codex 按原始门槛独立验收，无需用户逐关确认。
 
+2026-12-03 已保存行程局部修改单例 PASS。Chrome 正式聊天发送一次“酒店别动，把第二天下午改轻松一点”。华为 deepseek-v4.1-flash-1017 单次原生调用 choose_revision_candidate（12.407 秒，2093 tokens，费用未返回）。模型选择仅调整第二天下午黔灵山公园，14:00–15:40 → 14:30–15:30。预览时数据库只有 r1；点击一次确认，刷新后为 r2，正式版本共两份。住宿、其余站点和日期核对一致。使用隔离数据库和已有三日行程，运行编号 r_7017761209894697bfacf99c02075fd5。命令 `.venv-flight/Scripts/python.exe -X utf8 .phase2-local/scoped-edit-once.py`，退出码 0，未加测或复验。
+
 ## 接手入口
 
 - 第二阶段的当前验收状态见下表。先按 [原始文件清单](贵州旅游Agent_第二阶段开发与真实验收方案_Word合集/document_manifest.json) 定位规范与数据集，再查 [验收报告](docs/phase2/reviews/) 和 [执行证据](docs/phase2/evidence/)。
