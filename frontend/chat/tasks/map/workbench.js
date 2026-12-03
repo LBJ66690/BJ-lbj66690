@@ -94,7 +94,7 @@ async function start() {
     window.addEventListener("focus", checkAccount);
     window.addEventListener("storage", checkAccount);
     window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
-    await openTask("map", entry.querySelector("a"), suggestion);
+    await openTask("map", entry.querySelector("a"), suggestion, navigation.mapSearch);
     entry.hidden = Boolean(document.querySelector("#map-workbench dialog[open]"));
   } catch (error) {
     if (valid) status.textContent = error.message;

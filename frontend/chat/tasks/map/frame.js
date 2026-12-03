@@ -241,6 +241,12 @@ function searchMessage(data) {
   if (data.type === "place-search" && exact(data,["type","request_id","keyword","city"]) &&
       data.city === "贵阳" && typeof data.keyword === "string" && data.keyword.trim() &&
       data.keyword.length <= 64) searchPlaces(data.keyword.trim(),data);
+  if (data.type === "place-import" && exact(data,["type","request_id","markers"]) &&
+      Array.isArray(data.markers) && data.markers.every(point => point && coordinates(point))) {
+    clearSearch();
+    searchId = data.request_id;
+    showSearchMarkers(data.markers);
+  }
   if (data.request_id !== searchId) return;
   if (data.type === "place-clear" && exact(data,["type","request_id"])) clearSearch();
   if (data.type === "place-focus" && exact(data,["type","request_id","point_id"]) && pointId(data.point_id)) focusPlace(data.point_id);

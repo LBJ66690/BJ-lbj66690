@@ -348,6 +348,22 @@ function assistantNode({ text, run, runState }) {
   const additional = Array.isArray(typed?.task_suggestions) ? typed.task_suggestions : [];
   const seen = new Set();
   const owner = currentConversationId();
+  if (Array.isArray(typed?.map_search?.places) && typed.map_search.places.length) {
+    const places = el("ul", null, "chat-map-places");
+    for (const place of typed.map_search.places) {
+      const row = el("li");
+      row.append(el("strong", place.label), el("small", place.address, "map-address"));
+      places.append(row);
+    }
+    const open = button("在地图上选点", async () => {
+      const {openTask} = await import("./tasks/task-home.js");
+      if (article.isConnected && currentConversationId() === owner) {
+        await openTask("map", open, null, typed.map_search);
+      }
+    });
+    open.dataset.mapSearchOpen = "";
+    article.append(places, open);
+  }
   for (const suggestion of [first, ...additional]) {
     if (suggestion?.kind !== "task_suggestion" || seen.has(suggestion.task_type) || !globalThis.travelTaskSuggestion) continue;
     const card = window.travelTaskSuggestion(suggestion, () => suggestionVersion(article, suggestion, owner), owner, run.run_id);

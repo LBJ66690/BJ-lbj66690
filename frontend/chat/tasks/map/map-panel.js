@@ -33,7 +33,7 @@ function options(select, rows, initial) {
   for (const row of rows) select.add(new Option(row.label, row.id));
 }
 
-export function buildMapPanel(fields, opts, saved = {}, persistence = null, createMap = null) {
+export function buildMapPanel(fields, opts, saved = {}, persistence = null, createMap = null, mapSearch = null) {
   const known = opts.map_places || opts.places;
   const points = new Map(known.map(point => [point.id, point]));
   const allowed = new Set(opts.places.map(point => point.id));
@@ -116,8 +116,8 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
     if (existing?.coordinate_system) {
       const {confirmed_at, ...payload} = existing;
       if (payload.source === "amap_poi") {
-        const {city,district,poi_type,...persisted} = payload;
-        return persisted;
+        const {point_id, provider_id, label, address, longitude, latitude, coordinate_system, source} = payload;
+        return {point_id, provider_id, label, address, longitude, latitude, coordinate_system, source};
       }
       return payload;
     }
@@ -300,6 +300,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   const poiInput = node("input");
   poiInput.type = "search";
   poiInput.id = "poi-keyword";
+  poiInput.value = mapSearch?.query || "";
   const poiStatus = node("p","poi-status");
   poiStatus.setAttribute("role","status");
   const results = node("div","poi-results");
@@ -387,7 +388,7 @@ export function buildMapPanel(fields, opts, saved = {}, persistence = null, crea
   kind.addEventListener("change", filter);
   if (persistence) restore(snapshot, persistence.draft, true);
   if (createMap) {
-    map = createMap(canvas, status, opts.map_config, id => choose({id}, false), displayResults, highlightPlace, displayClick);
+    map = createMap(canvas, status, opts.map_config, id => choose({id}, false), displayResults, highlightPlace, displayClick, mapSearch?.places);
   } else {
     const markers = known.map(point => {
       const stored = recorded.get(point.id);

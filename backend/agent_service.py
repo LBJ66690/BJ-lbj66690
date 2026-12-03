@@ -32,6 +32,7 @@ from travel_candidate_context import ToolContextStore
 from travel_evidence import EvidenceCache
 from travel_state import BEIJING
 from backend.agent.knowledge import KnowledgeBase, PLACE_NAME, PLACE_TOOL, SERVICE as KB_SERVICE, TOOL as KB_TOOL
+from backend.agent import map_places
 from backend.agent.notice_verification import (
     NAME as NOTICE_NAME, TOOL as NOTICE_TOOL, NoticeVerifier,
 )
@@ -946,6 +947,9 @@ class ChatService:
             public_evidence = self.public_evidence
             if knowledge is not None:
                 catalog.extend((KB_TOOL, PLACE_TOOL))
+            map_key = self.settings.get("AMAP_KEY") if self.settings else None
+            if map_key and evidence_mode != "offline":
+                catalog.append(map_places.TOOL)
             catalog.append(NOTICE_TOOL)
             quote = QuoteCalls(registry, catalog, owner=owner, conversation=conversation,
                                store=self.candidate_store, limits=limits,
@@ -970,6 +974,9 @@ class ChatService:
                     if alias not in tools:
                         raise MCPRegistryError("authorization")
                     tool = tools[alias]
+                    if alias == map_places.NAME:
+                        await check_running()
+                        return await map_places.search_places(map_key, arguments["query"])
                     if alias == NOTICE_NAME:
                         if not await run_in_threadpool(agent_storage.is_running, repo, owner, run_id):
                             raise asyncio.CancelledError()
@@ -1068,6 +1075,8 @@ class ChatService:
         # draft available in chat even when that final narration did not finish.
         if generated_itinerary is not None and result["result"]["kind"] != "itinerary":
             result["result"]["itinerary_draft"] = generated_itinerary
+        if search := map_places.chat_map_search(result.get("trace", {}).get("tools", ())):
+            result["result"]["map_search"] = search
         if offered_forms:
             result["_offered_forms"] = {"suggestions": offered_forms, "rule": handoff_rule}
         if snapshot.get("suggestion_id"):

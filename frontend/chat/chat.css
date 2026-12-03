@@ -223,6 +223,9 @@ input, textarea {
 .badge.state-failed, .badge.state-cancelled, .badge.state-interrupted { background: #f6e4e4; color: var(--danger); border-color: #d8b3b3; }
 
 .msg-body { white-space: pre-wrap; }
+.chat-map-places { max-height: 12rem; margin: .5rem 0; padding-left: 1.5rem; overflow-y: auto; }
+.chat-map-places li + li { margin-top: .4rem; }
+.chat-map-places small { display: block; }
 .candidate-options { list-style: none; }
 .msg-body p + p { margin-top: .55em; }
 

@@ -33,6 +33,7 @@ from .context import lookup_promise
 from .reply_composer import ReplyComposer
 from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE
 from .knowledge import PLACE_DESCRIPTION, PLACE_NAME, historical_comparison
+from . import map_places
 from .notice_verification import DESCRIPTION as NOTICE_DESCRIPTION, NAME as NOTICE_NAME, SERVICE as NOTICE_SERVICE
 from .notice_verification import (
     clock as notice_clock, notice_action_scopes, notice_intent, question_dates, resolve_subject, safe_reply,
@@ -652,6 +653,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     tools.update((entry["alias"], entry) for entry in catalog
                  if (entry["service_id"], entry["original_name"]) == (NOTICE_SERVICE, NOTICE_NAME))
     tools.update((entry["alias"], entry) for entry in catalog if entry["service_id"] == QUOTE_SERVICE)
+    tools.update((entry["alias"], entry) for entry in catalog
+                 if (entry["service_id"], entry["original_name"]) == (map_places.SERVICE, map_places.NAME))
     from .memory import records_only
     memory_only = not free_chat and bool(memory_state and records_only(question))
     knowledge_only = not free_chat and KB_NAME in tools and bool(re.search(
@@ -710,12 +713,16 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         tools = {rail_alias: tools[rail_alias]}
     purposes = TOOL_PURPOSES | DESCRIPTIONS | QUOTE_DESCRIPTIONS | {
         KB_NAME: KB_DESCRIPTION, PLACE_NAME: PLACE_DESCRIPTION, NOTICE_NAME: NOTICE_DESCRIPTION,
+        map_places.NAME: "查询高德地图地点和实际地址，结果可打开地图选点。",
     }
     capability_directory = CapabilityDirectory(tools.values())
     goal_entries = capability_directory.goal_entries
     form_tool = "offer_travel_form"
     if prepare_form is not None:
         description = "用户想查航班、铁路、酒店新报价或需要地图选点时，可建议打开对应表单，由游客确认提交。仅讨论出行建议时可以直接回答。"
+        if map_places.NAME in tools:
+            description = ("建议打开航班、铁路、酒店的确认表单，或直接打开空白地图。"
+                           "需要先查找地点再选点时，search_map_places 的搜索结果已有地图入口。")
         purposes[form_tool] = description
         tools[form_tool] = {"alias": form_tool, "original_name": form_tool, "service_id": "workbench",
                             "description": description, "input_schema": {"type": "object", "properties": {
@@ -953,6 +960,11 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if catalog_only:
             messages[0]["content"] += ("\n本轮按地点目录回答，只使用目录字段。没有字段时保留未知。"
                                        "比较时查齐两处后作答。同名未消歧时返回 kind=clarification，evidence_ids 可留空。")
+    if map_places.NAME in tools:
+        messages[0]["content"] += ("\n游客查贵阳地点的实际地址、想在地图上挑选起点或下车点时，"
+                                  "search_map_places 可按指定地点名查询高德候选。结果自带地图入口，"
+                                  "回读后向游客说明名称和真实地址，再由游客选点。只打开空白地图可以使用地图表单。"
+                                  "核对景区与入口的目录归属时使用 resolve_guizhou_place。")
     if KB_NAME in tools:
         messages[0]["content"] += ("\n用户问团队知识库、历史亲历或景区体验时，先用团队资料检索。"
                                    "引用时说明是游客经验，不能用它保证当天开放、价格或班次。"
@@ -1446,7 +1458,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         ]
                     elif original == NOTICE_NAME:
                         tool_trace["observed"] = data
-                    elif original == PLACE_NAME:
+                    elif original in (PLACE_NAME, map_places.NAME):
                         tool_trace["observed"] = data
                     elif tool["service_id"] == QUOTE_SERVICE:
                         tool_trace["observed"] = bounded(data)
@@ -1528,6 +1540,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     repair_counts.pop(alias, None)
                     status = "ok"
                     if (original == KB_NAME and not data["hits"]
+                            or original == map_places.NAME and not data["places"]
                             or original == PLACE_NAME and data["status"] == "not_found"):
                         status = "no_evidence"
                     elif ((original == PLACE_NAME and data["status"] == "ambiguous") or

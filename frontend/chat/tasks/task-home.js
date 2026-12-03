@@ -121,7 +121,7 @@ function renderSample(result, sample) {
   result.append(element("small", "", "此示例用于预览展示格式，未进行实时查询。"));
 }
 
-export async function openTask(kind, opener, suggestion) {
+export async function openTask(kind, opener, suggestion, mapSearch = null) {
   if (opening || dialog.open) return;
   opening = true;
   try {
@@ -131,12 +131,12 @@ export async function openTask(kind, opener, suggestion) {
       const version = suggestion ? await suggestion.currentVersion() : null;
       if (window.currentTaskScope() !== scope || (suggestion && version == null)) return;
       const record = suggestion ? {values: suggestion.values, id: suggestion.id, draftId: suggestion.draftId, version} : null;
-      sessionStorage.setItem(mapNavigationKey, JSON.stringify({owner, scope, suggestion: record,
+      sessionStorage.setItem(mapNavigationKey, JSON.stringify({owner, scope, suggestion: record, mapSearch,
         reasoning: document.getElementById("reasoning-effort").value, ...window.mapNavigationContext()}));
       location.assign("/map-workspace");
       return;
     }
-    await mountTask(kind, opener, suggestion);
+    await mountTask(kind, opener, suggestion, mapSearch);
   } catch (error) {
     document.getElementById("status").textContent = error.message;
   } finally {
@@ -144,7 +144,7 @@ export async function openTask(kind, opener, suggestion) {
   }
 }
 
-async function mountTask(kind, opener, suggestion) {
+async function mountTask(kind, opener, suggestion, mapSearch) {
   const task = tasks[kind];
   const owner = task.taskType ? await window.ensureTaskConversation() : window.currentConversationId();
   const scope = window.currentTaskScope();
@@ -387,7 +387,7 @@ async function mountTask(kind, opener, suggestion) {
         compose.disabled = !formContext;
         status.textContent = formContext ? "" : "路线查询条件已过期，请重新打开工作台。";
       },
-    }, mapFrame);
+    }, mapFrame, mapSearch);
   }
   for (const field of task.fields) {
     if (kind === "map" && field.type === "catalog") continue;

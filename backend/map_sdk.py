@@ -85,7 +85,8 @@ def admit_map_call():
 def remember_places(payload):
     rows = payload.get("pois")
     if not isinstance(rows, list):
-        return
+        return []
+    places = {}
     with _poi_lock:
         for row in rows[:10]:
             if not isinstance(row, dict):
@@ -97,14 +98,21 @@ def remember_places(payload):
                 lng, lat = map(float, row["location"].split(","))
             except (ValueError, KeyError, AttributeError):
                 continue
+            label = row.get("name")
+            if not isinstance(label, str) or not label.strip() or len(label) > 120:
+                continue
+            if not (-180 <= lng <= 180 and -90 <= lat <= 90):
+                continue
             address = row.get("address")
-            point = dict(point_id="amap:" + pid, provider_id=pid, label=row.get("name"),
-                         address=address if isinstance(address,str) else "", longitude=lng,
+            point = dict(point_id="amap:" + pid, provider_id=pid, label=label,
+                         address=address[:300] if isinstance(address,str) else "", longitude=lng,
                          latitude=lat, source="amap_poi", coordinate_system="GCJ02")
+            places[pid] = point
             _poi_points[pid] = (time.monotonic(),point)
             _poi_points.move_to_end(pid)
             if len(_poi_points) > 1024:
                 _poi_points.popitem(last=False)
+    return list(places.values())
 
 
 def reverse_coordinates(params):

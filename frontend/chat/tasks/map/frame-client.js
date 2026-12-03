@@ -1,4 +1,4 @@
-export function mapFrame(canvas, status, config, onPick, onResults, onSelected, onClick) {
+export function mapFrame(canvas, status, config, onPick, onResults, onSelected, onClick, initialPlaces = []) {
   if (!config?.enabled) {
     status.textContent = "未配置高德网页地图。仍可使用地点目录。";
     return {update() {}, destroy() {}};
@@ -16,12 +16,16 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
   let state = {type: "map-state", revision: 0, origin: null, destination: null, active_point_id: null};
 
   let requestId, awaiting = false, places = [];
-  function resetSearch() {
+  function clearResults() {
     if (ready && requestId) post({type:"place-clear",request_id:requestId});
     requestId = null;
     awaiting = false;
     places = [];
     onResults?.("idle", places);
+  }
+  function resetSearch() {
+    initialPlaces = [];
+    clearResults();
   }
   function sendSearchRequest(keyword) {
     resetSearch();
@@ -82,7 +86,7 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
   function removeFrame() {
     cancelClick();
     lastClick = 0;
-    resetSearch();
+    clearResults();
     clearTimeout(timer);
     ready = configured = false;
     iframe?.remove();
@@ -123,6 +127,14 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
       clearTimeout(timer);
       status.textContent = "高德地图 · 可拖动、滚轮缩放，点击地图选择上下车位置";
       post(state);
+      if (initialPlaces.length) {
+        requestId = crypto.randomUUID();
+        places = initialPlaces;
+        const markers = places.map(({point_id, label, longitude, latitude, coordinate_system}) =>
+          ({point_id, label, longitude, latitude, coordinate_system}));
+        post({type:"place-import", request_id:requestId, markers});
+        onResults?.("ok", places);
+      }
     } else if (count === 1 && message.type === "map-failed") {
       showError();
     } else if (count === 1 && message.type === "marker-failed" && ready) {
