@@ -562,6 +562,7 @@ class ChatService:
                 state = snapshot["state"]
                 previous_question = snapshot.get("previous_question")
                 trace = {"model": [], "tools": []}
+                place_request = ""
 
                 async def structured(request, *, refresh=False):
                     from backend.agent.form_queries import execute_query
@@ -599,7 +600,8 @@ class ChatService:
                     if existing:
                         return existing
                     # Use only text supplied by the visitor to prefill a confirmation form.
-                    form = suggest(kind, clause if clause and clause in question else "", separate=True)
+                    form = suggest(kind, clause if clause and (clause in question or clause in place_request) else "",
+                                   separate=True)
                     form.update(suggestion_id=f"{run_id}.{kind}", availability="ready")
                     if handoff_rule and kind == handoff_rule.get("task_type", "hotel_search"):
                         form.update(availability="waiting", reason="请先确认前置条件，再提交查询。")
@@ -753,9 +755,35 @@ class ChatService:
                     if current.get("selected_id") != selected["id"]:
                         return clarify("这组候选当前不可选。请重新查询。", "choice")
                     if previous_choice["task"] == PLACE_NAME:
-                        packet = reply(run_id, "completed", f"已选中 {selected['label']}。", "place_selection", trace)
-                        packet["result"]["place"] = selected
-                        return packet
+                        if not choice_action or self.model is None:
+                            packet = reply(run_id, "completed", f"已选中 {selected['label']}。", "place_selection", trace)
+                            packet["result"]["place"] = selected
+                            return packet
+                        source_id = previous_choice["run_id"]
+                        context, previous = await run_in_threadpool(
+                            agent_storage.place_choice_context, self.repo, owner, conversation, source_id,
+                            state.get("task_state"), datetime.fromisoformat(snapshot["turn_at"]))
+                        place_evidence = next((item["evidence_id"] for item in context["receipts"]
+                                               if item["tool"] == PLACE_NAME and any(
+                                                   entry["id"] == selected["id"]
+                                                   for match in item["data"].get("matches", ())
+                                                   for entry in (match, *match.get("access_points", ())))), None)
+                        task_state, discarded = TaskState.for_place_choice(
+                            conversation, run_id, state["version"], previous, selected, place_evidence,
+                            {row["evidence_id"] for row in context["receipts"]})
+                        context["receipts"] = [row for row in context["receipts"] if row["evidence_id"] not in discarded]
+                        place_request = context["request"]
+                        goal_capabilities = {goal.goal_id: capability for capability, goal in task_state.goals.items()}
+                        composer.state = {**composer.state, "confirmed_place_choice": {
+                            **context, "source_run_id": source_id, "selected": selected,
+                            "goals": [{"capability": goal.capability_ids[0], "task": goal.deliverable,
+                                       "status": goal.status, "missing": goal.missing_slots,
+                                       "depends_on": [goal_capabilities[key] for key in goal.depends_on]}
+                                      for goal in task_state.goals.values()],
+                        }}
+                        routing.update(route_type="agent", place_choice_source=source_id)
+                        query, party, _, _ = query_conditions(place_request or question, state, previous_question, travel_clock())
+                        return await query_tools(question, query, party, prepare_form=prepare_form, place_request=place_request)
                     if previous_choice.get("goal_id"):
                         task_state = TaskState.for_choice(conversation, run_id, state["version"],
                                                           state.get("task_state"), previous_choice)
@@ -926,11 +954,11 @@ class ChatService:
                 return await query_tools(question, query, party, prepare_form=prepare_form,
                                          draft_action=draft_action, edit_action=edit_action)
 
-        async def query_tools(question, query, party, *, prepare_form, draft_action=None, edit_action=None):
+        async def query_tools(question, query, party, *, prepare_form, draft_action=None, edit_action=None, place_request=""):
             from backend.agent.runtime import run_agent
             from backend.agent.url_policy import web_read_declined
             evidence_mode = self.settings.evidence_mode if self.settings else "live"
-            if web_read_declined(original_question):
+            if web_read_declined(place_request or original_question):
                 evidence_mode = "offline"
             official = self.official_corpus
             corpus_status = self.corpus_status
@@ -942,7 +970,8 @@ class ChatService:
             catalog.extend(build_quote_tools(catalog, food=dining))
             limits = self.limits
             registry, repo = self.registry, self.repo
-            user_messages = [row["content"] for row in prior if row["role"] == "user"] + [question]
+            tool_question = f"{place_request}\n{question}" if place_request else question
+            user_messages = [row["content"] for row in prior if row["role"] == "user"] + [tool_question]
             transport = TransportCalls(registry, user_messages, catalog, route=query["route"],
                                        party=party, dates=query["dates"] or None,
                                        weather_reference=weather_reference(snapshot["state"], prior),
@@ -960,10 +989,10 @@ class ChatService:
                                food=dining, settings=self.settings,
                                ledger_state=self.cost_ledger,
                                quote_versions=snapshot["state"].get("quote_context_versions"))
-            quote.bind_question(question, route=query["route"], party=party, hotel_fields=query["hotel_fields"])
+            quote.bind_question(tool_question, route=query["route"], party=party, hotel_fields=query["hotel_fields"])
             # A quote can only be triggered by consuming the displayed choice through the message endpoint.
             catalog = [entry for entry in catalog if entry["original_name"] != "taxi_quote"]
-            catalog = [entry for entry in catalog if valid_tool(entry) and task_state.permits(entry["original_name"])
+            catalog = [entry for entry in catalog if valid_tool(entry)
                        and entry["service_id"] not in FORM_PROVIDERS and entry["original_name"] not in FORM_TOOLS]
             if task_state.composite:
                 task_state.reconcile(CapabilityDirectory(catalog).goal_entries)
@@ -987,13 +1016,13 @@ class ChatService:
                         verifier = NoticeVerifier(catalog, self.call, cache=public_evidence, owner=(owner, conversation),
                                                   official=official,
                                                   evidence_mode=evidence_mode, corpus_status=corpus_status)
-                        return await verifier.verify(arguments, question)
+                        return await verifier.verify(arguments, tool_question)
                     if tool["service_id"] == KB_SERVICE:
                         if not await run_in_threadpool(agent_storage.is_running, repo, owner, run_id):
                             raise asyncio.CancelledError()
                         if alias == PLACE_NAME:
                             return await run_in_threadpool(knowledge.resolve_place, arguments)
-                        return await run_in_threadpool(knowledge.search, arguments, question)
+                        return await run_in_threadpool(knowledge.search, arguments, tool_question)
                     if tool["service_id"] == QUOTE_SERVICE:
                         if not await run_in_threadpool(agent_storage.is_running, repo, owner, run_id):
                             raise asyncio.CancelledError()
@@ -1017,7 +1046,7 @@ class ChatService:
                                         _reasoning_effort=effort)
                 if effective_tokens is not None:
                     model.effective_max_tokens = partial(effective_tokens, reasoning_effort=effort)
-            result = await run_agent(question, model, LimitedCalls(), catalog,
+            result = await run_agent(tool_question, model, LimitedCalls(), catalog,
                                    run_id=run_id, prior_messages=prior, emit=emit,
                                    memory_state=snapshot["state"], preferences=preferences,
                                    route_origin=transport.route_origin.label if transport.route_origin else None,
@@ -1026,7 +1055,7 @@ class ChatService:
                                    parsed_route=query["route"], evidence_mode=evidence_mode,
                                    task_state=task_state, trace=runtime_trace, conversation_id=conversation,
                                    permission_scope=(owner, conversation, run_id), budget=budget,
-                                   current_user_text=original_question, composer=composer,
+                                   current_user_text=place_request or original_question, composer=composer,
                                    check_running=check_running,
                                    observation_sanitizer=lambda value: public_run_data(value, secrets),
                                    no_progress_limit=(self.settings.no_progress_limit if self.settings

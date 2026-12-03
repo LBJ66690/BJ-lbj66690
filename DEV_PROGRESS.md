@@ -2,6 +2,46 @@
 
 后续由 Codex 按原始门槛独立验收，无需用户逐关确认。
 
+2026-12-03 R14-06 第三项，地点候选点选后由主 Agent 续办 **PASS**。通过原有会话、版本、候选及有效期校验后，同一个点选回合交给主 Agent。模型取得用户确认的地点、原委托、登记的任务依赖和有效查询回执，自行决定是否调用工具或追问。已有独立结果直接复用，过期回执和选点变更影响的下游结果不再沿用。任务和证据随原候选回合限定在同一用户及会话。此轮点选回执中的短编号仅用于模型引用，最终回复保存原证据 ID。
+
+<details>
+<summary>R14-06 第三项验收记录</summary>
+
+沿用 v3 第 12 节、Word 合集 00B 与 00F、S2-017 及本页 R14-06 第二项。原问题位于消息服务中，地点选项消费后直接返回确认文案，跳过主 Agent。继续沿用同一个运行循环和 TaskState。
+
+正式 Chrome 同一场景最终用时 51.86 秒，退出 0。真实 ModelArts deepseek-v4.1-flash-1017，max。首轮 `r_fed7183ac2314860ab6247a85b92dd86` 查地点目录和 Open-Meteo，显示两个甲秀楼步行口及 12 月 4 日贵阳预报 13.5–23.7 ℃、降雨概率 25%，点选前路线调用 0 次。只点击浮玉桥南端入口，回合 `r_958d6601b8f941c08d7a78b5fc96e805` 由模型调用 OSM，返回贵阳北站到该入口 13,337 米、10,693 秒。点选回合天气和地点目录均未重复查询，正文引用原预报证据。会话只有首次委托和一次点选，刷新后最终回复一致。
+
+最终场景共 4 次真实模型响应、2 次真实供应商业务调用、0 次注入。前两次同场景实跑分别在首轮终稿格式和点选续办证据 ID 校验处退出 1，真实回执均保留。计入复验共 13 次真实模型响应、5 次真实供应商业务调用，账单金额未返回。
+
+定向测试 28 项 **PASS**，退出 0，耗时 16.109 秒。新增回归先复现确认后提前退出、网页限制丢失和点选后短证据 ID 无法解码。还验证了保留独立查询、重开受选点影响的下游目标。早期扩展检查 38 项有 8 个失败、5 个错误。对涉及的 7 个旧用例以内存载入基线 `448a566` 的实现逐项复跑，复现相同的 8 个失败、5 个错误。全量 **NOT_RUN**。
+
+```powershell
+.\.venv-flight\Scripts\python.exe -B -X utf8 -m unittest `
+  tests.travel_agent.repair.test_r14_choice_action `
+  tests.travel_agent.repair.test_r14_multistep `
+  tests.travel_agent.repair.test_r08_goal_review `
+  tests.travel_agent.repair.test_r02_loop `
+  tests.travel_agent.repair.test_r14_weather_knowledge `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_click_resumes_the_model_plan_and_reuses_the_completed_forecast `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_place_ambiguity_delivers_the_whole_batch_and_the_models_choice `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_place_refinement_does_not_reopen_the_earlier_ambiguous_choices `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_place_choice_does_not_bypass_unverified_booking_guard `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_explicit_place_choice_does_not_require_a_second_model_turn_for_punctuation `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_mixed_read_and_form_keep_both_deliverables `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_ready_flight_form_keeps_the_agents_partial_for_unverified_bus
+```
+
+```powershell
+$caseDir = '.phase2-local/r14-06-place-click-resume-20261203-final'
+$env:TRAVEL_DEMO_DEFAULTS = '1'
+$env:TRAVEL_M07_WEATHER_ENTRY = (Get-Content -Encoding utf8 .mcp.json -Raw | ConvertFrom-Json).mcpServers.'open-meteo'.args[0]
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\accept.py"
+```
+
+最终真实页面证据为上述目录的 `evidence.json` 及两轮截图。基线对照脚本及退出输出在 `.phase2-local/r14-06-place-click-resume-20261203-recheck/`。
+
+</details>
+
 2026-12-03 R14-06 第二项，正式聊天的地点歧义回读与继续决策 **PASS**。主循环执行完整批次并按原调用 ID 回传。模型自行细化地点或提交已经回读的候选 ID，服务端校验并展示。已登记地点的歧义保留为任务事实，同一查询可在依赖和预算限制内细化。混合文案触发事实校验时，保留核实内容和模型选定的有效候选。候选已明确时，缺问号可以直接补齐。26 项定向测试 **PASS**，全量 **NOT_RUN**。
 
 <details>

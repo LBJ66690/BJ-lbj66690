@@ -63,7 +63,7 @@ def _unique_object(pairs):
     return item
 
 
-def decode_final(text, known_evidence, *, fallback_question=None, place_options=None):
+def decode_final(text, known_evidence, *, fallback_question=None, place_options=None, evidence_aliases=None):
     if not isinstance(text, str):
         raise ValueError("empty_final")
     block = re.fullmatch(r"\s*```(?:json)?\s*(.*?)\s*```\s*", text, re.DOTALL | re.IGNORECASE)
@@ -88,6 +88,8 @@ def decode_final(text, known_evidence, *, fallback_question=None, place_options=
             not isinstance(v, str) or not 1 <= len(v) <= FINAL_ITEM_LIMIT for v in values
         ):
             raise ValueError("invalid_final_list")
+    if evidence_aliases:
+        item["evidence_ids"] = [evidence_aliases.get(ref, ref) for ref in item["evidence_ids"]]
     if set(item["evidence_ids"]) - known_evidence:
         raise ValueError("unknown_evidence")
     prose = re.sub(r"https?://[^\s）)】>，。]+", "", message)

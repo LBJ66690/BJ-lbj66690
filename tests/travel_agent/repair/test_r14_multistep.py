@@ -54,6 +54,26 @@ class ModelPlan(unittest.TestCase):
                 task.register([{"capability_id": "fare.family", "depends_on": deps}], allowed=self.allowed)
             self.assertFalse(task.goals)
 
+    def test_place_choice_preserves_only_applicable_completed_lookups(self):
+        capabilities = {"place.resolve", "map.route", "weather.forecast", "knowledge.search"}
+        first = TaskState("chat", "first", 1, ())
+        first.register([{"capability_id": cap, "depends_on": ["place.resolve"] if cap == "map.route" else []}
+                        for cap in sorted(capabilities)], allowed=capabilities)
+        first.observe(PLACE_NAME, {"status": "ok", "evidence_id": "old-place",
+                                   "data": {"status": "resolved", "matches": [{"id": "scenic", "label": "景区"}]}})
+        for name, evidence_id in (("route", "old-route"), ("weather_forecast", "weather"),
+                                  (KNOWLEDGE_NAME, "expired")):
+            first.observe(name, {"status": "ok", "evidence_id": evidence_id, "data": {}})
+        task, discarded = TaskState.for_place_choice("chat", "click", 2, first.snapshot(),
+                                                     {"id": "entrance", "label": "景区入口"}, "place-choice",
+                                                     {"place-choice", "old-place", "old-route", "weather"})
+        self.assertEqual(task.goals["place.resolve"].known_slots["places"][0]["id"], "entrance")
+        self.assertEqual(task.previously_satisfied, {"place.resolve", "weather.forecast"})
+        self.assertEqual(discarded, {"old-route", "expired"})
+        self.assertTrue(task.permits("route", seen_goals={task.goals["place.resolve"].goal_id}))
+        self.assertFalse(task.permits("weather_forecast"))
+        self.assertEqual(first.goals["map.route"].evidence_ids, ["old-route"])
+
     def test_knowledge_step_can_use_a_place_from_the_shared_directory(self):
         path = Path(__file__).resolve().parents[3] / "data/guizhou_kb_snapshot.json"
         with patch("backend.agent.knowledge.load_vectors", return_value=None):

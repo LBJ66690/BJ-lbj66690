@@ -107,6 +107,38 @@ class TaskState:
             return task
         return None
 
+    @classmethod
+    def for_place_choice(cls, conversation, run_id, version, previous, selected, evidence_id, available_refs):
+        task = cls(conversation, run_id, version, ())
+        if previous is None or previous["version"] >= version:
+            return task, set()
+        task.goals = {row["capability_ids"][0]: Goal(**deepcopy(row)) for row in previous["goals"]}
+        goal = task.goals.get("place.resolve")
+        invalidated = {row.goal_id for row in task.goals.values()
+                       if row.status == "satisfied" and row.evidence_ids and available_refs.isdisjoint(row.evidence_ids)}
+        changed = set(invalidated)
+        if evidence_id and goal and (goal.status == "satisfied" or (
+                goal.status == "needs_input" and goal.blocked_reason == "location_missing_or_ambiguous")):
+            if [item["id"] for item in goal.known_slots.get("places", ())] != [selected["id"]]:
+                changed.add(goal.goal_id)
+            goal.known_slots["places"] = [deepcopy(selected)]
+            goal.status, goal.blocked_reason = "satisfied", None
+            goal.missing_slots = []
+            goal.evidence_ids = [evidence_id]
+            invalidated.discard(goal.goal_id)
+        while dependents := {row.goal_id for row in task.goals.values()
+                             if row.goal_id not in changed and changed.intersection(row.depends_on)}:
+            changed.update(dependents)
+            invalidated.update(dependents)
+        discarded = set()
+        for row in task.goals.values():
+            if row.goal_id in invalidated and row.status == "satisfied":
+                discarded.update(row.evidence_ids)
+                row.status, row.blocked_reason = "pending", None
+                row.evidence_ids = []
+        task.previously_satisfied = {key for key, goal in task.goals.items() if goal.status == "satisfied"}
+        return task, discarded
+
     def snapshot(self):
         return {"conversation": self.conversation, "run_id": self.run_id, "version": self.version,
                 "goals": [asdict(goal) for goal in self.goals.values()]}

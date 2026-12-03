@@ -11,6 +11,7 @@ from .agent import memory, task_handoff
 from .agent.chat_conditions import absolute_dates, quote_changes
 from .agent.dates import clock as travel_clock
 from .agent.journey import NUMERIC_INPUT_FIELDS, numeric_answer
+from .agent.knowledge import PLACE_NAME
 
 
 def now():
@@ -658,6 +659,7 @@ def _public_result(encoded):
     if isinstance(result, dict):
         result.pop("_observation_archive", None)
         result.pop("_history_only_message_id", None)
+        result.pop("_choice_task", None)
     return result
 
 
@@ -667,6 +669,47 @@ def completed_query(repo, owner, conversation, query_id):
         row = db.execute("""SELECT result_json FROM runs WHERE id=? AND owner_id=? AND conversation_id=?
                          AND state='completed'""", (query_id, owner, conversation)).fetchone()
     return _public_result(row["result_json"]) if row else None
+
+
+def place_choice_context(repo, owner, conversation, source_id, active_task, at):
+    """Read the choice-producing turn and the receipts retained by its task."""
+    from .agent.observations import bounded_details, expired
+
+    with repo.connection() as db:
+        source = db.execute("""SELECT runs.id, runs.result_json, messages.content, messages.created_at FROM runs
+                               JOIN messages ON messages.id=runs.message_id
+                               WHERE runs.owner_id=? AND runs.conversation_id=? AND runs.id=?
+                                 AND runs.state='needs_input'""", (owner, conversation, source_id)).fetchone()
+        if source is None:
+            return {"request": "", "receipts": []}, None
+        origin = json.loads(source["result_json"] or "{}")
+        previous = origin.get("_choice_task") or active_task
+        if not (previous and previous["conversation"] == conversation and previous["run_id"] == source_id):
+            previous = None
+        retained_ids = {ref for goal in (previous or {}).get("goals", ()) if goal["status"] == "satisfied"
+                        for ref in goal["evidence_ids"]}
+        prior_runs = {ref.rsplit("-e", 1)[0] for ref in retained_ids} - {source_id}
+        rows = [source]
+        if prior_runs:
+            placeholders = ",".join("?" for _ in prior_runs)
+            rows.extend(db.execute(f"""SELECT id, result_json FROM runs
+                                      WHERE owner_id=? AND conversation_id=? AND id IN ({placeholders})
+                                        AND state IN ('completed', 'partial', 'needs_input')""",
+                                   (owner, conversation, *sorted(prior_runs))).fetchall())
+    receipts = {}
+    for row in rows:
+        packet = origin if row["id"] == source_id else json.loads(row["result_json"] or "{}")
+        raw = {item.get("evidence_id"): item["data"] for item in packet.get("_observation_archive", ())}
+        for tool in packet.get("trace", {}).get("tools", ()):
+            ref = tool.get("observation_evidence_id")
+            data = tool.get("observed")
+            if (ref and tool.get("status") == "PASS" and data and not expired(data, at)
+                    and not expired(raw.get(ref, {}).get("result", raw.get(ref, {})), at)
+                    and (row["id"] == source_id or ref in retained_ids)):
+                receipts[ref] = {"evidence_id": ref, "tool": tool["name"],
+                                 "data": bounded_details(data, set())}
+    return {"request": absolute_dates(source["content"], datetime.fromisoformat(source["created_at"])),
+            "receipts": list(receipts.values())}, previous
 
 
 def _run_task_fields(row):
@@ -750,6 +793,8 @@ def finish(repo, owner, run_id, state, result=None):
         offered = result.pop("_offered_forms", None) if result else None
         gate = result.pop("_form_gate", None) if result else None
         stored = {**result, "_observation_archive": archive} if archive else result
+        if task_state and waiting_choice and waiting_choice["task"] == PLACE_NAME:
+            stored = {**stored, "_choice_task": task_state}
         assistant_id = "m_" + uuid4().hex if result and result.get("assistant_text") else None
         if assistant_id and row["memory_version"] is None and options.get("_regenerated_from"):
             stored = {**stored, "_history_only_message_id": assistant_id}

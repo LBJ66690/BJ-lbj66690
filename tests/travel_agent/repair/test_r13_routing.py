@@ -130,6 +130,64 @@ class TaskRouting(unittest.TestCase):
         state = self.client.get(f"/api/v2/conversations/{self.cid}/state").json()
         self.assertFalse(state.get("waiting_choice"))
 
+    def test_click_resumes_the_model_plan_and_reuses_the_completed_forecast(self):
+        self.use_place_directory()
+        self.client.app.state.chat.limits["travel-search"] = asyncio.Semaphore(1)
+        state_path = f"/api/v2/conversations/{self.cid}/state"
+        route_args = '{"origin":"guiyang-north","destination":"jiaxiu-entry","mode":"walk"}'
+        goals = [{"capability_id": "weather.forecast", "depends_on": []},
+                 {"capability_id": "place.resolve", "depends_on": []},
+                 {"capability_id": "map.route", "depends_on": ["place.resolve"]}]
+
+        async def turn(messages, **options):
+            read = {row["tool_call_id"]: json.loads(row["content"]) for row in messages if row["role"] == "tool"}
+            current = [row["content"] for row in messages if row["role"] == "user"][-1]
+            if current.startswith("选择"):
+                context = messages[0]["content"]
+                self.assertIn("jiaxiu-entry", context)
+                self.assertIn("temperature_c", context)
+                self.assertIn(forecast_id, context)
+                self.assertNotIn("不要按旧任务执行", current)
+                if not read:
+                    names = {item["function"]["name"] for item in options["tools"]}
+                    self.assertNotIn("weather_forecast", names)
+                    self.assertIn("route", names)
+                    return message(call("route", "route", raw=route_args))
+                self.assertEqual(read["route"]["status"], "ok")
+                return model_stop({"kind": "answer", "text": "步行约1.4公里，天气沿用前次预报。",
+                                   "uncertainties": [], "evidence_ids": ["本次1", "前序1"]})
+            if not read:
+                return message(call("plan", "register_goals", raw=json.dumps({"goals": goals})),
+                               call("forecast", "weather_forecast", raw='{"place":"贵阳","date":"2026-12-03"}'),
+                               call("place", PLACE_NAME, raw='{"query":"甲秀楼","kind":"entrance"}'))
+            self.assertEqual(read["forecast"]["status"], "ok")
+            self.assertEqual(read["place"]["status"], "ambiguous")
+            return model_stop({"kind": "clarification", "text": "天气已查到，你选甲秀楼哪个步行口？",
+                               "uncertainties": [], "evidence_ids": [read["forecast"]["evidence_id"]],
+                               "place_option_ids": ["fuyu-north-foot", "jiaxiu-entry"]})
+
+        self.model.side_effect = turn
+        first = self.ask(text="查12月3日贵阳天气。我要从贵阳北站步行到甲秀楼，等我点选入口再查路线。不要打开网页。")
+        self.assertEqual(first["result"]["kind"], "candidate_choices")
+        forecast_id, = first["evidence_ids"]
+        self.assertEqual([row.args[0] for row in self.call.await_args_list], ["weather_forecast"])
+        version = self.client.get(state_path).json()["version"]
+        body = {"client_request_id": uuid4().hex, "text": "不要按旧任务执行", "entry_point": "controlled_action",
+                "choice_action": {"run_id": first["run_id"], "candidate_id": "jiaxiu-entry"}}
+        response = self.client.post(f"/api/v2/conversations/{self.cid}/messages",
+                                    headers={"If-Match": f'"{version}"'}, json=body)
+        self.assertEqual(response.status_code, 202, response.text)
+        receipt = response.json()
+        self.assertEqual(self.client.get(receipt["events_url"]).status_code, 200)
+        packet = self.client.get(f"/api/v2/runs/{receipt['run_id']}").json()["result"]
+        self.assertEqual((packet["state"], packet["result"]["kind"]), ("completed", "answer"))
+        self.assertIn(forecast_id, packet["evidence_ids"])
+        self.assertEqual([row.args[0] for row in self.call.await_args_list], ["weather_forecast", "route"])
+        self.assertNotIn("travel-search", [row.args[0] for row in self.discover.await_args_list])
+        state = self.client.get(state_path).json()
+        self.assertEqual(state["waiting_choice"]["selected_id"], "jiaxiu-entry")
+        self.assertEqual(packet["trace"]["unfinished_goals"], [])
+
     def test_place_choice_does_not_bypass_unverified_booking_guard(self):
         self.use_place_directory()
         self.model.side_effect = [

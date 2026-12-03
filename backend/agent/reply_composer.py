@@ -61,6 +61,14 @@ class ReplyComposer:
             messages[0]["content"] += ("\nconfirmed_map_points 是游客在本会话地图上亲自确认的地点。origin 是起点，"
                                        "destination 是终点或下车点。询问选点时按已保存名称和完整地址回答，"
                                        "没有选定的一端说明尚未选定。")
+        if memory.get("confirmed_place_choice"):
+            messages[0]["content"] += (
+                "\nconfirmed_place_choice 是游客刚点选的地点，其中 request 是这组候选对应的原委托。"
+                "用 selected 确认地点，按原委托和 goals 判断是否还有应在选点后续办的事项。"
+                "已有 receipts 直接使用，引用其中的 evidence_id，不重复查询。"
+                "原委托只要选点时给出选点结果。原委托要求选点后继续时，本轮直接决定和执行剩余事项。"
+                "如果选择补齐了目标的缺项，只重新登记该目标以清除缺项，并保留原有依赖。"
+                "仍缺其他必要条件时才追问。")
         if memory.get("candidate_selection_hint"):
             messages[0]["content"] += ("\ncandidate_selection_hint 表示没有可用的唯一候选。"
                                        "只有当前请求仍依赖该候选时才请用户选择或重查，不能引用未选或过期结果。"
@@ -94,7 +102,9 @@ class ReplyComposer:
         selected = self.state.get("selected_query_result") or {}
         related = self.state.get("related_query_results", ())
         transport = self.state.get("confirmed_transport_queries", ())
-        return {ref for result in (selected, *related, *transport) for ref in result.get("evidence_ids", ())}
+        place_choice = self.state.get("confirmed_place_choice") or {}
+        return ({ref for result in (selected, *related, *transport) for ref in result.get("evidence_ids", ())}
+                | {row["evidence_id"] for row in place_choice.get("receipts", ())})
 
     def conversational_draft(self, final, intent):
         """Remove a stock acknowledgement only when a substantive clause follows."""

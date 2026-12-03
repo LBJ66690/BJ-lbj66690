@@ -703,7 +703,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     bound = bound or {}
     if composer is None:
         composer = ReplyComposer(question, prior_messages, memory_state)
-    messages, prompt_hash, skills = composer.messages(question, preferences, bound)
+    place_choice = composer.state.get("confirmed_place_choice")
+    messages, prompt_hash, skills = composer.messages(composer.question if place_choice else question, preferences, bound)
     if free_chat:
         messages[0]["content"] += "\n" + PLACE_CHOICE_INSTRUCTIONS
     composite = task_state is not None and task_state.composite
@@ -1201,6 +1202,19 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         offered = {spec["function"]["name"]: spec["function"]["parameters"] for spec in specs} if allow_tools else {}
         capability_text = "\n".join(f"{alias}：{purposes[tools[alias]['original_name']]}" for alias in offered)
         turn_notes = ["本轮已启用的工具如下：\n" + (capability_text or "无")]
+        evidence_aliases = {}
+        if place_choice:
+            prior_refs = [(row["tool"], row["evidence_id"]) for row in place_choice["receipts"]]
+            new_refs = [(row["name"], row["observation_evidence_id"]) for row in trace["tools"]
+                        if row.get("observation_evidence_id") in evidence]
+            refs = {}
+            for prefix, group in (("前序", prior_refs), ("本次", new_refs)):
+                for index, (name, ref) in enumerate(group, 1):
+                    alias = f"{prefix}{index}"
+                    evidence_aliases[alias] = ref
+                    refs[alias] = {"tool": name, "evidence_id": ref}
+            turn_notes.append("点选续办最终答复的 evidence_ids 请填写下列短编号，不在正文显示编号："
+                              + json.dumps(refs, ensure_ascii=False))
         if draft_tool in offered:
             remaining = max_steps - 1 - step
             turn_notes.append(f"含本轮在内，最多还有 {remaining} 轮工具选择，之后只能给出答复。请按游客需要的交付物分配轮次。")
@@ -1789,7 +1803,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             place_options[match["id"]] = match
                         place_options.update((point["id"], point) for point in match.get("access_points", []))
             final = decode_final(message.get("content"), evidence, place_options=place_options,
-                                 fallback_question="你选哪一个？" if quote_points_pending else None)
+                                 fallback_question="你选哪一个？" if quote_points_pending else None,
+                                 evidence_aliases=evidence_aliases)
             composer.expand_facts(final, trace["tools"], composite=composite)
         except (TypeError, ValueError) as error:
             record["error"] = "invalid_final"
@@ -1805,7 +1820,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             previous = message.get("content")
             if isinstance(previous, str) and previous.strip():
                 messages.append({"role": "assistant", "content": previous[:FINAL_TEXT_LIMIT]})
-            instruction = final_repair_instruction(evidence)
+            instruction = final_repair_instruction(evidence_aliases or evidence)
             if free_chat:
                 instruction += "\n" + PLACE_CHOICE_INSTRUCTIONS
             if record["format_error"] == "invalid_final_text":
