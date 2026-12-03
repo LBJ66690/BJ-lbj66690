@@ -581,7 +581,7 @@ def regenerate(repo, owner, run_id, request_id, *, execute_structured_fixtures=F
         options = json.loads(source["request_options"] or "{}")
         task = options.get("task_request") or {}
         if (source["state"] == "running" or options.get("submission_only") or options.get("choice_action")
-                or (task.get("task_type") in structured_tasks.SUBMISSION_ONLY_TASKS
+                or (task.get("task_type") in (structured_tasks.INTERCITY_TASKS | structured_tasks.SUBMISSION_ONLY_TASKS)
                     and not execute_structured_fixtures)):
             raise Conflict()
         conversation = source["conversation_id"]
@@ -672,7 +672,7 @@ def completed_query(repo, owner, conversation, query_id):
 def _run_task_fields(row):
     options = json.loads(row["request_options"] or "{}")
     fields = {}
-    if options.get("choice_action"):
+    if options.get("choice_action") or (options.get("task_request") or {}).get("task_type") in structured_tasks.INTERCITY_TASKS:
         fields["can_regenerate"] = False
     if sid := options.get("suggestion_id"):
         fields["suggestion_id"] = sid
@@ -841,7 +841,7 @@ def finish(repo, owner, run_id, state, result=None):
                 db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
                            (encode(snapshot), row["conversation_id"], version))
         terminal = {"result": result} if result is not None else {}
-        if options.get("choice_action"):
+        if options.get("choice_action") or (options.get("task_request") or {}).get("task_type") in structured_tasks.INTERCITY_TASKS:
             terminal["can_regenerate"] = False
         if state == "cancelled":
             terminal["trace"] = _cancel_trace(db, run_id)

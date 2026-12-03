@@ -35,7 +35,8 @@ TASK_SCHEMAS = {
     "map_route": object_schema(TOOL_SCHEMAS["route"]),
 }
 ENTRY_POINTS = frozenset({"chat", "frontend_form", "controlled_action"})
-SUBMISSION_ONLY_TASKS = frozenset({"flight_search", "rail_search", "hotel_search"})
+INTERCITY_TASKS = frozenset({"rail_search", "flight_search"})
+SUBMISSION_ONLY_TASKS = frozenset({"hotel_search"})
 TASK_SCHEMA_VERSION = 1
 
 

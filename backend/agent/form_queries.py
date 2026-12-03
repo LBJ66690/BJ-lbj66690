@@ -6,6 +6,7 @@ from starlette.concurrency import run_in_threadpool
 from travel_candidate_context import CONTEXT_TTL
 import re
 
+from backend.structured_tasks import INTERCITY_TASKS
 from backend.agent.dates import clock
 from backend.agent.form_flights import search_flights
 from backend.agent.protocol import reply
@@ -128,6 +129,22 @@ def active_groups(state):
 
 def current(group, stamp):
     return datetime.fromisoformat(group["expires_at"]) > datetime.fromisoformat(stamp)
+
+
+def confirmed_transport_queries(state, conversation, stamp):
+    queries = []
+    for group in active_groups(state):
+        if (group.get("task_type") not in INTERCITY_TASKS
+                or group.get("conversation_id") != conversation or not group.get("evidence_ids")
+                or not current(group, stamp)):
+            continue
+        queries.append({
+            "task_type": group["task_type"], "parameters": group["parameters"],
+            "checked_at": group["created_at"], "evidence_ids": group["evidence_ids"],
+            "options": [{"班次": card["title"], **{f["label"]: f["value"] for f in card["fields"]}}
+                        for card in group["cards"]],
+        })
+    return queries
 
 
 def resolve_action(state, action, conversation, stamp):
@@ -395,6 +412,10 @@ async def execute_query(chat, owner, conversation, run_id, snapshot, emit, accep
             "unresolved_airport": "无法唯一确认机场，请填写明确的国内机场三字码后重试。",
             "no_results": "当前条件下未查到可核实的候选。", "empty": "当前条件下未查到可核实的候选。",
             "empty_result": "当前条件下未查到可核实的候选。", "invalid_arguments": "查询服务未能按已确认的条件返回结果，可以重试。",
+            "unpriced": "未取得所选舱位的可核实票价，无法比较价格。",
+            "auth_failed": "查询服务鉴权失败，本次未取得结果。",
+            "forbidden": "供应商未授权此次查询，本次未取得结果。",
+            "invalid_response": "供应商返回的数据不完整或与确认条件不符，无法据此推荐班次。",
             "timeout": "本次查询超时，可稍后重试。",
         }.get(reason, "本次未取得可靠结果，可稍后重试。")
         return query_failure(run_id, kind, f"{label}查询：{explanation}", trace)

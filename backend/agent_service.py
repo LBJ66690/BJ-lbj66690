@@ -648,7 +648,7 @@ class ChatService:
 
                 from backend.agent.form_queries import (
                     CANDIDATE_REFERENCE, active_groups, candidate_snapshot, comparable_rail_groups, flight_guidance,
-                    resolve_action, selected_result,
+                    confirmed_transport_queries, resolve_action, selected_result,
                 )
                 selected = None
                 hint = None
@@ -718,6 +718,10 @@ class ChatService:
                         if candidate_referenced:
                             runtime_trace.update(selected_query_ref=selected["reference"],
                                                  selected_query_candidate=identifier)
+
+                transport_queries = confirmed_transport_queries(state, conversation, snapshot["turn_at"])
+                if transport_queries:
+                    composer.state = {**composer.state, "confirmed_transport_queries": transport_queries}
 
                 if snapshot.get("trip_scope_unclear"):
                     return clarify(snapshot["trip_scope_unclear"] if isinstance(snapshot["trip_scope_unclear"], str) else "你指的是哪一趟？", "trip_scope")

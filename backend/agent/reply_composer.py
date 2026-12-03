@@ -65,6 +65,12 @@ class ReplyComposer:
             messages[0]["content"] += ("\ncandidate_selection_hint 表示没有可用的唯一候选。"
                                        "只有当前请求仍依赖该候选时才请用户选择或重查，不能引用未选或过期结果。"
                                        "用户已改问其他事项时，按新请求处理。")
+        if memory.get("confirmed_transport_queries"):
+            messages[0]["content"] += ("\nconfirmed_transport_queries 是游客已确认条件后实际查到的铁路与航班候选。"
+                                       "游客要求比较已有结果时，用相应查询的 evidence_ids，直接按这些记录回答。"
+                                       "按日期、方向、上下车站或机场、人数和席别核对可比性；给出具体班次、时刻和票价口径。"
+                                       "区分单人票价与全组、车上或机上时间与门到门时间。参考价和余票只代表查询时。"
+                                       "缺结果时结合历史中的实际查询反馈说明缺哪一项，不能推断没有班次、已售罄或价格为零。")
         if memory.get("selected_query_result"):
             messages[0]["content"] += ("\nselected_query_result 是本会话中有效的历史候选，related_query_results 是可供比较的旧结果。"
                                        "只在与本轮请求有关时使用。仅解释或比较历史结果时直接引用原 evidence_ids，不重新查询。"
@@ -87,7 +93,8 @@ class ReplyComposer:
     def historical_evidence(self):
         selected = self.state.get("selected_query_result") or {}
         related = self.state.get("related_query_results", ())
-        return {ref for result in (selected, *related) for ref in result.get("evidence_ids", ())}
+        transport = self.state.get("confirmed_transport_queries", ())
+        return {ref for result in (selected, *related, *transport) for ref in result.get("evidence_ids", ())}
 
     def conversational_draft(self, final, intent):
         """Remove a stock acknowledgement only when a substantive clause follows."""
