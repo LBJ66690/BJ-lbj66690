@@ -69,6 +69,11 @@ class ReplyComposer:
                 "原委托只要选点时给出选点结果。原委托要求选点后继续时，本轮直接决定和执行剩余事项。"
                 "如果选择补齐了目标的缺项，只重新登记该目标以清除缺项，并保留原有依赖。"
                 "仍缺其他必要条件时才追问。")
+        if memory.get("previous_traveler_notes"):
+            messages[0]["content"] += (
+                "\nprevious_traveler_notes 是上一轮已向游客引用的游记原帖及摘录。"
+                "游客要求沿用刚才的游记，或只调整刚才建议的时长时，直接使用原摘录和证据 ID。"
+                "保留原帖链接，不重新检索或换篇。摘录未支持的部分按一般建议表述，不能说是游记原文。")
         if memory.get("candidate_selection_hint"):
             messages[0]["content"] += ("\ncandidate_selection_hint 表示没有可用的唯一候选。"
                                        "只有当前请求仍依赖该候选时才请用户选择或重查，不能引用未选或过期结果。"
@@ -103,8 +108,9 @@ class ReplyComposer:
         related = self.state.get("related_query_results", ())
         transport = self.state.get("confirmed_transport_queries", ())
         place_choice = self.state.get("confirmed_place_choice") or {}
+        notes = self.state.get("previous_traveler_notes", ())
         return ({ref for result in (selected, *related, *transport) for ref in result.get("evidence_ids", ())}
-                | {row["evidence_id"] for row in place_choice.get("receipts", ())})
+                | {row["evidence_id"] for row in (*place_choice.get("receipts", ()), *notes)})
 
     def conversational_draft(self, final, intent):
         """Remove a stock acknowledgement only when a substantive clause follows."""
@@ -229,6 +235,12 @@ class ReplyComposer:
             if row["name"] not in {"resolve_guizhou_place", "weather_forecast", "route", "hotel_search",
                                    "get-tickets", "search_flights", "taxi_quote", "family_fare", "cost_summary", "dining_search"}:
                 raise ValueError("invalid_final_text")
+            if row["name"] in {"weather_forecast", "route"}:
+                prefix = text[:match.start()].rsplit("\n", 1)[-1].rstrip()
+                suffix = text[match.end():].lstrip(" \t")
+                if ((prefix and not prefix.endswith(("。", "！", "？", "：", ":", "!", "?")))
+                        or suffix.startswith(tuple("、，。！？；：,.!?;:"))):
+                    raise ValueError("invalid_final_text")
             body = partial_from_observations([row], ending="").strip()
             if not body:
                 raise ValueError("invalid_final_text")

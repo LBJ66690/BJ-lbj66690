@@ -77,6 +77,90 @@ class TaskRouting(unittest.TestCase):
         with patch("backend.agent.knowledge.load_vectors", return_value=None):
             self.client.app.state.chat.knowledge = KnowledgeBase(path)
 
+    def test_named_entrance_can_be_refined_after_a_catalog_miss(self):
+        self.use_place_directory()
+
+        async def turn(messages, **options):
+            read = {row["tool_call_id"]: json.loads(row["content"]) for row in messages if row["role"] == "tool"}
+            offered = {spec["function"]["name"] for spec in options["tools"]}
+            if not read:
+                goals = [{"capability_id": "place.resolve", "depends_on": []},
+                         {"capability_id": "map.route", "depends_on": ["place.resolve"]}]
+                return message(call("plan", "register_goals", raw=json.dumps({"goals": goals})),
+                               call("miss", PLACE_NAME, "甲秀楼南段步道"))
+            if "qualified" not in read:
+                self.assertEqual(read["miss"]["data"]["status"], "not_found")
+                self.assertIn(PLACE_NAME, offered)
+                self.assertNotIn("route", offered)
+                return message(call("qualified", PLACE_NAME, "甲秀楼浮玉桥南端步行口"))
+            if "walk" not in read:
+                self.assertEqual([match["id"] for match in read["qualified"]["data"]["matches"]], ["jiaxiu-entry"])
+                self.assertIn("route", offered)
+                return message(call("walk", "route", raw='{"origin":"guiyang-north","destination":"jiaxiu-entry","mode":"walk"}'))
+            return model_stop({"kind": "answer", "text": "到浮玉桥南端步行口约1.4公里，OSM估时15分钟。",
+                               "uncertainties": [], "evidence_ids": [read["walk"]["evidence_id"]]})
+
+        self.model.side_effect = turn
+        packet = self.ask(text="从贵阳北站走到甲秀楼浮玉桥南端步行口大约多久？")
+        self.assertEqual(packet["state"], "completed")
+        self.assertEqual([row.args[0] for row in self.call.await_args_list], ["route"])
+        self.assertEqual([row["name"] for row in packet["trace"]["tools"]], ["register_goals", PLACE_NAME, PLACE_NAME, "route"])
+
+    def test_route_and_forecast_do_not_expand_repeated_details_inside_sentences(self):
+        formatted = "步行约1.4公里、15分钟，OSM路网估算。12月3日查到贵阳市区的预报。"
+
+        async def turn(messages, **options):
+            read = [json.loads(row["content"]) for row in messages if row["role"] == "tool"]
+            if not read:
+                return message(call("route", "route", raw='{"origin":"guiyang-north","destination":"jiaxiu-entry","mode":"walk"}'),
+                               call("weather", "weather_forecast", raw='{"place":"贵阳","date":"2026-12-03"}'))
+            repairing = messages[-1]["content"].startswith("把上一轮回答转换")
+            return model_stop({"kind": "answer",
+                               "text": formatted if repairing else "步行约1.4公里、15分钟左右【资料1】。贵阳天气预报【资料2】，建议带伞。",
+                               "uncertainties": [], "evidence_ids": [row["evidence_id"] for row in read]})
+
+        self.model.side_effect = turn
+        packet = self.ask(text="查12月3日贵阳天气和贵阳北站到浮玉桥南端步行口的步行路线。")
+        self.assertEqual(packet["state"], "completed")
+        self.assertEqual(packet["assistant_text"], formatted)
+        self.assertEqual([record.args[0] for record in self.call.await_args_list], ["route", "weather_forecast"])
+        self.assertEqual(packet["trace"]["model"][1]["format_error"], "invalid_final_text")
+        from backend.agent.reply_composer import ReplyComposer
+        with self.assertRaisesRegex(ValueError, "invalid_final_text"):
+            ReplyComposer("", (), {}).expand_facts(
+                {"text": "路线如下：【资料1】，建议提早出发。", "evidence_ids": packet["evidence_ids"]},
+                packet["trace"]["tools"])
+
+    def test_followup_can_cite_the_last_delivered_note_without_retrieval(self):
+        self.use_place_directory()
+        tool = "search_guizhou_knowledge"
+        first_ref = None
+        cited_url = "https://www.xiaohongshu.com/explore/69f2fc230000000035039113"
+
+        async def turn(messages, **options):
+            nonlocal first_ref
+            read = [json.loads(row["content"]) for row in messages if row["role"] == "tool"]
+            if messages[-1]["role"] == "user" and messages[-1]["content"].startswith("如果只剩"):
+                self.assertIn(first_ref, messages[0]["content"])
+                self.assertIn("护国路", messages[0]["content"])
+                self.assertIn(cited_url, messages[0]["content"])
+                return model_stop({"kind": "answer", "text": "沿用上次的游记，先看甲秀楼，有余裕再去护国路。",
+                                   "uncertainties": [], "evidence_ids": [first_ref]})
+            if not read:
+                return message(call("note", tool, raw='{"query":"甲秀楼 护国路 晚饭 游记","historical_only":true}'))
+            first_ref = read[-1]["evidence_id"]
+            text = f"游记写的是看完甲秀楼去护国路吃晚饭。来源：{cited_url}"
+            return model_stop({"kind": "answer", "text": text, "uncertainties": [], "evidence_ids": [first_ref]})
+
+        self.model.side_effect = turn
+        first = self.ask(text="从贵州知识库找一条甲秀楼附近的游记。")
+        self.assertIn(cited_url, first["assistant_text"])
+        followup = self.ask(text="如果只剩十五分钟，沿用刚才的游记，保留哪一段？")
+        self.assertEqual(followup["state"], "completed")
+        self.assertEqual(followup["trace"]["tools"], [])
+        self.assertEqual(followup["evidence_ids"], [first_ref])
+        self.assertIn(cited_url, followup["assistant_text"])
+
     def test_place_ambiguity_delivers_the_whole_batch_and_the_models_choice(self):
         self.use_place_directory()
         text = "甲秀楼在贵阳。文昌阁有两处，你要查铜仁的还是贵阳的？"

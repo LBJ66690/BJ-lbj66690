@@ -2,6 +2,51 @@
 
 后续由 Codex 按原始门槛独立验收，无需用户逐关确认。
 
+2026-12-03 R14-07 实际体验打磨 **PASS**。先用正式 Chrome 连续跑三段、四轮，再只修实测问题。新增地点目录对“景区全名＋已登记出入口名”的一致解析，以及未命中后继续细化的机会。路线仍需等已登记的地点依赖满足。游记追问可引用上一轮已展示且可核实的原帖，无需重新检索。路线和天气正文中的句内明细进入同轮格式修复，减少数字和标点重复。
+
+<details>
+<summary>R14-07 定向验收与真实 Chrome 证据</summary>
+
+依据 v3 第 12 节的 R14-07、Word 合集 00B 和 00F、场景原集 S2-017 及 S2-025，并接续上页 R14-06 的路线和点选证据。Chrome 使用本仓库正式聊天页面和隔离运行库、真实 ModelArts deepseek-v4.1-flash-1017、max。
+
+- 步行与天气。基线同问句 180.89 秒超时并触发五次高德地点查询，路线为 0。终验 `r_52a9d594731141fdacab966ddbbb4920` 用时 35.47 秒，OSM 返回 13,337 米、10,693 秒，Open-Meteo 返回 12 月 4 日贵阳 13.5–23.7 ℃、降雨概率 25%。页面展示路网估算口径与天气限制，明细无句内拼接或数字重复。
+- 游览经验和追问。首轮 `r_089767fff07d4156825e6b9fccfa1d72` 为 **PARTIAL**，真实游记只支持甲秀楼至护国路的逛吃路线，页面明示没有景区内部走法。第二轮 `r_654e8518891841679c307be65c2d83d6` 用时 16.80 秒，保留甲秀楼一段，原帖和回执均沿用，工具调用从基线 1 次降到 0 次。
+- 航班表单 `r_9adc10c80ef5417e8673ddebde4e5e5b`。预填上海至贵阳，提示确认日期等条件后再提交，实际航班供应商调用 0 次。刷新后页面回复一致。等待提示使用游客可读的查询状态。
+
+终验三段用时 137.69 秒，浏览器与已采集证据的复核命令均退出 0。终验共 9 次真实模型成功响应和 2 次已发出的外部业务调用。包括基线和中间复验共 35 次成功模型响应、10 次外部业务调用，账单金额未返回。中间复验路线已成功，但页面仍有句内明细重复，终验再次用同一句话确认消除。相邻标点边界在定向测试中额外验证。
+
+25 项定向测试 **PASS**，退出 0，耗时 14.549 秒。新用例先复现地点工具无法细化、旧游记引用丢失和句内明细重复。全量 **NOT_RUN**。
+
+```powershell
+$env:PYTHONPATH=(Resolve-Path 'tests/travel_agent/repair').Path
+.\.venv-flight\Scripts\python.exe -B -X utf8 -m unittest `
+  tests.travel_agent.repair.test_r14_multistep `
+  tests.travel_agent.repair.test_r14_choice_action `
+  tests.travel_agent.repair.test_r14_weather_knowledge `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_named_entrance_can_be_refined_after_a_catalog_miss `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_followup_can_cite_the_last_delivered_note_without_retrieval `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_place_refinement_does_not_reopen_the_earlier_ambiguous_choices `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_click_resumes_the_model_plan_and_reuses_the_completed_forecast `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_ready_flight_form_keeps_the_agents_partial_for_unverified_bus `
+  tests.travel_agent.repair.test_r13_routing.TaskRouting.test_route_and_forecast_do_not_expand_repeated_details_inside_sentences `
+  tests.travel_agent.m19.test_m19.Module19.test_06_city_reference_route_uses_catalog_waypoints `
+  tests.travel_agent.m19.test_m19.Module19.test_07_jiaxiu_route_is_explicitly_not_exact_user_location `
+  tests.travel_agent.repair.test_r13_reply_composer.ComposerAPI.test_two_tools_keep_model_order `
+  tests.travel_agent.repair.test_r13_reply_composer.ComposerAPI.test_weather_does_not_repeat_an_inline_evidence_block
+```
+
+```powershell
+$caseDir = '.phase2-local/r14-07-experience-final'
+$env:TRAVEL_DEMO_DEFAULTS = '1'
+$env:TRAVEL_M07_WEATHER_ENTRY = (Get-Content -Encoding utf8 .mcp.json -Raw | ConvertFrom-Json).mcpServers.'open-meteo'.args[0]
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\experience.py"
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\verify-capture.py"
+```
+
+终验截图、完整回执与复核摘要为上述目录的 PNG、`evidence.json` 和 `verified.json`。基线与中间复验分别保存在 `.phase2-local/r14-07-experience-baseline/` 和 `.phase2-local/r14-07-experience-recheck/`。
+
+</details>
+
 2026-12-03 R14-06 第三项，地点候选点选后由主 Agent 续办 **PASS**。通过原有会话、版本、候选及有效期校验后，同一个点选回合交给主 Agent。模型取得用户确认的地点、原委托、登记的任务依赖和有效查询回执，自行决定是否调用工具或追问。已有独立结果直接复用，过期回执和选点变更影响的下游结果不再沿用。任务和证据随原候选回合限定在同一用户及会话。此轮点选回执中的短编号仅用于模型引用，最终回复保存原证据 ID。
 
 <details>

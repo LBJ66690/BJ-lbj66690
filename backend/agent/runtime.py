@@ -252,9 +252,12 @@ def with_quote_source(text, tools):
     return text
 
 
-def with_knowledge_source(text, tools):
+def with_knowledge_source(text, tools, *, reused_notes=()):
     searched = [row["observed"] for row in tools if row.get("name") == KB_NAME and row.get("status") == "PASS"]
     hits = [hit for row in searched for hit in row["hits"]]
+    for note in reused_notes:
+        if note["source_url"] not in text:
+            text += "\n\n沿用的游客原帖：" + note["source_url"]
     if hits and not any(hit["source_url"] in text for hit in hits):
         text += "\n\n贵州知识库收录的游客原帖：" + hits[0]["source_url"]
     if searched and not hits:
@@ -1072,7 +1075,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                   "回读后向游客说明名称和真实地址，再由游客选点。只打开空白地图可以使用地图表单。"
                                   "核对景区与入口的目录归属时使用 resolve_guizhou_place。")
     if KB_NAME in tools:
-        messages[0]["content"] += ("\n用户问团队知识库、历史亲历或景区体验时，先用团队资料检索。"
+        messages[0]["content"] += ("\n用户要查询新的团队知识、历史亲历或景区体验时，使用团队资料检索。"
                                    "引用时说明是游客经验，不能用它保证当天开放、价格或班次。"
                                    "若用户仅要求查团队资料且未命中，说明没找到及原因。"
                                    "问某位游客时，找细节吻合的单篇游记，只复述这篇的经过，"
@@ -2076,7 +2079,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         text = with_search_source(final["text"], trace["tools"])
         text = with_notice_source(text, trace["tools"])
         text = with_quote_source(text, trace["tools"])
-        text = with_knowledge_source(text, trace["tools"])
+        reused_notes = [note for note in composer.state.get("previous_traveler_notes", ())
+                        if note["evidence_id"] in final["evidence_ids"]]
+        text = with_knowledge_source(text, trace["tools"], reused_notes=reused_notes)
         return reply(run_id, state, text, kind, trace,
                      list(dict.fromkeys(final["uncertainties"] + errors)), final["evidence_ids"])
     errors = list(dict.fromkeys([*errors, *error_history.codes()]))

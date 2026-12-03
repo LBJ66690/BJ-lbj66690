@@ -11,7 +11,7 @@ from .agent import memory, task_handoff
 from .agent.chat_conditions import absolute_dates, quote_changes
 from .agent.dates import clock as travel_clock
 from .agent.journey import NUMERIC_INPUT_FIELDS, numeric_answer
-from .agent.knowledge import PLACE_NAME
+from .agent.knowledge import NAME as KNOWLEDGE_NAME, PLACE_NAME
 
 
 def now():
@@ -224,7 +224,7 @@ def _check_conversation(db, owner, conversation):
 
 def _turn_history(db, conversation, anchor, before=None):
     rows = db.execute("""
-        SELECT role, content, created_at FROM messages
+        SELECT id, role, content, created_at FROM messages
         WHERE conversation_id=? AND uses_preferences=0
           AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
           AND (? IS NULL OR rowid < (SELECT rowid FROM messages WHERE id=?))
@@ -244,6 +244,36 @@ def _turn_history(db, conversation, anchor, before=None):
         ORDER BY rowid DESC LIMIT 12
     """, (conversation, anchor, before, before)).fetchall()
     return [dict(row) for row in reversed(rows)]
+
+
+def _notes_from_last_turn(db, owner, conversation, history):
+    if not history or history[-1]["role"] != "assistant":
+        return []
+    last_user = next((row.get("id") for row in reversed(history) if row["role"] == "user"), None)
+    if not last_user:
+        return []
+    previous = db.execute("""SELECT result_json FROM runs WHERE owner_id=? AND conversation_id=?
+                             AND message_id=? AND state IN ('completed','needs_input','partial')
+                             AND result_json IS NOT NULL ORDER BY rowid DESC LIMIT 1""",
+                          (owner, conversation, last_user)).fetchone()
+    if previous is None:
+        return []
+    result = json.loads(previous["result_json"])
+    text = history[-1]["content"]
+    if text != result.get("assistant_text"):
+        return []
+    citations = set(result.get("evidence_ids", ()))
+    notes = {}
+    for tool in result.get("trace", {}).get("tools", ()):
+        ref = tool.get("observation_evidence_id")
+        if tool.get("name") != KNOWLEDGE_NAME or tool.get("status") != "PASS" or ref not in citations:
+            continue
+        for hit in tool.get("observed", {}).get("hits", ()):
+            url = hit.get("source_url")
+            if hit.get("source_type") == "traveler_note" and url and url in text:
+                notes.setdefault(url, {"source_url": url, "title": hit["title"], "excerpt": hit["excerpt"],
+                                       "evidence_id": ref})
+    return list(notes.values())[:4]
 
 
 def _insert_run(db, owner, conversation, request_id, text, state, version, stamp,
@@ -480,6 +510,8 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         model_state = {key: value for key, value in state.items()
                        if key not in {"trip_archive", "prior_trip", "scope_note"}}
         _include_confirmed_map_points(model_state)
+        if notes := _notes_from_last_turn(db, owner, conversation, previous):
+            model_state["previous_traveler_notes"] = notes
         snapshot = {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": previous,
                     "state": {"version": version+1, **model_state}, "reasoning_effort": reasoning_effort,
                     "skill": skill, "previous_choice": waiting_choice, "choice_index": index, "turn_at": stamp,

@@ -152,8 +152,8 @@ class TaskState:
 
     def ready(self, goal, *, allow_place_refinement=False):
         queryable = goal.status in {"pending", "running"} or (
-            allow_place_refinement and goal.status == "needs_input"
-            and goal.blocked_reason == "location_missing_or_ambiguous")
+            allow_place_refinement and (goal.status == "empty" or (
+                goal.status == "needs_input" and goal.blocked_reason == "location_missing_or_ambiguous")))
         by_id = {row.goal_id: row for row in self.goals.values()}
         return queryable and all(by_id[dependency].status == "satisfied" for dependency in goal.depends_on)
 

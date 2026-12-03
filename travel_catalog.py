@@ -98,7 +98,13 @@ class Catalog:
         exact = self.get(text)
         if exact in candidates:
             return [exact]
-        return [item for item in candidates if key in {name.casefold() for name in (item.label, *item.aliases)}]
+        matches = [item for item in candidates if key in {name.casefold() for name in (item.label, *item.aliases)}]
+        if matches:
+            return matches
+        # Visitors can name an access point together with its documented parent.
+        compact = "".join(key.split())
+        return [item for item in candidates if (parent := self.get(item.parent_id))
+                and compact == "".join((parent.label + item.label).casefold().split())]
 
 
 def public_catalog():

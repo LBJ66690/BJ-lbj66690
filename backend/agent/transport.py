@@ -478,11 +478,6 @@ class TransportCalls:
 
         def resolve_endpoint(bound_point, label):
             matches = self.directory.resolve(label)
-            if not matches:
-                # Accept a verified parent name and child entrance written together.
-                compact = "".join(label.split())
-                matches = [point for point in self.directory.entities.values()
-                           if point.parent_id and compact == self.directory.get(point.parent_id).label + point.label]
             if len(matches) == 1 and (bound_point is None or matches[0] == bound_point
                                       or matches[0].parent_id == bound_point.id):
                 return matches[0]
