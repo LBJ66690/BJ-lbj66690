@@ -12,6 +12,7 @@ from .agent.chat_conditions import absolute_dates, quote_changes
 from .agent.dates import clock as travel_clock
 from .agent.journey import NUMERIC_INPUT_FIELDS, numeric_answer
 from .agent.knowledge import NAME as KNOWLEDGE_NAME, PLACE_NAME
+from .tools.model_probe import _question_urls
 
 
 def now():
@@ -263,16 +264,36 @@ def _notes_from_last_turn(db, owner, conversation, history):
     if text != result.get("assistant_text"):
         return []
     citations = set(result.get("evidence_ids", ()))
+    urls = set(_question_urls(text))
+    if not citations or not urls:
+        return []
+
+    # A follow-up can cite a receipt from an earlier visible turn without calling the tool again.
+    source_ids = {ref.rpartition("-e")[0] for ref in citations}
+    placeholders = ",".join("?" for _ in source_ids)
+    sources = db.execute(f"""SELECT message_id, result_json FROM runs
+                             WHERE owner_id=? AND conversation_id=? AND id IN ({placeholders})
+                               AND state IN ('completed','needs_input','partial') AND result_json IS NOT NULL
+                             ORDER BY rowid DESC""", (owner, conversation, *sorted(source_ids)))
+    visible_users = {row["id"] for row in history if row["role"] == "user"}
+    visible_replies = {row["content"] for row in history if row["role"] == "assistant"}
     notes = {}
-    for tool in result.get("trace", {}).get("tools", ()):
-        ref = tool.get("observation_evidence_id")
-        if tool.get("name") != KNOWLEDGE_NAME or tool.get("status") != "PASS" or ref not in citations:
+    for row in sources:
+        source = json.loads(row["result_json"])
+        source_text = source.get("assistant_text")
+        if row["message_id"] not in visible_users or source_text not in visible_replies:
             continue
-        for hit in tool.get("observed", {}).get("hits", ()):
-            url = hit.get("source_url")
-            if hit.get("source_type") == "traveler_note" and url and url in text:
-                notes.setdefault(url, {"source_url": url, "title": hit["title"], "excerpt": hit["excerpt"],
-                                       "evidence_id": ref})
+        source_citations = citations.intersection(source.get("evidence_ids", ()))
+        source_urls = urls.intersection(_question_urls(source_text))
+        for tool in source.get("trace", {}).get("tools", ()):
+            ref = tool.get("observation_evidence_id")
+            if tool.get("name") != KNOWLEDGE_NAME or tool.get("status") != "PASS" or ref not in source_citations:
+                continue
+            for hit in tool.get("observed", {}).get("hits", ()):
+                url = hit.get("source_url")
+                if hit.get("source_type") == "traveler_note" and url in source_urls:
+                    notes.setdefault(url, {"source_url": url, "title": hit["title"], "excerpt": hit["excerpt"],
+                                           "evidence_id": ref})
     return list(notes.values())[:4]
 
 

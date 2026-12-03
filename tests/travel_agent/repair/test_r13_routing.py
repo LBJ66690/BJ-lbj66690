@@ -134,32 +134,66 @@ class TaskRouting(unittest.TestCase):
     def test_followup_can_cite_the_last_delivered_note_without_retrieval(self):
         self.use_place_directory()
         tool = "search_guizhou_knowledge"
-        first_ref = None
+        original = {}
         cited_url = "https://www.xiaohongshu.com/explore/69f2fc230000000035039113"
+        other_url = "https://www.xiaohongshu.com/explore/661bf47c000000001a010e19"
+        followups = {
+            "如果只剩十五分钟，沿用刚才的游记，保留哪一段？": "沿用上次的游记，先看甲秀楼。",
+            "再压成一句，把刚才那篇原帖也发我。": "只保留甲秀楼这一段。",
+        }
 
         async def turn(messages, **options):
-            nonlocal first_ref
             read = [json.loads(row["content"]) for row in messages if row["role"] == "tool"]
-            if messages[-1]["role"] == "user" and messages[-1]["content"].startswith("如果只剩"):
-                self.assertIn(first_ref, messages[0]["content"])
-                self.assertIn("护国路", messages[0]["content"])
-                self.assertIn(cited_url, messages[0]["content"])
-                return model_stop({"kind": "answer", "text": "沿用上次的游记，先看甲秀楼，有余裕再去护国路。",
-                                   "uncertainties": [], "evidence_ids": [first_ref]})
+            question = messages[-1]["content"]
+            memory = next(json.loads(line)["conversation"] for line in messages[0]["content"].splitlines()
+                          if line.startswith('{"conversation":'))
+            if question in followups:
+                self.assertEqual(memory.get("previous_traveler_notes"), [original])
+                return model_stop({"kind": "answer", "text": followups[question],
+                                   "uncertainties": [], "evidence_ids": [original["evidence_id"]]})
+            if question == "这条链接帮我原样写一遍。":
+                self.assertEqual(memory.get("previous_traveler_notes"), [original])
+                return model_stop({"kind": "answer", "text": cited_url, "uncertainties": [], "evidence_ids": []})
+            if question == "看看刚才这篇。":
+                self.assertNotIn("previous_traveler_notes", memory)
+                return model_stop({"kind": "clarification", "text": "你指的是哪一篇游记？",
+                                   "uncertainties": [], "evidence_ids": []})
             if not read:
                 return message(call("note", tool, raw='{"query":"甲秀楼 护国路 晚饭 游记","historical_only":true}'))
-            first_ref = read[-1]["evidence_id"]
+            receipt = read[-1]
+            hit = next(row for row in receipt["data"]["hits"] if row["source_url"] == cited_url)
+            self.assertIn(other_url, {row["source_url"] for row in receipt["data"]["hits"]})
+            original.update(source_url=cited_url, title=hit["title"], excerpt=hit["excerpt"],
+                            evidence_id=receipt["evidence_id"])
             text = f"游记写的是看完甲秀楼去护国路吃晚饭。来源：{cited_url}"
-            return model_stop({"kind": "answer", "text": text, "uncertainties": [], "evidence_ids": [first_ref]})
+            return model_stop({"kind": "answer", "text": text, "uncertainties": [],
+                               "evidence_ids": [original["evidence_id"]]})
 
         self.model.side_effect = turn
         first = self.ask(text="从贵州知识库找一条甲秀楼附近的游记。")
         self.assertIn(cited_url, first["assistant_text"])
-        followup = self.ask(text="如果只剩十五分钟，沿用刚才的游记，保留哪一段？")
-        self.assertEqual(followup["state"], "completed")
-        self.assertEqual(followup["trace"]["tools"], [])
-        self.assertEqual(followup["evidence_ids"], [first_ref])
-        self.assertIn(cited_url, followup["assistant_text"])
+        for question in followups:
+            with self.subTest(question=question):
+                followup = self.ask(text=question)
+                self.assertEqual(followup["state"], "completed", followup["assistant_text"])
+                self.assertEqual(followup["trace"]["tools"], [])
+                self.assertEqual(followup["evidence_ids"], first["evidence_ids"])
+                self.assertIn(cited_url, followup["assistant_text"])
+                self.assertNotIn(other_url, followup["assistant_text"])
+
+        with self.subTest(boundary="link without a citation"):
+            link_only = self.ask(text="这条链接帮我原样写一遍。")
+            self.assertEqual(link_only["assistant_text"], cited_url)
+            self.assertEqual(link_only["evidence_ids"], [])
+            uncited = self.ask(text="看看刚才这篇。")
+            self.assertEqual(uncited["state"], "needs_input")
+            self.assertEqual(uncited["evidence_ids"], [])
+        with self.subTest(boundary="different conversation"):
+            self.new_chat()
+            other = self.ask(text="看看刚才这篇。")
+            self.assertEqual(other["state"], "needs_input")
+            self.assertEqual(other["evidence_ids"], [])
+            self.assertNotIn(cited_url, other["assistant_text"])
 
     def test_place_ambiguity_delivers_the_whole_batch_and_the_models_choice(self):
         self.use_place_directory()

@@ -2,6 +2,22 @@
 
 后续由 Codex 按原始门槛独立验收，无需用户逐关确认。
 
+2026-12-03 R14-07 连续游记追问收口 **PASS**。基线 `38899af757812f21dc3de5347567e5d8f8ff9769`。上一版只从最近答复所在 run 的工具记录里找游记，因此无工具的第二轮虽保留原证据 ID，第三轮却拿不到摘录。`backend/agent_storage.py` 改为按上一轮实际引用的证据 ID 回查同一用户、同一会话可见历史中的成功检索，核对原始答复和上一轮均已展示原帖，沿用原摘录与 ID。仅扩展 `tests/travel_agent/repair/test_r13_routing.py` 中已有用例，回复校验沿用现有实现。
+
+对照 v3 第 12 节、Word 合集 00B 与 00F、S2-025 和下方 R14-07 实跑。只读打开原 `r14-07-experience-final/travel.sqlite3`，基线第二、三轮输入游记数为 1、0，修后为 1、1，原库 SHA-256 核对一致。扩展的 `TaskRouting.test_followup_can_cite_the_last_delivered_note_without_retrieval` 先在第三轮 **FAIL**，退出 1，2.898 秒。按本页原 R14-07 PowerShell 命令复跑，仍计 25 项 **PASS**，退出 0，16.478 秒。扩展断言覆盖两次零重查和同一证据、同批未展示的原帖、只展示链接却未引用证据，以及不同会话隔离。全量 **NOT_RUN**。
+
+正式 Chrome 同一会话三轮 **PASS**，真实 ModelArts `deepseek-v4.1-flash-1017`、max。运行号依次为 `r_7197e67510024dcdb6dd16f223872085`、`r_dd7843a8d00f4f049cc192563365cec4`、`r_e4378a0c739949b9b89af3935fccd935`，分别用时 21.91、10.05、9.56 秒，含页面操作和刷新共 44.16 秒。首轮本地知识库读取 1 次并回读，两个追问工具调用均为 0。实际模型入参中的原帖、原摘录和证据 ID 逐项匹配首轮回执，终稿保留同一证据 ID，紫葡萄口味暂时染色的描述与摘录一致，原帖 URL 显示在页面上，刷新后回复一致。真实模型成功响应 4 次、外部供应商业务调用 0 次、真实验收注入响应 0 次。定向测试的脚本化模型单独计入测试，账单金额未返回。
+
+浏览器与复核命令均退出 0。证据、模型入参摘录和截图位于本地 `.phase2-local/r14-07-traveler-note-continuity/`。
+
+```powershell
+$caseDir = '.phase2-local/r14-07-traveler-note-continuity'
+$env:TRAVEL_DEMO_DEFAULTS = '1'
+$env:TRAVEL_M07_WEATHER_ENTRY = (Get-Content -Encoding utf8 .mcp.json -Raw | ConvertFrom-Json).mcpServers.'open-meteo'.args[0]
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\accept.py"
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\verify-capture.py"
+```
+
 2026-12-03 R14-07 实际体验打磨 **PASS**。先用正式 Chrome 连续跑三段、四轮，再只修实测问题。新增地点目录对“景区全名＋已登记出入口名”的一致解析，以及未命中后继续细化的机会。路线仍需等已登记的地点依赖满足。游记追问可引用上一轮已展示且可核实的原帖，无需重新检索。路线和天气正文中的句内明细进入同轮格式修复，减少数字和标点重复。
 
 <details>
