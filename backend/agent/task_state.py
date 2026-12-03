@@ -1,5 +1,7 @@
 """Conversation-scoped service goals, independent of the public reply protocol."""
-from dataclasses import asdict, dataclass, field
+from copy import deepcopy
+from dataclasses import asdict, dataclass, field, replace
+from graphlib import CycleError, TopologicalSorter
 from uuid import uuid4
 
 from backend.tools.registry import MCPRegistryError
@@ -15,6 +17,10 @@ CAPABILITIES = {
     "fare.family": ("查门票", "family_fare"),
     "taxi.quote": ("查打车费用", "taxi_points"),
     "notice.verify": ("核对公告", "verify_travel_notice"),
+    "knowledge.search": ("查贵州知识库", "search_guizhou_knowledge"),
+    "place.resolve": ("核对地点", "resolve_guizhou_place"),
+    "fare.summary": ("汇总已知费用和缺项", "cost_summary"),
+    "travel.form": ("准备查询表单", "offer_travel_form"),
 }
 REGISTER = "register_goals"
 RESULT_ROWS = {"hotel_search": ("candidates",), "search_flights": ("options", "flights"),
@@ -135,9 +141,13 @@ class TaskState:
             yield {"capability": capability, "goal_id": goal.goal_id, "task": goal.deliverable,
                    "known": slots, "tool": available[capability]["alias"]}
 
-    def permits(self, tool_name):
+    def permits(self, tool_name, *, seen_goals=None):
+        if tool_name == "resolve_guizhou_place" and "place.resolve" in self.previously_satisfied:
+            # A retained destination does not resolve a newly supplied origin.
+            return True
         matching = [goal for capability, goal in self.goals.items() if CAPABILITIES[capability][1] == tool_name]
-        return not matching or any(self.ready(goal) or (goal.status == "satisfied" and
+        return not matching or any((self.ready(goal) and (seen_goals is None or seen_goals.issuperset(goal.depends_on)))
+                                   or (goal.status == "satisfied" and
                                    goal.capability_ids[0] not in self.previously_satisfied) for goal in matching)
 
     def link_choice(self, packet):
@@ -198,6 +208,12 @@ class TaskState:
 
     def observe(self, name, observation):
         data = observation.get("data") or {}
+        if name == "resolve_guizhou_place" and "place.resolve" in self.previously_satisfied:
+            return  # The new lookup has its own observation; preserve the retained endpoint.
+        if name == "resolve_guizhou_place" and observation.get("status") == "ambiguous":
+            if goal := self.goals.get("place.resolve"):
+                goal.status, goal.blocked_reason = "needs_input", "location_missing_or_ambiguous"
+            return
         if name == "taxi_points" and data.get("kind") == "taxi_clarification":
             if goal := self.goals.get("taxi.quote"):
                 goal.status = "needs_input"
@@ -206,7 +222,7 @@ class TaskState:
         if name == "verify_travel_notice" and data.get("claim", {}).get("status") not in {"confirmed", "contradicted"}:
             self.notice_unconfirmed(notice_gap_reason(data), bool(observation.get("evidence_id")))
             return
-        if empty_goal_result(name, data):
+        if observation.get("status") == "no_evidence" or empty_goal_result(name, data):
             self.record_failure(name, "empty_result")
             return
         if observation.get("status") != "ok" or not observation.get("evidence_id"):
@@ -226,10 +242,22 @@ class TaskState:
                 goal.blocked_reason = "user_choice_required"
             else:
                 goal.status = "satisfied"
+            if name == "resolve_guizhou_place" and data.get("status") == "resolved":
+                goal.known_slots["places"] = [
+                    {"id": place["id"], "label": place["label"],
+                     "access_points": [{"id": point["id"], "label": point["label"]}
+                                       for point in place.get("access_points", ())]}
+                    for place in data["matches"]]
             goal.evidence_ids.append(observation["evidence_id"])
 
-    def registration(self, allowed):
-        supported = sorted(set(self.goals) & allowed)
+    def continuation(self, previous):
+        if (previous and previous.get("conversation") == self.conversation and previous.get("version") == self.version - 1
+                and any(g["status"] != "satisfied" for g in previous["goals"])):
+            return previous
+        return None
+
+    def registration(self, allowed, *, allow_new=False, previous=None):
+        supported = sorted((CAPABILITIES.keys() if allow_new else self.goals.keys()) & allowed)
         item = {"type": "string", "enum": supported}
         schema = {"type": "object", "additionalProperties": False, "required": ["goals"], "properties": {
             "goals": {"type": "array", "minItems": 1, "maxItems": len(supported), "items": {
@@ -238,26 +266,60 @@ class TaskState:
                                "depends_on": {"type": "array", "uniqueItems": True, "items": item}},
             }},
         }}
+        if allow_new:
+            props = schema["properties"]["goals"]["items"]["properties"]
+            props["deliverable"] = {"type": "string", "minLength": 1, "maxLength": 100,
+                                    "description": "游客想要的具体结果，例如查到出发当天的贵阳市区预报。"}
+            props["missing_input"] = {"type": "string", "minLength": 1, "maxLength": 100,
+                                      "description": "需要游客补充的条件，例如步行起点。已有条件时省略。"}
+            if previous:
+                schema["properties"]["resume_previous"] = {"type": "boolean", "description": "继续前一轮已登记的任务时为 true。"}
         return {"alias": REGISTER, "original_name": REGISTER, "service_id": "local-task",
                 "description": "登记本轮已有用户目标及实际依赖。每个目标只写一次，独立目标的 depends_on 为空。",
                 "input_schema": schema}
 
-    def register(self, rows):
+    def register(self, rows, *, allowed=None, previous=None):
         if len({row["capability_id"] for row in rows}) != len(rows):
             raise MCPRegistryError("invalid_goal_dependencies")
-        by_id = {row.goal_id: key for key, row in self.goals.items()}
-        edges = {key: [by_id[item] for item in goal.depends_on] for key, goal in self.goals.items()}
+        goals = self.goals.copy()
+        if previous:
+            if goals or self.continuation(previous) is None:
+                raise MCPRegistryError("invalid_goal_dependencies")
+            goals = {row["capability_ids"][0]: Goal(**deepcopy(row)) for row in previous["goals"]}
+        by_id = {row.goal_id: key for key, row in goals.items()}
+        edges = {key: [by_id[item] for item in goal.depends_on] for key, goal in goals.items()}
+        editable = {"pending", "needs_input"} if allowed is not None else {"pending"}
         for row in rows:
             key = row["capability_id"]
-            if self.goals[key].status != "pending":
+            if allowed is not None and (key not in allowed or key not in CAPABILITIES):
                 raise MCPRegistryError("invalid_goal_dependencies")
+            goal = goals.get(key)
+            if previous and goal is not None and goal.status == "satisfied":
+                continue  # A repeated entry acknowledges the retained receipt.
+            if goal is None and allowed is not None:
+                goal = Goal(uuid4().hex, CAPABILITIES[key][0], [key], {}, [])
+            if goal is None or (not previous and goal.status not in editable):
+                raise MCPRegistryError("invalid_goal_dependencies")
+            if allowed is not None:
+                missing = (row.get("missing_input") or "").strip()
+                goal = replace(goal, deliverable=row.get("deliverable") or goal.deliverable,
+                               status="needs_input" if missing else "pending",
+                               missing_slots=[missing] if missing else [], blocked_reason="missing_user_input" if missing else None)
+            goals[key] = goal
             edges[key] = row["depends_on"]
-
-        def reaches_self(key, visited):
-            return key in visited or any(reaches_self(edge, visited | {key}) for edge in edges[key])
-
-        if any(reaches_self(key, set()) for key in edges):
+        if any(dep not in goals for deps in edges.values() for dep in deps):
             raise MCPRegistryError("invalid_goal_dependencies")
+        try:
+            TopologicalSorter(edges).prepare()
+        except CycleError:
+            raise MCPRegistryError("invalid_goal_dependencies") from None
         for key, dependencies in edges.items():
-            self.goals[key].depends_on = [self.goals[item].goal_id for item in dependencies]
-        return {"goal_ids": {key: goal.goal_id for key, goal in self.goals.items()}}
+            goals[key] = replace(goals[key], depends_on=[goals[item].goal_id for item in dependencies])
+        self.goals = goals
+        receipt = {"goal_ids": {key: goal.goal_id for key, goal in self.goals.items()}}
+        if previous:
+            self.previously_satisfied = {key for key, goal in goals.items() if goal.status == "satisfied"}
+            receipt["retained_evidence"] = {key: goals[key].evidence_ids for key in sorted(self.previously_satisfied)}
+            if place := goals.get("place.resolve"):
+                receipt["prior_places"] = place.known_slots.get("places", [])
+        return receipt

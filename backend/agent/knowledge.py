@@ -34,7 +34,8 @@ SCHEMA = {
         "query": {"type": "string", "minLength": 2, "maxLength": 360},
         "historical_only": {"type": "boolean", "description": "只查游客过往经验。和天气、现行公告一起问时，query 只传经验部分。"},
         "city": {"type": "string", "minLength": 1, "maxLength": 30},
-        "poi_ids": {"type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 100}},
+        "poi_ids": {"type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 100},
+                    "description": "可选，只填已知的知识库或地点目录景点 ID。只有名称时将名称写入 query。"},
         "trip_dates": {"type": "array", "minItems": 2, "maxItems": 2,
                        "items": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"}},
     },
@@ -138,6 +139,9 @@ class KnowledgeBase:
         self.index_version = sha256(raw).hexdigest()[:24]
         self.cards = source["places"]
         self.catalog = public_catalog()
+        self.directory_cards = {p.id: {"name": p.label, "region": p.region} for p in self.catalog.entities.values()
+                                if p.kind == "poi" and p.id not in self.cards}
+        self.search_places = self.cards | self.directory_cards
         self.materials = read_materials(path.with_name("guizhou_corpus_documents.jsonl"))
         if self.materials and any(row["chunk_id"] not in self.materials.get(row["doc_id"], {}).get("parts", {})
                                   for row in source["chunks"]):
@@ -182,7 +186,7 @@ class KnowledgeBase:
             raise MCPRegistryError("invalid_arguments")
         started = time.monotonic()
         ids = tuple(arguments.get("poi_ids", ()))
-        if set(ids) - self.cards.keys():
+        if set(ids) - self.search_places.keys():
             raise MCPRegistryError("unknown_place_id")
         try:
             dates = tuple(date.fromisoformat(value) for value in arguments.get("trip_dates", []))
@@ -201,7 +205,16 @@ class KnowledgeBase:
             q.query = historical
         elif not live and PERSONAL_ACCOUNT.search(original_question) and len(original_question) <= 360:
             q.query = original_question
-        city, ids, reason = scope(q, self.cards)
+        city, ids, reason = scope(q, self.search_places)
+        # The source corpus has untagged travel notes. A directory POI can still
+        # identify one by its title and city, without changing the source metadata.
+        named_places = {(p["region"], p["name"]) for key, p in self.directory_cards.items() if key in ids}
+        ids.update(key for key, p in self.cards.items() if (p["region"], p["name"]) in named_places)
+        title_matches = set()
+        for region, name in named_places:
+            topic = tokens(q.query.replace(name, " ").replace(region, " "))
+            title_matches.update(row["chunk_id"] for row, terms in self.rows
+                                 if row["city"] == region and name in row["title"] and (not topic or topic & terms))
         if private:
             reason = "没有可公开核实的资料"
         elif live and not experience_only:
@@ -211,7 +224,8 @@ class KnowledgeBase:
             exact_entrance = (ids & {"fanjingshan-east", "fanjingshan-west"}
                               and re.search(r"换乘|步道|进山|检票|入园|接驳|索道下站|[东西]门怎么走", q.query))
             candidates = [item for item in self.rows
-                          if (not city or item[0]["city"] == city) and eligible(item[0], ids)
+                          if (not city or item[0]["city"] == city)
+                          and (eligible(item[0], ids) or item[0]["chunk_id"] in title_matches)
                           and (not exact_entrance or ids.intersection(item[0]["place_refs"]))
                           and (not item[0]["valid_from"] or item[0]["valid_from"] <= q.trip_dates[1].isoformat())
                           and (not item[0]["valid_to"] or item[0]["valid_to"] >= q.trip_dates[0].isoformat())]
@@ -222,7 +236,7 @@ class KnowledgeBase:
             except Exception as exc:
                 LOG.warning("Guizhou query embedding failed (%s); using lexical retrieval", type(exc).__name__)
         mode = ("hybrid_bge" if semantic else "lexical_only") if candidates else "not_queried"
-        hits = [self._public(row) for row in rank(candidates, q, self.cards, semantic)] if candidates else []
+        hits = [self._public(row) for row in rank(candidates, q, self.cards, semantic, title_matches)] if candidates else []
         return {"corpus_version": self.version, "upstream_commit": self.commit,
                 "index_version": self.index_version,
                 "retrieval_mode": mode,

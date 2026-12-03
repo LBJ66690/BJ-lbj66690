@@ -18,7 +18,7 @@ from .observations import ObservationStore, READ_OBSERVATION, READ_OBSERVATION_S
 from .query_cache import QueryCache, ToolErrorHistory, query_fingerprint
 from backend.skills.registry import RegistryError, load_runtime_registry
 from backend.skills.runtime import CAPABILITY_NAMES, READ, READ_SPEC, read_skill, skill_index
-from backend.agent.task_state import REGISTER, empty_goal_result, notice_gap_reason
+from backend.agent.task_state import CAPABILITIES, REGISTER, empty_goal_result, notice_gap_reason
 from backend.dispatch_budget import DispatchLimit, model_dispatch_scope
 from backend.retry_policy import RetryPolicy, http_retry_code, retry_chain
 from backend.agent.run_completion import (
@@ -397,6 +397,11 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
                 lines.append(data["freshness_notice"])
             if not hit:
                 lines.append(data.get("reason") or "贵州知识库未找到相关资料。")
+        elif result["name"] == PLACE_NAME and data.get("status") == "resolved" and len(data["matches"]) == 1:
+            place = data["matches"][0]
+            labels = [point["label"] for point in place.get("access_points", ())]
+            lines.append(f"地点目录中，{place['label']}的出入口和停车点有{'、'.join(labels)}。"
+                         if labels else f"地点目录已核对{place['label']}。")
         elif result["name"] == "route":
             minutes = (data["duration_s"] + 59) // 60
             mode = {"car": "驾车", "walk": "步行"}[data["mode"]]
@@ -840,6 +845,30 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                        "tool": goal_entries[key]["alias"] if key in allowed else None}
                       for key, goal in task_state.goals.items()]
         messages[0]["content"] += "\n直接使用已列出的可用工具处理条件齐全的目标；未接入的目标不要重复发现：" + json.dumps(goal_input, ensure_ascii=False)
+    previous_plan = None
+    if free_chat and task_state is not None:
+        if prepare_form is not None:
+            goal_entries["travel.form"] = tools[form_tool]
+        allowed = CAPABILITIES.keys() & goal_entries.keys()
+        previous_plan = task_state.continuation((memory_state or {}).get("task_state"))
+        if len(allowed) > 1:
+            tools[REGISTER] = task_state.registration(allowed, allow_new=True, previous=previous_plan)
+            purposes[REGISTER] = tools[REGISTER]["description"]
+            visible.add(REGISTER)
+            messages[0]["content"] += (
+                "\n一句话有多项需要执行的查询时，先用 register_goals 登记你拆出的事项。"
+                "depends_on 仅列出必须读到结果的前置事项。上游返回所需地点或条件后，直接用它查询下游。各项可分别引用各自的来源。"
+                "只缺游客输入的事项填写 missing_input，先完成其余可办事项。简单的单项查询直接用工具。"
+                "需要供应商确认时仍走表单；表单就绪只表示可以确认。"
+                "按游客要求的粒度作答；一条合适的结果已经足够时不用换说法反复查。游客请你挑选时可从结果里推荐一个。"
+                "可办事项已有足够依据后直接交付，用实际回执回答已办的事项，并点明缺什么。")
+            if previous_plan:
+                previous_goals = [{"capability": g["capability_ids"][0], "status": g["status"],
+                                   "missing": g["missing_slots"]} for g in previous_plan["goals"]]
+                messages[0]["content"] += (
+                    "\n上一轮尚有未完成事项：" + json.dumps(previous_goals, ensure_ascii=False)
+                    + "。游客补齐条件继续原任务时，登记本轮要办的事项并传 resume_previous=true，沿用已查结果。"
+                    "改口影响此前结果或提出新任务时，按新条件另行处理。")
     skill_registry = {} if memory_only or weather_outside or text_only else load_runtime_registry(include_documents=False)
     goal_capabilities = {entry["alias"]: key for key, entry in goal_entries.items()}
     capability_by_alias = {entry["alias"]: key for key, entry in capability_directory.entries.items()}
@@ -891,9 +920,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                  "parameters": model_input_schema(tools[alias])}}
                 for alias in aliases if alias in visible and local_available(alias) and alias not in exhausted_repairs
                 and (task_state is None or task_state.permits(tools[alias]["original_name"]))]
-    capability_text = "\n".join(f"{alias}：{purposes[tool['original_name']]}"
-                                 for alias, tool in tools.items() if alias in visible)
-    messages[0]["content"] += "\n本轮已启用的工具如下：\n" + (capability_text or "无")
     if notice_requested:
         messages[0]["content"] += (
             "\n用户要核对公告。已给地点就调用 verify_travel_notice。用户只问公开常规规则时，无需追问日期。"
@@ -1110,6 +1136,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         tools_before = len(trace["tools"])
         reads_before = len(skill_reads)
         specs = native_specs()
+        seen_goals = {g.goal_id for g in task_state.goals.values() if g.status == "satisfied"} if task_state else set()
         dispatch_exhausted = (len(attempted) >= max_tools or
                               budget is not None and not budget.can_dispatch("logical_tool"))
         if dispatch_exhausted and free_chat and any(spec["function"]["name"] == draft_tool for spec in specs):
@@ -1165,12 +1192,23 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             if not specs:
                 allow_tools, choice_mode = False, None
         offered = {spec["function"]["name"]: spec["function"]["parameters"] for spec in specs} if allow_tools else {}
-        turn_messages = messages
+        capability_text = "\n".join(f"{alias}：{purposes[tools[alias]['original_name']]}" for alias in offered)
+        turn_notes = ["本轮已启用的工具如下：\n" + (capability_text or "无")]
         if draft_tool in offered:
             remaining = max_steps - 1 - step
-            turn_messages = [{**messages[0], "content": messages[0]["content"] +
-                              f"\n含本轮在内，最多还有 {remaining} 轮工具选择，之后只能给出答复。请按游客需要的交付物分配轮次。"},
-                             *messages[1:]]
+            turn_notes.append(f"含本轮在内，最多还有 {remaining} 轮工具选择，之后只能给出答复。请按游客需要的交付物分配轮次。")
+        if free_chat and composite:
+            progress_rows = [{"目标": g.deliverable, "状态": "沿用上轮结果" if key in task_state.previously_satisfied else g.status,
+                              "缺项": g.missing_slots, "证据": [ref for ref in g.evidence_ids if ref in evidence],
+                              "可用工具": goal_entries[key]["alias"] if key in goal_entries
+                              and goal_entries[key]["alias"] in offered and key not in task_state.previously_satisfied else None}
+                             for key, g in task_state.goals.items()]
+            turn_notes.append("按实际回执登记的进度：" + json.dumps(progress_rows, ensure_ascii=False))
+            if not any(task_state.ready(g) for g in task_state.goals.values()):
+                turn_notes.append("逐项核对现有回执。已能回答的每项选一条依据，用一两句话交付；"
+                                  "游客委托你推荐时，说明你从已查到的选项里选哪一个。"
+                                  "还缺输入的项说清需要游客补什么。没有新的具体缺口就直接给出终稿 JSON。")
+        turn_messages = [{**messages[0], "content": "\n".join([messages[0]["content"], *turn_notes])}, *messages[1:]]
         readback = [message["tool_call_id"] for message in messages if message["role"] == "tool"]
         message = None
         model_policy = RetryPolicy(read_only=True)
@@ -1306,11 +1344,11 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         raise ProbeError("parameter_repair_exhausted", "arguments")
                     if tool is None:
                         raise ProbeError("authorization", "tool")
+                    if task_state is not None and not task_state.permits(original, seen_goals=seen_goals):
+                        tool_trace["name"] = original
+                        raise ProbeError("goal_blocked", "tool")
                     if budget is not None:
                         budget.reserve(f"local.{original}" if original in local_tools else "logical_tool")
-                    original = tool["original_name"]
-                    if task_state is not None and not task_state.permits(original):
-                        raise ProbeError("goal_blocked", "tool")
                     if original in local_tools:
                         tool_trace["name"] = original
                         if original in {revision_tool.NAME, draft_tool}:
@@ -1377,14 +1415,28 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         elif original == form_tool:
                             data = prepare_form(arguments["task_type"], arguments["clause"])
                             form_prepared = True
+                            if task_state and (goal := task_state.goals.get("travel.form")):
+                                goal.status = "satisfied" if data.get("availability") == "ready" else "needs_input"
+                                goal.blocked_reason = None if goal.status == "satisfied" else data.get("reason")
                             tool_trace["arguments_sha256"] = digest(data)
                         elif original == REGISTER:
-                            data = task_state.register(arguments["goals"])
+                            resume = previous_plan if arguments.get("resume_previous") else None
+                            tool_trace["goals"] = arguments["goals"]
+                            data = task_state.register(arguments["goals"], allowed=allowed if free_chat else None,
+                                                       previous=resume)
+                            composite = task_state.composite
+                            tool_trace["arguments_sha256"] = digest(arguments)
+                            if resume:
+                                tool_trace["resumed_run_id"] = resume["run_id"]
+                                seen_goals.update(task_state.goals[k].goal_id for k in task_state.previously_satisfied)
+                                for refs in data["retained_evidence"].values():
+                                    evidence.update(refs)
                         else:
                             data = capability_directory.discover(arguments.get("capability_ids"))
                             visible.update(data.values())
                             trace["exposed_tools"].update({alias: tools[alias]["original_name"] for alias in data.values()})
                         raw = json.dumps({"status": "ok", "data": data}, ensure_ascii=False)
+                        error_history.recover(original, query_id, call_id)
                         messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
                         tool_trace.update(name=original, status="PASS")
                         trace["tools"].append(tool_trace)
@@ -1681,9 +1733,18 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             observation["feedback"] = feedback
                             tool_trace["feedback"] = {key: val for key, val in feedback.items() if key != "confirmed"}
                         validation_errors[original] = reason
-                    error_history.fail(tool=original, key=query_id, call_id=call_id, code=reason,
-                                       validation=reason in PARAMETER_ERRORS or reason == "parameter_repair_exhausted")
-                    tool_trace.update(status="FAIL", error=reason)
+                    capability = goal_capabilities.get(alias)
+                    if (reason in {"invalid_call_alias", "goal_blocked"} and task_state
+                            and capability in task_state.previously_satisfied):
+                        # The model requested a lookup explicitly retained from the last turn.
+                        # Report why it was skipped without creating a new supplier failure.
+                        observation = {"status": "skipped", "reason": "上一轮的结果已沿用，本轮没有重新查询。",
+                                       "previous_evidence_ids": task_state.goals[capability].evidence_ids}
+                        tool_trace.update(name=tools[alias]["original_name"], status="SKIPPED", reason="previous_goal_retained")
+                    else:
+                        error_history.fail(tool=original, key=query_id, call_id=call_id, code=reason,
+                                           validation=reason in PARAMETER_ERRORS or reason in {"goal_blocked", "parameter_repair_exhausted"})
+                        tool_trace.update(status="FAIL", error=reason)
                     if isinstance(getattr(error, "provider_calls", None), list):
                         tool_trace["provider_calls"] = error.provider_calls
                 attempts = provider_rows[provider_start:] if provider_rows is not None else []
@@ -1701,7 +1762,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": raw,
                                  **({"name": alias} if tool is not None else {})})
                 await event("tool.finished", tool_trace)
-                if (free_chat and original == PLACE_NAME and observation.get("status") == "ambiguous"
+                if (free_chat and not composite and original == PLACE_NAME and observation.get("status") == "ambiguous"
                         and draft_packet is None and edit_packet is None and not batch_has_card):
                     return reply(run_id, "needs_input", "你指的是哪一处？", "clarification", trace)
             if trace.get("stop_reason") in {"deadline_exceeded", "cancelled"}:

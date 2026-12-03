@@ -93,7 +93,7 @@ def eligible(row, ids):
 
 
 
-def rank(candidates, q, cards, semantic):
+def rank(candidates, q, cards, semantic, title_matches=()):
     terms = tokens(q.query, [p["name"] for p in cards.values()])
     freq = Counter(t for _, ts in candidates for t in ts & terms)
     weights = {t: math.log1p(len(candidates) / (n + 0.5)) for t, n in freq.items()}
@@ -103,7 +103,7 @@ def rank(candidates, q, cards, semantic):
         cid = row["chunk_id"]
         by_id[cid] = row
         common = ts & terms
-        if common:
+        if common or cid in title_matches:
             lexical[cid] = sum(weights[t] for t in common) / math.sqrt(max(1, len(ts)))
     ranking = Counter()
     for i, cid in enumerate(sorted(lexical, key=lexical.get, reverse=True)[: max(20, q.k)]):
@@ -122,7 +122,7 @@ def rank(candidates, q, cards, semantic):
     repeats = []
     for cid in sorted(ranking, key=ranking.get, reverse=True):
         row = by_id[cid]
-        if lexical.get(cid, 0) < 0.42 and not (q.poi_ids and semantic.get(cid, 0) >= 0.68):
+        if cid not in title_matches and lexical.get(cid, 0) < 0.42 and not (q.poi_ids and semantic.get(cid, 0) >= 0.68):
             continue
         if row["excerpt"] in seen_text:
             continue

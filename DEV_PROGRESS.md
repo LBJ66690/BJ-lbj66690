@@ -2,6 +2,28 @@
 
 后续由 Codex 按原始门槛独立验收，无需用户逐关确认。
 
+2026-12-03 R14-06 第一项，多步骤任务 **PASS**。Chrome 同一段对话中，主 Agent 把请求拆成游记、入口、天气和路线。先读甲秀楼游记，再从地点目录选浮玉桥北端步行口，另查贵阳市区天气。网页首轮交付三项，明确还缺起点，路线调用为 0。补充贵阳北站后，在原会话重答，OSM 返回步行 13,426 米、10,764 秒，网页显示已完成，游记和天气重查均为 0。18 项定向测试 **PASS**，全量 **NOT_RUN**。
+
+<details>
+<summary>R14-06 本次运行记录</summary>
+
+v3《贵州旅游智能体_后续开发总计划_Agent快速原型执行版》R14-06 第一项。正式聊天原先无法从空任务状态登记模型拆出的目标。现在沿用主 Agent 和 TaskState，按真实回执放行依赖，续问沿用同会话的结果。中间实跑曾因知识库不认识目录地点 ID 而反复查询、超时，也曾把跳过旧查询计作失败。已补齐地点对应关系，区分旧结果和需要解析的新起点。
+
+网页首轮 `r_9a0f223ed3f445c4b008eacf0092b9d1` 执行 157.42 秒。一次天气地点参数修正后成功，另一次网页原文读取因链接未授权被拦截。续问 `r_96d6594ba9c34de289823befb03855f2` 执行 95.10 秒，回执中起终点、步行模式、距离与时长和页面一致。两轮共收到真实 ModelArts 响应 10 次，含定位问题和重答的全部实跑共 61 次。模型及供应商均未返回账单金额。
+
+Chrome 在独立的本地运行库中执行同一用例。首轮与最终续问的回执和截图保存在下列脚本同目录的 `journey` 中，最终核对退出码为 0。定向测试使用本地数据和注入工具，退出码为 0。
+
+```powershell
+$caseDir = "$env:USERPROFILE\.codex\visualizations\2026\12\03\01a239a0-54bb-7cd1-95ee-905a5a47bec0\multi-step-06\catalog-linked"
+$env:TRAVEL_DEMO_DEFAULTS = '1'
+$env:TRAVEL_M07_WEATHER_ENTRY = (Get-Content -Encoding utf8 .mcp.json -Raw | ConvertFrom-Json).mcpServers.'open-meteo'.args[0]
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\verify.py"
+.\.venv-flight\Scripts\python.exe -B -X utf8 "$caseDir\accept-verify.py"
+.\.venv-flight\Scripts\python.exe -B -X utf8 -m unittest tests.travel_agent.repair.test_r14_multistep tests.travel_agent.repair.test_r08_goal_review tests.travel_agent.repair.test_r02_loop tests.travel_agent.repair.test_r14_weather_knowledge tests.travel_agent.repair.test_r13_routing.TaskRouting.test_mixed_read_and_form_keep_both_deliverables tests.travel_agent.repair.test_r13_routing.TaskRouting.test_ready_flight_form_keeps_the_agents_partial_for_unverified_bus
+```
+
+</details>
+
 2026-12-03 R14-05E 天气与贵州知识 **PASS**。正式聊天同一条游客消息触发天气、游记检索和公告核验。Chrome 实跑 42.94 秒，退出 0。网页分别给出贵阳市区 12 月 4 日预报（13.5–23.6 ℃，降雨概率 25%）、知识库收录的游客行走顺序，以及黄果树官网当次读取的开园公告（07:30，适用期 2026-11-01 至 2027-02-28）。三项结果均带对应证据。修复组合提问中实时要求挡住游记检索、来源搜索掩盖已读公告的问题；缺项按查询分别说明。运行号 `r_76980f744e55471bbc8a92a2c4a7a344`，真实模型响应 3 次，账单金额未返回。13 项定向测试 **PASS**，全量 **NOT_RUN**。
 
 2026-12-03 R14-05D 费用与本地服务。组合查询和费用口径 **PASS**。Chrome 正式聊天同一会话 5 轮，271.55 秒，退出 0。住宿确认前供应商调用为 0，确认后 RollingGo 返回两家酒店，每晚参考 288、297 元。高德返回餐馆人均参考 13–99 元。黄果树官方票价快照给出成人门票每人 150 元、观光车每人 50 元，两人已知小计 400 元。主 Agent 汇总时未重查，住宿、餐饮和打车仍列为待定。高德打车选点两次返回业务错误，页面如实说明缺价，本次真实整车报价 **BLOCKED**。费用定向用例 14 项 **PASS**，包含整车区间不计入确定总价；全量 **NOT_RUN**。修复了餐费缺项被漏算及重复说明入住人数导致房价丢失。网页汇总运行号 `r_d1098d97826f4807856daac7fab4e136`，模型成功响应 14 次，账单金额未返回。

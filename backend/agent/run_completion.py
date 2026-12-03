@@ -51,7 +51,7 @@ def finish_trace(result, task_state):
     if trace.get("stop_reason"):
         return
     state = result.get("state", result.get("status"))
-    if state == "needs_input":
+    if state == "needs_input" or (state == "partial" and pending and all(g["status"] == "needs_input" for g in pending)):
         reason = "needs_user_input"
     elif state == "failed":
         reason = "unrecoverable_error"
@@ -72,6 +72,11 @@ def missing_goal_text(pending):
         "capability_unavailable": "查询能力当前不可用",
         "empty_result": "没有匹配结果",
     }
-    return "、".join(
-        row["task"] + "（" + details.get(row["blocked_reason"], "待核实") + "）"
-        for row in pending)
+
+    def detail(row):
+        reason = row["blocked_reason"]
+        if reason == "missing_user_input" and row.get("missing_slots"):
+            return "还缺" + "、".join(row["missing_slots"])
+        return details.get(reason, "待核实")
+
+    return "、".join(f"{row['task']}（{detail(row)}）" for row in pending)
