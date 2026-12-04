@@ -32,6 +32,7 @@ from travel_candidate_context import ToolContextStore
 from travel_evidence import EvidenceCache
 from travel_state import BEIJING
 from backend.agent.knowledge import KnowledgeBase, PLACE_NAME, PLACE_TOOL, SERVICE as KB_SERVICE, TOOL as KB_TOOL
+from backend.agent import saved_trip
 from backend.agent import map_places
 from backend.agent.notice_verification import (
     NAME as NOTICE_NAME, TOOL as NOTICE_TOOL, NoticeVerifier,
@@ -980,6 +981,9 @@ class ChatService:
             public_evidence = self.public_evidence
             if knowledge is not None:
                 catalog.extend((KB_TOOL, PLACE_TOOL))
+            if token and self.application is not None:
+                catalog.append(saved_trip.TOOL)
+            application = self.application
             map_key = self.settings.get("AMAP_KEY") if self.settings else None
             if map_key and evidence_mode != "offline":
                 catalog.append(map_places.TOOL)
@@ -1007,6 +1011,9 @@ class ChatService:
                     if alias not in tools:
                         raise MCPRegistryError("authorization")
                     tool = tools[alias]
+                    if tool == saved_trip.TOOL:
+                        await check_running()
+                        return await run_in_threadpool(saved_trip.read_saved_trip, application, token, arguments)
                     if alias == map_places.NAME:
                         await check_running()
                         return await map_places.search_places(map_key, arguments["query"])

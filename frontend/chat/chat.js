@@ -883,6 +883,7 @@ async function enterApp() {
         if ([...select.options].some(option => option.value === value)) select.value = value;
       }
       $("manual-skill").dispatchEvent(new Event("change"));
+      $("reasoning-effort").dispatchEvent(new Event("change"));
       updateComposer();
     }
   } catch { /* Chat works without a saved workbench navigation. */ }

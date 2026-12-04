@@ -39,6 +39,7 @@ FIELDS = {
     "search_guizhou_knowledge": "corpus_version upstream_commit index_version retrieval_mode vector_index_version "
                                 "historical_only freshness_notice candidate_count reason hits",
     "resolve_guizhou_place": "status catalog_version matches",
+    "read_saved_trip": "status trip_id revision poi_ids",
     "search_map_places": "query provider places",
     "resolve_airports": "query airports",
     "search_travel_sources": "status sources source_kind",
@@ -52,6 +53,7 @@ PAGE_FIELDS = {
     "taxi_quote": ("options", 4), "dining_search": ("candidates", 4), "cost_summary": ("items", 5),
     "verify_travel_notice": ("evidence", 3), "search_guizhou_knowledge": ("hits", 4),
     "resolve_guizhou_place": ("matches", 5), "resolve_airports": ("airports", 5),
+    "read_saved_trip": ("poi_ids", 20),
     "search_map_places": ("places", 5),
     "search_travel_sources": ("sources", 5), "web_search": ("results", 5), "web_fetch": ("results", 2),
 }
@@ -145,6 +147,8 @@ def notice_without_current_support(body):
 
 
 def mode_for(name, data, refs):
+    if name=="read_saved_trip":
+        return "snapshot"
     if name in LEAD_TOOLS:
         return "search_summary"
     explicit = data.get("data_mode")

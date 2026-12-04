@@ -1,0 +1,524 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "category",
+    "layer",
+    "difficulty",
+    "scenario",
+    "conversation",
+    "expected_behavior",
+    "evaluation",
+    "fixtures",
+    "tags"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^GZ-[A-Z-]+-[0-9]{3}$"
+    },
+    "category": {
+      "enum": [
+        "understanding",
+        "tool_decision",
+        "multi_turn",
+        "itinerary",
+        "ambiguity",
+        "complex_scenarios",
+        "execution_chain",
+        "business_acceptance"
+      ]
+    },
+    "layer": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "difficulty": {
+      "enum": [
+        "basic",
+        "medium",
+        "hard"
+      ]
+    },
+    "scenario": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "conversation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "properties": {
+          "role": {
+            "const": "user"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "expected_behavior": {
+      "type": "object",
+      "required": [
+        "must_remember",
+        "must_understand",
+        "must_not",
+        "should"
+      ],
+      "properties": {
+        "must_remember": {
+          "type": "array",
+          "minItems": 0,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "must_understand": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "must_not": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "should": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "turn": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "criterion": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "turn",
+              "criterion"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluation": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "understanding",
+          "decision",
+          "tools",
+          "grounding",
+          "memory",
+          "completion"
+        ]
+      }
+    },
+    "fixtures": {
+      "type": "object"
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "category": {
+            "const": "multi_turn"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "conversation": {
+            "minItems": 2
+          },
+          "expected_behavior": {
+            "required": [
+              "checkpoints"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": {
+            "const": "complex_scenarios"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "conversation": {
+            "minItems": 5,
+            "maxItems": 10
+          },
+          "expected_behavior": {
+            "required": [
+              "checkpoints"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "layer": {
+            "const": "B"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fixtures": {
+            "type": "object",
+            "properties": {
+              "clock": {
+                "type": "string",
+                "format": "date"
+              },
+              "profile": {
+                "const": "synthetic"
+              },
+              "variant": {
+                "enum": [
+                  "normal",
+                  "empty",
+                  "invalid_route",
+                  "missing_probability",
+                  "historical_note",
+                  "timeout"
+                ]
+              },
+              "required_calls": {
+                "type": "array",
+                "minItems": 0,
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "tool": {
+                      "enum": [
+                        "catalog",
+                        "route",
+                        "forecast",
+                        "rag.retrieve",
+                        "saved_trip"
+                      ]
+                    },
+                    "args": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      }
+                    }
+                  },
+                  "required": [
+                    "tool"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "tool": {
+                            "const": "catalog"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "args": {
+                            "type": "object",
+                            "properties": {
+                              "query": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [],
+                            "additionalProperties": false
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "tool": {
+                            "const": "route"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "args": {
+                            "type": "object",
+                            "properties": {
+                              "station": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              },
+                              "gate": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              },
+                              "profile": {
+                                "enum": [
+                                  "car",
+                                  "foot"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "station",
+                              "gate",
+                              "profile"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "args"
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "tool": {
+                            "const": "forecast"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "args": {
+                            "type": "object",
+                            "properties": {
+                              "poi_id": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              },
+                              "day": {
+                                "type": "string",
+                                "format": "date"
+                              }
+                            },
+                            "required": [
+                              "poi_id",
+                              "day"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "args"
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "tool": {
+                            "const": "rag.retrieve"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "args": {
+                            "type": "object",
+                            "properties": {
+                              "poi_id": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              },
+                              "query": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "poi_id"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "args"
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "tool": {
+                            "const": "saved_trip"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "args": {
+                            "type": "object",
+                            "properties": {},
+                            "required": [],
+                            "additionalProperties": false
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "no_calls": {
+                "type": "boolean"
+              },
+              "grounding": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "catalog_id",
+                    "catalog_names",
+                    "route_time",
+                    "rain_probability",
+                    "catalog_then_forecast",
+                    "saved_trip_then_catalog"
+                  ]
+                }
+              },
+              "target_pois": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "lookup_query": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "clock",
+              "profile",
+              "variant",
+              "required_calls"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "layer": {
+            "const": "C"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fixtures": {
+            "type": "object",
+            "properties": {
+              "initial_trip": {
+                "type": "object"
+              },
+              "expected_changes": {
+                "type": "object"
+              },
+              "form_edits": {
+                "type": "object",
+                "patternProperties": {
+                  "^(0|[1-9][0-9]*)$": {
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "initial_trip",
+              "form_edits",
+              "expected_changes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

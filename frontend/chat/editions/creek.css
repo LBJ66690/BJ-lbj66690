@@ -1,0 +1,49 @@
+:root {
+  --forest: #155c49; --brand: var(--forest); --river: #287260;
+  --linen: #fbfdfb; --mist: #edf5ef; --paper: #fff; --ink: #1c342c;
+  --line: #d8e6db; --muted: #516b5f;
+}
+body { font-family: "Source Sans 3","Microsoft YaHei","PingFang SC",sans-serif; }
+.sidebar { background: #eff6f0; border-right: 1px solid var(--line); }
+.sidebar .brand-mark { border-radius: 50%; background: #dbeade; color: var(--forest); }
+.sidebar .brand h1 { letter-spacing: .05em; }
+.sidebar #new-chat { border-radius: 9px; background: #fff; border-color: #c5dbcb; color: var(--forest); text-align: left; }
+.sidebar #new-chat:hover { background: #e1f0e5; }
+.sidebar h2 { font-weight: 500; color: var(--muted); }
+.sidebar .conversations li[data-current=true] { background: #dcece1; }
+.topbar { max-width: 920px; border-color: var(--line); }
+.top-actions > button { background: transparent; border-color: transparent; }
+.main { padding-inline: clamp(14px, 3.7vw, 70px); }
+.main > .empty { max-width: 920px; padding-top: clamp(12px, 2.7vh, 32px); }
+.landscape {
+  min-height: clamp(210px, 32vh, 380px); border-radius: 20px;
+  background-position: center 58%; align-items: flex-end;
+}
+.landscape::before { background: linear-gradient(0deg, #163e30c9, transparent 80%); }
+.hero-copy { padding: clamp(20px, 3vw, 42px); }
+.hero-copy h2 { font-size: clamp(2rem, 3.4vw, 3.65rem); letter-spacing: .025em; }
+.task-heading { margin: 18px 0 10px; font-weight: 600; font-size: .92rem; }
+.task-heading .woven { display: none; }
+.task-grid { gap: 0 20px; }
+.task-card { min-height: 65px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.task-icon { border-radius: 50%; width: 34px; height: 34px; background: var(--mist); color: var(--forest); }
+.msg.user { background: #e8f4ec; border: 0; border-radius: 16px 16px 4px 16px; }
+.msg-actions button { color: var(--muted); border: 0; background: transparent; }
+.auth { background: #eaf4ed; }
+.auth-card { border-radius: 20px; box-shadow: 0 16px 48px #25483417; }
+.auth-landscape { height: clamp(125px, 20vh, 200px); }
+.travel-task-dialog { width: min(41rem,calc(100% - 1.2rem)); border-color: #c7dfcf; border-radius: 18px; }
+.travel-task-dialog::backdrop { background: #18392e63; }
+.task-form { gap: 20px; padding: 0 clamp(16px, 3vw, 32px) 24px; }
+.task-panel-head { margin-inline: clamp(-32px,-3vw,-16px); padding: 26px clamp(16px,3vw,32px); background: #e2f0e6; border-bottom: 1px solid #c7dfcf; }
+.task-panel-head h2 { color: var(--forest); font-family: var(--display); }
+.task-fields { gap: 15px; }
+.task-field :is(input,select) { background: #f8fbf8; border-radius: 8px; }
+.task-actions { padding-top: 14px; border-top: 1px solid var(--line); }
+.task-actions .primary { padding-inline: 20px; }
+@media(max-width: 600px) {
+  .main { padding-inline: 12px; }
+  .task-grid { column-gap: 12px; }
+  .landscape { min-height: 158px; }
+  .task-card { min-height: 60px; }
+}

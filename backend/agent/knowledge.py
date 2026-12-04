@@ -64,6 +64,7 @@ TOOL = {"service_id": SERVICE, "original_name": NAME, "alias": NAME,
 
 
 PLACE_DESCRIPTION = (
+    "query 也可使用行程中记录的准确地点 ID。"
     "按名称核对贵州景点、景区出入口、停车场和火车站。传准确的景区/站名和类别；"
     "只有用户给了市州才传 region。同名返回多个候选时只问一句，禁止擅选。"
     "命中景区时，matches 中的 access_points 列出所属入口和停车场；可用 label 继续查询路线，coordinates 为空表示目录没有核实该点坐标。若要核对两个地方是否相同，分别查两个名字。"
@@ -171,6 +172,11 @@ class KnowledgeBase:
                                                  "coordinates", "source_url", "collected_at")}
             for item in entities
         ]
+        card = self.cards.get(query)
+        if not matches and card and kind in (None,"poi") and (not region or region==card["region"]):
+            return {"status":"resolved","catalog_version":self.version,"matches":[
+                {"id":query,"kind":"poi","label":card["name"],"region":card["region"],
+                 "coordinates":None,"access_points":[],"source":"knowledge_snapshot"}]}
         for match in matches:
             if match["kind"] == "poi":
                 match["access_points"] = [

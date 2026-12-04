@@ -12,6 +12,8 @@ import { routeMap } from "./map/map-route.js";
 
 window.travelRouteMap = routeMap;
 
+if (new URLSearchParams(location.search).has("edition")) await import("../editions/workspace.js");
+
 const tasks = { rail, flight, hotel, map, itinerary };
 window.travelTaskSuggestion = (suggestion, checkVersion, owner, runId) => {
   const kind = Object.keys(tasks).find(key => tasks[key].taskType && tasks[key].taskType === suggestion.task_type);
@@ -44,6 +46,11 @@ const drafts = new Map();
 const storedForms = new Set(["flight_search", "rail_search", "hotel_search"]);
 const mapWorkspace = document.getElementById("map-workbench");
 export const mapNavigationKey = "travel.map.workspace";
+// Only the separately served editions have this server-selected attribute.
+function workspaceUrl(path) {
+  const edition = document.documentElement.dataset.edition;
+  return edition ? path + "?edition=" + encodeURIComponent(edition) : path;
+}
 let opening = false;
 function formKey(scope, kind, suggestionId) {
   return "travel.form." + JSON.stringify([scope, kind, suggestionId || null]);
@@ -133,7 +140,7 @@ export async function openTask(kind, opener, suggestion, mapSearch = null) {
       const record = suggestion ? {values: suggestion.values, id: suggestion.id, draftId: suggestion.draftId, version} : null;
       sessionStorage.setItem(mapNavigationKey, JSON.stringify({owner, scope, suggestion: record, mapSearch,
         reasoning: document.getElementById("reasoning-effort").value, ...window.mapNavigationContext()}));
-      location.assign("/map-workspace");
+      location.assign(workspaceUrl("/map-workspace"));
       return;
     }
     await mountTask(kind, opener, suggestion, mapSearch);
@@ -280,7 +287,7 @@ async function mountTask(kind, opener, suggestion, mapSearch) {
       } finally {
         submitting = false;
         fields.inert = false;
-        if (returnAfterSubmit) location.replace("/chat");
+        if (returnAfterSubmit) location.replace(workspaceUrl("/chat"));
       }
       return;
     }
@@ -322,7 +329,7 @@ async function mountTask(kind, opener, suggestion, mapSearch) {
         entry.hidden = false;
         entry.querySelector("a").hidden = true;
         document.getElementById("status").textContent = "正在提交路线查询，完成后将返回聊天。";
-      } else location.replace("/chat");
+      } else location.replace(workspaceUrl("/chat"));
       return;
     }
     if (!document.getElementById("app").hidden) {

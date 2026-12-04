@@ -1,0 +1,47 @@
+:root[data-edition] #composer {
+  position: relative; z-index: 3; overflow: visible; max-height: none;
+  width: 100%; max-width: 920px; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 18px; padding: 12px 15px 9px;
+  box-shadow: 0 3px 18px rgb(32 65 46 / 7%);
+}
+#composer #input { display: block; width: 100%; margin: 0; height: 52px; max-height: 22dvh; min-height: 40px; padding: 5px; background: transparent; }
+#composer .composer-actions { position: relative; display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 0; }
+#composer .composer-actions details { position: static; display: block; margin: 0; }
+#composer .composer-actions summary {
+  display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 9px; cursor: pointer;
+  list-style: none; white-space: nowrap; font: 500 .82rem/1.2 "Microsoft YaHei",sans-serif;
+  color: var(--muted); border: 0; border-radius: 8px; background: transparent;
+}
+#composer summary::-webkit-details-marker { display: none; }
+#composer .composer-actions details[open] > summary, #composer .composer-actions summary:hover { background: var(--mist); color: var(--forest); }
+#composer .composer-actions #composer-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#composer #send, #composer #stop { margin-left: auto; flex: none; border-radius: 10px; }
+#composer #stop:not([hidden]) + #send { margin-left: 4px; }
+#composer .task-switcher nav, #composer .effort-panel, #composer .condition-panel {
+  position: absolute; z-index: 4; inset: auto auto calc(100% + 7px) 0;
+  width: min(100%, 330px); max-height: min(54dvh, 440px); overflow-y: auto;
+  margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 8px 34px #182e221f;
+}
+#composer .task-switcher nav { width: min(100%, 290px); display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+#composer .task-switcher nav button { border: none; font-size: .84rem; min-height: 38px; background: transparent; color: var(--ink); }
+#composer .task-switcher nav button:hover { background: var(--mist); }
+#composer .effort-panel { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 16px; }
+.effort-panel label { font-weight: 600; }
+.effort-panel output { font-size: .8rem; color: var(--muted); }
+#effort-slider { grid-column: 1 / -1; width: 100%; min-width: 0; padding: 0; margin: 0; height: 30px; cursor: pointer; accent-color: var(--forest); }
+.effort-scale { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); }
+#composer .condition-panel { width: min(100%, 600px); }
+#composer .active-shortcut { color: var(--forest); background: var(--mist); font-size: .78rem; border-radius: 99px; padding: 2px 10px; }
+html[data-edition] .main:has(#empty:not([hidden])) #composer .task-switcher { display: block; }
+html[data-edition] .main > .log { max-width: 920px; }
+html[data-edition] .log .msg.assistant { background: transparent; border: none; box-shadow: none; padding: 12px 2px; max-width: min(100%, 78ch); }
+html[data-edition] .msg-body { line-height: 1.78; }
+html[data-edition] .msg-actions { gap: 5px; }
+html[data-edition] .msg-actions button { min-height: 28px; font-size: .76rem; }
+@media(max-width: 600px) {
+  :root[data-edition] #composer { padding: 8px; }
+  #composer .composer-actions summary { font-size: .76rem; padding: 0 5px; }
+  #composer #send, #composer #stop { padding-inline: 7px; }
+  #composer #input { height: 46px; }
+}

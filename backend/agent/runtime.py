@@ -34,6 +34,7 @@ from .context import lookup_promise
 from .reply_composer import ReplyComposer
 from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE
 from .knowledge import PLACE_DESCRIPTION, PLACE_NAME, historical_comparison
+from . import saved_trip
 from . import map_places
 from .notice_verification import DESCRIPTION as NOTICE_DESCRIPTION, NAME as NOTICE_NAME, SERVICE as NOTICE_SERVICE
 from .notice_verification import (
@@ -698,7 +699,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     trace=None, conversation_id=None, current_user_text=None, check_running=None,
                     budget=None, no_progress_limit=DEFAULT_NO_PROGRESS_LIMIT, permission_scope=None,
                     observation_sanitizer=None, free_chat=False, prepare_form=None, draft_action=None, edit_action=None,
-                    text_only=False, evidence_mode="live", composer=None):
+                    text_only=False, evidence_mode="live", composer=None, allowed_tool_aliases=None,
+                    reference_documents=()):
     async def event(name, data):
         if emit is not None:
             await emit(name, data)
@@ -708,6 +710,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         composer = ReplyComposer(question, prior_messages, memory_state)
     place_choice = composer.state.get("confirmed_place_choice")
     messages, prompt_hash, skills = composer.messages(composer.question if place_choice else question, preferences, bound)
+    if reference_documents:
+        messages[1:1] = [{"role": "system", "content": document} for document in reference_documents]
     if free_chat:
         messages[0]["content"] += "\n" + PLACE_CHOICE_INSTRUCTIONS
     composite = task_state is not None and task_state.composite
@@ -728,6 +732,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     tools.update((entry["alias"], entry) for entry in catalog if "provider_schema" in entry)
     tools.update((entry["alias"], entry) for entry in catalog
                  if entry["service_id"] == KB_SERVICE and entry["original_name"] in (KB_NAME, PLACE_NAME))
+    if saved_trip.TOOL in catalog:
+        tools[saved_trip.NAME] = saved_trip.TOOL
     tools.update((entry["alias"], entry) for entry in catalog
                  if (entry["service_id"], entry["original_name"]) == (NOTICE_SERVICE, NOTICE_NAME))
     tools.update((entry["alias"], entry) for entry in catalog if entry["service_id"] == QUOTE_SERVICE)
@@ -791,6 +797,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         tools = {rail_alias: tools[rail_alias]}
     purposes = TOOL_PURPOSES | DESCRIPTIONS | QUOTE_DESCRIPTIONS | {
         KB_NAME: KB_DESCRIPTION, PLACE_NAME: PLACE_DESCRIPTION, NOTICE_NAME: NOTICE_DESCRIPTION,
+        saved_trip.NAME: saved_trip.DESCRIPTION,
         map_places.NAME: "查询高德地图地点和实际地址，结果可打开地图选点。",
     }
     capability_directory = CapabilityDirectory(tools.values())
@@ -928,6 +935,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                  "description": purposes[tools[alias]["original_name"]] + "\n" + tools[alias]["description"],
                  "parameters": model_input_schema(tools[alias])}}
                 for alias in aliases if alias in visible and local_available(alias) and alias not in exhausted_repairs
+                and (allowed_tool_aliases is None or alias in allowed_tool_aliases)
                 and (task_state is None or task_state.permits(tools[alias]["original_name"]))]
     if notice_requested:
         messages[0]["content"] += (
@@ -1604,7 +1612,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         ]
                     elif original == NOTICE_NAME:
                         tool_trace["observed"] = data
-                    elif original in (PLACE_NAME, map_places.NAME):
+                    elif original in (PLACE_NAME, map_places.NAME, saved_trip.NAME):
                         tool_trace["observed"] = data
                     elif tool["service_id"] == QUOTE_SERVICE:
                         tool_trace["observed"] = bounded(data)
@@ -1687,7 +1695,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     status = "ok"
                     if (original == KB_NAME and not data["hits"]
                             or original == map_places.NAME and not data["places"]
-                            or original == PLACE_NAME and data["status"] == "not_found"):
+                            or original == PLACE_NAME and data["status"] == "not_found"
+                            or original == saved_trip.NAME and not data["poi_ids"]):
                         status = "no_evidence"
                     elif ((original == PLACE_NAME and data["status"] == "ambiguous") or
                           (original == "taxi_points" and data.get("kind") == "taxi_clarification")):

@@ -1,0 +1,29 @@
+{
+  "source_commit": "32559cd752ce7e5a270af3786ce85043c2eeb85b",
+  "files": {
+    "datasets/ambiguity.jsonl": "ebba6998a34187fd5fae3dc013452ef5a3906c3b9e46afe386f03851c1d1c281",
+    "datasets/business_acceptance.jsonl": "ce04627176f674e0b57ea3a7806601bf30f4c0dff262572c39bae2b08975d05a",
+    "datasets/complex_scenarios.jsonl": "70f22cb6224a33c39237d1575b63b0c6b1ae8b321acbe6b90c71ff3fd4a36d35",
+    "datasets/execution_chain.jsonl": "ca027b52d96d68b88f6e4c284456fb0fb4697f77afc552dc695cd7e7f5a79e10",
+    "datasets/itinerary.jsonl": "c17c96fb457e7418a52b9cb65678f96a1ee718c69702149ee73cbde06d91db4a",
+    "datasets/multi_turn.jsonl": "686f4ba1608f9f535b430306a0c95e10d9c06024fade7d912a8e592aedcc9bf2",
+    "datasets/tool_decision.jsonl": "4d114e0972b9dea59089bb4b97d030d044839b2a1f8ac6a45c0a99897b92edf4",
+    "datasets/understanding.jsonl": "0623bc466d8475fae71e62ca60fc822ab02ab8f2316bf1e2547ca93010e02e91",
+    "source_validation.py": "78c42f1c976b246645a2c141b0997a480bafdd74943dab7135721508bda85ec5",
+    "schemas/test_case.schema.json": "d7a35dabea977dc099b5d04f5a8828a62753a086221bdac2f42eae5ce1f164a5",
+    "matrix/applicability.csv": "49c7e48c2913bf0901066681098188f021b18022b7fb59c8a5c12c85e1c8b1ea",
+    "matrix/applicability.json": "cdbdadf882e09df33c348ce224ee5f8979cf5175a87ea6e72bb4d850b717c96c"
+  },
+  "reference_sha256": {
+    "dialogue.py": "9fb4e1cc2beac53177ecff69b2283510bc108a1351ec4a437e8fea55c48473bc",
+    "business.py": "0a295ec260f161c52a8c2a00f1dbbff479eba42674f69d21023b4cecab8783fe",
+    "scoring.py": "93fce8119f9fd943d322ffe6793d13c0a3cde5fcbb236e6b1fe55f0558449e3c",
+    "README.md": "f637766be2e68bca259e4e20579926acd4346517fb038aa1122f1670522c3861"
+  },
+  "design_sha256": {
+    "100题适用性矩阵.csv": "49c7e48c2913bf0901066681098188f021b18022b7fb59c8a5c12c85e1c8b1ea",
+    "Sol完整实施提示词.md": "828e481d95de250d904af9cc4e3c1252af0181c8876e346b400c4c42719b299d",
+    "实验协议与实施任务书.md": "21186d1c2fe621dff0a999b087d82e942ec23439a6521cb78a7b08366ed4e90f",
+    "机器可读矩阵.json": "cdbdadf882e09df33c348ce224ee5f8979cf5175a87ea6e72bb4d850b717c96c"
+  }
+}

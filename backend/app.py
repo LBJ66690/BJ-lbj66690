@@ -493,6 +493,11 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
     async def chat_page(request):
         return _chat_page(request.app.state.chat.settings)
 
+    @route("/frontends", "GET")
+    async def frontend_gallery(request):
+        return FileResponse(ROOT / "frontend" / "chat" / "editions" / "index.html",
+                            headers={"Content-Security-Policy": CHAT_CSP, "X-Content-Type-Options": "nosniff"})
+
     @route("/map-workspace", "GET")
     async def map_workbench(request):
         return map_workspace.workbench_page(port)

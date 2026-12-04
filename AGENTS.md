@@ -6,6 +6,52 @@
 
 ## Git 开发纪律
 
-正式开发目录为桌面的 `guizhou-travel-agent`，唯一开发分支为 `codex/guizhou-travel-r13-natural-conversation`。从该分支检查工作区并保护本地改动，再执行 `git pull --ff-only origin codex/guizhou-travel-r13-natural-conversation`。各阶段在授权范围内验证后，逐路径暂存并检查差异、测试、敏感文件和删除项，提交到此分支并以普通推送同步。新工作继续使用同一目录和分支。禁止创建开发副本或临时分支、强制推送、硬重置及无差别清理。历史分支、目录和 worktree 的清理由单独批准的阶段执行。
+正式开发目录为桌面的 `guizhou-travel-agent`，唯一开发分支为 `codex/guizhou-travel-r13-natural-conversation`。开始工作前检查当前分支、最新提交和工作区状态，保护现有未提交改动，再执行 `git pull --ff-only origin codex/guizhou-travel-r13-natural-conversation`。新工作继续使用同一目录和分支。
+
+提交和推送均须获得用户明确授权。各阶段验证通过且得到对应授权后，逐路径暂存，检查差异、测试结果、敏感文件和删除项，提交到指定开发分支，并以普通推送同步已获推送授权的提交。
+
+不得擅自执行 `reset`、`clean`、`stash`、`rebase`，或创建分支、Git Worktree。禁止创建开发副本或临时分支、强制推送、硬重置及无差别清理。历史分支、目录和 worktree 的清理由单独批准的阶段执行。
+
+## 长期开发规范
+
+功能开发、Bug 修复和代码优化优先使用 Superpowers 中适用的技能。
+
+### Bug 修复
+
+优先使用 `systematic-debugging`、`test-driven-development` 和 `verification-before-completion`。
+
+1. 复现问题。
+2. 沿实际出错的调用链定位根因。
+3. 建立能捕获该问题的必要回归测试。
+4. 只修改解决根因所需的代码。禁止看到报错就直接添加 `if/else` 或兜底逻辑。
+5. 验证原问题已解决，检查受影响的现有功能。
+
+### 新功能开发
+
+优先使用 `brainstorming`、`writing-plans` 和 `executing-plans`。先了解现有架构和能力，再确定最小实现方案。新增功能须沿用旅行主 Agent 和适用的既有流程，禁止为此另建一套 Agent、重复的意图识别或业务执行流程。
+
+### 多代理协作
+
+优先使用 `dispatching-parallel-agents`、`subagent-driven-development` 和 `requesting-code-review`。可用的真实子代理可以分别负责调查、实现、测试和审查。分派任务时明确每个子代理允许修改的文件范围，避免同时修改同一个核心文件。环境不支持真实子代理时，由当前代理执行，禁止伪造并行执行。
+
+### 架构与代码原则
+
+- 大模型负责理解用户意图、任务规划和工具选择。禁止使用正则表达式替代大模型理解用户意图。
+- 后端负责工具执行、权限控制、校验和持久化。
+- 前端负责交互与结果展示。
+- 优先复用现有 Skill、MCP 和业务模块。
+- 优先修复根因，避免堆积局部补丁、大规模无关重构、过度防御性编程和不必要的复杂分支。
+- 保护已经通过验收的功能。
+
+### 完成标准
+
+以实际运行的验证结果作为验收依据。每次开发结束须说明以下内容。
+
+1. 修改了哪些文件。
+2. 原问题的根因。没有缺陷修复时说明本次开发目标。
+3. 采用了什么解决方案。
+4. 实际运行了哪些测试。
+5. 哪些测试通过，哪些未通过，以及适用的未运行、阻塞或跳过状态。
+6. 是否影响现有功能，以及核查结果。
 
 测试状态使用 NOT_RUN、PASS、FAIL、BLOCKED、SKIPPED。记录真实命令、退出码、断言、证据、修复史、耗时及费用。真实模型和供应商调用与注入、录制、离线测试分别统计。报告及任务不得含 Key。当前关卡以 DEV_PROGRESS.md 为准。

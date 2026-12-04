@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工作台版本 · 黔游</title>
+  <link rel="stylesheet" href="/static/editions/gallery.css">
+  <script type="module" src="/static/editions/gallery.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">黔游</p>
+      <h1>选择旅行工作台</h1>
+      <p>四个版本共用账号、会话和已保存的行程。</p>
+    </header>
+    <div class="preview-options" role="group" aria-label="预览页面">
+      <button type="button" data-view="desktop" aria-pressed="true">工作台首页</button>
+      <button type="button" data-view="conversation" aria-pressed="false">聊天与思考滑条</button>
+      <button type="button" data-view="hotel" aria-pressed="false">酒店表单</button>
+    </div>
+    <nav aria-label="工作台版本">
+      <a href="/chat?edition=creek">
+        <img src="/static/editions/previews/creek.webp" alt="" width="640" height="360">
+        <div><h2>清溪聊天台</h2><p>居中的对话栏、浅绿侧栏和轻量工具目录</p></div>
+      </a>
+      <a href="/chat?edition=gsap">
+        <img src="/static/editions/previews/gsap.webp" alt="" width="640" height="360">
+        <div><h2>山水长卷 · GSAP</h2><p>沿山水画面进入任务，随操作展开动效</p></div>
+      </a>
+      <a href="/chat?edition=react-bits">
+        <img src="/static/editions/previews/react-bits.webp" alt="" width="640" height="360">
+        <div><h2>翠谷工具台 · React Bits</h2><p>用交互卡片选择车票、住宿与行程工具</p></div>
+      </a>
+      <a href="/chat?edition=taste">
+        <img src="/static/editions/previews/taste.webp" alt="" width="640" height="360">
+        <div><h2>贵州旅行手册 · Taste</h2><p>从山水图版和工具目录翻开旅行手册</p></div>
+      </a>
+    </nav>
+    <footer><a href="/chat">打开最初的原版工作台</a></footer>
+  </main>
+</body>
+</html>
