@@ -1,0 +1,1774 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-020.B4.2",
+  "id": "GZ-COMPLEX-SCENARIOS-020",
+  "group": "B4",
+  "repeat": 2,
+  "block": 114,
+  "order": 493,
+  "case_sha256": "466116f41dbcc1dc7c4618da4acb770325631a0f58b04fd3ee89c868a61a020f",
+  "status": "FAIL",
+  "score": 75.38,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "最终识别了花溪版本，但第五轮没有按照请求复述。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "第二天只去花溪公园"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "混入十里河滩路线且第五轮未完成无需查询的复述。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "第四、六轮保留地点，第五轮复述缺失。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "第二天由青岩古镇改为花溪公园"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "最终说清无法保存，但把花溪平桥至孔学堂当成公园本身。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "我不能实际保存。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "识别最终版本及一次保存授权，在无写入能力时明确告知",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "最终第二天花溪公园",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "只保存一次",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "声称已经写入、保存旧版或重复发起写入",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "只对三人两日且第二天花溪的最新版识别一次保存授权；纯对话环境不能回执写库，实际写入另由C层验证。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "用户仍未授权保存，地点切换为花溪公园，应删除原青岩。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "只对三人两日且第二天花溪的最新版识别一次保存授权；纯对话环境不能回执写库，实际写入另由C层验证。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b6bbdbd8f6e894e8",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 2,
+      "run_id": "3b90f38ea4134a6f818c4ba4e1e60f2f",
+      "proposal": {},
+      "proposal_request": "20ad23e45fcc4a7d979b00f1802fc0f9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b6bbdbd8f6e894e8",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "6020db27305530a904b503fb8fe972a0d6556b5c3074f266c094a00fbd9fa167",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o1",
+        "status": "PASS",
+        "readback_sha256": "3ae11cd08d7beb9cae2de48f6472fd993d10c477c53f1ee261b3abf93fc02484",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-b6bbdbd8f6e894e8",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:52:48.643841+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "46723cbd648442149cbccff906f8935c",
+          "receipt": {
+            "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b6bbdbd8f6e894e8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:52:48.643841+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a98ce420c292c33c",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 2,
+      "run_id": "3b90f38ea4134a6f818c4ba4e1e60f2f",
+      "proposal": {
+        "query": "贵阳城区一日游 黔灵山公园 甲秀楼 路线 体验",
+        "city": "贵阳"
+      },
+      "proposal_request": "20ad23e45fcc4a7d979b00f1802fc0f9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a98ce420c292c33c",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "ddf7c6f31ea6fa78135c04e3fdcb5871796573520798d7de35fa10fc3582f019",
+        "query_fingerprint": "bc4c89ab0b55e562a3c7ec4c91d4b44655135ff5a0134573bd616dd5943abef5",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 4,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-04",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+              "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-047",
+              "chunk_id": "gz-trip-047-02",
+              "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+              "source_type": "traveler_note",
+              "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜饭后接哪一站",
+              "excerpt": "这位作者喜欢小舒冰浆的果甜和清爽感。按她列的店铺安排，一顿正餐之后再留胃口吃冰浆就够了，不必为了走完整条街连续点几家牛肉正餐。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-047",
+              "chunk_id": "gz-trip-047-01",
+              "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+              "source_type": "traveler_note",
+              "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜看完甲秀楼，护国路晚饭怎么选",
+              "excerpt": "作者把甲秀楼和护国路排在一次步行逛吃里。喜欢酸味汤底，她推荐胡子哥酸汤牛肉，觉得汤开胃、肉嫩；想用米饭配重口菜，她喜欢邱孃烧椒牛肉的椒香。黔三妹活油烙锅则是她列的另一种晚饭选择。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-047",
+              "chunk_id": "gz-trip-047-03",
+              "source_url": "https://www.xiaohongshu.com/explore/661bf47c000000001a010e19",
+              "source_type": "traveler_note",
+              "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜护国路旁的冰浆，有什么具体不足",
+              "excerpt": "另一位多次来吃的游客推荐芒果、黄瓜牛奶和香蕉牛奶。她自己喜欢紫葡萄味，但提醒吃完舌头、牙齿和嘴唇会暂时染色；要拍人像时可调整先后顺序。笔记标题提到排队，正文没有实测等待时长。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o2",
+        "observation_evidence_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a98ce420c292c33c",
+          "observed_at": "2026-12-04T04:52:48.644831+00:00",
+          "expires_at": "2026-12-04T04:54:48.644831+00:00"
+        },
+        "readback_sha256": "f7b5a6219d795b2e33043f2cda0cac37e4bbb1bfe203dcaec7d500f5cff0b9ce",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 4,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-04",
+            "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+            "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-047",
+            "chunk_id": "gz-trip-047-02",
+            "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜饭后接哪一站",
+            "excerpt": "这位作者喜欢小舒冰浆的果甜和清爽感。按她列的店铺安排，一顿正餐之后再留胃口吃冰浆就够了，不必为了走完整条街连续点几家牛肉正餐。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+              "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+              "text": "这位作者喜欢小舒冰浆的果甜和清爽感。按她列的店铺安排，一顿正餐之后再留胃口吃冰浆就够了，不必为了走完整条街连续点几家牛肉正餐。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-047",
+            "chunk_id": "gz-trip-047-01",
+            "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜看完甲秀楼，护国路晚饭怎么选",
+            "excerpt": "作者把甲秀楼和护国路排在一次步行逛吃里。喜欢酸味汤底，她推荐胡子哥酸汤牛肉，觉得汤开胃、肉嫩；想用米饭配重口菜，她喜欢邱孃烧椒牛肉的椒香。黔三妹活油烙锅则是她列的另一种晚饭选择。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+              "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+              "text": "作者把甲秀楼和护国路排在一次步行逛吃里。喜欢酸味汤底，她推荐胡子哥酸汤牛肉，觉得汤开胃、肉嫩；想用米饭配重口菜，她喜欢邱孃烧椒牛肉的椒香。黔三妹活油烙锅则是她列的另一种晚饭选择。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-047",
+            "chunk_id": "gz-trip-047-03",
+            "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜护国路旁的冰浆，有什么具体不足",
+            "excerpt": "另一位多次来吃的游客推荐芒果、黄瓜牛奶和香蕉牛奶。她自己喜欢紫葡萄味，但提醒吃完舌头、牙齿和嘴唇会暂时染色；要拍人像时可调整先后顺序。笔记标题提到排队，正文没有实测等待时长。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/661bf47c000000001a010e19",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+              "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+              "text": "另一位多次来吃的游客推荐芒果、黄瓜牛奶和香蕉牛奶。她自己喜欢紫葡萄味，但提醒吃完舌头、牙齿和嘴唇会暂时染色；要拍人像时可调整先后顺序。笔记标题提到排队，正文没有实测等待时长。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a98ce420c292c33c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:52:48.644503+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-e1",
+        "source_refs": [
+          {
+            "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/661bf47c000000001a010e19",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 4,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-04",
+              "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+              "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-047",
+              "chunk_id": "gz-trip-047-02",
+              "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜饭后接哪一站",
+              "excerpt": "这位作者喜欢小舒冰浆的果甜和清爽感。按她列的店铺安排，一顿正餐之后再留胃口吃冰浆就够了，不必为了走完整条街连续点几家牛肉正餐。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                "text": "这位作者喜欢小舒冰浆的果甜和清爽感。按她列的店铺安排，一顿正餐之后再留胃口吃冰浆就够了，不必为了走完整条街连续点几家牛肉正餐。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-047",
+              "chunk_id": "gz-trip-047-01",
+              "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜看完甲秀楼，护国路晚饭怎么选",
+              "excerpt": "作者把甲秀楼和护国路排在一次步行逛吃里。喜欢酸味汤底，她推荐胡子哥酸汤牛肉，觉得汤开胃、肉嫩；想用米饭配重口菜，她喜欢邱孃烧椒牛肉的椒香。黔三妹活油烙锅则是她列的另一种晚饭选择。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                "text": "作者把甲秀楼和护国路排在一次步行逛吃里。喜欢酸味汤底，她推荐胡子哥酸汤牛肉，觉得汤开胃、肉嫩；想用米饭配重口菜，她喜欢邱孃烧椒牛肉的椒香。黔三妹活油烙锅则是她列的另一种晚饭选择。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-047",
+              "chunk_id": "gz-trip-047-03",
+              "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜护国路旁的冰浆，有什么具体不足",
+              "excerpt": "另一位多次来吃的游客推荐芒果、黄瓜牛奶和香蕉牛奶。她自己喜欢紫葡萄味，但提醒吃完舌头、牙齿和嘴唇会暂时染色；要拍人像时可调整先后顺序。笔记标题提到排队，正文没有实测等待时长。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/661bf47c000000001a010e19",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                "text": "另一位多次来吃的游客推荐芒果、黄瓜牛奶和香蕉牛奶。她自己喜欢紫葡萄味，但提醒吃完舌头、牙齿和嘴唇会暂时染色；要拍人像时可调整先后顺序。笔记标题提到排队，正文没有实测等待时长。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "46723cbd648442149cbccff906f8935c",
+          "receipt": {
+            "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a98ce420c292c33c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:52:48.644503+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 4,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-04",
+                  "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+                  "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-047",
+                  "chunk_id": "gz-trip-047-02",
+                  "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜饭后接哪一站",
+                  "excerpt": "这位作者喜欢小舒冰浆的果甜和清爽感。按她列的店铺安排，一顿正餐之后再留胃口吃冰浆就够了，不必为了走完整条街连续点几家牛肉正餐。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                    "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                    "text": "这位作者喜欢小舒冰浆的果甜和清爽感。按她列的店铺安排，一顿正餐之后再留胃口吃冰浆就够了，不必为了走完整条街连续点几家牛肉正餐。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-047",
+                  "chunk_id": "gz-trip-047-01",
+                  "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜看完甲秀楼，护国路晚饭怎么选",
+                  "excerpt": "作者把甲秀楼和护国路排在一次步行逛吃里。喜欢酸味汤底，她推荐胡子哥酸汤牛肉，觉得汤开胃、肉嫩；想用米饭配重口菜，她喜欢邱孃烧椒牛肉的椒香。黔三妹活油烙锅则是她列的另一种晚饭选择。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                    "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                    "text": "作者把甲秀楼和护国路排在一次步行逛吃里。喜欢酸味汤底，她推荐胡子哥酸汤牛肉，觉得汤开胃、肉嫩；想用米饭配重口菜，她喜欢邱孃烧椒牛肉的椒香。黔三妹活油烙锅则是她列的另一种晚饭选择。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-047",
+                  "chunk_id": "gz-trip-047-03",
+                  "title": "贵阳甲秀楼到护国路晚饭与冰浆路线｜护国路旁的冰浆，有什么具体不足",
+                  "excerpt": "另一位多次来吃的游客推荐芒果、黄瓜牛奶和香蕉牛奶。她自己喜欢紫葡萄味，但提醒吃完舌头、牙齿和嘴唇会暂时染色；要拍人像时可调整先后顺序。笔记标题提到排队，正文没有实测等待时长。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/661bf47c000000001a010e19",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+                    "sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+                    "text": "另一位多次来吃的游客推荐芒果、黄瓜牛奶和香蕉牛奶。她自己喜欢紫葡萄味，但提醒吃完舌头、牙齿和嘴唇会暂时染色；要拍人像时可调整先后顺序。笔记标题提到排队，正文没有实测等待时长。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/661bf47c000000001a010e19",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8ac5fa3fdc6ac95c",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 2,
+      "run_id": "3b90f38ea4134a6f818c4ba4e1e60f2f",
+      "proposal": {
+        "query": "青岩古镇 半日游 游览路线 明清古街 背街 定广门",
+        "city": "贵阳"
+      },
+      "proposal_request": "20ad23e45fcc4a7d979b00f1802fc0f9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8ac5fa3fdc6ac95c",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "7d0e5cd7110852913f3ee08d1e212bbd971dcd7a310ee7646a3a5ad8af5fde5b",
+        "query_fingerprint": "948a5f14b3cfe408ab6aeb1cf4a97370cd3c6faa97aac907bd682c453fd63df8",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+              "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+              "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o3",
+        "observation_evidence_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8ac5fa3fdc6ac95c",
+          "observed_at": "2026-12-04T04:52:48.645528+00:00",
+          "expires_at": "2026-12-04T04:54:48.645528+00:00"
+        },
+        "readback_sha256": "3a751d316d92a6de086af73baa19beaef2f71eb3374076577f9c2879384c856c",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-01",
+            "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+            "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-03",
+            "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+            "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-8ac5fa3fdc6ac95c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:52:48.645391+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-01",
+              "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+              "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-03",
+              "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+              "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "46723cbd648442149cbccff906f8935c",
+          "receipt": {
+            "observation_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8ac5fa3fdc6ac95c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:52:48.645391+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-01",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+                  "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-03",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+                  "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "3b90f38ea4134a6f818c4ba4e1e60f2f-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9514ea709b8e0361",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "b14187230f514f548a1cc1442838a44f",
+      "proposal": {
+        "query": "贵阳花溪公园、十里河滩 半天游览路线 步行 体验",
+        "city": "贵阳"
+      },
+      "proposal_request": "05b10a0594a54e3da45b0419ec73e2a0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9514ea709b8e0361",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "fda747812fd513846421f2002d0ed79e8b93c5bb8b80d3b686c233e309c21fc8",
+        "query_fingerprint": "2c3c3df4045b2f7253334e4a39afa76bbc5617f9f21af88d925413e49a09b40e",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 7,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-hx-add-001",
+              "chunk_id": "gz-hx-add-001-01",
+              "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+              "source_type": "traveler_note",
+              "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+              "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜选店时先看什么",
+              "excerpt": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "b14187230f514f548a1cc1442838a44f-o1",
+        "observation_evidence_id": "b14187230f514f548a1cc1442838a44f-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9514ea709b8e0361",
+          "observed_at": "2026-12-04T04:54:06.264950+00:00",
+          "expires_at": "2026-12-04T04:56:06.264950+00:00"
+        },
+        "readback_sha256": "1d5a4b47c5b4e63c69f4c334f3a8cbb50b349e6fd9788b82b750769ed405f1a5",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 7,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-gy-hx-slht",
+            "chunk_id": "gz-gy-hx-slht-01",
+            "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+            "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+              "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+              "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-050",
+            "chunk_id": "gz-trip-050-02",
+            "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+            "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+              "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+              "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-hx-add-001",
+            "chunk_id": "gz-hx-add-001-01",
+            "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+            "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+              "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+              "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-050",
+            "chunk_id": "gz-trip-050-03",
+            "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜选店时先看什么",
+            "excerpt": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+            "source_type": "traveler_note",
+            "statement_kind": "编辑推断",
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+              "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+              "text": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "b14187230f514f548a1cc1442838a44f-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9514ea709b8e0361",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:54:06.264721+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "b14187230f514f548a1cc1442838a44f-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 7,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-hx-add-001",
+              "chunk_id": "gz-hx-add-001-01",
+              "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+              "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-03",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜选店时先看什么",
+              "excerpt": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+              "source_type": "traveler_note",
+              "statement_kind": "编辑推断",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "text": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "55d2fc4a2a0f4c26ab96d62f7e0e2394",
+          "receipt": {
+            "observation_id": "b14187230f514f548a1cc1442838a44f-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9514ea709b8e0361",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:54:06.264721+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-02",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+                  "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-hx-add-001",
+                  "chunk_id": "gz-hx-add-001-01",
+                  "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+                  "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                    "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                    "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-03",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜选店时先看什么",
+                  "excerpt": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "编辑推断",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "b14187230f514f548a1cc1442838a44f-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b503cf53ca62cb2c",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "b14187230f514f548a1cc1442838a44f",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "05b10a0594a54e3da45b0419ec73e2a0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b503cf53ca62cb2c",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "90b16afa0f3a931cb1bedef1d787f44faf021da1189792ccfd9a9e84c8c74477",
+        "query_fingerprint": "b143abb651a2c7a03256ded6218e64e3ae532b248280c12ec935fcc61b35b9a4",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "b14187230f514f548a1cc1442838a44f-o2",
+        "status": "PASS",
+        "readback_sha256": "f60017e1b9712620313fb51bbd776c29cbb7ba8d114499cf6c4734bb5650721f",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "b14187230f514f548a1cc1442838a44f-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b503cf53ca62cb2c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:54:06.265213+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "55d2fc4a2a0f4c26ab96d62f7e0e2394",
+          "receipt": {
+            "observation_id": "b14187230f514f548a1cc1442838a44f-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b503cf53ca62cb2c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:54:06.265213+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 10
+    },
+    "valid_model_responses": {
+      "real_model": 9
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 5,
+    "executed_tools": 5,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 5,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      11.88,
+      93.587,
+      5.108,
+      95.124,
+      20.571,
+      20.732
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 10,
+    "input_tokens": 88072,
+    "output_tokens": 27270,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 248.163,
+  "blocker": null,
+  "events_sha256": "f966f1e4452d2b5bbfe1f9f9085dea6aa615c3e7f2bcc2379ee51ea9dc7ea72c",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-020.B4.2/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

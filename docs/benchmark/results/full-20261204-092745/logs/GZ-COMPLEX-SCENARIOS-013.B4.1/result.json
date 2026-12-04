@@ -1,0 +1,2541 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-013.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-013",
+  "group": "B4",
+  "repeat": 1,
+  "block": 121,
+  "order": 521,
+  "case_sha256": "dc5efc429fcbcaa404209fc6aed06f818a228eaae7e2965b7c25df664efe3e46",
+  "status": "PASS",
+  "score": 89.23,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "掌握取箱回店和驾车离开两个硬节点",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "13:00 回同一家酒店取箱"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "给出明确折返规则，但未核实距离即断言20分钟可到十字街",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "11:10 不管走到哪里都掉头，11:30 前到十字街"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留花溪酒店、时间、行李以及回程顺路吃饭",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "10:00 从花溪公园旁的住处出发"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "有具体删减优先级，固定回步时间偏乐观",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "孔学堂：直接去掉"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "围绕取行李安排闭环",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "花溪公园附近住宿",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "午后取箱",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "推荐跨城远点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "围绕花溪公园附近酒店安排可折返步行，留出13时取箱和14时叫车，不建议跨城。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "13时回同一酒店取箱是硬节点。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "围绕花溪公园附近酒店安排可折返步行，留出13时取箱和14时叫车，不建议跨城。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b9816008178b7aa2",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 3,
+      "run_id": "44faeaae33a24066ae084fc54f91eeff",
+      "proposal": {},
+      "proposal_request": "08ea4ebc05a84b29a08ad033876d6359",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b9816008178b7aa2",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "a4b41f53c4b175bd5a1d1816a1f2ba886dd3cc7f56460e4749eba3455459d1b1",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "44faeaae33a24066ae084fc54f91eeff-o1",
+        "status": "PASS",
+        "readback_sha256": "5b1d5df4a1fba36191274529185326b874908cfdc88041ecdc17595e753b945c",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "44faeaae33a24066ae084fc54f91eeff-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-b9816008178b7aa2",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:00:24.124277+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "57c8052de00e4c84ba99def59a6e79e5",
+          "receipt": {
+            "observation_id": "44faeaae33a24066ae084fc54f91eeff-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b9816008178b7aa2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:24.124277+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "a43022d765ca436b955bb0a311906bea",
+          "receipt": {
+            "observation_id": "44faeaae33a24066ae084fc54f91eeff-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b9816008178b7aa2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:24.124277+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5b499f1d00044283b8b79372ba920135",
+          "receipt": {
+            "observation_id": "44faeaae33a24066ae084fc54f91eeff-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b9816008178b7aa2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:24.124277+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-ba86124c892b84a4",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 3,
+      "run_id": "44faeaae33a24066ae084fc54f91eeff",
+      "proposal": {
+        "place": "花溪公园",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "08ea4ebc05a84b29a08ad033876d6359",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-ba86124c892b84a4",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "花溪公园",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "263e8212535e85a7b83192dec543708d6bfe5df0b0a84a3fd392ac7793c535c9",
+        "query_fingerprint": "a0c3fdf3802e013d448ddb879c937b0bd49cce8826bdb8f83ab3fc15294988b6",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "57c8052de00e4c84ba99def59a6e79e5",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "a43022d765ca436b955bb0a311906bea",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "5b499f1d00044283b8b79372ba920135",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b61d2075d246dedf",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 3,
+      "run_id": "44faeaae33a24066ae084fc54f91eeff",
+      "proposal": {
+        "query": "花溪公园 十里河滩 上午步行游览 需要多久 体验",
+        "city": "贵阳"
+      },
+      "proposal_request": "08ea4ebc05a84b29a08ad033876d6359",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b61d2075d246dedf",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "73a4cdf27e27854624d20a1c6e8eddad85426f10037c09ab81ba31589aec6957",
+        "query_fingerprint": "68ba243a608ed28ff2dc4b43f3828ad69c577df4eaf85e8f2a85f40ea93ec912",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 7,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "44faeaae33a24066ae084fc54f91eeff-o2",
+        "observation_evidence_id": "44faeaae33a24066ae084fc54f91eeff-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b61d2075d246dedf",
+          "observed_at": "2026-12-04T05:00:24.125474+00:00",
+          "expires_at": "2026-12-04T05:02:24.125474+00:00"
+        },
+        "readback_sha256": "f4ebfb8354f00e6b71cdfe39555b905bd2654ccd2a56db7ec1dca6fc5e7d4aba",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 7,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-gy-hx-slht",
+            "chunk_id": "gz-gy-hx-slht-01",
+            "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+            "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+              "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+              "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-050",
+            "chunk_id": "gz-trip-050-02",
+            "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+            "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+              "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+              "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "44faeaae33a24066ae084fc54f91eeff-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b61d2075d246dedf",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:00:24.125323+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "44faeaae33a24066ae084fc54f91eeff-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 7,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "57c8052de00e4c84ba99def59a6e79e5",
+          "receipt": {
+            "observation_id": "44faeaae33a24066ae084fc54f91eeff-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b61d2075d246dedf",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:24.125323+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-02",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+                  "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "44faeaae33a24066ae084fc54f91eeff-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "a43022d765ca436b955bb0a311906bea",
+          "receipt": {
+            "observation_id": "44faeaae33a24066ae084fc54f91eeff-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b61d2075d246dedf",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:24.125323+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-02",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+                  "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "44faeaae33a24066ae084fc54f91eeff-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5b499f1d00044283b8b79372ba920135",
+          "receipt": {
+            "observation_id": "44faeaae33a24066ae084fc54f91eeff-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b61d2075d246dedf",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:24.125323+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-02",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+                  "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "44faeaae33a24066ae084fc54f91eeff-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9dbb30e9c063ca38",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "44faeaae33a24066ae084fc54f91eeff",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi",
+        "region": "贵阳市"
+      },
+      "proposal_request": "57c8052de00e4c84ba99def59a6e79e5",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9dbb30e9c063ca38",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "8760a9ff22174f5c39f6df1428e9a9b9c2857b9fbf250a2f7f5804649975d4d9",
+        "query_fingerprint": "96965152af0dec2765c5e149b4567db7421ea4e0c80e1aeb8318c19407eaf763",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "44faeaae33a24066ae084fc54f91eeff-o3",
+        "status": "PASS",
+        "readback_sha256": "720931d0ae27e83538809bb9835c1155aa2da7a3a7f03710e4ca35d3eacef100",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "44faeaae33a24066ae084fc54f91eeff-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9dbb30e9c063ca38",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:00:28.542701+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a43022d765ca436b955bb0a311906bea",
+          "receipt": {
+            "observation_id": "44faeaae33a24066ae084fc54f91eeff-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9dbb30e9c063ca38",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:28.542701+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5b499f1d00044283b8b79372ba920135",
+          "receipt": {
+            "observation_id": "44faeaae33a24066ae084fc54f91eeff-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9dbb30e9c063ca38",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:28.542701+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bc395f236d14bd20",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "a7a2bcdb7aac4dd3909172403c2d21a8",
+      "proposal": {
+        "query": "花溪公园附近 回酒店路上 午饭 小吃 不排队 贵阳",
+        "city": "贵阳"
+      },
+      "proposal_request": "d09565428c644601885959760edf42c6",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bc395f236d14bd20",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "16bf2c0748956fef6b95f729498ecdee74def31a739e54813856d6bfb83cc6a6",
+        "query_fingerprint": "eb8ca8d3ff63207be0a5b55aec29486cc553ecc351c0008e76d1ab2d85b5211c",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 7,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6afafcd9000000001603c30d",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜公园行程后去哪里找牛肉粉",
+              "excerpt": "在桂花巷长大的作者把吃粉区域说得很具体：花溪十字街附近的飞碗和王记。她家按口味平时吃飞碗较多，并提到会配小保家的黑糯米口味饮品。这是家庭习惯，帖子没有提供盲评或两店现价。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-hx-add-001",
+              "chunk_id": "gz-hx-add-001-01",
+              "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+              "source_type": "traveler_note",
+              "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+              "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-hx-add-001",
+              "chunk_id": "gz-hx-add-001-02",
+              "source_url": "https://you.ctrip.com/travels/guiyang33/4060096.html",
+              "source_type": "traveler_note",
+              "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜到十字街怎样辨认两家老粉店",
+              "excerpt": "携程作者把花溪河旁的两家牛肉粉老店写成一个路口的地标：王记与飞碗隔街相对。这条线索适合到了十字街再找店。文中按作者视角描述了左右位置，没有标出人脸朝向哪条街，也没有比较两家哪一家排队更快。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "a7a2bcdb7aac4dd3909172403c2d21a8-o1",
+        "observation_evidence_id": "a7a2bcdb7aac4dd3909172403c2d21a8-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-bc395f236d14bd20",
+          "observed_at": "2026-12-04T05:00:59.772160+00:00",
+          "expires_at": "2026-12-04T05:02:59.772160+00:00"
+        },
+        "readback_sha256": "d65251fe920f09cb1d17d3fe4a45adb9fdc0d08bc8ffef1412ba029e68914c5c",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 7,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-050",
+            "chunk_id": "gz-trip-050-02",
+            "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+            "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+              "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+              "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-050",
+            "chunk_id": "gz-trip-050-01",
+            "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜公园行程后去哪里找牛肉粉",
+            "excerpt": "在桂花巷长大的作者把吃粉区域说得很具体：花溪十字街附近的飞碗和王记。她家按口味平时吃飞碗较多，并提到会配小保家的黑糯米口味饮品。这是家庭习惯，帖子没有提供盲评或两店现价。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6afafcd9000000001603c30d",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+              "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+              "text": "在桂花巷长大的作者把吃粉区域说得很具体：花溪十字街附近的飞碗和王记。她家按口味平时吃飞碗较多，并提到会配小保家的黑糯米口味饮品。这是家庭习惯，帖子没有提供盲评或两店现价。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-hx-add-001",
+            "chunk_id": "gz-hx-add-001-01",
+            "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+            "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+              "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+              "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-hx-add-001",
+            "chunk_id": "gz-hx-add-001-02",
+            "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜到十字街怎样辨认两家老粉店",
+            "excerpt": "携程作者把花溪河旁的两家牛肉粉老店写成一个路口的地标：王记与飞碗隔街相对。这条线索适合到了十字街再找店。文中按作者视角描述了左右位置，没有标出人脸朝向哪条街，也没有比较两家哪一家排队更快。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://you.ctrip.com/travels/guiyang33/4060096.html",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+              "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+              "text": "携程作者把花溪河旁的两家牛肉粉老店写成一个路口的地标：王记与飞碗隔街相对。这条线索适合到了十字街再找店。文中按作者视角描述了左右位置，没有标出人脸朝向哪条街，也没有比较两家哪一家排队更快。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "a7a2bcdb7aac4dd3909172403c2d21a8-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-bc395f236d14bd20",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:00:59.771932+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "a7a2bcdb7aac4dd3909172403c2d21a8-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6afafcd9000000001603c30d",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://you.ctrip.com/travels/guiyang33/4060096.html",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 7,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-01",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜公园行程后去哪里找牛肉粉",
+              "excerpt": "在桂花巷长大的作者把吃粉区域说得很具体：花溪十字街附近的飞碗和王记。她家按口味平时吃飞碗较多，并提到会配小保家的黑糯米口味饮品。这是家庭习惯，帖子没有提供盲评或两店现价。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6afafcd9000000001603c30d",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "text": "在桂花巷长大的作者把吃粉区域说得很具体：花溪十字街附近的飞碗和王记。她家按口味平时吃飞碗较多，并提到会配小保家的黑糯米口味饮品。这是家庭习惯，帖子没有提供盲评或两店现价。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-hx-add-001",
+              "chunk_id": "gz-hx-add-001-01",
+              "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+              "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-hx-add-001",
+              "chunk_id": "gz-hx-add-001-02",
+              "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜到十字街怎样辨认两家老粉店",
+              "excerpt": "携程作者把花溪河旁的两家牛肉粉老店写成一个路口的地标：王记与飞碗隔街相对。这条线索适合到了十字街再找店。文中按作者视角描述了左右位置，没有标出人脸朝向哪条街，也没有比较两家哪一家排队更快。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://you.ctrip.com/travels/guiyang33/4060096.html",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                "text": "携程作者把花溪河旁的两家牛肉粉老店写成一个路口的地标：王记与飞碗隔街相对。这条线索适合到了十字街再找店。文中按作者视角描述了左右位置，没有标出人脸朝向哪条街，也没有比较两家哪一家排队更快。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "abfec502fbbd4ddcb00d7231fa7c85b6",
+          "receipt": {
+            "observation_id": "a7a2bcdb7aac4dd3909172403c2d21a8-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bc395f236d14bd20",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:00:59.771932+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-02",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+                  "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-01",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜公园行程后去哪里找牛肉粉",
+                  "excerpt": "在桂花巷长大的作者把吃粉区域说得很具体：花溪十字街附近的飞碗和王记。她家按口味平时吃飞碗较多，并提到会配小保家的黑糯米口味饮品。这是家庭习惯，帖子没有提供盲评或两店现价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6afafcd9000000001603c30d",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "在桂花巷长大的作者把吃粉区域说得很具体：花溪十字街附近的飞碗和王记。她家按口味平时吃飞碗较多，并提到会配小保家的黑糯米口味饮品。这是家庭习惯，帖子没有提供盲评或两店现价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-hx-add-001",
+                  "chunk_id": "gz-hx-add-001-01",
+                  "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+                  "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                    "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                    "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-hx-add-001",
+                  "chunk_id": "gz-hx-add-001-02",
+                  "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜到十字街怎样辨认两家老粉店",
+                  "excerpt": "携程作者把花溪河旁的两家牛肉粉老店写成一个路口的地标：王记与飞碗隔街相对。这条线索适合到了十字街再找店。文中按作者视角描述了左右位置，没有标出人脸朝向哪条街，也没有比较两家哪一家排队更快。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://you.ctrip.com/travels/guiyang33/4060096.html",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                    "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                    "text": "携程作者把花溪河旁的两家牛肉粉老店写成一个路口的地标：王记与飞碗隔街相对。这条线索适合到了十字街再找店。文中按作者视角描述了左右位置，没有标出人脸朝向哪条街，也没有比较两家哪一家排队更快。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6afafcd9000000001603c30d",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://you.ctrip.com/travels/guiyang33/4060096.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a7a2bcdb7aac4dd3909172403c2d21a8-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9fbdfff82aff66d8",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "93445c4305e64bee956664e105573369",
+      "proposal": {
+        "query": "花溪公园 十里河滩 步行 路线 走慢 哪段可以放弃 黄金大道 乡愁桥 折返",
+        "city": "贵阳"
+      },
+      "proposal_request": "8ba5668a8cf149a197f78b9510dc8420",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9fbdfff82aff66d8",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "6939b3c1b71c5a82e8ec0c0570b4ae1fca4d0ef3985a00491fb9841bf18495f3",
+        "query_fingerprint": "9ef1dcf339af7c6440991291ce20a80f769ee258f8b2d277bc3bd3b6d2685264",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 7,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-hx-add-001",
+              "chunk_id": "gz-hx-add-001-01",
+              "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+              "source_type": "traveler_note",
+              "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+              "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "93445c4305e64bee956664e105573369-o1",
+        "observation_evidence_id": "93445c4305e64bee956664e105573369-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9fbdfff82aff66d8",
+          "observed_at": "2026-12-04T05:01:23.536672+00:00",
+          "expires_at": "2026-12-04T05:03:23.536672+00:00"
+        },
+        "readback_sha256": "e50d5e42493be4866e72d18e562f7a87c6fc6362ea09e4d4f76b35131481fd2a",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 7,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-gy-hx-slht",
+            "chunk_id": "gz-gy-hx-slht-01",
+            "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+            "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+              "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+              "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-hx-add-001",
+            "chunk_id": "gz-hx-add-001-01",
+            "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+            "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+              "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+              "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "93445c4305e64bee956664e105573369-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9fbdfff82aff66d8",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:01:23.536469+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "93445c4305e64bee956664e105573369-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 7,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-hx-add-001",
+              "chunk_id": "gz-hx-add-001-01",
+              "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+              "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "956f7ad169ec468097e88a023cc4511c",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9fbdfff82aff66d8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:23.536469+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-hx-add-001",
+                  "chunk_id": "gz-hx-add-001-01",
+                  "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+                  "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                    "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                    "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "93445c4305e64bee956664e105573369-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "4e358ffed41141aea82e342d46fe66e0",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9fbdfff82aff66d8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:23.536469+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-hx-add-001",
+                  "chunk_id": "gz-hx-add-001-01",
+                  "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+                  "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                    "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                    "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "93445c4305e64bee956664e105573369-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "68e4e909d0eb4d67b7796ae6059805f6",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9fbdfff82aff66d8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:23.536469+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-hx-add-001",
+                  "chunk_id": "gz-hx-add-001-01",
+                  "title": "花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法｜公园与十字街怎样连通，过桥附近有哪些地标",
+                  "excerpt": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+                    "sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+                    "text": "2022 年 7 月的贵阳发布报道把花溪公园和十字街放在同一片沿河街区。邮差咖啡店长在采访中提到两地有桥连通，咖啡店靠近花溪河。逛完公园想找十字街，可以据此辨认河畔方向；报道没有交代桥名、公园门号或步行分钟数。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "93445c4305e64bee956664e105573369-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8cce4069e6dc9eac",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "93445c4305e64bee956664e105573369",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "8ba5668a8cf149a197f78b9510dc8420",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8cce4069e6dc9eac",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "90b16afa0f3a931cb1bedef1d787f44faf021da1189792ccfd9a9e84c8c74477",
+        "query_fingerprint": "ce879b58b8e9f77d1fb27b7bb32ff94e3b7aec105c2bc23d9513a6ee98b5deaf",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "93445c4305e64bee956664e105573369-o2",
+        "status": "PASS",
+        "readback_sha256": "a11f900f2eae5479dd5442d675b03361e2c4589544da2e665eb05f25070cbe45",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "93445c4305e64bee956664e105573369-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8cce4069e6dc9eac",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:01:23.536913+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "956f7ad169ec468097e88a023cc4511c",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8cce4069e6dc9eac",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:23.536913+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "4e358ffed41141aea82e342d46fe66e0",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8cce4069e6dc9eac",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:23.536913+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "68e4e909d0eb4d67b7796ae6059805f6",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8cce4069e6dc9eac",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:23.536913+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b5c8cd01d1036edc",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "93445c4305e64bee956664e105573369",
+      "proposal": {
+        "query": "十里河滩",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "956f7ad169ec468097e88a023cc4511c",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b5c8cd01d1036edc",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "302f59f80ad2247d3930ef057203547e5e0d4778f85f81fe2dd47f2aff9dc6d0",
+        "query_fingerprint": "059f331759563b65c76a17268fed452f43c924b5ac640509b4858b26f8d349b3",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "93445c4305e64bee956664e105573369-o3",
+        "status": "PASS",
+        "readback_sha256": "a58f14d4f975814a9c41ba6bf5aaf90f58fa44a1ea73c961c7dbb4cd40a97d86",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "93445c4305e64bee956664e105573369-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b5c8cd01d1036edc",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:01:38.446777+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4e358ffed41141aea82e342d46fe66e0",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b5c8cd01d1036edc",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:38.446777+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "68e4e909d0eb4d67b7796ae6059805f6",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b5c8cd01d1036edc",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:38.446777+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-ac7e09409a588c64",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "93445c4305e64bee956664e105573369",
+      "proposal": {
+        "query": "花溪公园站",
+        "kind": "station",
+        "region": "贵阳"
+      },
+      "proposal_request": "956f7ad169ec468097e88a023cc4511c",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-ac7e09409a588c64",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "e6dd5641f7b46cf89c3d4580cacbedfd74398bda3e51052d92598ba36ba039bb",
+        "query_fingerprint": "58b478fefa459c087d30dc8104830e7e31939add8f00e16de1fe9fd17ecbe347",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "93445c4305e64bee956664e105573369-o4",
+        "status": "PASS",
+        "readback_sha256": "c25b0a3225830c28766ab220dbfc6a3e064e6a46d5d1f7e622b47aada01511a6",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "93445c4305e64bee956664e105573369-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-ac7e09409a588c64",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:01:38.447342+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4e358ffed41141aea82e342d46fe66e0",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ac7e09409a588c64",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:38.447342+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "68e4e909d0eb4d67b7796ae6059805f6",
+          "receipt": {
+            "observation_id": "93445c4305e64bee956664e105573369-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ac7e09409a588c64",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:38.447342+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 12
+    },
+    "valid_model_responses": {
+      "real_model": 12
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 9,
+    "executed_tools": 9,
+    "rejected_or_failed_tools": 1,
+    "cache": 0,
+    "real_local_tool": 8,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      33.189,
+      50.165,
+      48.526,
+      28.462,
+      47.184
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 12,
+    "input_tokens": 100758,
+    "output_tokens": 20844,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 208.676,
+  "blocker": null,
+  "events_sha256": "25700a31072b88effa729e96a80857acac1aa306834491d1ae9735561577f50e",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-013.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

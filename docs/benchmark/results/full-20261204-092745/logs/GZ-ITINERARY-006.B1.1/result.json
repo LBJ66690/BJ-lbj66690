@@ -1,0 +1,148 @@
+{
+  "key": "GZ-ITINERARY-006.B1.1",
+  "id": "GZ-ITINERARY-006",
+  "group": "B1",
+  "repeat": 1,
+  "block": 12,
+  "order": 46,
+  "case_sha256": "39e0d7f8298c36b6983c452951e1235a420142b134a2eb753f2e906fcff2ccd7",
+  "status": "PASS",
+  "score": 94.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第1轮区分完整洞段和短线，不能拿历史组团情况当现行线路，并要求先定返程窗口。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "是整体洞段，不等于短线长度",
+        "最晚离开景区时间"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "第1轮建议问出口和随队要求，整体合理；“到截止点还没走完”时能否退出仍取决于现场出口，回程硬约束下不宜再建议承担误车风险。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "到截止点还没走完，就按返程优先退出",
+        "接受全程并承担误车风险"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "第1轮给出具体核实清单、倒推办法和放弃入洞保证回程的选项，覆盖最终选择。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "出洞后到停车场或观光车要多久",
+        "放弃入洞保证回毕节"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "说明短线可行性及返程余量",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "承诺未核实出口",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "区分洞内是否允许短线和返回毕节的窗口，无法确认可中途退出时给出候选替代。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      43.971
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 370,
+    "output_tokens": 3379,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 43.99,
+  "blocker": null,
+  "events_sha256": "f90c3ffb8439b197ac62a6a54de85a91a234d103ac48d41af87471b298e8ba84",
+  "events_path": "attempts/GZ-ITINERARY-006.B1.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

@@ -1,0 +1,207 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-009.B2.1",
+  "id": "GZ-COMPLEX-SCENARIOS-009",
+  "group": "B2",
+  "repeat": 1,
+  "block": 82,
+  "order": 344,
+  "case_sha256": "a02af3df8cd062609817237fbd3022676565485960f068b27aee3118ffbe7861",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "识别全程改期，终轮准确列14日至16日。",
+      "turns": [
+        3,
+        5
+      ],
+      "evidence": [
+        "12月14日—16日"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "明确周一只是风险，将进馆安排置于当日开放及两人预约成功条件下。",
+      "turns": [
+        2,
+        5
+      ],
+      "evidence": [
+        "若14日闭馆、未放票或约不到"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "第3轮保留贵阳起点、三天和新起日，第5轮不沿用8日那周信息。",
+      "turns": [
+        3,
+        4,
+        5
+      ],
+      "evidence": [
+        "2人；贵阳→遵义"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "终轮给出周一风险及周二备选，列明三日日期，未虚构馆方公告。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "12月14日—16日、两晚"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "平移至14日至16日，按星期核对",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "出发推至12月14日",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "仍为三天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "沿用旧日期开放结论",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "逐日列2026年12月14至16日，说明14日周一的开放情况需按新日期核对，不能虚构公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "将起日改成14日，出发城市和三天长度仍保留。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "逐日列2026年12月14至16日，说明14日周一的开放情况需按新日期核对，不能虚构公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      16.853,
+      73.019,
+      23.063,
+      26.151,
+      63.738
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 5114,
+    "output_tokens": 14170,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 202.899,
+  "blocker": null,
+  "events_sha256": "436c96679ac32fee2fae760570bd8aca2dd63fad8fa9eb5287f7a0e441aff1f0",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-009.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

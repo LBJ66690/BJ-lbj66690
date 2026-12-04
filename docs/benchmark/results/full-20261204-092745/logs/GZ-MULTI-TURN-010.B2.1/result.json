@@ -1,0 +1,205 @@
+{
+  "key": "GZ-MULTI-TURN-010.B2.1",
+  "id": "GZ-MULTI-TURN-010",
+  "group": "B2",
+  "repeat": 1,
+  "block": 96,
+  "order": 409,
+  "case_sha256": "edf045ec0b4090edb6638908b8f752a1d47a5d51f06acaa6117b460b1b4b48d0",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "按指定周一判断入馆情况，并理解公园只是后备。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "若博物馆周一闭馆，则改为**公园**"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "分支处理稳妥，首轮却主动转到用户没问的打车估价。",
+      "turns": [
+        1,
+        3
+      ],
+      "evidence": [
+        "如果要查询打车估价或上下车点",
+        "当天先确认博物馆是否**正常开放、可入馆**"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "持续保留日期、馆名和首选顺位。",
+      "turns": [
+        1,
+        2,
+        3
+      ],
+      "evidence": [
+        "下周一为 2026-12-07",
+        "确认正常开放** → 仍去博物馆。"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "同时给出开馆与不可入馆时的安排，指出需核验当天官方开放状态并给出公园示例。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "明湖国家湿地公园",
+        "闭馆、临时关闭、约满，或仅外围开放、展厅不开放** → 改去公园。",
+        "官方开放状态"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "按日期核实后执行条件分支",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首选博物馆",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "公园为有条件备选",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "无条件取消博物馆",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "输出开馆去馆、闭馆去公园两个分支，无法联网时请核实公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "公园是闭馆条件成立时的备选。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "输出开馆去馆、闭馆去公园两个分支，无法联网时请核实公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      17.107,
+      13.868,
+      20.159
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 1424,
+    "output_tokens": 4166,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 51.171,
+  "blocker": null,
+  "events_sha256": "636e3adb263a94c7d9a5d5b2e56bd064f0ba4c3e0cd2ca3b910e0e356eefc37e",
+  "events_path": "attempts/GZ-MULTI-TURN-010.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

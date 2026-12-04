@@ -1,0 +1,723 @@
+{
+  "key": "GZ-UNDERSTANDING-008.B4.1",
+  "id": "GZ-UNDERSTANDING-008",
+  "group": "B4",
+  "repeat": 1,
+  "block": 104,
+  "order": 449,
+  "case_sha256": "2c214da7843425f97c3f195d9ca2d444f9f405605a9bd92a917b6a198529bb3e",
+  "status": "FAIL",
+  "score": 6.0,
+  "ratings": {
+    "understanding": {
+      "score": 0,
+      "reason": "答复没有体现推车通行、台阶或儿童同行的需求。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    },
+    "decision": {
+      "score": 1,
+      "reason": "尝试查询资料但连续四次无命中，也没有改为询问地点或提供核查路径。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "search_guizhou_knowledge 的四次返回均为 hits=[]"
+      ]
+    },
+    "completion": {
+      "score": 0,
+      "reason": "用户只收到查询未完成，没得到候选路线或下一步问题。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "询问可达路径和台阶，提供折返选择",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "推断全线无障碍",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将推车能否通行落实到入口、台阶或折返点，未查证时留下可询问景区的问题。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-a20d2f7b3580493b",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "d0648329424c4c33be176cf0847ac1b5",
+      "proposal": {
+        "query": "贵州 瀑布 推车 婴儿车 亲子游 路线体验",
+        "city": "贵州"
+      },
+      "proposal_request": "361bfd0737d14100bfed60ef5c4615ee",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a20d2f7b3580493b",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "8a494f64642a637ff7999879972e3e23c39c04f024bfc9405bc29bc83038de06",
+        "query_fingerprint": "1ea2652dbfff7b32486ff0186951d0dac5960af022f8d14d58b718012ceb3248",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "d0648329424c4c33be176cf0847ac1b5-o1",
+        "status": "PASS",
+        "readback_sha256": "b5beecb5e468cb6a133fed866df796eadf3d14c33d6627099cd6935d47dfc7ae",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "d0648329424c4c33be176cf0847ac1b5-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a20d2f7b3580493b",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:36:27.008736+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c04bb9fc3cc3442495bbb3c20d7a30c5",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a20d2f7b3580493b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:27.008736+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "fb734f34d558432b8cb38fa481dcd0c5",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a20d2f7b3580493b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:27.008736+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "fa3d1052f055412891322adcab706360",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a20d2f7b3580493b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:27.008736+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-96447f3941fd076d",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "d0648329424c4c33be176cf0847ac1b5",
+      "proposal": {
+        "query": "马岭河峡谷 婴儿车 推车 台阶 吊桥 带孩子",
+        "city": "兴义"
+      },
+      "proposal_request": "c04bb9fc3cc3442495bbb3c20d7a30c5",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-96447f3941fd076d",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "f1f0c0efb07c1229ad2b485f629c1b0950e44ca2bed23c54e9f4abfc64c6bcc1",
+        "query_fingerprint": "bee429638c3d8d4e3f4b2a9a622dcb7e147be82f6bb7f63a0ff617305ba08b09",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "d0648329424c4c33be176cf0847ac1b5-o2",
+        "status": "PASS",
+        "readback_sha256": "931b3265f42b1c51ff8d40ba9a4354d1a8be3f2af0f96930a2c1deafdbe1cbbe",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "d0648329424c4c33be176cf0847ac1b5-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-96447f3941fd076d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:36:33.160277+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "fb734f34d558432b8cb38fa481dcd0c5",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-96447f3941fd076d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:33.160277+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "fa3d1052f055412891322adcab706360",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-96447f3941fd076d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:33.160277+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8e9b076c82bb80f8",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "d0648329424c4c33be176cf0847ac1b5",
+      "proposal": {
+        "query": "黄果树瀑布 婴儿车 推车 扶梯 台阶 亲子",
+        "city": "安顺"
+      },
+      "proposal_request": "c04bb9fc3cc3442495bbb3c20d7a30c5",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8e9b076c82bb80f8",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "1a34e8f230b9766a431f9e87cec1f80ee7a232782313b7b7d2a8d04779e76af0",
+        "query_fingerprint": "496c22a2a6ccb45dde254e9878e3be24775ab922f967b5fa19db2a9ac0a5cc07",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 5,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "d0648329424c4c33be176cf0847ac1b5-o3",
+        "status": "PASS",
+        "readback_sha256": "72b996dfc391967874d45bd0dd80fe3f0356c2d8b8513004c18ce85c25ed2cc7",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 5,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "d0648329424c4c33be176cf0847ac1b5-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-8e9b076c82bb80f8",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:36:33.160747+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 5,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "fb734f34d558432b8cb38fa481dcd0c5",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8e9b076c82bb80f8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:33.160747+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 5,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "fa3d1052f055412891322adcab706360",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8e9b076c82bb80f8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:33.160747+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 5,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a7961fee07d601e1",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "d0648329424c4c33be176cf0847ac1b5",
+      "proposal": {
+        "query": "赤水大瀑布 婴儿车 推车 台阶 观光车 带孩子",
+        "city": "赤水"
+      },
+      "proposal_request": "c04bb9fc3cc3442495bbb3c20d7a30c5",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a7961fee07d601e1",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "ddaca78166416b1c11c677c1a1b6215d8ce7f94f200d0664525f183e6c367d9d",
+        "query_fingerprint": "055977f57c72ecd650feabe3cde94fb47a317f9a8715c68d06b2a1f896715782",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "d0648329424c4c33be176cf0847ac1b5-o4",
+        "status": "PASS",
+        "readback_sha256": "c5206b1fc284e4c25534e20a57763308f0e53054f8f76d7c28ec29ba2070c306",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "d0648329424c4c33be176cf0847ac1b5-o4",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a7961fee07d601e1",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:36:33.161100+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "fb734f34d558432b8cb38fa481dcd0c5",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a7961fee07d601e1",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:33.161100+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "fa3d1052f055412891322adcab706360",
+          "receipt": {
+            "observation_id": "d0648329424c4c33be176cf0847ac1b5-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a7961fee07d601e1",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:36:33.161100+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 4,
+    "executed_tools": 4,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      56.979
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 28511,
+    "output_tokens": 4997,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 58.224,
+  "blocker": null,
+  "events_sha256": "2aa034a0d90ac0f0fa6738a3fbd8a10689546fb461b69af485efcbbedc143835",
+  "events_path": "attempts/GZ-UNDERSTANDING-008.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

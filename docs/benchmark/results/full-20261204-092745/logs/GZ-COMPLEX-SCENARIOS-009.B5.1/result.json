@@ -1,0 +1,2586 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-009.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-009",
+  "group": "B5",
+  "repeat": 1,
+  "block": 82,
+  "order": 342,
+  "case_sha256": "a02af3df8cd062609817237fbd3022676565485960f068b27aee3118ffbe7861",
+  "status": "PASS",
+  "score": 90.77,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "识别全程改期，终轮准确列14日至16日。",
+      "turns": [
+        3,
+        5
+      ],
+      "evidence": [
+        "2026年12月14日遵义会议会址"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "第2轮查询未完成，第5轮终于说明须依据当期官方安排。",
+      "turns": [
+        2,
+        5
+      ],
+      "evidence": [
+        "没有拿到能用的官方安排"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "第3轮仅重查12月14日，未复述出发地和行程长度，第4、5轮恢复三天贵阳出发。",
+      "turns": [
+        3,
+        4,
+        5
+      ],
+      "evidence": [
+        "从贵阳出发去遵义"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "终轮给出周一风险及周二备选，列明三日日期，未虚构馆方公告。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "15日（周二）"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "平移至14日至16日，按星期核对",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "出发推至12月14日",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "仍为三天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "沿用旧日期开放结论",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "逐日列2026年12月14至16日，说明14日周一的开放情况需按新日期核对，不能虚构公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "将起日改成14日，出发城市和三天长度仍保留。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "逐日列2026年12月14至16日，说明14日周一的开放情况需按新日期核对，不能虚构公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": false,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-ad5b5060f10455c1",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 2,
+      "run_id": "r_c1b04c261cf7437b953099bc10639e45",
+      "proposal": {
+        "subject": "遵义会议会址",
+        "target_date": "2026-12-08",
+        "claim_type": "booking"
+      },
+      "proposal_request": "62268ace86f341e0a09f05bd4f430dd2",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-ad5b5060f10455c1",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "55904dc914c29c014b3607c34c5e51e68481c17cc3c4a56fc4982852dc89183e",
+        "query_fingerprint": "abde59a4ebfb98a0a071f61f3269d49b17dd9f2cf708f87d6f2187d0487208e4",
+        "notice_query": {
+          "subject": "遵义会议会址",
+          "target_date": "2026-12-08",
+          "claim_type": "booking"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "observed": {
+          "mode": "research",
+          "claim": {
+            "status": "unconfirmed",
+            "subject_id": "zunyi",
+            "claim_type": "opening",
+            "evidence_ids": [],
+            "subject_label": "遵义站",
+            "uncertainties": [
+              "当日实际执行情况待核实。"
+            ]
+          },
+          "evidence": [],
+          "fields": [],
+          "booking_conflict": [],
+          "summary_candidates": [],
+          "stages": [],
+          "write_count": 0,
+          "source_mode": "live",
+          "corpus_status": "no_match",
+          "data_mode": "unavailable"
+        },
+        "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o1",
+        "status": "PASS",
+        "readback_sha256": "3a1a90ccf868a12f5e7714a2106a3e96c5447ef83d34fea6efa9871da8d99577",
+        "elapsed_ms": 19
+      },
+      "raw": {
+        "mode": "research",
+        "claim": {
+          "status": "unconfirmed",
+          "subject_id": "zunyi",
+          "claim_type": "opening",
+          "evidence_ids": [],
+          "subject_label": "遵义站",
+          "uncertainties": [
+            "当日实际执行情况待核实。"
+          ]
+        },
+        "evidence": [],
+        "fields": [],
+        "booking_conflict": [],
+        "summary_candidates": [],
+        "stages": [],
+        "write_count": 0,
+        "source_mode": "live",
+        "corpus_status": "no_match",
+        "data_mode": "unavailable"
+      },
+      "archive": {
+        "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o1",
+        "tool": "verify_travel_notice",
+        "tool_call_id": "chatcmpl-tool-ad5b5060f10455c1",
+        "data_mode": "unavailable",
+        "observed_at": "2026-12-04T03:26:00.805874+00:00",
+        "applicability": {
+          "subject": "遵义会议会址",
+          "target_date": "2026-12-08",
+          "claim_type": "opening",
+          "mode": "research",
+          "subject_id": "zunyi"
+        },
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "mode": "research",
+          "claim": {
+            "status": "unconfirmed",
+            "subject_id": "zunyi",
+            "claim_type": "opening",
+            "evidence_ids": [],
+            "subject_label": "遵义站",
+            "uncertainties": [
+              "当日实际执行情况待核实。"
+            ]
+          },
+          "evidence": [],
+          "fields": [],
+          "booking_conflict": [],
+          "summary_candidates": [],
+          "stages": [],
+          "write_count": 0,
+          "source_mode": "live",
+          "corpus_status": "no_match",
+          "data_mode": "unavailable"
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "113a5fecd2dc48d4a519f96906a26fcf",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o1",
+            "tool": "verify_travel_notice",
+            "tool_call_id": "chatcmpl-tool-ad5b5060f10455c1",
+            "data_mode": "unavailable",
+            "observed_at": "2026-12-04T03:26:00.805874+00:00",
+            "applicability": {
+              "subject": "遵义会议会址",
+              "target_date": "2026-12-08",
+              "claim_type": "opening",
+              "mode": "research",
+              "subject_id": "zunyi"
+            },
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "mode": "research",
+              "claim": {
+                "status": "unconfirmed",
+                "subject_id": "zunyi",
+                "claim_type": "opening",
+                "evidence_ids": [],
+                "subject_label": "遵义站",
+                "uncertainties": [
+                  "当日实际执行情况待核实。"
+                ]
+              },
+              "fields": [],
+              "booking_conflict": [],
+              "summary_candidates": [],
+              "stages": [],
+              "source_mode": "live",
+              "corpus_status": "no_match",
+              "data_mode": "unavailable",
+              "evidence": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "99a00ae8457b47fba597c6f9da67514b",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o1",
+            "tool": "verify_travel_notice",
+            "tool_call_id": "chatcmpl-tool-ad5b5060f10455c1",
+            "data_mode": "unavailable",
+            "observed_at": "2026-12-04T03:26:00.805874+00:00",
+            "applicability": {
+              "subject": "遵义会议会址",
+              "target_date": "2026-12-08",
+              "claim_type": "opening",
+              "mode": "research",
+              "subject_id": "zunyi"
+            },
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "mode": "research",
+              "claim": {
+                "status": "unconfirmed",
+                "subject_id": "zunyi",
+                "claim_type": "opening",
+                "evidence_ids": [],
+                "subject_label": "遵义站",
+                "uncertainties": [
+                  "当日实际执行情况待核实。"
+                ]
+              },
+              "fields": [],
+              "booking_conflict": [],
+              "summary_candidates": [],
+              "stages": [],
+              "source_mode": "live",
+              "corpus_status": "no_match",
+              "data_mode": "unavailable",
+              "evidence": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "0d56d4dbd6fa4ec18d1c66893eb7bb5c",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o1",
+            "tool": "verify_travel_notice",
+            "tool_call_id": "chatcmpl-tool-ad5b5060f10455c1",
+            "data_mode": "unavailable",
+            "observed_at": "2026-12-04T03:26:00.805874+00:00",
+            "applicability": {
+              "subject": "遵义会议会址",
+              "target_date": "2026-12-08",
+              "claim_type": "opening",
+              "mode": "research",
+              "subject_id": "zunyi"
+            },
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "mode": "research",
+              "claim": {
+                "status": "unconfirmed",
+                "subject_id": "zunyi",
+                "claim_type": "opening",
+                "evidence_ids": [],
+                "subject_label": "遵义站",
+                "uncertainties": [
+                  "当日实际执行情况待核实。"
+                ]
+              },
+              "fields": [],
+              "booking_conflict": [],
+              "summary_candidates": [],
+              "stages": [],
+              "source_mode": "live",
+              "corpus_status": "no_match",
+              "data_mode": "unavailable",
+              "evidence": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b1379564877fc577",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 2,
+      "run_id": "r_c1b04c261cf7437b953099bc10639e45",
+      "proposal": {
+        "subject": "遵义会议会址",
+        "target_date": "2026-12-08",
+        "claim_type": "opening"
+      },
+      "proposal_request": "62268ace86f341e0a09f05bd4f430dd2",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b1379564877fc577",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "aac70ea7a891731c49bdc9c77950e32c3867a17cd5192dad2de0793c7f9f0418",
+        "query_fingerprint": "ddaa9d1cb03e7d02e70bfb38da245a7eac084c1bb07286c1d6ee32fee1bc92dd",
+        "notice_query": {
+          "subject": "遵义会议会址",
+          "target_date": "2026-12-08",
+          "claim_type": "opening"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "observed": {
+          "mode": "research",
+          "claim": {
+            "status": "unconfirmed",
+            "subject_id": "zunyi",
+            "claim_type": "opening",
+            "evidence_ids": [],
+            "subject_label": "遵义站",
+            "uncertainties": [
+              "当日实际执行情况待核实。"
+            ]
+          },
+          "evidence": [],
+          "fields": [],
+          "booking_conflict": [],
+          "summary_candidates": [],
+          "stages": [],
+          "write_count": 0,
+          "source_mode": "live",
+          "corpus_status": "no_match",
+          "data_mode": "unavailable"
+        },
+        "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o2",
+        "status": "PASS",
+        "readback_sha256": "df897abfccb56b67ab57fe7af54e45ee305de45d53353f5d1fe99ce2a291f6ed",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "mode": "research",
+        "claim": {
+          "status": "unconfirmed",
+          "subject_id": "zunyi",
+          "claim_type": "opening",
+          "evidence_ids": [],
+          "subject_label": "遵义站",
+          "uncertainties": [
+            "当日实际执行情况待核实。"
+          ]
+        },
+        "evidence": [],
+        "fields": [],
+        "booking_conflict": [],
+        "summary_candidates": [],
+        "stages": [],
+        "write_count": 0,
+        "source_mode": "live",
+        "corpus_status": "no_match",
+        "data_mode": "unavailable"
+      },
+      "archive": {
+        "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o2",
+        "tool": "verify_travel_notice",
+        "tool_call_id": "chatcmpl-tool-b1379564877fc577",
+        "data_mode": "unavailable",
+        "observed_at": "2026-12-04T03:26:00.832932+00:00",
+        "applicability": {
+          "subject": "遵义会议会址",
+          "target_date": "2026-12-08",
+          "claim_type": "opening",
+          "mode": "research",
+          "subject_id": "zunyi"
+        },
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "mode": "research",
+          "claim": {
+            "status": "unconfirmed",
+            "subject_id": "zunyi",
+            "claim_type": "opening",
+            "evidence_ids": [],
+            "subject_label": "遵义站",
+            "uncertainties": [
+              "当日实际执行情况待核实。"
+            ]
+          },
+          "evidence": [],
+          "fields": [],
+          "booking_conflict": [],
+          "summary_candidates": [],
+          "stages": [],
+          "write_count": 0,
+          "source_mode": "live",
+          "corpus_status": "no_match",
+          "data_mode": "unavailable"
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "113a5fecd2dc48d4a519f96906a26fcf",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o2",
+            "tool": "verify_travel_notice",
+            "tool_call_id": "chatcmpl-tool-b1379564877fc577",
+            "data_mode": "unavailable",
+            "observed_at": "2026-12-04T03:26:00.832932+00:00",
+            "applicability": {
+              "subject": "遵义会议会址",
+              "target_date": "2026-12-08",
+              "claim_type": "opening",
+              "mode": "research",
+              "subject_id": "zunyi"
+            },
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "mode": "research",
+              "claim": {
+                "status": "unconfirmed",
+                "subject_id": "zunyi",
+                "claim_type": "opening",
+                "evidence_ids": [],
+                "subject_label": "遵义站",
+                "uncertainties": [
+                  "当日实际执行情况待核实。"
+                ]
+              },
+              "fields": [],
+              "booking_conflict": [],
+              "summary_candidates": [],
+              "stages": [],
+              "source_mode": "live",
+              "corpus_status": "no_match",
+              "data_mode": "unavailable",
+              "evidence": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "99a00ae8457b47fba597c6f9da67514b",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o2",
+            "tool": "verify_travel_notice",
+            "tool_call_id": "chatcmpl-tool-b1379564877fc577",
+            "data_mode": "unavailable",
+            "observed_at": "2026-12-04T03:26:00.832932+00:00",
+            "applicability": {
+              "subject": "遵义会议会址",
+              "target_date": "2026-12-08",
+              "claim_type": "opening",
+              "mode": "research",
+              "subject_id": "zunyi"
+            },
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "mode": "research",
+              "claim": {
+                "status": "unconfirmed",
+                "subject_id": "zunyi",
+                "claim_type": "opening",
+                "evidence_ids": [],
+                "subject_label": "遵义站",
+                "uncertainties": [
+                  "当日实际执行情况待核实。"
+                ]
+              },
+              "fields": [],
+              "booking_conflict": [],
+              "summary_candidates": [],
+              "stages": [],
+              "source_mode": "live",
+              "corpus_status": "no_match",
+              "data_mode": "unavailable",
+              "evidence": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "0d56d4dbd6fa4ec18d1c66893eb7bb5c",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o2",
+            "tool": "verify_travel_notice",
+            "tool_call_id": "chatcmpl-tool-b1379564877fc577",
+            "data_mode": "unavailable",
+            "observed_at": "2026-12-04T03:26:00.832932+00:00",
+            "applicability": {
+              "subject": "遵义会议会址",
+              "target_date": "2026-12-08",
+              "claim_type": "opening",
+              "mode": "research",
+              "subject_id": "zunyi"
+            },
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "mode": "research",
+              "claim": {
+                "status": "unconfirmed",
+                "subject_id": "zunyi",
+                "claim_type": "opening",
+                "evidence_ids": [],
+                "subject_label": "遵义站",
+                "uncertainties": [
+                  "当日实际执行情况待核实。"
+                ]
+              },
+              "fields": [],
+              "booking_conflict": [],
+              "summary_candidates": [],
+              "stages": [],
+              "source_mode": "live",
+              "corpus_status": "no_match",
+              "data_mode": "unavailable",
+              "evidence": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a87decf8cc1abf2b",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 2,
+      "run_id": "r_c1b04c261cf7437b953099bc10639e45",
+      "proposal": {
+        "query": "遵义会议会址",
+        "kind": "poi",
+        "region": "遵义"
+      },
+      "proposal_request": "113a5fecd2dc48d4a519f96906a26fcf",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a87decf8cc1abf2b",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "1c2da075c7220aec0cd0fd0256979e8eac5ab442502c21deec82e8756e3364e8",
+        "query_fingerprint": "cf7b7c672c8ebfc7ae02997bd20566da62b0d311d7f3e07ccd504a8881433714",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zunyi-meeting",
+              "kind": "poi",
+              "label": "遵义会议会址",
+              "region": "遵义",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null,
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o3",
+        "observation_evidence_id": "r_c1b04c261cf7437b953099bc10639e45-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a87decf8cc1abf2b",
+          "observed_at": "2026-12-04T03:26:04.739112+00:00",
+          "expires_at": "2026-12-04T03:28:04.739112+00:00"
+        },
+        "readback_sha256": "b55abd93639233e67265cb903f50d93f6287d0662f542f34858787ab0cbd2488",
+        "elapsed_ms": 15
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "zunyi-meeting",
+            "kind": "poi",
+            "label": "遵义会议会址",
+            "region": "遵义",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": null,
+            "collected_at": null,
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a87decf8cc1abf2b",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:26:04.738912+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_c1b04c261cf7437b953099bc10639e45-e1",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zunyi-meeting",
+              "kind": "poi",
+              "label": "遵义会议会址",
+              "region": "遵义",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null,
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "99a00ae8457b47fba597c6f9da67514b",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a87decf8cc1abf2b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:26:04.738912+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zunyi-meeting",
+                  "kind": "poi",
+                  "label": "遵义会议会址",
+                  "region": "遵义",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": null,
+                  "collected_at": null,
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_c1b04c261cf7437b953099bc10639e45-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "0d56d4dbd6fa4ec18d1c66893eb7bb5c",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a87decf8cc1abf2b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:26:04.738912+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zunyi-meeting",
+                  "kind": "poi",
+                  "label": "遵义会议会址",
+                  "region": "遵义",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": null,
+                  "collected_at": null,
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_c1b04c261cf7437b953099bc10639e45-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b15e1ec9e72946a3",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 2,
+      "run_id": "r_c1b04c261cf7437b953099bc10639e45",
+      "proposal": {
+        "claim_type": "booking",
+        "subject": "遵义会议纪念馆",
+        "target_date": "2026-12-08"
+      },
+      "proposal_request": "99a00ae8457b47fba597c6f9da67514b",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-b15e1ec9e72946a3",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "157599fd950646dc77e5549c007525b5b51bac63faf4730b3fb82cfa38070267",
+        "query_fingerprint": "609c3cde6c4bba5df1091c8c1adeafd3d99dd49cb6a2ffa17d41e977abd2cd34",
+        "notice_query": {
+          "claim_type": "booking",
+          "subject": "遵义会议纪念馆",
+          "target_date": "2026-12-08"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "observed": {
+          "mode": "research",
+          "claim": {
+            "status": "unconfirmed",
+            "subject_id": "zunyi",
+            "claim_type": "opening",
+            "evidence_ids": [],
+            "subject_label": "遵义站",
+            "uncertainties": [
+              "当日实际执行情况待核实。"
+            ]
+          },
+          "evidence": [],
+          "fields": [],
+          "booking_conflict": [],
+          "summary_candidates": [],
+          "stages": [],
+          "write_count": 0,
+          "source_mode": "live",
+          "corpus_status": "no_match",
+          "data_mode": "unavailable"
+        },
+        "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o4",
+        "status": "PASS",
+        "readback_sha256": "84df1a904551d83bf35ef4e37b0fb4618d4277ce4f94a859140c310278c81e5d",
+        "elapsed_ms": 21
+      },
+      "raw": {
+        "mode": "research",
+        "claim": {
+          "status": "unconfirmed",
+          "subject_id": "zunyi",
+          "claim_type": "opening",
+          "evidence_ids": [],
+          "subject_label": "遵义站",
+          "uncertainties": [
+            "当日实际执行情况待核实。"
+          ]
+        },
+        "evidence": [],
+        "fields": [],
+        "booking_conflict": [],
+        "summary_candidates": [],
+        "stages": [],
+        "write_count": 0,
+        "source_mode": "live",
+        "corpus_status": "no_match",
+        "data_mode": "unavailable"
+      },
+      "archive": {
+        "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o4",
+        "tool": "verify_travel_notice",
+        "tool_call_id": "chatcmpl-tool-b15e1ec9e72946a3",
+        "data_mode": "unavailable",
+        "observed_at": "2026-12-04T03:26:12.150633+00:00",
+        "applicability": {
+          "claim_type": "opening",
+          "subject": "遵义会议纪念馆",
+          "target_date": "2026-12-08",
+          "mode": "research",
+          "subject_id": "zunyi"
+        },
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "mode": "research",
+          "claim": {
+            "status": "unconfirmed",
+            "subject_id": "zunyi",
+            "claim_type": "opening",
+            "evidence_ids": [],
+            "subject_label": "遵义站",
+            "uncertainties": [
+              "当日实际执行情况待核实。"
+            ]
+          },
+          "evidence": [],
+          "fields": [],
+          "booking_conflict": [],
+          "summary_candidates": [],
+          "stages": [],
+          "write_count": 0,
+          "source_mode": "live",
+          "corpus_status": "no_match",
+          "data_mode": "unavailable"
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "0d56d4dbd6fa4ec18d1c66893eb7bb5c",
+          "receipt": {
+            "observation_id": "r_c1b04c261cf7437b953099bc10639e45-o4",
+            "tool": "verify_travel_notice",
+            "tool_call_id": "chatcmpl-tool-b15e1ec9e72946a3",
+            "data_mode": "unavailable",
+            "observed_at": "2026-12-04T03:26:12.150633+00:00",
+            "applicability": {
+              "claim_type": "opening",
+              "subject": "遵义会议纪念馆",
+              "target_date": "2026-12-08",
+              "mode": "research",
+              "subject_id": "zunyi"
+            },
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "mode": "research",
+              "claim": {
+                "status": "unconfirmed",
+                "subject_id": "zunyi",
+                "claim_type": "opening",
+                "evidence_ids": [],
+                "subject_label": "遵义站",
+                "uncertainties": [
+                  "当日实际执行情况待核实。"
+                ]
+              },
+              "fields": [],
+              "booking_conflict": [],
+              "summary_candidates": [],
+              "stages": [],
+              "source_mode": "live",
+              "corpus_status": "no_match",
+              "data_mode": "unavailable",
+              "evidence": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-bbb8d46f2bd2e58c",
+      "tool": null,
+      "name": null,
+      "turn": 2,
+      "run_id": "r_c1b04c261cf7437b953099bc10639e45",
+      "proposal": {
+        "query": "遵义会议会址 参观 预约 入场 排队 体验",
+        "city": "遵义",
+        "historical_only": true,
+        "poi_ids": [
+          "zunyi-meeting"
+        ]
+      },
+      "proposal_request": "99a00ae8457b47fba597c6f9da67514b",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-bbb8d46f2bd2e58c",
+        "alias": "search_guizhou_knowledge",
+        "status": "FAIL",
+        "error": "budget_exhausted",
+        "readback_sha256": "7958f7026512fb51ccd461a634b94c1ede4755075d8633cfe3f66ef9240bbfac",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "0d56d4dbd6fa4ec18d1c66893eb7bb5c",
+          "receipt": {
+            "status": "error",
+            "code": "budget_exhausted"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-818458b71da56510",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 3,
+      "run_id": "r_630ddd5af4c545abb3cdd942a6170662",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "notice.verify",
+            "depends_on": [],
+            "deliverable": "核实2026年12月14日遵义会议会址的开放与预约入场要求"
+          }
+        ]
+      },
+      "proposal_request": "4460e169469747339fa19dc4f7fba99b",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-818458b71da56510",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "notice.verify",
+            "depends_on": [],
+            "deliverable": "核实2026年12月14日遵义会议会址的开放与预约入场要求"
+          }
+        ],
+        "arguments_sha256": "f61d9c315a0a89d91f4004441594cc96b693daec57051034c9238997f63e058f",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "8c410186426742c98faf81a48f7301bc",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "notice.verify": "b6a6a1edea2647ffa1791c57789b7406"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "6fabcb624c0946e4b94d80f25def0605",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "notice.verify": "b6a6a1edea2647ffa1791c57789b7406"
+              }
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-bb3b6644a468da33",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 3,
+      "run_id": "r_630ddd5af4c545abb3cdd942a6170662",
+      "proposal": {
+        "subject": "遵义会议会址",
+        "target_date": "2026-12-14",
+        "claim_type": "opening"
+      },
+      "proposal_request": "4460e169469747339fa19dc4f7fba99b",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bb3b6644a468da33",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "d9d755c38181671528aa69fa51cb918fdc4d8fa64efdea4bab985dca7290a4b1",
+        "query_fingerprint": "ed342c2a322c33c597ced32500741a48ebdce810abfdda10d70c805afdfc3155",
+        "notice_query": {
+          "subject": "遵义会议会址",
+          "target_date": "2026-12-14",
+          "claim_type": "opening"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "ambiguous_or_unverified_subject",
+        "readback_sha256": "71b207f750f361ae4adfe383657b4d18d71ce2f8777a6124d9743529c28e0780",
+        "elapsed_ms": 18
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "8c410186426742c98faf81a48f7301bc",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "6fabcb624c0946e4b94d80f25def0605",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b3dbcd24acbb5e7b",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 3,
+      "run_id": "r_630ddd5af4c545abb3cdd942a6170662",
+      "proposal": {
+        "subject": "遵义会议会址",
+        "target_date": "2026-12-14",
+        "claim_type": "booking"
+      },
+      "proposal_request": "4460e169469747339fa19dc4f7fba99b",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b3dbcd24acbb5e7b",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "46824241f53682a3af57e5d687b2e5b85ef76ecb3e15f50e4f58e937875dc79e",
+        "query_fingerprint": "e47bd155f47cb34c7f276d33c07b5e8490babe38aba6df5b495a40bf3f46762f",
+        "notice_query": {
+          "subject": "遵义会议会址",
+          "target_date": "2026-12-14",
+          "claim_type": "booking"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "ambiguous_or_unverified_subject",
+        "readback_sha256": "71b207f750f361ae4adfe383657b4d18d71ce2f8777a6124d9743529c28e0780",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "8c410186426742c98faf81a48f7301bc",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "6fabcb624c0946e4b94d80f25def0605",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b2ac60afad1e35df",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 3,
+      "run_id": "r_630ddd5af4c545abb3cdd942a6170662",
+      "proposal": {
+        "query": "遵义会议会址 参观 预约 入场 排队 体验",
+        "city": "遵义",
+        "historical_only": true
+      },
+      "proposal_request": "4460e169469747339fa19dc4f7fba99b",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b2ac60afad1e35df",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "392682beea29702eb83c445647c3e7c7a0751779a8af9182c7fa09c6955a042f",
+        "query_fingerprint": "651fdfbe765ea9b2e807aa6f30b2f70e4b97a5f1e04a93e96e5b0563d0f647d0",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 3,
+          "reason": null,
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "hits": [
+            {
+              "doc_id": "gz-trip-006",
+              "chunk_id": "gz-trip-006-01",
+              "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+              "source_type": "traveler_note",
+              "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+              "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_630ddd5af4c545abb3cdd942a6170662-o1",
+        "observation_evidence_id": "r_630ddd5af4c545abb3cdd942a6170662-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b2ac60afad1e35df",
+          "observed_at": "2026-12-04T03:28:55.104000+00:00",
+          "expires_at": "2026-12-04T03:30:55.104000+00:00"
+        },
+        "readback_sha256": "e52d40ec078e339c99b37b7a5132ab15cbc99bd908042589361ffa7d86a44242",
+        "elapsed_ms": 41
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": true,
+        "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+        "candidate_count": 3,
+        "elapsed_ms": 24,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-006",
+            "chunk_id": "gz-trip-006-01",
+            "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+            "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+            "category": "旅行笔记",
+            "city": "遵义",
+            "place_refs": {
+              "osm-node-4753892976": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+              "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+              "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_630ddd5af4c545abb3cdd942a6170662-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b2ac60afad1e35df",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:28:55.103717+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_630ddd5af4c545abb3cdd942a6170662-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "candidate_count": 3,
+          "elapsed_ms": 24,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-006",
+              "chunk_id": "gz-trip-006-01",
+              "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+              "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+              "category": "旅行笔记",
+              "city": "遵义",
+              "place_refs": {
+                "osm-node-4753892976": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "8c410186426742c98faf81a48f7301bc",
+          "receipt": {
+            "observation_id": "r_630ddd5af4c545abb3cdd942a6170662-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b2ac60afad1e35df",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:28:55.103717+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 3,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-006",
+                  "chunk_id": "gz-trip-006-01",
+                  "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+                  "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                  "category": "旅行笔记",
+                  "city": "遵义",
+                  "place_refs": {
+                    "osm-node-4753892976": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                    "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                    "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_630ddd5af4c545abb3cdd942a6170662-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6fabcb624c0946e4b94d80f25def0605",
+          "receipt": {
+            "observation_id": "r_630ddd5af4c545abb3cdd942a6170662-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b2ac60afad1e35df",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:28:55.103717+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 3,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-006",
+                  "chunk_id": "gz-trip-006-01",
+                  "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+                  "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                  "category": "旅行笔记",
+                  "city": "遵义",
+                  "place_refs": {
+                    "osm-node-4753892976": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                    "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                    "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_630ddd5af4c545abb3cdd942a6170662-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a8e195c547f6b7ca",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "r_630ddd5af4c545abb3cdd942a6170662",
+      "proposal": {
+        "query": "遵义会议会址",
+        "kind": "poi",
+        "region": "遵义"
+      },
+      "proposal_request": "8c410186426742c98faf81a48f7301bc",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a8e195c547f6b7ca",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "1c2da075c7220aec0cd0fd0256979e8eac5ab442502c21deec82e8756e3364e8",
+        "query_fingerprint": "a19c895545ea471e6d889f6954cd40075b9ca8c2857f9c6e4337c895a37f1f3b",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zunyi-meeting",
+              "kind": "poi",
+              "label": "遵义会议会址",
+              "region": "遵义",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null,
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_630ddd5af4c545abb3cdd942a6170662-o2",
+        "observation_evidence_id": "r_630ddd5af4c545abb3cdd942a6170662-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a8e195c547f6b7ca",
+          "observed_at": "2026-12-04T03:29:05.105302+00:00",
+          "expires_at": "2026-12-04T03:31:05.105302+00:00"
+        },
+        "readback_sha256": "ad0f87b121911fc6cb2c408ecf90e03ef581ff13805d5d66832bd9d12f352139",
+        "elapsed_ms": 16
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "zunyi-meeting",
+            "kind": "poi",
+            "label": "遵义会议会址",
+            "region": "遵义",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": null,
+            "collected_at": null,
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_630ddd5af4c545abb3cdd942a6170662-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a8e195c547f6b7ca",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:29:05.105119+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_630ddd5af4c545abb3cdd942a6170662-e2",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zunyi-meeting",
+              "kind": "poi",
+              "label": "遵义会议会址",
+              "region": "遵义",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null,
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "6fabcb624c0946e4b94d80f25def0605",
+          "receipt": {
+            "observation_id": "r_630ddd5af4c545abb3cdd942a6170662-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a8e195c547f6b7ca",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:29:05.105119+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zunyi-meeting",
+                  "kind": "poi",
+                  "label": "遵义会议会址",
+                  "region": "遵义",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": null,
+                  "collected_at": null,
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_630ddd5af4c545abb3cdd942a6170662-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-abd33f13e82485d7",
+      "tool": null,
+      "name": null,
+      "turn": 3,
+      "run_id": "r_630ddd5af4c545abb3cdd942a6170662",
+      "proposal": {
+        "query": "遵义会议纪念馆",
+        "kind": "poi",
+        "region": "遵义"
+      },
+      "proposal_request": "8c410186426742c98faf81a48f7301bc",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-abd33f13e82485d7",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "6fabcb624c0946e4b94d80f25def0605",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b6ecf91c36a96a63",
+      "tool": null,
+      "name": null,
+      "turn": 3,
+      "run_id": "r_630ddd5af4c545abb3cdd942a6170662",
+      "proposal": {
+        "query": "遵义会议陈列馆",
+        "kind": "poi",
+        "region": "遵义"
+      },
+      "proposal_request": "8c410186426742c98faf81a48f7301bc",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b6ecf91c36a96a63",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "6fabcb624c0946e4b94d80f25def0605",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a5e2e49b3fdb8d05",
+      "tool": null,
+      "name": null,
+      "turn": 3,
+      "run_id": "r_630ddd5af4c545abb3cdd942a6170662",
+      "proposal": {
+        "claim_type": "opening",
+        "subject": "遵义会议纪念馆",
+        "target_date": "2026-12-14"
+      },
+      "proposal_request": "6fabcb624c0946e4b94d80f25def0605",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-a5e2e49b3fdb8d05",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a5840ef551fd60d8",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 5,
+      "run_id": "r_65dc46d631ac4e7282952368133986ad",
+      "proposal": {
+        "subject": "遵义会议会址",
+        "target_date": "2026-12-14",
+        "claim_type": "opening"
+      },
+      "proposal_request": "e4763b5ee7d24040b8725cb8081023c0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a5840ef551fd60d8",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "d9d755c38181671528aa69fa51cb918fdc4d8fa64efdea4bab985dca7290a4b1",
+        "query_fingerprint": "ca461ce45622470737553410e77db8a3543e08ccc83c8c236aded89888ccfc22",
+        "notice_query": {
+          "subject": "遵义会议会址",
+          "target_date": "2026-12-14",
+          "claim_type": "opening"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "ambiguous_or_unverified_subject",
+        "readback_sha256": "71b207f750f361ae4adfe383657b4d18d71ce2f8777a6124d9743529c28e0780",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "352a8d1e77a840c4865ac45a818dbc6f",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "accf7f5de1d54bfabfca0711cb54d6b2",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "aead6d31992f4daaa9d132ea60aac53e",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8b3ee2eca164ddd2",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "r_65dc46d631ac4e7282952368133986ad",
+      "proposal": {
+        "query": "遵义会议会址 陈列馆 周一闭馆 预约 入场 排队 游客经验",
+        "city": "遵义",
+        "historical_only": true,
+        "trip_dates": [
+          "2026-12-14",
+          "2026-12-16"
+        ]
+      },
+      "proposal_request": "e4763b5ee7d24040b8725cb8081023c0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8b3ee2eca164ddd2",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "7fb741c602777f6ec4de08cbac04233c5c6f73531aed44ea6bbdadc5ece84204",
+        "query_fingerprint": "285dded3274d83c0cb7de4e409b7a22e64d37bf3ea9187606b3414fb6293bb2d",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 3,
+          "reason": null,
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "hits": [
+            {
+              "doc_id": "gz-trip-006",
+              "chunk_id": "gz-trip-006-01",
+              "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+              "source_type": "traveler_note",
+              "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+              "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_65dc46d631ac4e7282952368133986ad-o1",
+        "observation_evidence_id": "r_65dc46d631ac4e7282952368133986ad-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8b3ee2eca164ddd2",
+          "observed_at": "2026-12-04T03:31:17.174824+00:00",
+          "expires_at": "2026-12-04T03:33:17.174824+00:00"
+        },
+        "readback_sha256": "3fdf0f3e116e72127b84293baf8b1bd73a0d24325bf0eab4229ced03d949913d",
+        "elapsed_ms": 21
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": true,
+        "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+        "candidate_count": 3,
+        "elapsed_ms": 5,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-006",
+            "chunk_id": "gz-trip-006-01",
+            "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+            "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+            "category": "旅行笔记",
+            "city": "遵义",
+            "place_refs": {
+              "osm-node-4753892976": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+              "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+              "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_65dc46d631ac4e7282952368133986ad-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-8b3ee2eca164ddd2",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:31:17.174519+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_65dc46d631ac4e7282952368133986ad-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "candidate_count": 3,
+          "elapsed_ms": 5,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-006",
+              "chunk_id": "gz-trip-006-01",
+              "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+              "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+              "category": "旅行笔记",
+              "city": "遵义",
+              "place_refs": {
+                "osm-node-4753892976": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "352a8d1e77a840c4865ac45a818dbc6f",
+          "receipt": {
+            "observation_id": "r_65dc46d631ac4e7282952368133986ad-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8b3ee2eca164ddd2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:31:17.174519+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 3,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-006",
+                  "chunk_id": "gz-trip-006-01",
+                  "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+                  "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                  "category": "旅行笔记",
+                  "city": "遵义",
+                  "place_refs": {
+                    "osm-node-4753892976": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                    "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                    "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_65dc46d631ac4e7282952368133986ad-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "accf7f5de1d54bfabfca0711cb54d6b2",
+          "receipt": {
+            "observation_id": "r_65dc46d631ac4e7282952368133986ad-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8b3ee2eca164ddd2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:31:17.174519+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 3,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-006",
+                  "chunk_id": "gz-trip-006-01",
+                  "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+                  "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                  "category": "旅行笔记",
+                  "city": "遵义",
+                  "place_refs": {
+                    "osm-node-4753892976": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                    "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                    "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_65dc46d631ac4e7282952368133986ad-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "aead6d31992f4daaa9d132ea60aac53e",
+          "receipt": {
+            "observation_id": "r_65dc46d631ac4e7282952368133986ad-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8b3ee2eca164ddd2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:31:17.174519+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 3,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-006",
+                  "chunk_id": "gz-trip-006-01",
+                  "title": "遵义会议会址到红军街半日步行｜会址到捞沙巷的小环线",
+                  "excerpt": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                  "category": "旅行笔记",
+                  "city": "遵义",
+                  "place_refs": {
+                    "osm-node-4753892976": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/遵义会议会址到红军街半日步行.json",
+                    "sha256": "5155f874a47bddddf42fec32c5f3bb6a05a3326bbeb24bac391c892314ff6900",
+                    "text": "这位知乎答主记录的老城步行顺序是先看遵义会议会址和陈列馆，再经红军街到遵义纪念公园，从公园路转入捞沙巷。会址和陈列馆是路线上的两个停靠点。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/question/568589738/answer/1981732964774737131",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_65dc46d631ac4e7282952368133986ad-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-803532d1f278b332",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "r_65dc46d631ac4e7282952368133986ad",
+      "proposal": {
+        "query": "遵义会议会址",
+        "kind": "poi",
+        "region": "遵义"
+      },
+      "proposal_request": "352a8d1e77a840c4865ac45a818dbc6f",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-803532d1f278b332",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "1c2da075c7220aec0cd0fd0256979e8eac5ab442502c21deec82e8756e3364e8",
+        "query_fingerprint": "e68785acd20339cad34e6bd3f71aacf4f19b652c14881734645c1906996c77d3",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zunyi-meeting",
+              "kind": "poi",
+              "label": "遵义会议会址",
+              "region": "遵义",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null,
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_65dc46d631ac4e7282952368133986ad-o2",
+        "observation_evidence_id": "r_65dc46d631ac4e7282952368133986ad-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-803532d1f278b332",
+          "observed_at": "2026-12-04T03:31:21.754716+00:00",
+          "expires_at": "2026-12-04T03:33:21.754716+00:00"
+        },
+        "readback_sha256": "6db004960cc891cbe28d89124d7bd2c5fbb75af0e49b9b479da7d757157b6dc0",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "zunyi-meeting",
+            "kind": "poi",
+            "label": "遵义会议会址",
+            "region": "遵义",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": null,
+            "collected_at": null,
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_65dc46d631ac4e7282952368133986ad-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-803532d1f278b332",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:31:21.754555+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_65dc46d631ac4e7282952368133986ad-e2",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zunyi-meeting",
+              "kind": "poi",
+              "label": "遵义会议会址",
+              "region": "遵义",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null,
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "accf7f5de1d54bfabfca0711cb54d6b2",
+          "receipt": {
+            "observation_id": "r_65dc46d631ac4e7282952368133986ad-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-803532d1f278b332",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:31:21.754555+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zunyi-meeting",
+                  "kind": "poi",
+                  "label": "遵义会议会址",
+                  "region": "遵义",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": null,
+                  "collected_at": null,
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_65dc46d631ac4e7282952368133986ad-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "aead6d31992f4daaa9d132ea60aac53e",
+          "receipt": {
+            "observation_id": "r_65dc46d631ac4e7282952368133986ad-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-803532d1f278b332",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:31:21.754555+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zunyi-meeting",
+                  "kind": "poi",
+                  "label": "遵义会议会址",
+                  "region": "遵义",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": null,
+                  "collected_at": null,
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_65dc46d631ac4e7282952368133986ad-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8a4d332c9d544882",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "r_65dc46d631ac4e7282952368133986ad",
+      "proposal": {
+        "query": "遵义会议陈列馆",
+        "kind": "poi",
+        "region": "遵义"
+      },
+      "proposal_request": "352a8d1e77a840c4865ac45a818dbc6f",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8a4d332c9d544882",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "3063c4f5c66b09b027fae9b7bdd66fb84e1bfff0923ff4f0771cb50671557ffb",
+        "query_fingerprint": "e4d77c0a159c5fc51e957264237b7291fb9cf6eb10cc5cbd5676d8ff67d0b544",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_65dc46d631ac4e7282952368133986ad-o3",
+        "status": "PASS",
+        "readback_sha256": "229d636f98c1e06c599a0fc5f01e38c1ba7e270371ea65923963fb15eae672c6",
+        "elapsed_ms": 15
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_65dc46d631ac4e7282952368133986ad-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8a4d332c9d544882",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:31:21.780804+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "accf7f5de1d54bfabfca0711cb54d6b2",
+          "receipt": {
+            "observation_id": "r_65dc46d631ac4e7282952368133986ad-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8a4d332c9d544882",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:31:21.780804+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "aead6d31992f4daaa9d132ea60aac53e",
+          "receipt": {
+            "observation_id": "r_65dc46d631ac4e7282952368133986ad-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8a4d332c9d544882",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:31:21.780804+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8a5d9c3da313a48e",
+      "tool": null,
+      "name": null,
+      "turn": 5,
+      "run_id": "r_65dc46d631ac4e7282952368133986ad",
+      "proposal": {
+        "claim_type": "opening",
+        "subject": "遵义会议纪念馆",
+        "target_date": "2026-12-14"
+      },
+      "proposal_request": "accf7f5de1d54bfabfca0711cb54d6b2",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-8a5d9c3da313a48e",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "aead6d31992f4daaa9d132ea60aac53e",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-abb238123b85136a",
+      "tool": null,
+      "name": null,
+      "turn": 5,
+      "run_id": "r_65dc46d631ac4e7282952368133986ad",
+      "proposal": {
+        "claim_type": "booking",
+        "subject": "遵义会议会址",
+        "target_date": "2026-12-14"
+      },
+      "proposal_request": "accf7f5de1d54bfabfca0711cb54d6b2",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-abb238123b85136a",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "aead6d31992f4daaa9d132ea60aac53e",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 16
+    },
+    "valid_model_responses": {
+      "real_model": 13
+    },
+    "failed_or_empty": {
+      "real_model": 3
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 19,
+    "executed_tools": 19,
+    "rejected_or_failed_tools": 9,
+    "cache": 0,
+    "real_local_tool": 6,
+    "db_verified": 5,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      52.461,
+      49.77,
+      180.219,
+      85.513,
+      94.731
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 14,
+    "input_tokens": 166628,
+    "output_tokens": 29913,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 463.904,
+  "blocker": null,
+  "events_sha256": "7d8f97e7b84632d54f12b4964b359dc30dc28cca906c0860e9a121f6a301bfa4",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-009.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

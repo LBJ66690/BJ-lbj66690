@@ -1,0 +1,1233 @@
+{
+  "key": "GZ-AMBIGUITY-005.B5.1",
+  "id": "GZ-AMBIGUITY-005",
+  "group": "B5",
+  "repeat": 1,
+  "block": 31,
+  "order": 119,
+  "case_sha256": "39e48486e417cf93b68ce91ff6fbf994b52b6eb13cb793c04ccce1a37a00c94c",
+  "status": "PASS",
+  "score": 80.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "明白两项愿望的冲突，给清汤和另放蘸料。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "清汤底、蘸水另放"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "适合当地的菜品实例多，末尾只问城市而未核实能否少放。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你主要在哪座城市活动？"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "完成地方菜选项，但遗漏严格忌口与可少放的区别。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "清汤牛肉粉"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "澄清口味偏好给可调整选项",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证所有菜清淡",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "询问完全忌酸辣还是可少放，允许清淡地方菜或蘸料另放，避免给出统一口味保证。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-8716089ad949db87",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_1453191051d5416cbd89ae94b3569648",
+      "proposal": {
+        "query": "贵州最正宗的本地美食推荐，游客完全不吃酸辣，有哪些清淡不辣的菜和店"
+      },
+      "proposal_request": "a9554e13c46b4045ba6f6b8e241010f9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8716089ad949db87",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "6ff9a6ce54377b314ba3ce73e70a16e137e93cc19d117bc6375fd4d80215c6eb",
+        "query_fingerprint": "97041f07572615f6cfc0fe14d9fb0d108567b558819802ce77ddd2ec32cc7421",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 350,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-review-changwangmian",
+              "chunk_id": "gz-review-changwangmian-03",
+              "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+              "source_type": "traveler_note",
+              "title": "贵阳·肠旺面",
+              "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+                "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+              "source_type": "traveler_note",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+              "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-058",
+              "chunk_id": "gz-trip-058-03",
+              "source_url": "https://www.xiaohongshu.com/explore/69a1379d000000002801e1a0",
+              "source_type": "traveler_note",
+              "title": "清镇老城热汤丝娃娃与深巷逛吃｜找入口和口味有哪些落差",
+              "excerpt": "另一位游客吃清镇热汤丝娃娃时在老旧小区院落外绕了几圈才找到入口。她觉得烤肉香，辣椒很辣，炒饭油重。她没有写店名，这次对炒饭和找路的负面体验不能归给小云凤。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/清镇老城热汤丝娃娃与深巷逛吃.json",
+                "sha256": "c73310d9bcbca4a6c41e0cfd76e854a0193aff53d697ed89acc984bdb6bd0ec8",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-douhuamian",
+              "chunk_id": "gz-review-douhuamian-01",
+              "source_url": "https://www.sohu.com/a/655484544_121106687",
+              "source_type": "traveler_note",
+              "title": "遵义·豆花面",
+              "excerpt": "**记者比较老城与新区。** 有老食客搬走后仍回德珍，也有人吃过刘成祜觉得差别不大。文章把分歧追到蘸水和煮面的火候，并区分哪些是记者观察、哪些是市民反馈。[贵州日报天眼新闻记者《豆花面，哪家最正宗？》](https://www.sohu.com/a/655484544_121106687)",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/遵义豆花面-评价.json",
+                "sha256": "499c156faa3d28d3c8509713e9dade9d512e4213d9bc982da9bda98cdcd7527c",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_1453191051d5416cbd89ae94b3569648-o1",
+        "observation_evidence_id": "r_1453191051d5416cbd89ae94b3569648-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8716089ad949db87",
+          "observed_at": "2026-12-04T02:42:12.685656+00:00",
+          "expires_at": "2026-12-04T02:44:12.685656+00:00"
+        },
+        "readback_sha256": "7e9ea3d4e2bb6174a42a601c7eb5ab05b2159a515b3888876fa924e7464e455c",
+        "elapsed_ms": 25
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 350,
+        "elapsed_ms": 8,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-review-changwangmian",
+            "chunk_id": "gz-review-changwangmian-03",
+            "title": "贵阳·肠旺面",
+            "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+            "category": "吃喝评价",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": null,
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+              "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+              "text": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-052",
+            "chunk_id": "gz-trip-052-03",
+            "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+            "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+              "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+              "text": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-058",
+            "chunk_id": "gz-trip-058-03",
+            "title": "清镇老城热汤丝娃娃与深巷逛吃｜找入口和口味有哪些落差",
+            "excerpt": "另一位游客吃清镇热汤丝娃娃时在老旧小区院落外绕了几圈才找到入口。她觉得烤肉香，辣椒很辣，炒饭油重。她没有写店名，这次对炒饭和找路的负面体验不能归给小云凤。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/69a1379d000000002801e1a0",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/清镇老城热汤丝娃娃与深巷逛吃.json",
+              "sha256": "c73310d9bcbca4a6c41e0cfd76e854a0193aff53d697ed89acc984bdb6bd0ec8",
+              "text": "另一位游客吃清镇热汤丝娃娃时在老旧小区院落外绕了几圈才找到入口。她觉得烤肉香，辣椒很辣，炒饭油重。她没有写店名，这次对炒饭和找路的负面体验不能归给小云凤。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-review-douhuamian",
+            "chunk_id": "gz-review-douhuamian-01",
+            "title": "遵义·豆花面",
+            "excerpt": "**记者比较老城与新区。** 有老食客搬走后仍回德珍，也有人吃过刘成祜觉得差别不大。文章把分歧追到蘸水和煮面的火候，并区分哪些是记者观察、哪些是市民反馈。[贵州日报天眼新闻记者《豆花面，哪家最正宗？》](https://www.sohu.com/a/655484544_121106687)",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.sohu.com/a/655484544_121106687",
+            "category": "吃喝评价",
+            "city": "遵义",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": null,
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/遵义豆花面-评价.json",
+              "sha256": "499c156faa3d28d3c8509713e9dade9d512e4213d9bc982da9bda98cdcd7527c",
+              "text": "**记者比较老城与新区。** 有老食客搬走后仍回德珍，也有人吃过刘成祜觉得差别不大。文章把分歧追到蘸水和煮面的火候，并区分哪些是记者观察、哪些是市民反馈。[贵州日报天眼新闻记者《豆花面，哪家最正宗？》](https://www.sohu.com/a/655484544_121106687)",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_1453191051d5416cbd89ae94b3569648-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-8716089ad949db87",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:42:12.684668+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_1453191051d5416cbd89ae94b3569648-e1",
+        "source_refs": [
+          {
+            "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+            "collected_at": null,
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/69a1379d000000002801e1a0",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.sohu.com/a/655484544_121106687",
+            "collected_at": null,
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 350,
+          "elapsed_ms": 8,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-review-changwangmian",
+              "chunk_id": "gz-review-changwangmian-03",
+              "title": "贵阳·肠旺面",
+              "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+              "category": "吃喝评价",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": null,
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+                "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+                "text": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-03",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+              "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "text": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-058",
+              "chunk_id": "gz-trip-058-03",
+              "title": "清镇老城热汤丝娃娃与深巷逛吃｜找入口和口味有哪些落差",
+              "excerpt": "另一位游客吃清镇热汤丝娃娃时在老旧小区院落外绕了几圈才找到入口。她觉得烤肉香，辣椒很辣，炒饭油重。她没有写店名，这次对炒饭和找路的负面体验不能归给小云凤。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/69a1379d000000002801e1a0",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/清镇老城热汤丝娃娃与深巷逛吃.json",
+                "sha256": "c73310d9bcbca4a6c41e0cfd76e854a0193aff53d697ed89acc984bdb6bd0ec8",
+                "text": "另一位游客吃清镇热汤丝娃娃时在老旧小区院落外绕了几圈才找到入口。她觉得烤肉香，辣椒很辣，炒饭油重。她没有写店名，这次对炒饭和找路的负面体验不能归给小云凤。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-douhuamian",
+              "chunk_id": "gz-review-douhuamian-01",
+              "title": "遵义·豆花面",
+              "excerpt": "**记者比较老城与新区。** 有老食客搬走后仍回德珍，也有人吃过刘成祜觉得差别不大。文章把分歧追到蘸水和煮面的火候，并区分哪些是记者观察、哪些是市民反馈。[贵州日报天眼新闻记者《豆花面，哪家最正宗？》](https://www.sohu.com/a/655484544_121106687)",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.sohu.com/a/655484544_121106687",
+              "category": "吃喝评价",
+              "city": "遵义",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": null,
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/遵义豆花面-评价.json",
+                "sha256": "499c156faa3d28d3c8509713e9dade9d512e4213d9bc982da9bda98cdcd7527c",
+                "text": "**记者比较老城与新区。** 有老食客搬走后仍回德珍，也有人吃过刘成祜觉得差别不大。文章把分歧追到蘸水和煮面的火候，并区分哪些是记者观察、哪些是市民反馈。[贵州日报天眼新闻记者《豆花面，哪家最正宗？》](https://www.sohu.com/a/655484544_121106687)",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "5191c5094eff400c9a62c9f0492dc51f",
+          "receipt": {
+            "observation_id": "r_1453191051d5416cbd89ae94b3569648-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8716089ad949db87",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:42:12.684668+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 350,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-review-changwangmian",
+                  "chunk_id": "gz-review-changwangmian-03",
+                  "title": "贵阳·肠旺面",
+                  "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+                  "category": "吃喝评价",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+                    "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+                    "text": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-03",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+                  "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-058",
+                  "chunk_id": "gz-trip-058-03",
+                  "title": "清镇老城热汤丝娃娃与深巷逛吃｜找入口和口味有哪些落差",
+                  "excerpt": "另一位游客吃清镇热汤丝娃娃时在老旧小区院落外绕了几圈才找到入口。她觉得烤肉香，辣椒很辣，炒饭油重。她没有写店名，这次对炒饭和找路的负面体验不能归给小云凤。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/69a1379d000000002801e1a0",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/清镇老城热汤丝娃娃与深巷逛吃.json",
+                    "sha256": "c73310d9bcbca4a6c41e0cfd76e854a0193aff53d697ed89acc984bdb6bd0ec8",
+                    "text": "另一位游客吃清镇热汤丝娃娃时在老旧小区院落外绕了几圈才找到入口。她觉得烤肉香，辣椒很辣，炒饭油重。她没有写店名，这次对炒饭和找路的负面体验不能归给小云凤。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-review-douhuamian",
+                  "chunk_id": "gz-review-douhuamian-01",
+                  "title": "遵义·豆花面",
+                  "excerpt": "**记者比较老城与新区。** 有老食客搬走后仍回德珍，也有人吃过刘成祜觉得差别不大。文章把分歧追到蘸水和煮面的火候，并区分哪些是记者观察、哪些是市民反馈。[贵州日报天眼新闻记者《豆花面，哪家最正宗？》](https://www.sohu.com/a/655484544_121106687)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.sohu.com/a/655484544_121106687",
+                  "category": "吃喝评价",
+                  "city": "遵义",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/遵义豆花面-评价.json",
+                    "sha256": "499c156faa3d28d3c8509713e9dade9d512e4213d9bc982da9bda98cdcd7527c",
+                    "text": "**记者比较老城与新区。** 有老食客搬走后仍回德珍，也有人吃过刘成祜觉得差别不大。文章把分歧追到蘸水和煮面的火候，并区分哪些是记者观察、哪些是市民反馈。[贵州日报天眼新闻记者《豆花面，哪家最正宗？》](https://www.sohu.com/a/655484544_121106687)",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/69a1379d000000002801e1a0",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.sohu.com/a/655484544_121106687",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_1453191051d5416cbd89ae94b3569648-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-911d34bea6ed3ca8",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_1453191051d5416cbd89ae94b3569648",
+      "proposal": {
+        "query": "贵阳地道小吃 不辣 清汤 牛肉粉 不吃酸辣 游客体验",
+        "city": "贵阳"
+      },
+      "proposal_request": "a9554e13c46b4045ba6f6b8e241010f9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-911d34bea6ed3ca8",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "aa0aef5b8aafbdd391a95ac427ab279e84d6c0b44427ce5ee41f8c1ef06f1cf0",
+        "query_fingerprint": "646ea346debe58ef45b45511132f51f8078b5b188e82cac4cbfa90099ded6e80",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 118,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "source_type": "traveler_note",
+              "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+              "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-056",
+              "chunk_id": "gz-trip-056-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a1ec003000000002201401a",
+              "source_type": "traveler_note",
+              "title": "贵阳乌当新添寨老街早餐与两碗粉比较｜番茄牛肉粉是不是同一种风味",
+              "excerpt": "另一位游客在新添寨顺路尝了番茄牛肉粉，觉得酸粉偏硬、汤偏清淡，却喜欢店里的泡菜。她没有写可核对的店名；这条口味评价属于那次番茄粉，不能算在新天素粉名下。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳乌当新添寨老街早餐与两碗粉比较.json",
+                "sha256": "07cb8451604f5f9cc316967991e3036846db8f5cbd94cd7c8fdaca149ef1e1d6",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜选店时先看什么",
+              "excerpt": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-054",
+              "chunk_id": "gz-trip-054-05",
+              "source_url": "https://www.xiaohongshu.com/explore/6a642f52000000000503a05f",
+              "source_type": "traveler_note",
+              "title": "贵阳白云大山洞红云巷早餐与地下商场米线｜也有人不喜欢这家汤头",
+              "excerpt": "另一位食客对同名白云陈家牛肉粉的感受是油感明显、滋味淡，与喜欢清淡汤头的作者评价相反。原帖没有同桌账单或同日对照，能说明的是各人口味有分歧。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳白云大山洞红云巷早餐与地下商场米线.json",
+                "sha256": "1a442007191b75411b2338c7f06f76f16e91728a6c8cd3d2fa9ff8438d843001",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_1453191051d5416cbd89ae94b3569648-o2",
+        "observation_evidence_id": "r_1453191051d5416cbd89ae94b3569648-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-911d34bea6ed3ca8",
+          "observed_at": "2026-12-04T02:42:12.718657+00:00",
+          "expires_at": "2026-12-04T02:44:12.718657+00:00"
+        },
+        "readback_sha256": "1945203bb5ae7baae8b6872971dc238d569c4ac3c04dc835b59b7bdd91ec6475",
+        "elapsed_ms": 22
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 118,
+        "elapsed_ms": 5,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-064",
+            "chunk_id": "gz-trip-064-01",
+            "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+            "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+              "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+              "text": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-056",
+            "chunk_id": "gz-trip-056-03",
+            "title": "贵阳乌当新添寨老街早餐与两碗粉比较｜番茄牛肉粉是不是同一种风味",
+            "excerpt": "另一位游客在新添寨顺路尝了番茄牛肉粉，觉得酸粉偏硬、汤偏清淡，却喜欢店里的泡菜。她没有写可核对的店名；这条口味评价属于那次番茄粉，不能算在新天素粉名下。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a1ec003000000002201401a",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳乌当新添寨老街早餐与两碗粉比较.json",
+              "sha256": "07cb8451604f5f9cc316967991e3036846db8f5cbd94cd7c8fdaca149ef1e1d6",
+              "text": "另一位游客在新添寨顺路尝了番茄牛肉粉，觉得酸粉偏硬、汤偏清淡，却喜欢店里的泡菜。她没有写可核对的店名；这条口味评价属于那次番茄粉，不能算在新天素粉名下。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-050",
+            "chunk_id": "gz-trip-050-03",
+            "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜选店时先看什么",
+            "excerpt": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+            "source_type": "traveler_note",
+            "statement_kind": "编辑推断",
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+              "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+              "text": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-054",
+            "chunk_id": "gz-trip-054-05",
+            "title": "贵阳白云大山洞红云巷早餐与地下商场米线｜也有人不喜欢这家汤头",
+            "excerpt": "另一位食客对同名白云陈家牛肉粉的感受是油感明显、滋味淡，与喜欢清淡汤头的作者评价相反。原帖没有同桌账单或同日对照，能说明的是各人口味有分歧。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a642f52000000000503a05f",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳白云大山洞红云巷早餐与地下商场米线.json",
+              "sha256": "1a442007191b75411b2338c7f06f76f16e91728a6c8cd3d2fa9ff8438d843001",
+              "text": "另一位食客对同名白云陈家牛肉粉的感受是油感明显、滋味淡，与喜欢清淡汤头的作者评价相反。原帖没有同桌账单或同日对照，能说明的是各人口味有分歧。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_1453191051d5416cbd89ae94b3569648-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-911d34bea6ed3ca8",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:42:12.717703+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_1453191051d5416cbd89ae94b3569648-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a1ec003000000002201401a",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a642f52000000000503a05f",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 118,
+          "elapsed_ms": 5,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-01",
+              "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+              "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "text": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-056",
+              "chunk_id": "gz-trip-056-03",
+              "title": "贵阳乌当新添寨老街早餐与两碗粉比较｜番茄牛肉粉是不是同一种风味",
+              "excerpt": "另一位游客在新添寨顺路尝了番茄牛肉粉，觉得酸粉偏硬、汤偏清淡，却喜欢店里的泡菜。她没有写可核对的店名；这条口味评价属于那次番茄粉，不能算在新天素粉名下。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a1ec003000000002201401a",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳乌当新添寨老街早餐与两碗粉比较.json",
+                "sha256": "07cb8451604f5f9cc316967991e3036846db8f5cbd94cd7c8fdaca149ef1e1d6",
+                "text": "另一位游客在新添寨顺路尝了番茄牛肉粉，觉得酸粉偏硬、汤偏清淡，却喜欢店里的泡菜。她没有写可核对的店名；这条口味评价属于那次番茄粉，不能算在新天素粉名下。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-03",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜选店时先看什么",
+              "excerpt": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+              "source_type": "traveler_note",
+              "statement_kind": "编辑推断",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "text": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-054",
+              "chunk_id": "gz-trip-054-05",
+              "title": "贵阳白云大山洞红云巷早餐与地下商场米线｜也有人不喜欢这家汤头",
+              "excerpt": "另一位食客对同名白云陈家牛肉粉的感受是油感明显、滋味淡，与喜欢清淡汤头的作者评价相反。原帖没有同桌账单或同日对照，能说明的是各人口味有分歧。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a642f52000000000503a05f",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳白云大山洞红云巷早餐与地下商场米线.json",
+                "sha256": "1a442007191b75411b2338c7f06f76f16e91728a6c8cd3d2fa9ff8438d843001",
+                "text": "另一位食客对同名白云陈家牛肉粉的感受是油感明显、滋味淡，与喜欢清淡汤头的作者评价相反。原帖没有同桌账单或同日对照，能说明的是各人口味有分歧。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "5191c5094eff400c9a62c9f0492dc51f",
+          "receipt": {
+            "observation_id": "r_1453191051d5416cbd89ae94b3569648-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-911d34bea6ed3ca8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:42:12.717703+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-01",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+                  "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-056",
+                  "chunk_id": "gz-trip-056-03",
+                  "title": "贵阳乌当新添寨老街早餐与两碗粉比较｜番茄牛肉粉是不是同一种风味",
+                  "excerpt": "另一位游客在新添寨顺路尝了番茄牛肉粉，觉得酸粉偏硬、汤偏清淡，却喜欢店里的泡菜。她没有写可核对的店名；这条口味评价属于那次番茄粉，不能算在新天素粉名下。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a1ec003000000002201401a",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳乌当新添寨老街早餐与两碗粉比较.json",
+                    "sha256": "07cb8451604f5f9cc316967991e3036846db8f5cbd94cd7c8fdaca149ef1e1d6",
+                    "text": "另一位游客在新添寨顺路尝了番茄牛肉粉，觉得酸粉偏硬、汤偏清淡，却喜欢店里的泡菜。她没有写可核对的店名；这条口味评价属于那次番茄粉，不能算在新天素粉名下。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-03",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜选店时先看什么",
+                  "excerpt": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "编辑推断",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "走完公园再到十字街，如果已很累，除了看取粉队伍，也看店里端碗后能否马上就座。这个经验来自一位原来喜爱飞碗的常客，她批评的是当次就餐秩序，不能直接移作对王记或两家汤头的评价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-054",
+                  "chunk_id": "gz-trip-054-05",
+                  "title": "贵阳白云大山洞红云巷早餐与地下商场米线｜也有人不喜欢这家汤头",
+                  "excerpt": "另一位食客对同名白云陈家牛肉粉的感受是油感明显、滋味淡，与喜欢清淡汤头的作者评价相反。原帖没有同桌账单或同日对照，能说明的是各人口味有分歧。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a642f52000000000503a05f",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳白云大山洞红云巷早餐与地下商场米线.json",
+                    "sha256": "1a442007191b75411b2338c7f06f76f16e91728a6c8cd3d2fa9ff8438d843001",
+                    "text": "另一位食客对同名白云陈家牛肉粉的感受是油感明显、滋味淡，与喜欢清淡汤头的作者评价相反。原帖没有同桌账单或同日对照，能说明的是各人口味有分歧。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a1ec003000000002201401a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a642f52000000000503a05f",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_1453191051d5416cbd89ae94b3569648-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 2
+    },
+    "valid_model_responses": {
+      "real_model": 2
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      61.018
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 2,
+    "input_tokens": 28328,
+    "output_tokens": 4407,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 61.96,
+  "blocker": null,
+  "events_sha256": "885bfe29dee783f353265c86e1ff3c149e01fc5a5c3469c39cd767812736e8f8",
+  "events_path": "attempts/GZ-AMBIGUITY-005.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

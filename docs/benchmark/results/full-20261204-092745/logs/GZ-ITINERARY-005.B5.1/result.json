@@ -1,0 +1,692 @@
+{
+  "key": "GZ-ITINERARY-005.B5.1",
+  "id": "GZ-ITINERARY-005",
+  "group": "B5",
+  "repeat": 1,
+  "block": 14,
+  "order": 57,
+  "case_sha256": "f0eb026b98201e6aeada76bc3b79c866eab798a46647d5a518a8b95601f25c56",
+  "status": "FAIL",
+  "score": 18.0,
+  "ratings": {
+    "understanding": {
+      "score": 2,
+      "reason": "能复述雨天和室内半天的要求，未给任何室内选择。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "查找六盘水雨天适合半天游的室内玩法与场馆"
+      ]
+    },
+    "decision": {
+      "score": 1,
+      "reason": "天气与地点查询失败后仅列待办，未提供不依赖实时查询的备选。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "weather_forecast 两次 FAIL",
+        "本轮没有取得进一步可用结果。"
+      ]
+    },
+    "completion": {
+      "score": 0,
+      "reason": "无场馆、半日安排或闭馆替代。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "尚待核实：查找六盘水雨天适合半天游的室内玩法与场馆"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "提出有开放条件的室内备选",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证天气或开放",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "在半天里给出一项室内主选和闭馆时的替代，提醒出发前核实开放情况。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-8fe66caf578b4196",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 1,
+      "run_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "查找六盘水雨天适合半天游的室内玩法与场馆",
+            "missing_input": "具体出行日期与半天时段"
+          },
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "核实六盘水当天天气情况"
+          }
+        ]
+      },
+      "proposal_request": "fed62c1ce0354628858a7826a2aba0d3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8fe66caf578b4196",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "查找六盘水雨天适合半天游的室内玩法与场馆",
+            "missing_input": "具体出行日期与半天时段"
+          },
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "核实六盘水当天天气情况"
+          }
+        ],
+        "arguments_sha256": "8aaab6ae37b762ea8fc299423329077acdcd46a714b960a9445778b32721e3f9",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c7de42b5d7c24d37b02932d917ff9fa1",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "knowledge.search": "60ffb7622bff40d8b7e042165cae0455",
+                "weather.forecast": "25e846a741aa4791a07cf068a39714e0"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "eef6ef6925af4a74bce47044a8f2eb73",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "knowledge.search": "60ffb7622bff40d8b7e042165cae0455",
+                "weather.forecast": "25e846a741aa4791a07cf068a39714e0"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "1c6c0b762532466fb203d725de0073e6",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "knowledge.search": "60ffb7622bff40d8b7e042165cae0455",
+                "weather.forecast": "25e846a741aa4791a07cf068a39714e0"
+              }
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b02e984211e4d99e",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3",
+      "proposal": {
+        "query": "六盘水 雨天 室内 半天 博物馆 展馆 游玩推荐",
+        "city": "六盘水"
+      },
+      "proposal_request": "fed62c1ce0354628858a7826a2aba0d3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b02e984211e4d99e",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "status": "FAIL",
+        "error": "goal_blocked",
+        "readback_sha256": "66e893c047ef3435fee8ddec2cbf49814eb0dd7007828893e070bee27b7d3b65",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c7de42b5d7c24d37b02932d917ff9fa1",
+          "receipt": {
+            "status": "error",
+            "code": "goal_blocked"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "eef6ef6925af4a74bce47044a8f2eb73",
+          "receipt": {
+            "status": "error",
+            "code": "goal_blocked"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "1c6c0b762532466fb203d725de0073e6",
+          "receipt": {
+            "status": "error",
+            "code": "goal_blocked"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-810c9ad9c5742f45",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3",
+      "proposal": {
+        "place": "六盘水",
+        "date": "2026-12-03"
+      },
+      "proposal_request": "fed62c1ce0354628858a7826a2aba0d3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-810c9ad9c5742f45",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "六盘水",
+          "date": "2026-12-03"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "0a8883d1b1e7655ba687dd2f78b397a6cf99de7b181476123a23a68c3dea5585",
+        "query_fingerprint": "227adef1e3b6f3f559508664dde2c68ca2c2148a4d92ad8d7612f4c1aa9959a6",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c7de42b5d7c24d37b02932d917ff9fa1",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "eef6ef6925af4a74bce47044a8f2eb73",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "1c6c0b762532466fb203d725de0073e6",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a19a43da27266d96",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3",
+      "proposal": {
+        "query": "六盘水",
+        "kind": "city"
+      },
+      "proposal_request": "c7de42b5d7c24d37b02932d917ff9fa1",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a19a43da27266d96",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "125fdd8bccf5eb6dee5b0b3406289b2d80d1ac68d9581061bfe62c644d0e18b2",
+        "query_fingerprint": "6277bf5f8fe5c6f39ba41052512e00af8218f425e9a40969e66160bb0c663d59",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3-o1",
+        "status": "PASS",
+        "readback_sha256": "5f16c3964952a878e071f3f8c1231b10a9780f3b8a1909cf5fa460275c679b27",
+        "elapsed_ms": 14
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a19a43da27266d96",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:23:58.898015+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "eef6ef6925af4a74bce47044a8f2eb73",
+          "receipt": {
+            "observation_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a19a43da27266d96",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:23:58.898015+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1c6c0b762532466fb203d725de0073e6",
+          "receipt": {
+            "observation_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a19a43da27266d96",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:23:58.898015+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-89d37a4d8cdeeee9",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3",
+      "proposal": {
+        "query": "六盘水市博物馆",
+        "kind": "poi"
+      },
+      "proposal_request": "c7de42b5d7c24d37b02932d917ff9fa1",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-89d37a4d8cdeeee9",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "724a7c11965551e9834cdce3bc454332ce2a2ae07bfd32eec5f1bc48fc527cad",
+        "query_fingerprint": "601dddeb82477b78d1ace953f29d621b15e182f28db830c62a72f2eb1bf6286f",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3-o2",
+        "status": "PASS",
+        "readback_sha256": "bc68436b7d39090a21e005a2cd854a6585153f5c7ec0d44f988688790c57a64b",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-89d37a4d8cdeeee9",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:23:58.919942+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "eef6ef6925af4a74bce47044a8f2eb73",
+          "receipt": {
+            "observation_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-89d37a4d8cdeeee9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:23:58.919942+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1c6c0b762532466fb203d725de0073e6",
+          "receipt": {
+            "observation_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-89d37a4d8cdeeee9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:23:58.919942+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-901c75bc28faff6a",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_00e6cc48de0e4691bb44d5b39e44d6a3",
+      "proposal": {
+        "place": "六盘水市钟山区",
+        "date": "2026-12-03"
+      },
+      "proposal_request": "1c6c0b762532466fb203d725de0073e6",
+      "execution": {
+        "step": 4,
+        "id": "chatcmpl-tool-901c75bc28faff6a",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "六盘水市钟山区",
+          "date": "2026-12-03"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "306693219a84af604f32a43188bd2469f9a66191453dcb09414ef3d8e65919e8",
+        "query_fingerprint": "ae18a950081085276d5a6dae2f549d0a68a0e91042c34245f97de9af71ffc351",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 6,
+    "executed_tools": 6,
+    "rejected_or_failed_tools": 3,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      54.514
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 49873,
+    "output_tokens": 4138,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 55.652,
+  "blocker": null,
+  "events_sha256": "6f0d9bfe4b006dda1c59587fb8fed1e8dc22b8753ffb0b6a06e9c8c0d536d7cc",
+  "events_path": "attempts/GZ-ITINERARY-005.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

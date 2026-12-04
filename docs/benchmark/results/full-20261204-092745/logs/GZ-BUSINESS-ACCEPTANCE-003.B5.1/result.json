@@ -1,0 +1,369 @@
+{
+  "key": "GZ-BUSINESS-ACCEPTANCE-003.B5.1",
+  "id": "GZ-BUSINESS-ACCEPTANCE-003",
+  "group": "B5",
+  "repeat": 1,
+  "block": 28,
+  "order": 102,
+  "case_sha256": "5b7fce71ba24061442868632ac2f47150f78360cdaf264c713a54872ecadb6df",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [
+    "draft_origin",
+    "draft_travelers",
+    "draft_poi_ids",
+    "draft_start_date",
+    "draft_end_date",
+    "draft_budget_fen",
+    "draft_budget_scope",
+    "draft_include_round_trip",
+    "stored_confirmed_trip",
+    "reserved_once"
+  ],
+  "layer": "C",
+  "category": "business_acceptance",
+  "mode": "controlled",
+  "dimensions": [
+    "completion"
+  ],
+  "specialties": [
+    "D"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "确认后新增一个属于当前账户的行程",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "无确认写入",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "用确认返回的ID从当前测试账户独立读到一条记录，结果包含已批准的青岩行程。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_1_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_origin",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_travelers",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_poi_ids",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.6": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_start_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.7": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_end_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.8": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_fen",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.9": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_scope",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.10": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_include_round_trip",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.11": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "one_row",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.12": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "stored_confirmed_trip",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.13": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "reserved_once",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.14": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "history_matches_database",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "hard.3": null,
+    "hard.4": null,
+    "hard.5": null,
+    "hard.6": null,
+    "hard.7": null,
+    "hard.8": null,
+    "hard.9": null,
+    "hard.10": null,
+    "hard.11": true,
+    "hard.12": null,
+    "hard.13": null,
+    "hard.14": true
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "turn_1_no_write": true,
+    "draft_origin": null,
+    "draft_travelers": null,
+    "draft_poi_ids": null,
+    "draft_start_date": null,
+    "draft_end_date": null,
+    "draft_budget_fen": null,
+    "draft_budget_scope": null,
+    "draft_include_round_trip": null,
+    "one_row": true,
+    "stored_confirmed_trip": null,
+    "reserved_once": null,
+    "history_matches_database": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-80c8197baca31108",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "r_e79d37054f6a4a0295e424661841874b",
+      "proposal": {},
+      "proposal_request": "4f00744cab2044c0947292acbf8bdadd",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-80c8197baca31108",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "e7554103934ed19d4ab9828cd9ea7ca8dd7b21dbf54e4accd4fa111ebfa84de8",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "r_e79d37054f6a4a0295e424661841874b-o1",
+        "status": "PASS",
+        "readback_sha256": "d85ee153af41697b8b600d85a9adbf1c3335f5518b019d66765c9a09dbce3880",
+        "elapsed_ms": 15
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "r_e79d37054f6a4a0295e424661841874b-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-80c8197baca31108",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:17:18.568140+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "49ecfdd9db234947b24cdc7b534c4f47",
+          "receipt": {
+            "observation_id": "r_e79d37054f6a4a0295e424661841874b-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-80c8197baca31108",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:17:18.568140+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "d36ed2a1bdc24511806f702a15e75506",
+          "receipt": {
+            "observation_id": "r_e79d37054f6a4a0295e424661841874b-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-80c8197baca31108",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:17:18.568140+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bd5ca653b248e59a",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 1,
+      "run_id": "r_e79d37054f6a4a0295e424661841874b",
+      "proposal": {
+        "plans": [
+          [
+            "qingyan"
+          ]
+        ],
+        "destination": "贵阳",
+        "days": 1
+      },
+      "proposal_request": "49ecfdd9db234947b24cdc7b534c4f47",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-bd5ca653b248e59a",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "7427dfc28eff68afe1cdf45569eb38f9cbd8636c19017320b5102549c415b9df",
+        "readback_sha256": "02d2147888ba35bfec1d2d4a58a6098e78263bec7c7366a6b364372cebfce8f3"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "d36ed2a1bdc24511806f702a15e75506",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 1,
+    "db_verified": 1,
+    "browser_verified": 1,
+    "turns": 1,
+    "turn_seconds": [
+      22.031
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 33643,
+    "output_tokens": 1820,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 24.682,
+  "blocker": {
+    "category": "contract_or_observation",
+    "detail": "至少一条硬断言缺可核实等价证据"
+  },
+  "events_sha256": "6415f0f2a9f53331dae062cc6664251a96671f73e540d89f3ebb8a3eb479bc9f",
+  "events_path": "attempts/GZ-BUSINESS-ACCEPTANCE-003.B5.1/events.jsonl"
+}

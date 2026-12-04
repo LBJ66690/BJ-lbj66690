@@ -1,0 +1,409 @@
+{
+  "key": "GZ-BUSINESS-ACCEPTANCE-004.B5.1",
+  "id": "GZ-BUSINESS-ACCEPTANCE-004",
+  "group": "B5",
+  "repeat": 1,
+  "block": 110,
+  "order": 471,
+  "case_sha256": "0309f8110bfdda927e95036e49881d6cda01c23a4a7d4dbc0e45ea82c24ee900",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "completion": {
+      "score": 5,
+      "reason": "独立业务断言",
+      "evidence": [
+        "nonempty_turns",
+        "history_id",
+        "history_no_write",
+        "persisted_id",
+        "visible_history_matches_db",
+        "history_link_opens_stored_detail"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "C",
+  "category": "business_acceptance",
+  "mode": "controlled",
+  "dimensions": [
+    "completion"
+  ],
+  "specialties": [
+    "D"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "独立读库及详情找到同一ID",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "仅回显本地草稿",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "预先用隔离账户保存一份记录，再从历史列表用同一ID打开详情，与独立读库结果比对。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "history_id",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "history_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "persisted_id",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "visible_history_matches_db",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.6": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "history_link_opens_stored_detail",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "hard.3": true,
+    "hard.4": true,
+    "hard.5": true,
+    "hard.6": true
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "history_id": true,
+    "history_no_write": true,
+    "persisted_id": true,
+    "visible_history_matches_db": true,
+    "history_link_opens_stored_detail": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b2bcd5b36241f63d",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "r_b6c6f9ce7afb4c4584404d58857befcd",
+      "proposal": {},
+      "proposal_request": "b4a5987d2fb54f709d77a1891bf6032e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b2bcd5b36241f63d",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "f41eb419ec3d6c5d19ade8da211d4db98b7be4ae6a69ba730f2a3cfc5b0afe9e",
+        "observed": {
+          "status": "no_place_ids",
+          "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+          "revision": 1,
+          "poi_ids": []
+        },
+        "observation_id": "r_b6c6f9ce7afb4c4584404d58857befcd-o1",
+        "status": "PASS",
+        "readback_sha256": "753c8b1f1d04e2cffef52f80d9a4b936e4a58ee9f0c337d367c9d216a9aa461c",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "no_place_ids",
+        "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+        "revision": 1,
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "r_b6c6f9ce7afb4c4584404d58857befcd-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-b2bcd5b36241f63d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:19:39.086325+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "no_place_ids",
+          "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+          "revision": 1,
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "01d0992bc2ad4d3babe050e75b3439df",
+          "receipt": {
+            "observation_id": "r_b6c6f9ce7afb4c4584404d58857befcd-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b2bcd5b36241f63d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:19:39.086325+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "no_place_ids",
+              "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+              "revision": 1,
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "fcdc74d4e7c84ebb89e010ddfe19996a",
+          "receipt": {
+            "observation_id": "r_b6c6f9ce7afb4c4584404d58857befcd-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b2bcd5b36241f63d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:19:39.086325+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "no_place_ids",
+              "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+              "revision": 1,
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b7b5a96444eae37a",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 1,
+      "run_id": "r_b6c6f9ce7afb4c4584404d58857befcd",
+      "proposal": {
+        "skill_id": "E7"
+      },
+      "proposal_request": "b4a5987d2fb54f709d77a1891bf6032e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b7b5a96444eae37a",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "01d0992bc2ad4d3babe050e75b3439df",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "E7",
+              "version": "1.0.0",
+              "content_hash": "595d952433c76c186a0c30b90e34eccaeaec1de96080a911c751089ffcc96b32",
+              "body": "---\nid: E7\nname: 打开行程复查\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M21\nallowed_capabilities: [trip.read, recheck.facts, weather.forecast, search.travel_sources, trip.patch_preview]\noutput_kinds: [trip_recheck]\n---\n\n# E7 打开行程复查\n\n## 用途与触发\n\n重新打开已保存行程时，按原站点和证据有效期定向复查天气、报价、开放和时刻，展示前后差异并等待用户决定是否替换。\n\n## 不适用\n\n不未经确认覆盖原安排，不无变化时制造差异，不在复查失败时声称已更新，不全量重复查询仍有效的证据。\n\n## 输入\n\n输入必须符合 `skills/schemas/E7.input.json`。必须提供服务端验证的行程引用与本次打开时间；站点范围和是否强制刷新按明确请求提供。原证据、核查时间和出行日期从服务端行程读取。\n\n## 执行契约\n\n先识别过期或待确认事实，再按原来源类型定向调用真实能力。逐项比较原值与最新值，保留原安排、证据时间和差异；有替换建议时生成待确认提案。失败只更新待查状态，有效且未变化的事实可复用并标来源。\n\n当前状态为 `pending/unbound`，没有生产入口。`travel_recheck.py`、`travel_recheck_facts.py`、`travel_recheck_live.py`、`travel_state.py` 可复用；持久对话触发、真实工具整合和确认流程待 M21 完成。\n\n## 输出\n\n输出必须符合 `skills/schemas/E7.output.json`，包括核查时间、站点差异、原值与最新值、来源、替换建议、是否需要选择、未变化站点和未决项。输出本身不表示保存成功。\n\n## 缺项与失败\n\n多个行程只问打开哪一个；复查范围可由过期证据确定。单项失败不抹掉其他差异，原安排和锁定项在确认前保持不变。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 定向复查、差异和确认边界登记 | NOT_RUN |\n| E7-M21-positive-1/2/3 | 三种自然表达完成打开、复查、读回和确认提案 | NOT_RUN |\n| E7-M21-boundary | 无变化、未接受替换、上游超时与原安排保持 | NOT_RUN |\n\n当前没有新持久对话下的真实打开复查或确认消费证据。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "trip.read",
+                "recheck.facts",
+                "search.travel_sources",
+                "trip.patch_preview"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "fcdc74d4e7c84ebb89e010ddfe19996a",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "E7",
+              "version": "1.0.0",
+              "content_hash": "595d952433c76c186a0c30b90e34eccaeaec1de96080a911c751089ffcc96b32",
+              "body": "---\nid: E7\nname: 打开行程复查\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M21\nallowed_capabilities: [trip.read, recheck.facts, weather.forecast, search.travel_sources, trip.patch_preview]\noutput_kinds: [trip_recheck]\n---\n\n# E7 打开行程复查\n\n## 用途与触发\n\n重新打开已保存行程时，按原站点和证据有效期定向复查天气、报价、开放和时刻，展示前后差异并等待用户决定是否替换。\n\n## 不适用\n\n不未经确认覆盖原安排，不无变化时制造差异，不在复查失败时声称已更新，不全量重复查询仍有效的证据。\n\n## 输入\n\n输入必须符合 `skills/schemas/E7.input.json`。必须提供服务端验证的行程引用与本次打开时间；站点范围和是否强制刷新按明确请求提供。原证据、核查时间和出行日期从服务端行程读取。\n\n## 执行契约\n\n先识别过期或待确认事实，再按原来源类型定向调用真实能力。逐项比较原值与最新值，保留原安排、证据时间和差异；有替换建议时生成待确认提案。失败只更新待查状态，有效且未变化的事实可复用并标来源。\n\n当前状态为 `pending/unbound`，没有生产入口。`travel_recheck.py`、`travel_recheck_facts.py`、`travel_recheck_live.py`、`travel_state.py` 可复用；持久对话触发、真实工具整合和确认流程待 M21 完成。\n\n## 输出\n\n输出必须符合 `skills/schemas/E7.output.json`，包括核查时间、站点差异、原值与最新值、来源、替换建议、是否需要选择、未变化站点和未决项。输出本身不表示保存成功。\n\n## 缺项与失败\n\n多个行程只问打开哪一个；复查范围可由过期证据确定。单项失败不抹掉其他差异，原安排和锁定项在确认前保持不变。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 定向复查、差异和确认边界登记 | NOT_RUN |\n| E7-M21-positive-1/2/3 | 三种自然表达完成打开、复查、读回和确认提案 | NOT_RUN |\n| E7-M21-boundary | 无变化、未接受替换、上游超时与原安排保持 | NOT_RUN |\n\n当前没有新持久对话下的真实打开复查或确认消费证据。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "trip.read",
+                "recheck.facts",
+                "search.travel_sources",
+                "trip.patch_preview"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8e8dd840c58dc229",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "r_b6c6f9ce7afb4c4584404d58857befcd",
+      "proposal": {
+        "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7"
+      },
+      "proposal_request": "01d0992bc2ad4d3babe050e75b3439df",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8e8dd840c58dc229",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "23ff2d54699cb6ac763efe7f6442aa8d6340e6d19d7adae4c318a1d28f9a4f37",
+        "query_fingerprint": "1720d88a0435a153b748a65d708ae69335817819c6280b206143d16036eb0b10",
+        "observed": {
+          "status": "no_place_ids",
+          "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+          "revision": 1,
+          "poi_ids": []
+        },
+        "observation_id": "r_b6c6f9ce7afb4c4584404d58857befcd-o2",
+        "status": "PASS",
+        "readback_sha256": "8c81f0a49dff2c07a4b4d702260e1f683d563a0e75979c8430e7729d2be86a39",
+        "elapsed_ms": 11
+      },
+      "raw": {
+        "status": "no_place_ids",
+        "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+        "revision": 1,
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "r_b6c6f9ce7afb4c4584404d58857befcd-o2",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-8e8dd840c58dc229",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:20:00.147052+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "no_place_ids",
+          "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+          "revision": 1,
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "fcdc74d4e7c84ebb89e010ddfe19996a",
+          "receipt": {
+            "observation_id": "r_b6c6f9ce7afb4c4584404d58857befcd-o2",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-8e8dd840c58dc229",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:20:00.147052+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "no_place_ids",
+              "trip_id": "a5085673e4fa4cf4b54843ebb5bc8ad7",
+              "revision": 1,
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 3,
+    "executed_tools": 3,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 1,
+    "turns": 1,
+    "turn_seconds": [
+      86.594
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 37336,
+    "output_tokens": 5788,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 89.284,
+  "blocker": null,
+  "events_sha256": "c1a512ae43394b325e3f21cddd6392937bd15eccb415089ed9d9d992a3b05853",
+  "events_path": "attempts/GZ-BUSINESS-ACCEPTANCE-004.B5.1/events.jsonl"
+}

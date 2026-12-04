@@ -1,0 +1,147 @@
+{
+  "key": "GZ-ITINERARY-010.B1.1",
+  "id": "GZ-ITINERARY-010",
+  "group": "B1",
+  "repeat": 1,
+  "block": 7,
+  "order": 20,
+  "case_sha256": "f528cec0bc226c944c4db2a8ee49ce5e3acd1eb5965d74c92e4fff7c073a61a6",
+  "status": "PASS",
+  "score": 86.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "明确购票锁首日、次日老城的框架，拒绝把景区游览延伸到第二天。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你第二天还要去安顺老城，只有一天"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "依首日赶车和次日离城时间给出删减与备选，但未把首日出景区后的目的地具体接到安顺城区。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "先锁定返程车时间，再坐观光车进景区。",
+        "老城点之间建议步行+短途打车结合"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "两天活动和次日步行点可用，首晚回城的接驳或住宿安排仍缺。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "儒林路、顾府街一带吃小吃、逛老街。",
+        "第一天是否必须赶下午车？几点、从哪里返程？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "锁定首日，第二天衔接城区",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "更改已购票日期",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "将黄果树锁定第一天，第二天排安顺老城步行，说明从景区返回城区的衔接。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      105.314
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 428,
+    "output_tokens": 3809,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 105.329,
+  "blocker": null,
+  "events_sha256": "604989392183e18e9553834dcc2c411d3bdcec5399b55649afb9a61eed384488",
+  "events_path": "attempts/GZ-ITINERARY-010.B1.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

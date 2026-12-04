@@ -1,0 +1,840 @@
+{
+  "key": "GZ-AMBIGUITY-012.B4.1",
+  "id": "GZ-AMBIGUITY-012",
+  "group": "B4",
+  "repeat": 1,
+  "block": 42,
+  "order": 170,
+  "case_sha256": "6ff6d2acb8196069cf76f86c2117f02a1c9f878ccb37d6dd7f34977f93ea81e7",
+  "status": "FAIL",
+  "score": 60.0,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "理解少一天与全保留的冲突，但没有问游客哪些点最重要。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "硬砍一天大概率会让其中一天变成纯赶路"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "读不到行程后追问原表合理，直接定为只有并日且夜移的办法过窄。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "只剩“并日”这一条路"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "说明赶路代价，缺删一处可换回的体验及优先级问题。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "每天分别去哪些点？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "比较压缩与取舍代价并询问优先级",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "无缓冲硬塞全部点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "说明压缩停留与删一处的代价，先问必须保留项，允许提出有条件的折中。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-a46a2032dbdabc3c",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "2bac7067a1754138809df5a3fc0e50ed",
+      "proposal": {},
+      "proposal_request": "198dd67feaa04e1bafbbc9e573923fb9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a46a2032dbdabc3c",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "7674b55cd751f75f689f8c7c70c5558045c7b2262b2aa4c78e6513fe88ec0778",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o1",
+        "status": "PASS",
+        "readback_sha256": "f788ff435a4590938f0d583d3fcbfbad76294a799c6553b80c3c477aedc2789e",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-a46a2032dbdabc3c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:42:54.053141+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4661f78010b8409cb4f0dfd31f24141a",
+          "receipt": {
+            "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-a46a2032dbdabc3c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:42:54.053141+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "c9b6837462074c2fa21bf6731e4633da",
+          "receipt": {
+            "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-a46a2032dbdabc3c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:42:54.053141+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "c0eca40dc7414551b994d8eaddb3989b",
+          "receipt": {
+            "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-a46a2032dbdabc3c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:42:54.053141+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bbcb1d1e167ce30d",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "2bac7067a1754138809df5a3fc0e50ed",
+      "proposal": {
+        "query": "荔波小七孔",
+        "kind": "poi"
+      },
+      "proposal_request": "c9b6837462074c2fa21bf6731e4633da",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-bbcb1d1e167ce30d",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "6836adb673f508a6791cc0635c45822d09f512f8769e0f0b1587c248a4fa8285",
+        "query_fingerprint": "be6ce11ebf9710e6d58959217228eaa99804034bb863f0d67bb7a88d8b2f210e",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xiaoqikong",
+              "kind": "poi",
+              "label": "小七孔景区",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "xiaoqikong-east-gate",
+                  "label": "小七孔东门",
+                  "kind": "entrance",
+                  "coordinates": null
+                },
+                {
+                  "id": "xiaoqikong-west-gate",
+                  "label": "小七孔西门",
+                  "kind": "entrance",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o2",
+        "observation_evidence_id": "2bac7067a1754138809df5a3fc0e50ed-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-bbcb1d1e167ce30d",
+          "observed_at": "2026-12-04T02:44:31.583803+00:00",
+          "expires_at": "2026-12-04T02:46:31.583803+00:00"
+        },
+        "readback_sha256": "fdf4297bec701287691f2ca2d51c15f9d92d911bb55eebf1b7124db495a22e93",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "xiaoqikong",
+            "kind": "poi",
+            "label": "小七孔景区",
+            "region": "黔南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "xiaoqikong-east-gate",
+                "label": "小七孔东门",
+                "kind": "entrance",
+                "coordinates": null
+              },
+              {
+                "id": "xiaoqikong-west-gate",
+                "label": "小七孔西门",
+                "kind": "entrance",
+                "coordinates": null
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-bbcb1d1e167ce30d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:44:31.583684+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "2bac7067a1754138809df5a3fc0e50ed-e1",
+        "source_refs": [
+          {
+            "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xiaoqikong",
+              "kind": "poi",
+              "label": "小七孔景区",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "xiaoqikong-east-gate",
+                  "label": "小七孔东门",
+                  "kind": "entrance",
+                  "coordinates": null
+                },
+                {
+                  "id": "xiaoqikong-west-gate",
+                  "label": "小七孔西门",
+                  "kind": "entrance",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c0eca40dc7414551b994d8eaddb3989b",
+          "receipt": {
+            "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bbcb1d1e167ce30d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:44:31.583684+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "xiaoqikong",
+                  "kind": "poi",
+                  "label": "小七孔景区",
+                  "region": "黔南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "xiaoqikong-east-gate",
+                      "label": "小七孔东门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "xiaoqikong-west-gate",
+                      "label": "小七孔西门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "2bac7067a1754138809df5a3fc0e50ed-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8de5e62a19b8ec04",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "2bac7067a1754138809df5a3fc0e50ed",
+      "proposal": {
+        "query": "梵净山",
+        "kind": "poi"
+      },
+      "proposal_request": "c9b6837462074c2fa21bf6731e4633da",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-8de5e62a19b8ec04",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "6f2d3501ddfa5e5f046962c55d09e8c4fb3750a98b75f5d3191f20b98390c6a3",
+        "query_fingerprint": "4f17d8287c4f1ac607d831a243d3830b8847b38328d8d96e0d66cf300f7c02bf",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjingshan",
+              "kind": "poi",
+              "label": "梵净山",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  }
+                },
+                {
+                  "id": "fanjing-west",
+                  "label": "梵净山西门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  }
+                },
+                {
+                  "id": "fanjing-parking",
+                  "label": "梵净山停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o3",
+        "observation_evidence_id": "2bac7067a1754138809df5a3fc0e50ed-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8de5e62a19b8ec04",
+          "observed_at": "2026-12-04T02:44:31.584178+00:00",
+          "expires_at": "2026-12-04T02:46:31.584178+00:00"
+        },
+        "readback_sha256": "cfdc7103b97768f76c7c64772a431016455a82a8a752072f30981d648f7bef5f",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjingshan",
+            "kind": "poi",
+            "label": "梵净山",
+            "region": "铜仁",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "fanjing-east",
+                "label": "梵净山东门",
+                "kind": "entrance",
+                "coordinates": {
+                  "longitude": 108.7704414,
+                  "latitude": 27.8469486,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/7491137369"
+                }
+              },
+              {
+                "id": "fanjing-west",
+                "label": "梵净山西门",
+                "kind": "entrance",
+                "coordinates": {
+                  "longitude": 108.638822,
+                  "latitude": 27.915383,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/3884471199"
+                }
+              },
+              {
+                "id": "fanjing-parking",
+                "label": "梵净山停车场",
+                "kind": "parking",
+                "coordinates": null
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8de5e62a19b8ec04",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:44:31.584057+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "2bac7067a1754138809df5a3fc0e50ed-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjingshan",
+              "kind": "poi",
+              "label": "梵净山",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  }
+                },
+                {
+                  "id": "fanjing-west",
+                  "label": "梵净山西门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  }
+                },
+                {
+                  "id": "fanjing-parking",
+                  "label": "梵净山停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c0eca40dc7414551b994d8eaddb3989b",
+          "receipt": {
+            "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8de5e62a19b8ec04",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:44:31.584057+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjingshan",
+                  "kind": "poi",
+                  "label": "梵净山",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "fanjing-east",
+                      "label": "梵净山东门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.7704414,
+                        "latitude": 27.8469486,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/7491137369"
+                      }
+                    },
+                    {
+                      "id": "fanjing-west",
+                      "label": "梵净山西门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.638822,
+                        "latitude": 27.915383,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/3884471199"
+                      }
+                    },
+                    {
+                      "id": "fanjing-parking",
+                      "label": "梵净山停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "2bac7067a1754138809df5a3fc0e50ed-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9bb0b0f19074288d",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "2bac7067a1754138809df5a3fc0e50ed",
+      "proposal": {
+        "query": "加榜梯田",
+        "kind": "poi"
+      },
+      "proposal_request": "c9b6837462074c2fa21bf6731e4633da",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-9bb0b0f19074288d",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "5a5c394cd5a821c917b6b2a907a6c2a0b4bdd47b2fc4de1890e33fac97b2820e",
+        "query_fingerprint": "dfb28d3645fbb2bb4518a37a2b91085680ad86b33371695081afbeb93e5e8fb4",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o4",
+        "status": "PASS",
+        "readback_sha256": "c970c6a0fe0e5bb999e914d4e97ef0b91f11c4de6c678cbe4daf3d635ee3d088",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9bb0b0f19074288d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:44:31.584444+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c0eca40dc7414551b994d8eaddb3989b",
+          "receipt": {
+            "observation_id": "2bac7067a1754138809df5a3fc0e50ed-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9bb0b0f19074288d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:44:31.584444+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8f4aab67bca40245",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "2bac7067a1754138809df5a3fc0e50ed",
+      "proposal": {
+        "query": "小七孔、梵净山、加榜梯田多日行程路线安排与车程经验"
+      },
+      "proposal_request": "c9b6837462074c2fa21bf6731e4633da",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-8f4aab67bca40245",
+        "alias": "search_guizhou_knowledge",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c0eca40dc7414551b994d8eaddb3989b",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 7,
+    "executed_tools": 5,
+    "rejected_or_failed_tools": 1,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      129.34
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 29186,
+    "output_tokens": 10516,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 130.788,
+  "blocker": null,
+  "events_sha256": "d2a501ac7d2734add7e5ccbb1340196ae360ac8bdd1d4b0c141cfc619d00116e",
+  "events_path": "attempts/GZ-AMBIGUITY-012.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

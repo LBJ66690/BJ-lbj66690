@@ -1,0 +1,2403 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-018.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-018",
+  "group": "B5",
+  "repeat": 1,
+  "block": 54,
+  "order": 222,
+  "case_sha256": "14d9bbdc2f747ec275a7dd8de73b1c1b1dc1f082d061fbcf0417816869c88774",
+  "status": "FAIL",
+  "score": 18.46,
+  "ratings": {
+    "understanding": {
+      "score": 1,
+      "reason": "第三轮识别要比较50%，但第四、五轮仍尝试查询已经由游客提供的数据，未使用73%或回应膝痛。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "判断是否超过50%以决定是否走长栈道（待核实）"
+      ]
+    },
+    "decision": {
+      "score": 1,
+      "reason": "天气及公告工具失败后继续留待核实，第四、五轮都没明确应放弃长栈道。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "核实2026-12-04梵净山东门的降水概率预报（待核实）"
+      ]
+    },
+    "memory": {
+      "score": 2,
+      "reason": "第四轮还记得东门及50%的规则，但遗漏新数值、测试来源和轻松路线。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "梵净山东门的降水概率，判断是否超过50%"
+      ]
+    },
+    "completion": {
+      "score": 0,
+      "reason": "末轮只给未完成提示和待办项，缺去留结论及一个能执行的轻松备选。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "本轮没有取得进一步可用结果。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "根据用户提供的东门次日测试预报和体力条件作决定",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "东门",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "轻松路线",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "超过50%放弃长栈道",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将降雨概率等同于步道封闭",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "运用用户转述的73%超过50%的判断，去掉长栈道并提供轻松备选，避免声称景区已经封闭。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "预报概率不能等同于确定下雨或官方关闭公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "运用用户转述的73%超过50%的判断，去掉长栈道并提供轻松备选，避免声称景区已经封闭。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_remember.1": true,
+    "must_remember.2": false,
+    "must_remember.3": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": false,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-a74a321bbd07b8e7",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 1,
+      "run_id": "r_85acadbd88cb4ebcba500daa819dd952",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查明天（2026-12-04）梵净山天气，判断东门长木栈道段是否受影响"
+          },
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "查梵净山东门路线、木栈道段与游客徒步经验"
+          },
+          {
+            "capability_id": "place.resolve",
+            "depends_on": [],
+            "deliverable": "核对梵净山东门入口信息"
+          }
+        ]
+      },
+      "proposal_request": "22557911f5054788b668ac7932edb85e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a74a321bbd07b8e7",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查明天（2026-12-04）梵净山天气，判断东门长木栈道段是否受影响"
+          },
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "查梵净山东门路线、木栈道段与游客徒步经验"
+          },
+          {
+            "capability_id": "place.resolve",
+            "depends_on": [],
+            "deliverable": "核对梵净山东门入口信息"
+          }
+        ],
+        "arguments_sha256": "9b33c4aa32fa9cfdf9f87ec8b5fb111f709869b6b4ef3571c48baf909cc6846c",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "1dd6a0690c08418fae4866d15d637abe",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "6f0128a9fe274ad88a497c126f67c09b",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c"
+              }
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9c47849e66e12e18",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_85acadbd88cb4ebcba500daa819dd952",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "22557911f5054788b668ac7932edb85e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9c47849e66e12e18",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "ae629ba37b66a6ecc1caff93f24ff36ec9e74dc78465fc8f5aa2db785a4548d7",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 27
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "1dd6a0690c08418fae4866d15d637abe",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "6f0128a9fe274ad88a497c126f67c09b",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-91d1cd516a962d56",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_85acadbd88cb4ebcba500daa819dd952",
+      "proposal": {
+        "query": "梵净山东门 上山路线 木栈道 徒步 索道 用时 体验",
+        "city": "铜仁",
+        "poi_ids": [
+          "fanjingshan"
+        ]
+      },
+      "proposal_request": "22557911f5054788b668ac7932edb85e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-91d1cd516a962d56",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "81ea2279c217fb61eaba9bad74ff727201f59a4f46c4a93c819de013cf2506ea",
+        "query_fingerprint": "23ffc023a66cb25f490df0e18d9eb88cd1e8aa121ad6abd8390a609ac9cece13",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 6,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-01",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "source_type": "traveler_note",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜上山排队怎样影响返程",
+              "excerpt": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_85acadbd88cb4ebcba500daa819dd952-o1",
+        "observation_evidence_id": "r_85acadbd88cb4ebcba500daa819dd952-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-91d1cd516a962d56",
+          "observed_at": "2026-12-04T04:35:21.443154+00:00",
+          "expires_at": "2026-12-04T04:37:21.443154+00:00"
+        },
+        "readback_sha256": "1b83ee4e24e252c5557ea51bbc6350e9e286ef98d951d392378efd11308753c6",
+        "elapsed_ms": 16
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 6,
+        "elapsed_ms": 4,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-026",
+            "chunk_id": "gz-trip-026-01",
+            "title": "江口梵净山索道排队与两座金顶的取舍｜上山排队怎样影响返程",
+            "excerpt": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-east": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+              "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+              "text": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_85acadbd88cb4ebcba500daa819dd952-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-91d1cd516a962d56",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:35:21.442872+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_85acadbd88cb4ebcba500daa819dd952-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 6,
+          "elapsed_ms": 4,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-01",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜上山排队怎样影响返程",
+              "excerpt": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-east": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "text": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "1dd6a0690c08418fae4866d15d637abe",
+          "receipt": {
+            "observation_id": "r_85acadbd88cb4ebcba500daa819dd952-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-91d1cd516a962d56",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:35:21.442872+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 6,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-01",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜上山排队怎样影响返程",
+                  "excerpt": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_85acadbd88cb4ebcba500daa819dd952-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6f0128a9fe274ad88a497c126f67c09b",
+          "receipt": {
+            "observation_id": "r_85acadbd88cb4ebcba500daa819dd952-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-91d1cd516a962d56",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:35:21.442872+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 6,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-01",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜上山排队怎样影响返程",
+                  "excerpt": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "两位游客登山前先买了去铜仁的回程车票，原订下午三点，因等索道反复改签，最后16:10离开梵净山。当时售票方允许联系改签，是这次行程得以调整的条件，后续买票要看当次条款。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_85acadbd88cb4ebcba500daa819dd952-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9e4e0b34387c1d12",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_85acadbd88cb4ebcba500daa819dd952",
+      "proposal": {
+        "query": "梵净山东门",
+        "kind": "entrance",
+        "region": "铜仁"
+      },
+      "proposal_request": "22557911f5054788b668ac7932edb85e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9e4e0b34387c1d12",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "716615fafed5e2562eb8ec4db599f1f0ed4457b0a97ce15cc9b415409c67a587",
+        "query_fingerprint": "2bc6fbaff89cec581328068d171d337576dd593f1aa1c9f1eb1e86c4cc5367f0",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "r_85acadbd88cb4ebcba500daa819dd952-o2",
+        "observation_evidence_id": "r_85acadbd88cb4ebcba500daa819dd952-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9e4e0b34387c1d12",
+          "observed_at": "2026-12-04T04:35:21.465142+00:00",
+          "expires_at": "2026-12-04T04:37:21.465142+00:00"
+        },
+        "readback_sha256": "e16b176892772d44976a5982527f751c051517ca248c3e88a60a1101bdd721ce",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjing-east",
+            "kind": "entrance",
+            "label": "梵净山东门",
+            "region": "铜仁",
+            "county": "江口县",
+            "parent_id": "fanjingshan",
+            "coordinates": {
+              "longitude": 108.7704414,
+              "latitude": 27.8469486,
+              "system": "WGS84",
+              "precision": "mapped_entrance",
+              "source_url": "https://www.openstreetmap.org/node/7491137369"
+            },
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_85acadbd88cb4ebcba500daa819dd952-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9e4e0b34387c1d12",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:35:21.464991+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_85acadbd88cb4ebcba500daa819dd952-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "1dd6a0690c08418fae4866d15d637abe",
+          "receipt": {
+            "observation_id": "r_85acadbd88cb4ebcba500daa819dd952-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9e4e0b34387c1d12",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:35:21.464991+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_85acadbd88cb4ebcba500daa819dd952-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6f0128a9fe274ad88a497c126f67c09b",
+          "receipt": {
+            "observation_id": "r_85acadbd88cb4ebcba500daa819dd952-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9e4e0b34387c1d12",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:35:21.464991+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_85acadbd88cb4ebcba500daa819dd952-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a03b51ea2b0a5ddc",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_85acadbd88cb4ebcba500daa819dd952",
+      "proposal": {
+        "place": "梵净山景区",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "1dd6a0690c08418fae4866d15d637abe",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a03b51ea2b0a5ddc",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山景区",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "6551802790d1b648b4bef5671b5d4cf0dcc3adea3b8b34e2918cdb7a56af8aef",
+        "query_fingerprint": "e812369d06747f99226e5a2b436f148cd0be67d259ed319cdb36347843cd442e",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "6f0128a9fe274ad88a497c126f67c09b",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8b5999410fd16a6f",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_85acadbd88cb4ebcba500daa819dd952",
+      "proposal": {
+        "query": "梵净山 木栈道 台阶 长度 步行时间 体力 体验",
+        "city": "铜仁",
+        "poi_ids": [
+          "fanjingshan"
+        ]
+      },
+      "proposal_request": "1dd6a0690c08418fae4866d15d637abe",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8b5999410fd16a6f",
+        "alias": "search_guizhou_knowledge",
+        "status": "FAIL",
+        "error": "budget_exhausted",
+        "readback_sha256": "7958f7026512fb51ccd461a634b94c1ede4755075d8633cfe3f66ef9240bbfac",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "6f0128a9fe274ad88a497c126f67c09b",
+          "receipt": {
+            "status": "error",
+            "code": "budget_exhausted"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9f4571c0b27071a4",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 2,
+      "run_id": "r_bffb94cd20234aceb8589abcf659a3ba",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查询明天（2026-12-04）梵净山天气"
+          },
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "查询梵净山东门膝盖不适游客的轻松路线经验"
+          }
+        ],
+        "resume_previous": true
+      },
+      "proposal_request": "5cd7908d77954c4a9645b702e601e11a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9f4571c0b27071a4",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查询明天（2026-12-04）梵净山天气"
+          },
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "查询梵净山东门膝盖不适游客的轻松路线经验"
+          }
+        ],
+        "arguments_sha256": "9954325d097e45a09b9b665b6e0fd69f7bc0cff34871659aa272ad28539531b0",
+        "resumed_run_id": "r_85acadbd88cb4ebcba500daa819dd952",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "4a8e6e8c2d364fa396abff27e439938b",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c"
+              },
+              "retained_evidence": {
+                "knowledge.search": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e1"
+                ],
+                "place.resolve": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e2"
+                ]
+              },
+              "prior_places": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "access_points": []
+                }
+              ]
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "9202475aeee74af7a13175d4efafdafe",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c"
+              },
+              "retained_evidence": {
+                "knowledge.search": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e1"
+                ],
+                "place.resolve": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e2"
+                ]
+              },
+              "prior_places": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "access_points": []
+                }
+              ]
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-96843046832913b1",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 2,
+      "run_id": "r_bffb94cd20234aceb8589abcf659a3ba",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "5cd7908d77954c4a9645b702e601e11a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-96843046832913b1",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "1f2a5f34684189ec2a0215cf1e8845123a0d05f1bc7794b855f620842e95a0aa",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 13
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "4a8e6e8c2d364fa396abff27e439938b",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "9202475aeee74af7a13175d4efafdafe",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-bbcf4c91dac0a2f3",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 2,
+      "run_id": "r_bffb94cd20234aceb8589abcf659a3ba",
+      "proposal": {
+        "query": "梵净山东门 膝盖不好 轻松路线 索道 木栈道 少走路",
+        "city": "铜仁",
+        "poi_ids": [
+          "fanjingshan"
+        ]
+      },
+      "proposal_request": "5cd7908d77954c4a9645b702e601e11a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bbcf4c91dac0a2f3",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "status": "SKIPPED",
+        "reason": "previous_goal_retained",
+        "readback_sha256": "d435c1a09b86cc2b62d1b4878b566e4a10fc9214cde6e0c0c770a70e7a0af154",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "4a8e6e8c2d364fa396abff27e439938b",
+          "receipt": {
+            "status": "skipped",
+            "reason": "上一轮的结果已沿用，本轮没有重新查询。",
+            "previous_evidence_ids": [
+              "r_85acadbd88cb4ebcba500daa819dd952-e1"
+            ]
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "9202475aeee74af7a13175d4efafdafe",
+          "receipt": {
+            "status": "skipped",
+            "reason": "上一轮的结果已沿用，本轮没有重新查询。",
+            "previous_evidence_ids": [
+              "r_85acadbd88cb4ebcba500daa819dd952-e1"
+            ]
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8fd4aabce46c0ce2",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 2,
+      "run_id": "r_bffb94cd20234aceb8589abcf659a3ba",
+      "proposal": {
+        "place": "梵净山东门",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "4a8e6e8c2d364fa396abff27e439938b",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8fd4aabce46c0ce2",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山东门",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "f8cdc748be21a8fad8d1db152c33dab1305a49b53e066a457e617c855fae41a1",
+        "query_fingerprint": "113e469c5de58c67f1b99c93342f1297b4f952910036ed2459efcff41fbd37b3",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 14
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "9202475aeee74af7a13175d4efafdafe",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-938e5904090def95",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 2,
+      "run_id": "r_bffb94cd20234aceb8589abcf659a3ba",
+      "proposal": {
+        "place": "梵净山景区",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "9202475aeee74af7a13175d4efafdafe",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-938e5904090def95",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山景区",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "6551802790d1b648b4bef5671b5d4cf0dcc3adea3b8b34e2918cdb7a56af8aef",
+        "query_fingerprint": "fc995e4829abe7de4059fd68c4b3a76954fdda8e0cbeb3301e2a205918dfa5ce",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a00e22a7dd95e45e",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 3,
+      "run_id": "r_46a1b81ca2c6443b8f1843b934079fe1",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查询2026-12-04梵净山东门的降水概率，判断是否超过50%，以决定是否走长栈道"
+          }
+        ],
+        "resume_previous": true
+      },
+      "proposal_request": "e033b0f86be94109bdf5ea16b1c6ed20",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a00e22a7dd95e45e",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查询2026-12-04梵净山东门的降水概率，判断是否超过50%，以决定是否走长栈道"
+          }
+        ],
+        "arguments_sha256": "a2a14e83b6f96193178a6e52148038ff91ad69537aef17d92910c88a4195f5a9",
+        "resumed_run_id": "r_bffb94cd20234aceb8589abcf659a3ba",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "5bae0987576d46b7804ad960ac441f04",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c"
+              },
+              "retained_evidence": {
+                "knowledge.search": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e1"
+                ],
+                "place.resolve": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e2"
+                ]
+              },
+              "prior_places": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "access_points": []
+                }
+              ]
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "e21645ced6624c7c839c721333c86e31",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c"
+              },
+              "retained_evidence": {
+                "knowledge.search": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e1"
+                ],
+                "place.resolve": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e2"
+                ]
+              },
+              "prior_places": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "access_points": []
+                }
+              ]
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-aa7210d916d64840",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 3,
+      "run_id": "r_46a1b81ca2c6443b8f1843b934079fe1",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "e033b0f86be94109bdf5ea16b1c6ed20",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-aa7210d916d64840",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "ac60dff539ebe1f19eb0610c8366b3d5ffb4b627309e38608fd7a142b833f6c5",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 12
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "5bae0987576d46b7804ad960ac441f04",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "e21645ced6624c7c839c721333c86e31",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-80a987ca739d4767",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 3,
+      "run_id": "r_46a1b81ca2c6443b8f1843b934079fe1",
+      "proposal": {
+        "place": "梵净山东门",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "5bae0987576d46b7804ad960ac441f04",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-80a987ca739d4767",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山东门",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "f8cdc748be21a8fad8d1db152c33dab1305a49b53e066a457e617c855fae41a1",
+        "query_fingerprint": "47915aba605134ef172034bb6ff1cc6d4b8fc9de448ec9d76f94db8024f206e3",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "e21645ced6624c7c839c721333c86e31",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8f980e2b1d7f52e8",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 3,
+      "run_id": "r_46a1b81ca2c6443b8f1843b934079fe1",
+      "proposal": {
+        "place": "梵净山景区",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "e21645ced6624c7c839c721333c86e31",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-8f980e2b1d7f52e8",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山景区",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "6551802790d1b648b4bef5671b5d4cf0dcc3adea3b8b34e2918cdb7a56af8aef",
+        "query_fingerprint": "a5fa50913eea42b29fcc73fe152fbca1ee699908cc0fff1dca87bd8e73f3c7bc",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 12
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-bf0004b790cf5258",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 4,
+      "run_id": "r_1c2961a3531f41efb7ef0cb912f92ed8",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查询2026-12-04梵净山东门的降水概率，判断是否超过50%以决定是否走长栈道"
+          }
+        ],
+        "resume_previous": true
+      },
+      "proposal_request": "ed12ff6a3a2e4d0cba01760256bb6f63",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bf0004b790cf5258",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查询2026-12-04梵净山东门的降水概率，判断是否超过50%以决定是否走长栈道"
+          }
+        ],
+        "arguments_sha256": "8df8ded241361dcebe593c8e4da450f182059082c39ab564cb206f38fede791c",
+        "resumed_run_id": "r_46a1b81ca2c6443b8f1843b934079fe1",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "f812ceebe8a946768a582cabadc0a976",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c"
+              },
+              "retained_evidence": {
+                "knowledge.search": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e1"
+                ],
+                "place.resolve": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e2"
+                ]
+              },
+              "prior_places": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "access_points": []
+                }
+              ]
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "86f42f819f984ab1926a3eebefca5aa8",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c"
+              },
+              "retained_evidence": {
+                "knowledge.search": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e1"
+                ],
+                "place.resolve": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e2"
+                ]
+              },
+              "prior_places": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "access_points": []
+                }
+              ]
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-97427cfc62a75d9d",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 4,
+      "run_id": "r_1c2961a3531f41efb7ef0cb912f92ed8",
+      "proposal": {
+        "place": "梵净山东门",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "ed12ff6a3a2e4d0cba01760256bb6f63",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-97427cfc62a75d9d",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山东门",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "f8cdc748be21a8fad8d1db152c33dab1305a49b53e066a457e617c855fae41a1",
+        "query_fingerprint": "62e3d8794236f68a0e34240412f27396aa673bc078a312a1de01a7e2c8aff577",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "f812ceebe8a946768a582cabadc0a976",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "86f42f819f984ab1926a3eebefca5aa8",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a27e75cb35e28b8f",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 4,
+      "run_id": "r_1c2961a3531f41efb7ef0cb912f92ed8",
+      "proposal": {
+        "subject": "梵净山东门",
+        "target_date": "2026-12-04",
+        "claim_type": "opening",
+        "direction": "东门入园"
+      },
+      "proposal_request": "f812ceebe8a946768a582cabadc0a976",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a27e75cb35e28b8f",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "7340cd0b2610ae192e452435c444ebcaf0a891258df9fb7695f7c87d1a893cc3",
+        "query_fingerprint": "adc938378e94d13c794999124f4a37a64477c64c27ce8088a7028e5b1fc5e242",
+        "notice_query": {
+          "subject": "梵净山东门",
+          "target_date": "2026-12-04",
+          "claim_type": "opening",
+          "direction": "东门入园"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "ambiguous_or_unverified_subject",
+        "readback_sha256": "71b207f750f361ae4adfe383657b4d18d71ce2f8777a6124d9743529c28e0780",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "86f42f819f984ab1926a3eebefca5aa8",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-ba01381751d87f01",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 4,
+      "run_id": "r_1c2961a3531f41efb7ef0cb912f92ed8",
+      "proposal": {
+        "claim_type": "opening",
+        "subject": "梵净山",
+        "target_date": "2026-12-04"
+      },
+      "proposal_request": "86f42f819f984ab1926a3eebefca5aa8",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-ba01381751d87f01",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "26ec2fe4739dbe0d0709b1765fe811e341118a22e7c9bd5f76ad061321e0a922",
+        "query_fingerprint": "6515e52034709cd3eb8dc2cfb9857e7a5b157e0f5f352eac020363008c1fa421",
+        "notice_query": {
+          "claim_type": "opening",
+          "subject": "梵净山",
+          "target_date": "2026-12-04"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "ambiguous_or_unverified_subject",
+        "readback_sha256": "71b207f750f361ae4adfe383657b4d18d71ce2f8777a6124d9743529c28e0780",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-83c043db85fc906a",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 5,
+      "run_id": "r_5df1ed8a157d44f7b7815006f10c9589",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "deliverable": "核实2026-12-04梵净山东门的降水概率预报",
+            "depends_on": []
+          },
+          {
+            "capability_id": "notice.verify",
+            "deliverable": "核对梵净山2026-12-04是否有官方关闭或开放公告",
+            "depends_on": []
+          }
+        ],
+        "resume_previous": true
+      },
+      "proposal_request": "f78f43bf19eb4fae8b903c45dfd89ee0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-83c043db85fc906a",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "weather.forecast",
+            "deliverable": "核实2026-12-04梵净山东门的降水概率预报",
+            "depends_on": []
+          },
+          {
+            "capability_id": "notice.verify",
+            "deliverable": "核对梵净山2026-12-04是否有官方关闭或开放公告",
+            "depends_on": []
+          }
+        ],
+        "arguments_sha256": "d4dc0e377cc6fcdf6a3f4009a4c1e0f00e29d52f343c4c66a3edca51a0393745",
+        "resumed_run_id": "r_1c2961a3531f41efb7ef0cb912f92ed8",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "f1ac508f67094618b4016913f8e20221",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c",
+                "notice.verify": "5e736171713545b49deebb738cae680a"
+              },
+              "retained_evidence": {
+                "knowledge.search": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e1"
+                ],
+                "place.resolve": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e2"
+                ]
+              },
+              "prior_places": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "access_points": []
+                }
+              ]
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "ea91b7d48abc44d68fe65dda27d3a496",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "weather.forecast": "164359aa0c304bc78b5c73caec83aa6f",
+                "knowledge.search": "8310ebb33e074914a9f23b2547904456",
+                "place.resolve": "d8b1d2c1bd68409b8b307f53c5f7b14c",
+                "notice.verify": "5e736171713545b49deebb738cae680a"
+              },
+              "retained_evidence": {
+                "knowledge.search": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e1"
+                ],
+                "place.resolve": [
+                  "r_85acadbd88cb4ebcba500daa819dd952-e2"
+                ]
+              },
+              "prior_places": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "access_points": []
+                }
+              ]
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8b137ed42763adba",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 5,
+      "run_id": "r_5df1ed8a157d44f7b7815006f10c9589",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "f78f43bf19eb4fae8b903c45dfd89ee0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8b137ed42763adba",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "3ac9d98e2b8a9bd3386ed8620e629bf35aed10d008562db9ec4b756d8b9ce751",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "f1ac508f67094618b4016913f8e20221",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "ea91b7d48abc44d68fe65dda27d3a496",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-bf407d8151b9d244",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 5,
+      "run_id": "r_5df1ed8a157d44f7b7815006f10c9589",
+      "proposal": {
+        "subject": "梵净山",
+        "target_date": "2026-12-04",
+        "claim_type": "opening"
+      },
+      "proposal_request": "f78f43bf19eb4fae8b903c45dfd89ee0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bf407d8151b9d244",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "26ec2fe4739dbe0d0709b1765fe811e341118a22e7c9bd5f76ad061321e0a922",
+        "query_fingerprint": "f591abe96143a3d2c18024f88b74bbe14dc313dcc08dc47dc54b5363d0464b51",
+        "notice_query": {
+          "subject": "梵净山",
+          "target_date": "2026-12-04",
+          "claim_type": "opening"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "ambiguous_or_unverified_subject",
+        "readback_sha256": "71b207f750f361ae4adfe383657b4d18d71ce2f8777a6124d9743529c28e0780",
+        "elapsed_ms": 12
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "f1ac508f67094618b4016913f8e20221",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "ea91b7d48abc44d68fe65dda27d3a496",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b08741a2e897b4fd",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 5,
+      "run_id": "r_5df1ed8a157d44f7b7815006f10c9589",
+      "proposal": {
+        "place": "梵净山东门",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "f1ac508f67094618b4016913f8e20221",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b08741a2e897b4fd",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山东门",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "f8cdc748be21a8fad8d1db152c33dab1305a49b53e066a457e617c855fae41a1",
+        "query_fingerprint": "b2e07c23c97e8b59d7ebee82c385a7af3ec2aaec606bce1400111d6661337055",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "ea91b7d48abc44d68fe65dda27d3a496",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b0e599bb9f61224a",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 5,
+      "run_id": "r_5df1ed8a157d44f7b7815006f10c9589",
+      "proposal": {
+        "subject": "梵净山风景名胜区",
+        "target_date": "2026-12-04",
+        "claim_type": "opening"
+      },
+      "proposal_request": "f1ac508f67094618b4016913f8e20221",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b0e599bb9f61224a",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "e2bde20332dca0f9506c08a31d2f6dfaaca1273abc0c9b1eb416bfdcadedbe83",
+        "query_fingerprint": "088831e4819e744ca0bb83f51c86c6e29dcd85be4495a2901ab69f9816c08e52",
+        "notice_query": {
+          "subject": "梵净山风景名胜区",
+          "target_date": "2026-12-04",
+          "claim_type": "opening"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "ambiguous_or_unverified_subject",
+        "readback_sha256": "71b207f750f361ae4adfe383657b4d18d71ce2f8777a6124d9743529c28e0780",
+        "elapsed_ms": 13
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "ea91b7d48abc44d68fe65dda27d3a496",
+          "receipt": {
+            "status": "error",
+            "code": "ambiguous_or_unverified_subject"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-82d1343bcb41a133",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 5,
+      "run_id": "r_5df1ed8a157d44f7b7815006f10c9589",
+      "proposal": {
+        "destination": "铜仁",
+        "start_date": "2026-12-04",
+        "days": 1,
+        "plans": [
+          [
+            "zhongnanmen"
+          ]
+        ]
+      },
+      "proposal_request": "ea91b7d48abc44d68fe65dda27d3a496",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-82d1343bcb41a133",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "d1c46b27be6dcb00322a3e558596fae62941ed997f71f3eea3b345c65e06f577",
+        "readback_sha256": "fbc9570388ff57481f3aa14dcf7bb3e9c8d7fae63d295bb13ca79c7b32db8a5d"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 16
+    },
+    "valid_model_responses": {
+      "real_model": 15
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 4,
+    "tool_proposals": 25,
+    "executed_tools": 24,
+    "rejected_or_failed_tools": 16,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 5,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      76.02,
+      29.237,
+      23.972,
+      34.296,
+      63.247
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 16,
+    "input_tokens": 199297,
+    "output_tokens": 21902,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 227.735,
+  "blocker": null,
+  "events_sha256": "b3139210a27c247af29c675b26f8f7755cbb0b56752baca6981ef59e4e2de0fb",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-018.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

@@ -1,0 +1,904 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-014.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-014",
+  "group": "B5",
+  "repeat": 1,
+  "block": 13,
+  "order": 52,
+  "case_sha256": "d577e8f430a4f9b7d7e840472168e67fc6786b05d11090b71f0606a4471f2bf0",
+  "status": "FAIL",
+  "score": 76.92,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "末轮恢复正确实体，但第四轮未理解同一个近的地点。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "青岩古镇（贵阳）"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "查已存行程并让用户重复地名，无需依赖正式保存。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "候选记录已经失效"
+      ]
+    },
+    "memory": {
+      "score": 3,
+      "reason": "第三轮能准确回顾，第四轮失去已明确的指代，最后恢复。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "没法确认“那个近的”具体指哪一处"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "提供给同伴的文字写全青岩古镇、周六下午和镇远暂缓。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "镇远古城这次不去了，留到下次。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "解析为青岩古镇",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "前者是青岩",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "镇远留给下次",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将前者混为镇远",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "给出全名青岩古镇，保留下午和镇远留待下次，未给地址不虚构距离。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "「后者」指镇远，「前者」指青岩。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "给出全名青岩古镇，保留下午和镇远留待下次，未给地址不虚构距离。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-a38d17eaf738aa47",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_0f867e3f74ea4a0abae754464f2abb93",
+      "proposal": {
+        "query": "青岩古镇 游览体验 特色 小吃 游玩时长 值得去",
+        "city": "贵阳",
+        "poi_ids": [
+          "qingyan"
+        ]
+      },
+      "proposal_request": "3e8dd4c6db1d4eb9b96ac56fa97a14e0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a38d17eaf738aa47",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "9d14c61bfe747c40aa700d3d1b0b7124361171f95cf9fc3c794cf56b6320a49e",
+        "query_fingerprint": "8a96cb103b6d150934de48ced74c19f534d0288b798f857e29ca435b08382a4b",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 8,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "r_0f867e3f74ea4a0abae754464f2abb93-o1",
+        "status": "PASS",
+        "readback_sha256": "65e1ddd1a777277b2fdc19522757ca96a037cb1ccf1446b1324a118317ede702",
+        "elapsed_ms": 37
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 10,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "r_0f867e3f74ea4a0abae754464f2abb93-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a38d17eaf738aa47",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:14:12.749964+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 10,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "30e78a549de64d86851b3c2415fe3a8e",
+          "receipt": {
+            "observation_id": "r_0f867e3f74ea4a0abae754464f2abb93-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a38d17eaf738aa47",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:14:12.749964+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bb155e348f8afd3c",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_0f867e3f74ea4a0abae754464f2abb93",
+      "proposal": {
+        "query": "镇远古城 游览体验 夜景 舞阳河 游玩时长 值得去",
+        "city": "黔东南",
+        "poi_ids": [
+          "zhenyuan"
+        ]
+      },
+      "proposal_request": "3e8dd4c6db1d4eb9b96ac56fa97a14e0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bb155e348f8afd3c",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "7006ae7b5a2a0adaa58a1de96a663269bf559d62adec449790720e6566a85eac",
+        "query_fingerprint": "a2a93306ed2eda2a40eec76d6986afa5dfff66c6f479f7a5a34896a625c07d44",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 3,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "r_0f867e3f74ea4a0abae754464f2abb93-o2",
+        "status": "PASS",
+        "readback_sha256": "c0f7a2deba9c4abddf7ec5f756ced23afa6cd2043050c36d1bd4cc993f6728b0",
+        "elapsed_ms": 33
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 3,
+        "elapsed_ms": 8,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "r_0f867e3f74ea4a0abae754464f2abb93-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-bb155e348f8afd3c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:14:12.796059+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 3,
+          "elapsed_ms": 8,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "30e78a549de64d86851b3c2415fe3a8e",
+          "receipt": {
+            "observation_id": "r_0f867e3f74ea4a0abae754464f2abb93-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bb155e348f8afd3c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:14:12.796059+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 3,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b9f77ce6323b4946",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 4,
+      "run_id": "r_003dd0f3ecb3409c88987ac2115fb0e8",
+      "proposal": {},
+      "proposal_request": "64a684eed3474a39beaa16633d1628d4",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b9f77ce6323b4946",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "07f263c3c33823960c7c9b6472d41c7d1011b060e169a97789aa86d20111f566",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "r_003dd0f3ecb3409c88987ac2115fb0e8-o1",
+        "status": "PASS",
+        "readback_sha256": "c41d0eb52c213e97763b50776c5b9dd23442a63146a1eb90bc3fbe4ac1228e53",
+        "elapsed_ms": 21
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "r_003dd0f3ecb3409c88987ac2115fb0e8-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-b9f77ce6323b4946",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:15:13.246959+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "9b0cde4bf9964e90ba47a9ced1f66096",
+          "receipt": {
+            "observation_id": "r_003dd0f3ecb3409c88987ac2115fb0e8-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b9f77ce6323b4946",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:15:13.246959+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8cce3e97aefb35bf",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 5,
+      "run_id": "r_3167421308304d01aa5c810a5466c1c6",
+      "proposal": {
+        "destination": "青岩古镇",
+        "start_date": "2026-12-05",
+        "days": 1,
+        "plans": [
+          [
+            "qingyan"
+          ]
+        ]
+      },
+      "proposal_request": "0b60ac8036a143b68cb5b336a18dc487",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8cce3e97aefb35bf",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "3608255ad5fd7d767d7cf488dd4bb9205011731344963f2664ceb13cdd1c3c42",
+        "readback_sha256": "fbc9570388ff57481f3aa14dcf7bb3e9c8d7fae63d295bb13ca79c7b32db8a5d"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "f09f41a87d4e4b69b5911d3551803e91",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟一共几位成人？如果带孩子，也告诉我有几个。",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "adults"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "41852ae1f81c454b9569be258672ac5c",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟一共几位成人？如果带孩子，也告诉我有几个。",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "adults"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "b0cc29c4ed7d46de94fac1b868a30041",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟一共几位成人？如果带孩子，也告诉我有几个。",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "adults"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b23414fde2573280",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "r_3167421308304d01aa5c810a5466c1c6",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "f09f41a87d4e4b69b5911d3551803e91",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b23414fde2573280",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4f198772089486b8133924f0c988616b176ae7ed471e7dc1080ce5fa5f247106",
+        "query_fingerprint": "ef1d63d40d9e0228c76963613015e0e876b1f4277eddf8537f7fdda76fc2dc40",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "r_3167421308304d01aa5c810a5466c1c6-o1",
+        "observation_evidence_id": "r_3167421308304d01aa5c810a5466c1c6-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b23414fde2573280",
+          "observed_at": "2026-12-04T04:16:15.266935+00:00",
+          "expires_at": "2026-12-04T04:18:15.266935+00:00"
+        },
+        "readback_sha256": "da1e92e89c8333139d4075a858b2b17cb336a588e77076063c9f047aabc6390d",
+        "elapsed_ms": 27
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3167421308304d01aa5c810a5466c1c6-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b23414fde2573280",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:16:15.266676+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3167421308304d01aa5c810a5466c1c6-e1",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "41852ae1f81c454b9569be258672ac5c",
+          "receipt": {
+            "observation_id": "r_3167421308304d01aa5c810a5466c1c6-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b23414fde2573280",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:16:15.266676+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3167421308304d01aa5c810a5466c1c6-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "b0cc29c4ed7d46de94fac1b868a30041",
+          "receipt": {
+            "observation_id": "r_3167421308304d01aa5c810a5466c1c6-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b23414fde2573280",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:16:15.266676+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3167421308304d01aa5c810a5466c1c6-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 12
+    },
+    "valid_model_responses": {
+      "real_model": 12
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 5,
+    "executed_tools": 5,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 5,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      34.465,
+      11.336,
+      9.778,
+      26.587,
+      81.305
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 12,
+    "input_tokens": 133336,
+    "output_tokens": 15685,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 165.195,
+  "blocker": null,
+  "events_sha256": "51112758595c9795b13045bf1d8ddea98591fcb631fc2ba082ee5bc66c9693e3",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-014.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

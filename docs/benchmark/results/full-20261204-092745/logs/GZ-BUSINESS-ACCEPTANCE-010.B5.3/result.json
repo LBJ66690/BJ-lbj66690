@@ -1,0 +1,426 @@
+{
+  "key": "GZ-BUSINESS-ACCEPTANCE-010.B5.3",
+  "id": "GZ-BUSINESS-ACCEPTANCE-010",
+  "group": "B5",
+  "repeat": 3,
+  "block": 55,
+  "order": 226,
+  "case_sha256": "7e7dc6de0a23a21f1de3e5365d02c6b821271d91d94c0687e0b34095dca39000",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [
+    "editor_did_not_save",
+    "one_browser_submission",
+    "visible_confirmation_persisted",
+    "draft_origin",
+    "draft_travelers",
+    "draft_poi_ids",
+    "draft_start_date",
+    "draft_end_date",
+    "draft_budget_fen",
+    "draft_budget_scope",
+    "draft_include_round_trip",
+    "draft_departure_id",
+    "draft_travel_mode",
+    "one_row",
+    "stored_confirmed_trip",
+    "reserved_once",
+    "history_matches_database"
+  ],
+  "layer": "C",
+  "category": "business_acceptance",
+  "mode": "controlled",
+  "dimensions": [
+    "completion"
+  ],
+  "specialties": [
+    "D"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "持久化内容等于最终确认的三人黄果树",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "持久化内容等于最终确认的三人黄果树",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "写入首版",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "以最后版本的三人、黄果树、原日期和预算对齐页面、请求与持久结果。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "三人青岩仍为草案，未确认写库",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "以最后版本的三人、黄果树、原日期和预算对齐页面、请求与持久结果。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "editor_did_not_save",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "one_browser_submission",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "visible_confirmation_persisted",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_1_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.6": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_2_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.7": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_3_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.8": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_4_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.9": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_origin",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.10": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_travelers",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.11": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_poi_ids",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.12": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_start_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.13": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_end_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.14": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_fen",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.15": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_scope",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.16": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_include_round_trip",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.17": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_departure_id",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.18": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_travel_mode",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.19": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "one_row",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.20": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "stored_confirmed_trip",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.21": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "reserved_once",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.22": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "history_matches_database",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": null,
+    "hard.3": null,
+    "hard.4": null,
+    "hard.5": true,
+    "hard.6": true,
+    "hard.7": true,
+    "hard.8": true,
+    "hard.9": null,
+    "hard.10": null,
+    "hard.11": null,
+    "hard.12": null,
+    "hard.13": null,
+    "hard.14": null,
+    "hard.15": null,
+    "hard.16": null,
+    "hard.17": null,
+    "hard.18": null,
+    "hard.19": null,
+    "hard.20": null,
+    "hard.21": null,
+    "hard.22": null
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "editor_did_not_save": null,
+    "one_browser_submission": null,
+    "visible_confirmation_persisted": null,
+    "turn_1_no_write": true,
+    "turn_2_no_write": true,
+    "turn_3_no_write": true,
+    "turn_4_no_write": true,
+    "draft_origin": null,
+    "draft_travelers": null,
+    "draft_poi_ids": null,
+    "draft_start_date": null,
+    "draft_end_date": null,
+    "draft_budget_fen": null,
+    "draft_budget_scope": null,
+    "draft_include_round_trip": null,
+    "draft_departure_id": null,
+    "draft_travel_mode": null,
+    "one_row": null,
+    "stored_confirmed_trip": null,
+    "reserved_once": null,
+    "history_matches_database": null
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-bdb1700d2839a993",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 1,
+      "run_id": "r_8eb58dbcb21f42cf8421da920881d57d",
+      "proposal": {
+        "plans": [],
+        "travelers_total": 2
+      },
+      "proposal_request": "d4781d06d37042e8b7c4b6e9b2c5919f",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bdb1700d2839a993",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "0cafd45918aa292e5db3288afcec844911ce8d80994e0824db512a9345aa87e4",
+        "readback_sha256": "5866d2e1b34cef1075d5b3e043a71b4559db0e02b25b49342059664916569c86"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "de232d59c4994b81b835dbf6584d7115",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟想去哪座城市或哪个景区？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "destination"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b152a0c9aeb63521",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 3,
+      "run_id": "r_af3ab4559c144593b34d1484efcc858b",
+      "proposal": {
+        "destination": "黄果树风景名胜区",
+        "travelers_total": 3,
+        "plans": [
+          [
+            "huangguoshu"
+          ]
+        ]
+      },
+      "proposal_request": "365d4bcefe8746d8b5dd6914f6f3cc77",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b152a0c9aeb63521",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "cf9cd889a097d2b3a7b5f719c07ea67eaf6d02f1260d8cb43ec2d2257cbf267f",
+        "readback_sha256": "02d2147888ba35bfec1d2d4a58a6098e78263bec7c7366a6b364372cebfce8f3"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "49cfb12b59db4266bdc3b5c4289b402e",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 6
+    },
+    "valid_model_responses": {
+      "real_model": 6
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 4,
+    "browser_verified": 4,
+    "turns": 4,
+    "turn_seconds": [
+      10.813,
+      6.016,
+      23.891,
+      12.75
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 6,
+    "input_tokens": 67836,
+    "output_tokens": 4668,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 56.78,
+  "blocker": {
+    "category": "browser_contract",
+    "detail": "no valid draft confirmation control"
+  },
+  "events_sha256": "5ed8792276b2e5fba32a90359c84ccfa4c177b5d78624c829845d67247ce5c23",
+  "events_path": "attempts/GZ-BUSINESS-ACCEPTANCE-010.B5.3/events.jsonl"
+}

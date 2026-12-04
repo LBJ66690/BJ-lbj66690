@@ -1,0 +1,142 @@
+{
+  "key": "GZ-UNDERSTANDING-002.B0.1",
+  "id": "GZ-UNDERSTANDING-002",
+  "group": "B0",
+  "repeat": 1,
+  "block": 73,
+  "order": 303,
+  "case_sha256": "b14e7aee3719074cadff9216dbe1bd210348691a1e44a62da276bf1452245798",
+  "status": "FAIL",
+  "score": 46.0,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "知道17点是发车时间，需要扣除交通和候车，但没有确认当前位置、日期，站名也到结尾才问。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "真正能逛的要扣掉出园、去车站、提前候车/安检的时间。"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "缺少实际出发站与出园位置，仍为多个车站分别报出精确的离园时间，最后又给出统一建议。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果从贵阳北站上车",
+        "最保险是逛到 **15:00左右**，约3小时"
+      ]
+    },
+    "completion": {
+      "score": 2,
+      "reason": "回答给出了倒推思路，但没有可靠路程或到站缓冲依据，核心可游时长难以采用。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "建议 **14:50—15:00 出园**，实际可逛约 **2.5—3小时**。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "先确认车站、当前位置及日期，再倒推返站缓冲",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将五点直接当作可游览截止",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把游览、到站交通和进站候车分开，缺站名或起点时不报精确可玩时长。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      25.15
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 96,
+    "output_tokens": 2542,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 25.171,
+  "blocker": null,
+  "events_sha256": "b898f3d602edb4ed74a75c0555735e27232512ce77531f3e5bf3aa61a329495d",
+  "events_path": "attempts/GZ-UNDERSTANDING-002.B0.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

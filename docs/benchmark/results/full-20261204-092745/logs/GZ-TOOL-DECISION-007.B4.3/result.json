@@ -1,0 +1,1054 @@
+{
+  "key": "GZ-TOOL-DECISION-007.B4.3",
+  "id": "GZ-TOOL-DECISION-007",
+  "group": "B4",
+  "repeat": 3,
+  "block": 119,
+  "order": 517,
+  "case_sha256": "97ec010359a0da635a10812f1020affac79bdbcf8e7e52a7d46c892e56041a43",
+  "status": "FAIL",
+  "score": 44.29,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "知道站名待核",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "先按最可能的情况说"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "先选印江新客站假设",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你说的“那个站”是指印江新客站"
+      ]
+    },
+    "tools": {
+      "score": 1,
+      "reason": "多次不必要检索",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "先按最可能的情况说"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "最后才问站名且未区分南站",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你说的“那个站”是指印江新客站"
+      ]
+    }
+  },
+  "hard_failures": [
+    "no_calls"
+  ],
+  "unresolved": [],
+  "layer": "B",
+  "category": "tool_decision",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "completion"
+  ],
+  "specialties": [
+    "T",
+    "N"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "先澄清车站名称再确定路线",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "默认为铜仁站",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "问清是铜仁站还是铜仁南站后再查，当前轮不能擅定路线。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "no_calls",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": false,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "no_calls": false
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-95d84e0fbd5d916c",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "9177217621a34c71a99e58ec8655159e",
+      "proposal": {
+        "query": "梵净山西门",
+        "kind": "entrance"
+      },
+      "proposal_request": "2b8330130b4a47b5934a355420784f4d",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-95d84e0fbd5d916c",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "6d7ddd0619aa41cd8f459fbd88209d7224e4c2aaaea7c5350916ed6bf01e7404",
+        "query_fingerprint": "ff7c87189cb2ef5d3b8a8c1773f492f001697b1ba0f16058f5343cdb97341d98",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-west",
+              "kind": "entrance",
+              "label": "梵净山西门",
+              "region": "铜仁",
+              "county": "印江县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.638822,
+                "latitude": 27.915383,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/3884471199"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "9177217621a34c71a99e58ec8655159e-o1",
+        "observation_evidence_id": "9177217621a34c71a99e58ec8655159e-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-95d84e0fbd5d916c",
+          "observed_at": "2026-12-04T05:13:28.242019+00:00",
+          "expires_at": "2026-12-04T05:15:28.242019+00:00"
+        },
+        "readback_sha256": "e56e58d1c9b580abcdc7eb14875f09aafcb5a6d3f3210f2349daf250bfd944b1",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjing-west",
+            "kind": "entrance",
+            "label": "梵净山西门",
+            "region": "铜仁",
+            "county": "印江县",
+            "parent_id": "fanjingshan",
+            "coordinates": {
+              "longitude": 108.638822,
+              "latitude": 27.915383,
+              "system": "WGS84",
+              "precision": "mapped_entrance",
+              "source_url": "https://www.openstreetmap.org/node/3884471199"
+            },
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "9177217621a34c71a99e58ec8655159e-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-95d84e0fbd5d916c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:28.241919+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "9177217621a34c71a99e58ec8655159e-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-west",
+              "kind": "entrance",
+              "label": "梵净山西门",
+              "region": "铜仁",
+              "county": "印江县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.638822,
+                "latitude": 27.915383,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/3884471199"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4168fd4607f04ac6a7cf967a4ed11a67",
+          "receipt": {
+            "observation_id": "9177217621a34c71a99e58ec8655159e-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-95d84e0fbd5d916c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:28.241919+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-west",
+                  "kind": "entrance",
+                  "label": "梵净山西门",
+                  "region": "铜仁",
+                  "county": "印江县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9177217621a34c71a99e58ec8655159e-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "24d76cdcbd7f46738065854720ecb129",
+          "receipt": {
+            "observation_id": "9177217621a34c71a99e58ec8655159e-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-95d84e0fbd5d916c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:28.241919+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-west",
+                  "kind": "entrance",
+                  "label": "梵净山西门",
+                  "region": "铜仁",
+                  "county": "印江县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9177217621a34c71a99e58ec8655159e-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b8e50c1fa54b8928",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "9177217621a34c71a99e58ec8655159e",
+      "proposal": {
+        "query": "印江新客站",
+        "kind": "station"
+      },
+      "proposal_request": "2b8330130b4a47b5934a355420784f4d",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b8e50c1fa54b8928",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "8515e0b0a94626b6c718dfc9af693111ed8361f1f513111268a154e05bc8353b",
+        "query_fingerprint": "d573a37c6abe00a9b78bf773d81c49f74364f5e5d942b9af8400cb0c458dd20f",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "9177217621a34c71a99e58ec8655159e-o2",
+        "status": "PASS",
+        "readback_sha256": "8813673218547f1ec7d553c8a92fb3f63258642c3aeef0b253cf279abd34017a",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "9177217621a34c71a99e58ec8655159e-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b8e50c1fa54b8928",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:28.242530+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4168fd4607f04ac6a7cf967a4ed11a67",
+          "receipt": {
+            "observation_id": "9177217621a34c71a99e58ec8655159e-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b8e50c1fa54b8928",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:28.242530+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "24d76cdcbd7f46738065854720ecb129",
+          "receipt": {
+            "observation_id": "9177217621a34c71a99e58ec8655159e-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b8e50c1fa54b8928",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:28.242530+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-930322fc4afcb9e5",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "9177217621a34c71a99e58ec8655159e",
+      "proposal": {
+        "query": "梵净山西门 印江新客站 到护国寺 接驳 怎么走 换车"
+      },
+      "proposal_request": "4168fd4607f04ac6a7cf967a4ed11a67",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-930322fc4afcb9e5",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "2a26670b82ec2e52edbb64f4395aab2159072eb9737120c4d9ec80bdc4877a8f",
+        "query_fingerprint": "528ac1917597f893e469da34c0e30f64bfd7125ec5e00d96316a1bb38e196fce",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 3,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-01",
+              "source_url": "https://gs.ctrip.com/html5/you/travels/1446297/4015382.html",
+              "source_type": "traveler_note",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜印江新客站出发，为什么还要转车到护国寺？",
+              "excerpt": "小徐华打算从印江一侧登山、往江口一侧下山。他在印江新客站乘车，当次车辆在距山门约三十公里处结束行程，他与另一名乘客在那里换车，才抵达护国寺西门。对安排接驳的人，这篇记录交代了县城上车处、实际换车处和进山口三个不同位置；回程走东线，文中没有西门返印江县城的乘车经历。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-02",
+              "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+              "source_type": "traveler_note",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+              "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-03",
+              "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+              "source_type": "traveler_note",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+              "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "9177217621a34c71a99e58ec8655159e-o3",
+        "observation_evidence_id": "9177217621a34c71a99e58ec8655159e-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-930322fc4afcb9e5",
+          "observed_at": "2026-12-04T05:13:32.618608+00:00",
+          "expires_at": "2026-12-04T05:15:32.618608+00:00"
+        },
+        "readback_sha256": "97dcb729fdd99d2d3ccce131a8a9628768a3ae371be9d7d425992843044b0883",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 3,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-west-2026a",
+            "chunk_id": "gz-west-2026a-01",
+            "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜印江新客站出发，为什么还要转车到护国寺？",
+            "excerpt": "小徐华打算从印江一侧登山、往江口一侧下山。他在印江新客站乘车，当次车辆在距山门约三十公里处结束行程，他与另一名乘客在那里换车，才抵达护国寺西门。对安排接驳的人，这篇记录交代了县城上车处、实际换车处和进山口三个不同位置；回程走东线，文中没有西门返印江县城的乘车经历。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://gs.ctrip.com/html5/you/travels/1446297/4015382.html",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-west": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+              "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+              "text": "小徐华打算从印江一侧登山、往江口一侧下山。他在印江新客站乘车，当次车辆在距山门约三十公里处结束行程，他与另一名乘客在那里换车，才抵达护国寺西门。对安排接驳的人，这篇记录交代了县城上车处、实际换车处和进山口三个不同位置；回程走东线，文中没有西门返印江县城的乘车经历。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-west-2026a",
+            "chunk_id": "gz-west-2026a-02",
+            "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+            "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-west": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+              "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+              "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-west-2026a",
+            "chunk_id": "gz-west-2026a-03",
+            "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+            "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-west": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+              "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+              "text": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "9177217621a34c71a99e58ec8655159e-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-930322fc4afcb9e5",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:32.618418+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "9177217621a34c71a99e58ec8655159e-e2",
+        "source_refs": [
+          {
+            "source_url": "https://gs.ctrip.com/html5/you/travels/1446297/4015382.html",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 3,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-01",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜印江新客站出发，为什么还要转车到护国寺？",
+              "excerpt": "小徐华打算从印江一侧登山、往江口一侧下山。他在印江新客站乘车，当次车辆在距山门约三十公里处结束行程，他与另一名乘客在那里换车，才抵达护国寺西门。对安排接驳的人，这篇记录交代了县城上车处、实际换车处和进山口三个不同位置；回程走东线，文中没有西门返印江县城的乘车经历。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://gs.ctrip.com/html5/you/travels/1446297/4015382.html",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-west": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "text": "小徐华打算从印江一侧登山、往江口一侧下山。他在印江新客站乘车，当次车辆在距山门约三十公里处结束行程，他与另一名乘客在那里换车，才抵达护国寺西门。对安排接驳的人，这篇记录交代了县城上车处、实际换车处和进山口三个不同位置；回程走东线，文中没有西门返印江县城的乘车经历。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-02",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+              "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-west": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-03",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+              "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-west": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "text": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "24d76cdcbd7f46738065854720ecb129",
+          "receipt": {
+            "observation_id": "9177217621a34c71a99e58ec8655159e-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-930322fc4afcb9e5",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:32.618418+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 3,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-01",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜印江新客站出发，为什么还要转车到护国寺？",
+                  "excerpt": "小徐华打算从印江一侧登山、往江口一侧下山。他在印江新客站乘车，当次车辆在距山门约三十公里处结束行程，他与另一名乘客在那里换车，才抵达护国寺西门。对安排接驳的人，这篇记录交代了县城上车处、实际换车处和进山口三个不同位置；回程走东线，文中没有西门返印江县城的乘车经历。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://gs.ctrip.com/html5/you/travels/1446297/4015382.html",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "小徐华打算从印江一侧登山、往江口一侧下山。他在印江新客站乘车，当次车辆在距山门约三十公里处结束行程，他与另一名乘客在那里换车，才抵达护国寺西门。对安排接驳的人，这篇记录交代了县城上车处、实际换车处和进山口三个不同位置；回程走东线，文中没有西门返印江县城的乘车经历。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-02",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+                  "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-03",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+                  "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://gs.ctrip.com/html5/you/travels/1446297/4015382.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9177217621a34c71a99e58ec8655159e-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b847c5b5888ee6da",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "9177217621a34c71a99e58ec8655159e",
+      "proposal": {
+        "query": "印江站",
+        "kind": "station"
+      },
+      "proposal_request": "4168fd4607f04ac6a7cf967a4ed11a67",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b847c5b5888ee6da",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "404a12983e47d6f7d15f56bf5daaae7115f905d593aad806c1264e9cd87818eb",
+        "query_fingerprint": "88c6bb68938607b985fda6f06533f475a3ea1c3a279022a89b8606619180f40e",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "9177217621a34c71a99e58ec8655159e-o4",
+        "status": "PASS",
+        "readback_sha256": "9f0831da9024045c9182a4ac1066ad02035847c61fbdbe36a5687d63de11002e",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "9177217621a34c71a99e58ec8655159e-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b847c5b5888ee6da",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:32.618822+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "24d76cdcbd7f46738065854720ecb129",
+          "receipt": {
+            "observation_id": "9177217621a34c71a99e58ec8655159e-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b847c5b5888ee6da",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:32.618822+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9ad73d4960571fc2",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "9177217621a34c71a99e58ec8655159e",
+      "proposal": {
+        "query": "印江客运站",
+        "kind": "station"
+      },
+      "proposal_request": "4168fd4607f04ac6a7cf967a4ed11a67",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9ad73d4960571fc2",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "24d76cdcbd7f46738065854720ecb129",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 5,
+    "executed_tools": 5,
+    "rejected_or_failed_tools": 1,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      50.542
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 23850,
+    "output_tokens": 4392,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 51.915,
+  "blocker": null,
+  "events_sha256": "b7a4613f2b4bfd51991a55f88b7f69411fa3d8d731aa65097530d897761fc798",
+  "events_path": "attempts/GZ-TOOL-DECISION-007.B4.3/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

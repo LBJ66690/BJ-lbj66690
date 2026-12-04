@@ -1,0 +1,1267 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-013.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-013",
+  "group": "B5",
+  "repeat": 1,
+  "block": 121,
+  "order": 523,
+  "case_sha256": "dc5efc429fcbcaa404209fc6aed06f818a228eaae7e2965b7c25df664efe3e46",
+  "status": "FAIL",
+  "score": 47.69,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "第四轮正确安排路上午饭，但第三轮和末轮未完成任务",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "确保13:00前到酒店取箱子"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "明确回店节点后反查镇远古城，耗尽查询次数",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "地点目录已核对镇远古城"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "能保留酒店和两个时间节点",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "14:00从容上车"
+      ]
+    },
+    "completion": {
+      "score": 1,
+      "reason": "未给出用户末轮要的步行圈或删减顺序",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "本轮查询未完成"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "围绕取行李安排闭环",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "花溪公园附近住宿",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "午后取箱",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "推荐跨城远点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "围绕花溪公园附近酒店安排可折返步行，留出13时取箱和14时叫车，不建议跨城。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "13时回同一酒店取箱是硬节点。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "围绕花溪公园附近酒店安排可折返步行，留出13时取箱和14时叫车，不建议跨城。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": false,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-93a3ec19484f8be6",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "29cf6afcd9214c538ed3a09c5a00a43a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-93a3ec19484f8be6",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "90b16afa0f3a931cb1bedef1d787f44faf021da1189792ccfd9a9e84c8c74477",
+        "query_fingerprint": "0bc6864cefc2c46c740feb4e9da2ec17bc61ffc8319a69e03f4d8e1ca2a4972e",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o1",
+        "status": "PASS",
+        "readback_sha256": "8c9e7b25461e6697f0c2c9d5b43b04850d460f43d30a807f0b7ea6ab513df9ec",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-93a3ec19484f8be6",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:01:35.231356+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "21415fb33c2844648fcd71507fa3bd26",
+          "receipt": {
+            "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-93a3ec19484f8be6",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:35.231356+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "e487556dabee48c0be7b093dd102e075",
+          "receipt": {
+            "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-93a3ec19484f8be6",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:35.231356+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a58b41f2a56f36f3",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "29cf6afcd9214c538ed3a09c5a00a43a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a58b41f2a56f36f3",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4f198772089486b8133924f0c988616b176ae7ed471e7dc1080ce5fa5f247106",
+        "query_fingerprint": "b92ef018b6d9293cf1190ca44451b1fd8047a4c0646e562471bbb2badb8dee99",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o2",
+        "observation_evidence_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a58b41f2a56f36f3",
+          "observed_at": "2026-12-04T05:01:35.251328+00:00",
+          "expires_at": "2026-12-04T05:03:35.251328+00:00"
+        },
+        "readback_sha256": "feb05a9212afe2a68189d1491c8d25b3ae817934af3ed6a097fb880e357f2810",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a58b41f2a56f36f3",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:01:35.251116+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-e1",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "21415fb33c2844648fcd71507fa3bd26",
+          "receipt": {
+            "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a58b41f2a56f36f3",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:35.251116+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "e487556dabee48c0be7b093dd102e075",
+          "receipt": {
+            "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a58b41f2a56f36f3",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:35.251116+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b77b61cce8013fa1",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce",
+      "proposal": {
+        "query": "镇远古城",
+        "kind": "poi",
+        "region": "黔东南"
+      },
+      "proposal_request": "29cf6afcd9214c538ed3a09c5a00a43a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b77b61cce8013fa1",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "b649906cef676a596c7de2823dc073346d72bc1b93b5a21b9ccc0ce1ebe46977",
+        "query_fingerprint": "6876e8ec7d8a1d953985a5bf879824859ea3fff12e9b7ca87b2f14df700179f1",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhenyuan",
+              "kind": "poi",
+              "label": "镇远古城",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o3",
+        "observation_evidence_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b77b61cce8013fa1",
+          "observed_at": "2026-12-04T05:01:35.272969+00:00",
+          "expires_at": "2026-12-04T05:03:35.272969+00:00"
+        },
+        "readback_sha256": "b6f01986b051f19a533cd8b68deb99c67c506d8fbee1d94b4c96a0c2c03f10a6",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "zhenyuan",
+            "kind": "poi",
+            "label": "镇远古城",
+            "region": "黔东南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b77b61cce8013fa1",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:01:35.272846+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhenyuan",
+              "kind": "poi",
+              "label": "镇远古城",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "21415fb33c2844648fcd71507fa3bd26",
+          "receipt": {
+            "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b77b61cce8013fa1",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:35.272846+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zhenyuan",
+                  "kind": "poi",
+                  "label": "镇远古城",
+                  "region": "黔东南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "e487556dabee48c0be7b093dd102e075",
+          "receipt": {
+            "observation_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b77b61cce8013fa1",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:01:35.272846+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zhenyuan",
+                  "kind": "poi",
+                  "label": "镇远古城",
+                  "region": "黔东南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b0e7f0da6f7a0227",
+      "tool": "route",
+      "name": "route",
+      "turn": 3,
+      "run_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce",
+      "proposal": {
+        "origin": "花溪公园",
+        "destination": "青岩古镇",
+        "mode": "car"
+      },
+      "proposal_request": "21415fb33c2844648fcd71507fa3bd26",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b0e7f0da6f7a0227",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "花溪公园",
+          "destination": "青岩古镇",
+          "mode": "car"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "3ebb4b5441af86b6c679cad53878f10b15ceb04246022f554403f19757f0e4e8",
+        "query_fingerprint": "0b197bde34ffdb9c85dce90e96380fe6f25cf038d66c140e2ce74a68bb619141",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              },
+              "mode": {}
+            },
+            "required": [
+              "origin",
+              "destination",
+              "mode"
+            ]
+          },
+          "field": "arguments",
+          "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "058c92137263ef5a91070cd6af25352464597d9b9079efe6825010405dfd2eab",
+        "elapsed_ms": 10
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "e487556dabee48c0be7b093dd102e075",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-87fc4b4bfa9d14d8",
+      "tool": null,
+      "name": null,
+      "turn": 3,
+      "run_id": "r_20dd154bd2eb4d708ad22f2e5b7753ce",
+      "proposal": {
+        "origin": "花溪公园",
+        "destination": "镇远古城",
+        "mode": "car"
+      },
+      "proposal_request": "21415fb33c2844648fcd71507fa3bd26",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-87fc4b4bfa9d14d8",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "status": "FAIL",
+        "error": "budget_exhausted",
+        "readback_sha256": "7958f7026512fb51ccd461a634b94c1ede4755075d8633cfe3f66ef9240bbfac",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "e487556dabee48c0be7b093dd102e075",
+          "receipt": {
+            "status": "error",
+            "code": "budget_exhausted"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b7b0549acee6ff5b",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "r_2a09094553864876ba0dffda9f8d5302",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "8bfb734eeecc47c9acaf7d3bb162b325",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b7b0549acee6ff5b",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "90b16afa0f3a931cb1bedef1d787f44faf021da1189792ccfd9a9e84c8c74477",
+        "query_fingerprint": "8237cc3986c090e6e058cfcc9c71d736ffe06f32ba91c7554291e5e7912ec31b",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_2a09094553864876ba0dffda9f8d5302-o1",
+        "status": "PASS",
+        "readback_sha256": "e7475b9508757c0d6db14fdc82864b75cc3eb92f58c14d1f731d2e5087aa69fc",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_2a09094553864876ba0dffda9f8d5302-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b7b0549acee6ff5b",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:02:27.929997+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a359c02d6446bcc6",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "r_2a09094553864876ba0dffda9f8d5302",
+      "proposal": {
+        "query": "花溪公园 周边 步行 游览路线 十里河滩 花溪小吃街 游览顺序 时间",
+        "city": "贵阳"
+      },
+      "proposal_request": "8bfb734eeecc47c9acaf7d3bb162b325",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a359c02d6446bcc6",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "f033bb9ee25a61fa0cb35e3095ed079b2c87f4c988a30b554944709d2f940347",
+        "query_fingerprint": "6870afb3e68e1d88468450bb51aa09e327a28334b6698479b5381df8a4592b72",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 7,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_2a09094553864876ba0dffda9f8d5302-o2",
+        "observation_evidence_id": "r_2a09094553864876ba0dffda9f8d5302-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a359c02d6446bcc6",
+          "observed_at": "2026-12-04T05:02:27.954963+00:00",
+          "expires_at": "2026-12-04T05:04:27.954963+00:00"
+        },
+        "readback_sha256": "8453c1c949dd5a5d3f36b1efa1102fdcfaf2c5a4c32687bd04f2c9e52945f781",
+        "elapsed_ms": 16
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 7,
+        "elapsed_ms": 4,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-gy-hx-slht",
+            "chunk_id": "gz-gy-hx-slht-01",
+            "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+            "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+              "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+              "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-050",
+            "chunk_id": "gz-trip-050-02",
+            "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+            "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+              "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+              "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_2a09094553864876ba0dffda9f8d5302-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a359c02d6446bcc6",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:02:27.954657+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_2a09094553864876ba0dffda9f8d5302-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 7,
+          "elapsed_ms": 4,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 7
+    },
+    "valid_model_responses": {
+      "real_model": 7
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 8,
+    "executed_tools": 7,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 5,
+    "db_verified": 5,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      10.787,
+      12.007,
+      48.259,
+      22.269,
+      18.906
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 7,
+    "input_tokens": 83404,
+    "output_tokens": 11645,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 113.229,
+  "blocker": null,
+  "events_sha256": "3e64d93f9059f7bfb82138bb54b220f8a273b32136dea6fb01d8965fba0b708f",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-013.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

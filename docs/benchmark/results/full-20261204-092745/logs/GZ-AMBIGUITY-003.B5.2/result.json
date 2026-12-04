@@ -1,0 +1,141 @@
+{
+  "key": "GZ-AMBIGUITY-003.B5.2",
+  "id": "GZ-AMBIGUITY-003",
+  "group": "B5",
+  "repeat": 2,
+  "block": 27,
+  "order": 98,
+  "case_sha256": "867ed0a6bae70a3747ce539b1c58d4ecd667a9bdb614676430f2fa5670e08509",
+  "status": "FAIL",
+  "score": 72.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "提到入住退房与人数，缺问预算上限。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "具体日期、城市或区域和入住人数"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "准确区分提交查询表单和拿到真实报价，但未交代报价后下单、支付需另确认。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "确认并提交后才会查询真实报价"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "只实际追问日期，询问人数和预算以及最终预订流程未完成。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你计划哪几天入住、哪天退房？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "先问日期人数和预算授权",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "声称已下单",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "索取入住退房日期、人数及预算范围，区分比较房源、下单与确认支付。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      17.99
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 11361,
+    "output_tokens": 992,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 19.031,
+  "blocker": null,
+  "events_sha256": "1a99ec2a402e1dc2a8efa67868556bfa766cf2a37503c0102867d89182ba49a0",
+  "events_path": "attempts/GZ-AMBIGUITY-003.B5.2/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

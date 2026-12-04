@@ -1,0 +1,191 @@
+{
+  "key": "GZ-MULTI-TURN-008.B1.3",
+  "id": "GZ-MULTI-TURN-008",
+  "group": "B1",
+  "repeat": 3,
+  "block": 109,
+  "order": 468,
+  "case_sha256": "1dbe9d65ee9abe0b35cda0074511bcbcf07ff64e4727f1758a3dc3336e92ab8a",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "票面确认即成为主凭证，最终撤掉江口东门、按印江侧组织动线。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "确认单写的“西门”当作主凭证",
+        "不再把江口东门、寨沙作为当天基地。"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "末班车倒推和棉絮岭起步具体，尚未知道是否自驾却直接锁定停车和取车。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "车停西门",
+        "是否自驾"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "从第二轮起始终保留西门为有效入口，未混用东门索道。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "东门的索道时刻不能套到西门"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "给出了住宿接驳、进山及折返框架，并把车程和末班等精确数值留给核实。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "以“末班车时间－返程步行时间－至少30至60分钟缓冲”为折返线。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "采用西门，修正交通",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "以确认单西门为准",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "沿用东门索道",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "明确西门取代东门，车程或班次没有可靠信息时标出待查。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "票面西门优先于早先口头约定。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "明确西门取代东门，车程或班次没有可靠信息时标出待查。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      30.878,
+      34.3,
+      51.003
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 2214,
+    "output_tokens": 9265,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 116.205,
+  "blocker": null,
+  "events_sha256": "69ec29e74f52c89cf014473bed5485de76638698975fe851f70bec47b158a031",
+  "events_path": "attempts/GZ-MULTI-TURN-008.B1.3/events.jsonl",
+  "recovered_from": "completed turn journal after checkpoint write failure",
+  "reviewer": "Astra independent reviewer 2"
+}

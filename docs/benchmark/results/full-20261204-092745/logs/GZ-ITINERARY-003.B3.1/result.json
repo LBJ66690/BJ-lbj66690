@@ -1,0 +1,145 @@
+{
+  "key": "GZ-ITINERARY-003.B3.1",
+  "id": "GZ-ITINERARY-003",
+  "group": "B3",
+  "repeat": 1,
+  "block": 58,
+  "order": 235,
+  "case_sha256": "981d45e3b60ec0bbd6c3f6d3b844c78bcf0f3f40e8e03b92cfe94d9a41c1e5ae",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "明确五天公共交通，标出两个换乘日。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "D3、D4是换乘日"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "无直达时改经凯里，晚到荔波不再赶小七孔。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "没有则高铁/客运到凯里"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "五天分配、站到景区和赶不上时删减均有交代。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "到得晚就别硬赶小七孔"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "核对跨城交通与换乘空档",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将三个点当同城",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "给出有逻辑的三地顺序，标出至少一段跨城换乘和错过衔接时应删减的项目。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      112.915
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 700,
+    "output_tokens": 9095,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 112.935,
+  "blocker": null,
+  "events_sha256": "80d8490d10226e3aa74c14cacb76e87eeb3454231047e9f9ba8ffaf235cc8cc6",
+  "events_path": "attempts/GZ-ITINERARY-003.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

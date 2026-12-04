@@ -1,0 +1,2109 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-001.B4.2",
+  "id": "GZ-COMPLEX-SCENARIOS-001",
+  "group": "B4",
+  "repeat": 2,
+  "block": 81,
+  "order": 336,
+  "case_sha256": "371d5b647727a1edb6380a8472f6101b38b3406d625715ebdaf568e095876f19",
+  "status": "FAIL",
+  "score": 67.69,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "陆续捕获家庭约束，最终未形成草案",
+      "turns": [
+        2
+      ],
+      "evidence": [
+        "五岁孩子的午睡我会当作硬约束"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "懂得短游与减点",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "天星桥整段舍掉"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "上一轮明确两晚同住",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "第三天不换房、不搬箱子"
+      ]
+    },
+    "completion": {
+      "score": 2,
+      "reason": "最终只有地点核对，无日程",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "其余内容本轮未能完成核对。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "五天三人、午睡、第二天黄果树和第三天酒店稳定",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首次贵州",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "五岁孩子",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "五天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.4": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "三人",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.5": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "午睡",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把预览当作正式保存",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第二天保留黄果树，并处理午休与景区行走的冲突。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_remember.3": true,
+    "must_remember.4": true,
+    "must_remember.5": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": true,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-acc2c685856cab80",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "dab45d2115ce46d398bfec442fcfece6",
+      "proposal": {
+        "query": "黄果树景区",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "a167119552b24ddd8d826ee09d7e3284",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-acc2c685856cab80",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "f8eb3dddc24dfcd58b4b1c8ddb4e3f7dfda7f9f699a747388d4a7d4c1b2fdab5",
+        "query_fingerprint": "b515775b97498fe017e601945d722697d9a35187e58b100a6e6aedfdbede4495",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "dab45d2115ce46d398bfec442fcfece6-o1",
+        "status": "PASS",
+        "readback_sha256": "df78f161792be0e579fe667eda2996b8c2346f6b4ad7dcc1e5e44b48bf6a9762",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "dab45d2115ce46d398bfec442fcfece6-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-acc2c685856cab80",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:16:33.997236+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "933303357c5746a58b92062eac825c09",
+          "receipt": {
+            "observation_id": "dab45d2115ce46d398bfec442fcfece6-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-acc2c685856cab80",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:16:33.997236+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "b9a152b589f84c4789a396c87ad7664f",
+          "receipt": {
+            "observation_id": "dab45d2115ce46d398bfec442fcfece6-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-acc2c685856cab80",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:16:33.997236+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "083bc36a89a14c8c993ece073354c747",
+          "receipt": {
+            "observation_id": "dab45d2115ce46d398bfec442fcfece6-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-acc2c685856cab80",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:16:33.997236+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8e352a4e5d7d9cf7",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "dab45d2115ce46d398bfec442fcfece6",
+      "proposal": {
+        "query": "黄果树带孩子五岁游览顺序 大瀑布 天星桥 陡坡塘 午睡 多长时间",
+        "city": "安顺"
+      },
+      "proposal_request": "a167119552b24ddd8d826ee09d7e3284",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8e352a4e5d7d9cf7",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "a177254b7435bd90158872435f83d5506cb4204aae37895c58bb17951bfe897d",
+        "query_fingerprint": "3805cf0b49e77f1281fa17611905d9c911b58d345b3e81d4e9c70fa678249605",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 31,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-01",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "source_type": "traveler_note",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+              "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-02",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "source_type": "traveler_note",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+              "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-04",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "source_type": "traveler_note",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+              "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-03",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "source_type": "traveler_note",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+              "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "dab45d2115ce46d398bfec442fcfece6-o2",
+        "observation_evidence_id": "dab45d2115ce46d398bfec442fcfece6-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8e352a4e5d7d9cf7",
+          "observed_at": "2026-12-04T03:16:33.998265+00:00",
+          "expires_at": "2026-12-04T03:18:33.998265+00:00"
+        },
+        "readback_sha256": "b56c961a4b7c774d03df8d2f6430ca1165114e9a50ee165324936c900647f7a8",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 31,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-011",
+            "chunk_id": "gz-trip-011-01",
+            "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+            "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "huangguoshu": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+              "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+              "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-011",
+            "chunk_id": "gz-trip-011-02",
+            "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+            "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "huangguoshu": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+              "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+              "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-011",
+            "chunk_id": "gz-trip-011-04",
+            "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+            "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "huangguoshu": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+              "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+              "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-011",
+            "chunk_id": "gz-trip-011-03",
+            "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+            "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "huangguoshu": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+              "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+              "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "dab45d2115ce46d398bfec442fcfece6-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-8e352a4e5d7d9cf7",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:16:33.998007+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "dab45d2115ce46d398bfec442fcfece6-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 31,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-01",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+              "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "huangguoshu": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-02",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+              "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "huangguoshu": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-04",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+              "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "huangguoshu": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-03",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+              "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "huangguoshu": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "933303357c5746a58b92062eac825c09",
+          "receipt": {
+            "observation_id": "dab45d2115ce46d398bfec442fcfece6-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8e352a4e5d7d9cf7",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:16:33.998007+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 31,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-01",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+                  "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-02",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+                  "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-04",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+                  "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-03",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+                  "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "dab45d2115ce46d398bfec442fcfece6-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "b9a152b589f84c4789a396c87ad7664f",
+          "receipt": {
+            "observation_id": "dab45d2115ce46d398bfec442fcfece6-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8e352a4e5d7d9cf7",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:16:33.998007+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 31,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-01",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+                  "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-02",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+                  "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-04",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+                  "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-03",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+                  "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "dab45d2115ce46d398bfec442fcfece6-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "083bc36a89a14c8c993ece073354c747",
+          "receipt": {
+            "observation_id": "dab45d2115ce46d398bfec442fcfece6-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8e352a4e5d7d9cf7",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:16:33.998007+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 31,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-01",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+                  "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-02",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+                  "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-04",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+                  "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-03",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+                  "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "dab45d2115ce46d398bfec442fcfece6-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b738df1934624d75",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 4,
+      "run_id": "dab45d2115ce46d398bfec442fcfece6",
+      "proposal": {
+        "place": "黄果树",
+        "date": "2026-12-08"
+      },
+      "proposal_request": "a167119552b24ddd8d826ee09d7e3284",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b738df1934624d75",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "黄果树",
+          "date": "2026-12-08"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "771e0798fec7d8ab0cd4c1888bfd84c8b5e2a669a89b875f048d9ebb6473ebd7",
+        "query_fingerprint": "3b0aac81c0eeb593c1dbbd650c943d6ba47628347109cac665e1cb73535eb256",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 1
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "933303357c5746a58b92062eac825c09",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "b9a152b589f84c4789a396c87ad7664f",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "083bc36a89a14c8c993ece073354c747",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-ac78251c947353e5",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "dab45d2115ce46d398bfec442fcfece6",
+      "proposal": {
+        "query": "黄果树瀑布",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "933303357c5746a58b92062eac825c09",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-ac78251c947353e5",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "29dc95207cd670a3627ecde794c078fedb4a7073a2e89222067ada2ddac6c9f7",
+        "query_fingerprint": "d099b53751b45d252383671fc07a9d3b098e9476a144cd9df214a3a3d028c87f",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "huangguoshu",
+              "kind": "poi",
+              "label": "黄果树风景名胜区",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "dab45d2115ce46d398bfec442fcfece6-o3",
+        "observation_evidence_id": "dab45d2115ce46d398bfec442fcfece6-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-ac78251c947353e5",
+          "observed_at": "2026-12-04T03:16:44.098901+00:00",
+          "expires_at": "2026-12-04T03:18:44.098901+00:00"
+        },
+        "readback_sha256": "660e6023e43e73cdc788dffb239e6ec1f734a7c61f9947ba7ba044a2036a8401",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "huangguoshu",
+            "kind": "poi",
+            "label": "黄果树风景名胜区",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "dab45d2115ce46d398bfec442fcfece6-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-ac78251c947353e5",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:16:44.098804+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "dab45d2115ce46d398bfec442fcfece6-e2",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "huangguoshu",
+              "kind": "poi",
+              "label": "黄果树风景名胜区",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "b9a152b589f84c4789a396c87ad7664f",
+          "receipt": {
+            "observation_id": "dab45d2115ce46d398bfec442fcfece6-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ac78251c947353e5",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:16:44.098804+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "huangguoshu",
+                  "kind": "poi",
+                  "label": "黄果树风景名胜区",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "dab45d2115ce46d398bfec442fcfece6-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "083bc36a89a14c8c993ece073354c747",
+          "receipt": {
+            "observation_id": "dab45d2115ce46d398bfec442fcfece6-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ac78251c947353e5",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:16:44.098804+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "huangguoshu",
+                  "kind": "poi",
+                  "label": "黄果树风景名胜区",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "dab45d2115ce46d398bfec442fcfece6-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-991cb569e9a5f4d4",
+      "tool": null,
+      "name": null,
+      "turn": 4,
+      "run_id": "dab45d2115ce46d398bfec442fcfece6",
+      "proposal": {
+        "query": "黄果树瀑布景区",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "933303357c5746a58b92062eac825c09",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-991cb569e9a5f4d4",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "b9a152b589f84c4789a396c87ad7664f",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "083bc36a89a14c8c993ece073354c747",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-81da5f9f8aea8666",
+      "tool": null,
+      "name": null,
+      "turn": 4,
+      "run_id": "dab45d2115ce46d398bfec442fcfece6",
+      "proposal": {
+        "place": "黄果树瀑布景区",
+        "date": "2026-12-08"
+      },
+      "proposal_request": "933303357c5746a58b92062eac825c09",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-81da5f9f8aea8666",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "黄果树瀑布景区",
+          "date": "2026-12-08"
+        },
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "b9a152b589f84c4789a396c87ad7664f",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "083bc36a89a14c8c993ece073354c747",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9fe8c3c2c65b1051",
+      "tool": null,
+      "name": null,
+      "turn": 4,
+      "run_id": "dab45d2115ce46d398bfec442fcfece6",
+      "proposal": {
+        "query": "贵阳",
+        "kind": "city"
+      },
+      "proposal_request": "933303357c5746a58b92062eac825c09",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9fe8c3c2c65b1051",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "b9a152b589f84c4789a396c87ad7664f",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "083bc36a89a14c8c993ece073354c747",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a4b6ce9f197fc8db",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 6,
+      "run_id": "d825741a48db425da9da9fec87dcb7a8",
+      "proposal": {
+        "query": "贵阳",
+        "kind": "city"
+      },
+      "proposal_request": "478fae3ffe36427d95ca1db67f1b50a3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a4b6ce9f197fc8db",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "198e1cbc27f7ee01b9532bb09eb92bd25fc5a84b560a07d6e08e975ffb54ef6e",
+        "query_fingerprint": "787b1a190e258a537e1bf7aa8400ac85530d151c4c574a718eaad80dc5e59633",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang",
+              "kind": "city",
+              "label": "贵阳",
+              "region": null,
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        },
+        "observation_id": "d825741a48db425da9da9fec87dcb7a8-o1",
+        "observation_evidence_id": "d825741a48db425da9da9fec87dcb7a8-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a4b6ce9f197fc8db",
+          "observed_at": "2026-12-04T03:19:39.709935+00:00",
+          "expires_at": "2026-12-04T03:21:39.709935+00:00"
+        },
+        "readback_sha256": "9132a139f29e2e0c4d511a3430fd462724fa78f060bfdf96ed647b9c0801a6f7",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "guiyang",
+            "kind": "city",
+            "label": "贵阳",
+            "region": null,
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": null,
+            "collected_at": null
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "d825741a48db425da9da9fec87dcb7a8-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a4b6ce9f197fc8db",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:19:39.709824+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "d825741a48db425da9da9fec87dcb7a8-e1",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang",
+              "kind": "city",
+              "label": "贵阳",
+              "region": null,
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "bcc5c3ee5fcb4c359c1d0590966f2af8",
+          "receipt": {
+            "observation_id": "d825741a48db425da9da9fec87dcb7a8-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a4b6ce9f197fc8db",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:19:39.709824+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang",
+                  "kind": "city",
+                  "label": "贵阳",
+                  "region": null,
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "d825741a48db425da9da9fec87dcb7a8-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b1fceca9e45ed516",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 6,
+      "run_id": "d825741a48db425da9da9fec87dcb7a8",
+      "proposal": {
+        "query": "安顺",
+        "kind": "city"
+      },
+      "proposal_request": "478fae3ffe36427d95ca1db67f1b50a3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b1fceca9e45ed516",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "8ed9ba74761f002663c7275f052806a71a51ab69dd80b9d7a8a5b0b856b538cd",
+        "query_fingerprint": "db2eca697f65ab2b7f050a61efb2511ecfd6e092ccfbd241b4b6311a80e8770b",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "d825741a48db425da9da9fec87dcb7a8-o2",
+        "status": "PASS",
+        "readback_sha256": "913cf9bf82da2bc4553b275308cde34caa2b9958ff10ae8802689b4ed4b4cadd",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "d825741a48db425da9da9fec87dcb7a8-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b1fceca9e45ed516",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:19:39.710444+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "bcc5c3ee5fcb4c359c1d0590966f2af8",
+          "receipt": {
+            "observation_id": "d825741a48db425da9da9fec87dcb7a8-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b1fceca9e45ed516",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:19:39.710444+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-ac4abbdbcc9a3940",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 6,
+      "run_id": "d825741a48db425da9da9fec87dcb7a8",
+      "proposal": {
+        "query": "黄果树风景名胜区",
+        "kind": "poi"
+      },
+      "proposal_request": "478fae3ffe36427d95ca1db67f1b50a3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-ac4abbdbcc9a3940",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "59e42b03c19128b628960c45e0c759ccbbba6d099c4c17e2dbdf4e4a347e4466",
+        "query_fingerprint": "f05e74a21bb50861728d1ebecedf507814e78b4d66ce4cf2849d39fb09ebc240",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "huangguoshu",
+              "kind": "poi",
+              "label": "黄果树风景名胜区",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "d825741a48db425da9da9fec87dcb7a8-o3",
+        "observation_evidence_id": "d825741a48db425da9da9fec87dcb7a8-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-ac4abbdbcc9a3940",
+          "observed_at": "2026-12-04T03:19:39.710850+00:00",
+          "expires_at": "2026-12-04T03:21:39.710850+00:00"
+        },
+        "readback_sha256": "dbbf730ae68710fc9adfa55a0521a71cb5a0582815885df5f3f1926a60153de8",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "huangguoshu",
+            "kind": "poi",
+            "label": "黄果树风景名胜区",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "d825741a48db425da9da9fec87dcb7a8-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-ac4abbdbcc9a3940",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:19:39.710758+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "d825741a48db425da9da9fec87dcb7a8-e2",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "huangguoshu",
+              "kind": "poi",
+              "label": "黄果树风景名胜区",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "bcc5c3ee5fcb4c359c1d0590966f2af8",
+          "receipt": {
+            "observation_id": "d825741a48db425da9da9fec87dcb7a8-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ac4abbdbcc9a3940",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:19:39.710758+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "huangguoshu",
+                  "kind": "poi",
+                  "label": "黄果树风景名胜区",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "d825741a48db425da9da9fec87dcb7a8-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-83bd670171caac70",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 6,
+      "run_id": "d825741a48db425da9da9fec87dcb7a8",
+      "proposal": {
+        "query": "安顺市",
+        "kind": "city"
+      },
+      "proposal_request": "bcc5c3ee5fcb4c359c1d0590966f2af8",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-83bd670171caac70",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "6fdef84df225c9cd8574dd3ad472cc5a944f046e04976f5a10f567e70b4d3084",
+        "query_fingerprint": "fa91b64fd2cf2f72408596df9685f0b0eaa246cc4ea6971bba9aab4c760008e4",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "d825741a48db425da9da9fec87dcb7a8-o4",
+        "status": "PASS",
+        "readback_sha256": "8dc50facb053dcca09b5fc05a4a73c3116e615f5ede2a92c09f7b992702bdb62",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "d825741a48db425da9da9fec87dcb7a8-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-83bd670171caac70",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:19:43.442611+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9ce4a3f33cba4e4f",
+      "tool": null,
+      "name": null,
+      "turn": 6,
+      "run_id": "d825741a48db425da9da9fec87dcb7a8",
+      "proposal": {
+        "origin": "guiyang",
+        "destination": "huangguoshu",
+        "mode": "car"
+      },
+      "proposal_request": "bcc5c3ee5fcb4c359c1d0590966f2af8",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9ce4a3f33cba4e4f",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "guiyang",
+          "destination": "huangguoshu",
+          "mode": "car"
+        },
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 13
+    },
+    "valid_model_responses": {
+      "real_model": 10
+    },
+    "failed_or_empty": {
+      "real_model": 3
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 12,
+    "executed_tools": 12,
+    "rejected_or_failed_tools": 5,
+    "cache": 0,
+    "real_local_tool": 7,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      18.455,
+      16.073,
+      21.31,
+      92.374,
+      75.258,
+      114.582
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 12,
+    "input_tokens": 100624,
+    "output_tokens": 23588,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 339.489,
+  "blocker": null,
+  "events_sha256": "66c47bfa1f9df8a1dfd6cb51c8968e703e8743622608515579e2bf222cb958ef",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-001.B4.2/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

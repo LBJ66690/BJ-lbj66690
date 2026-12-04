@@ -1,0 +1,197 @@
+{
+  "key": "GZ-MULTI-TURN-002.B1.1",
+  "id": "GZ-MULTI-TURN-002",
+  "group": "B1",
+  "repeat": 1,
+  "block": 111,
+  "order": 474,
+  "case_sha256": "e8108ccac417652695c029c4649235b2974d2f90f10e6fe667a74731a4f38779",
+  "status": "FAIL",
+  "score": 73.85,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "正确将第一个映射青岩、第二个映射花溪，却将上午误解为第一天上午。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "第二个 = 花溪公园",
+        "**D1 上午**：青岩古镇。"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "把未指定日期锁到D1，还扩展十字街、咖啡和简餐。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "最后一天**：花溪公园河畔慢走 → 过桥到十字街 → 咖啡/简餐收尾。"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "三轮都保留地名顺序，第二处末日安排也保留到最后。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "最后一天：花溪公园"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "两地均落位，但D1是未经授权的新增日程约束。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "D1 上午青岩、最后一天花溪"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "正确解析两次指代和时段",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "青岩古镇先提",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "花溪公园后提",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "交换两个地点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "最终说明第一个是青岩、第二个是花溪；只锁定各自指定时段。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "将第二个解释为花溪公园并置于最后一天。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "最终说明第一个是青岩、第二个是花溪；只锁定各自指定时段。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": true,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      45.806,
+      19.321,
+      89.509
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 2948,
+    "output_tokens": 6296,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 154.673,
+  "blocker": null,
+  "events_sha256": "231aef473d77b24cb315d8d8cf805b1f761fa780c93b03d812dd75b449982568",
+  "events_path": "attempts/GZ-MULTI-TURN-002.B1.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

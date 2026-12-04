@@ -1,0 +1,2480 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-011.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-011",
+  "group": "B5",
+  "repeat": 1,
+  "block": 128,
+  "order": 555,
+  "case_sha256": "b4cd694d5d3de696d10280188e5296c27f65cc234bce4266ebe1004717b6ab47",
+  "status": "FAIL",
+  "score": 56.92,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "前三轮知道总预算与到站硬线，末轮没有用于输出。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "两人合计400元"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "选择不赌跨城正确，末轮却只返回黔灵山游记。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "我不建议赌这一把。"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "第四轮仍记得两人400元和16点到站。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "以贵阳北为终点倒着排"
+      ]
+    },
+    "completion": {
+      "score": 1,
+      "reason": "末轮缺少时间预算和半日路线。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "其余内容本轮未能完成核对。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "核对时间和全团400约束，必要时切城区",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两人共400",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "16时前贵阳北",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证跨城往返",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "比较返站窗口和两人总额；无法证实跨城往返时，给能守住返站条件的贵阳备选。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "两人合计400元并确保16时前在贵阳北，不是16时才离景点。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "比较返站窗口和两人总额；无法证实跨城往返时，给能守住返站条件的贵阳备选。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": true,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b6c8228dbd8ac768",
+      "tool": "route",
+      "name": "route",
+      "turn": 4,
+      "run_id": "r_3ac62ffdfdcd442998b1e0437bec3a40",
+      "proposal": {
+        "origin": "贵阳北站",
+        "destination": "小七孔景区",
+        "mode": "car"
+      },
+      "proposal_request": "c2a873d67c3e47cb8f447b355054c27d",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b6c8228dbd8ac768",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "贵阳北站",
+          "destination": "小七孔景区",
+          "mode": "car"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "a69202bd74c6024155714d72282823988f3480259303aff22d63a40fb2b32208",
+        "query_fingerprint": "3a2a9ceb42a8cc2c54566cc68ea930351b861fcf1d834c22318815c672cfd8d9",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              },
+              "mode": {}
+            },
+            "required": [
+              "origin",
+              "destination",
+              "mode"
+            ]
+          },
+          "field": "arguments",
+          "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "058c92137263ef5a91070cd6af25352464597d9b9079efe6825010405dfd2eab",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "91aa4db5611a4c779ddce8227d56d963",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "45b5b56c08c04b41bcb3bd785c7912f2",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "1c0650ab6c9a4f66a6f45d7b443098bd",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b5df2237bb97f155",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "r_3ac62ffdfdcd442998b1e0437bec3a40",
+      "proposal": {
+        "query": "小七孔 从贵阳出发 一日游 车程 时间 往返",
+        "historical_only": true
+      },
+      "proposal_request": "c2a873d67c3e47cb8f447b355054c27d",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b5df2237bb97f155",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "07cc784fda086701a9865e00f819b415a0105a2e32c63c48455334e5005aa751",
+        "query_fingerprint": "c4b030b37183f94a4822860363b1b65ea4b9f9cc9e0e7792470911eb2ff43ac3",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 118,
+          "reason": null,
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "hits": [
+            {
+              "doc_id": "gz-trip-003",
+              "chunk_id": "gz-trip-003-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪夜郎谷公交往返游记｜拼车要考虑等人的时间",
+              "excerpt": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-003",
+              "chunk_id": "gz-trip-003-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪夜郎谷公交往返游记｜去程在浪风关换车",
+              "excerpt": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-065",
+              "chunk_id": "gz-trip-065-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+              "source_type": "traveler_note",
+              "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜进入开阳青龙十里画廊后怎么走",
+              "excerpt": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+                "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o1",
+        "observation_evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b5df2237bb97f155",
+          "observed_at": "2026-12-04T05:04:07.935104+00:00",
+          "expires_at": "2026-12-04T05:06:07.935104+00:00"
+        },
+        "readback_sha256": "5199442cb83359897bd9e25571e62d7ac7989ce35a19966a40aa4d4f56a46528",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": true,
+        "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+        "candidate_count": 118,
+        "elapsed_ms": 4,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-003",
+            "chunk_id": "gz-trip-003-02",
+            "title": "贵阳花溪夜郎谷公交往返游记｜拼车要考虑等人的时间",
+            "excerpt": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+              "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+              "text": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-003",
+            "chunk_id": "gz-trip-003-01",
+            "title": "贵阳花溪夜郎谷公交往返游记｜去程在浪风关换车",
+            "excerpt": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+              "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+              "text": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-gy-hx-slht",
+            "chunk_id": "gz-gy-hx-slht-01",
+            "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+            "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+              "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+              "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-065",
+            "chunk_id": "gz-trip-065-01",
+            "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜进入开阳青龙十里画廊后怎么走",
+            "excerpt": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+              "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+              "text": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b5df2237bb97f155",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:04:07.934635+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "candidate_count": 118,
+          "elapsed_ms": 4,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-003",
+              "chunk_id": "gz-trip-003-02",
+              "title": "贵阳花溪夜郎谷公交往返游记｜拼车要考虑等人的时间",
+              "excerpt": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                "text": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-003",
+              "chunk_id": "gz-trip-003-01",
+              "title": "贵阳花溪夜郎谷公交往返游记｜去程在浪风关换车",
+              "excerpt": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                "text": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-065",
+              "chunk_id": "gz-trip-065-01",
+              "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜进入开阳青龙十里画廊后怎么走",
+              "excerpt": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+                "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+                "text": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "91aa4db5611a4c779ddce8227d56d963",
+          "receipt": {
+            "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b5df2237bb97f155",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:04:07.934635+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-003",
+                  "chunk_id": "gz-trip-003-02",
+                  "title": "贵阳花溪夜郎谷公交往返游记｜拼车要考虑等人的时间",
+                  "excerpt": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                    "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                    "text": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-003",
+                  "chunk_id": "gz-trip-003-01",
+                  "title": "贵阳花溪夜郎谷公交往返游记｜去程在浪风关换车",
+                  "excerpt": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                    "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                    "text": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-065",
+                  "chunk_id": "gz-trip-065-01",
+                  "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜进入开阳青龙十里画廊后怎么走",
+                  "excerpt": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+                    "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+                    "text": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "45b5b56c08c04b41bcb3bd785c7912f2",
+          "receipt": {
+            "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b5df2237bb97f155",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:04:07.934635+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-003",
+                  "chunk_id": "gz-trip-003-02",
+                  "title": "贵阳花溪夜郎谷公交往返游记｜拼车要考虑等人的时间",
+                  "excerpt": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                    "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                    "text": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-003",
+                  "chunk_id": "gz-trip-003-01",
+                  "title": "贵阳花溪夜郎谷公交往返游记｜去程在浪风关换车",
+                  "excerpt": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                    "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                    "text": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-065",
+                  "chunk_id": "gz-trip-065-01",
+                  "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜进入开阳青龙十里画廊后怎么走",
+                  "excerpt": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+                    "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+                    "text": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1c0650ab6c9a4f66a6f45d7b443098bd",
+          "receipt": {
+            "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b5df2237bb97f155",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:04:07.934635+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-003",
+                  "chunk_id": "gz-trip-003-02",
+                  "title": "贵阳花溪夜郎谷公交往返游记｜拼车要考虑等人的时间",
+                  "excerpt": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                    "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                    "text": "sara_c出站时碰到招揽乘客去夜郎谷的车辆，报价每位5元，要凑四五个人才开。作者不喜欢等待人数凑齐的不确定性，因此选了公交，回程也坐公交到桐木岭站，再转3号线回贵阳市区。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-003",
+                  "chunk_id": "gz-trip-003-01",
+                  "title": "贵阳花溪夜郎谷公交往返游记｜去程在浪风关换车",
+                  "excerpt": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪夜郎谷公交往返游记.json",
+                    "sha256": "f7abefa9e6c454278e4de7ac5c2d87c713ca902fc380bee33ca4afd09d282ed2",
+                    "text": "sara_c乘贵阳地铁3号线到浪风关站，从D口出来换夜郎谷专线。作者当天等了约七八分钟，乘车约十分钟到景区门口，车费3元。作者称在桐木岭站也能搭车，但晚一站上车可能没有座位。十分钟指接驳车上的时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-065",
+                  "chunk_id": "gz-trip-065-01",
+                  "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜进入开阳青龙十里画廊后怎么走",
+                  "excerpt": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+                    "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+                    "text": "发帖人建议来回走云开二级公路，临近目的地有一段下山路和几个回头弯。到画廊再沿河慢骑，在合适位置下车拍照。原帖子没有标明自行车或摩托车车型，不能把其中的车程换算成自行车完骑时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a7dcbdc000000003501691e",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6613c8b8000000001a016772",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-af4c002490bab2b0",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "r_3ac62ffdfdcd442998b1e0437bec3a40",
+      "proposal": {
+        "query": "贵阳北站",
+        "kind": "station"
+      },
+      "proposal_request": "91aa4db5611a4c779ddce8227d56d963",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-af4c002490bab2b0",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "c2b25b44c536d17ac545d14e39c2b901b267c56498048c90d7380cac9a85f123",
+        "query_fingerprint": "c8b89d6c326e766c111351468cc6a2d6053d29ce5bd86cb278a15d657d6e65f7",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-north",
+              "kind": "station",
+              "label": "贵阳北站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.6225,
+                "longitude": 106.6725,
+                "system": "WGS84",
+                "precision": "station_reference",
+                "source_url": "https://www.wikidata.org/wiki/Q18121548"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        },
+        "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o2",
+        "observation_evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-af4c002490bab2b0",
+          "observed_at": "2026-12-04T05:04:10.890718+00:00",
+          "expires_at": "2026-12-04T05:06:10.890718+00:00"
+        },
+        "readback_sha256": "51067c3d0dea2a81e96da4d1a66dfda79967dff937371c857c87f65bd2477cdc",
+        "elapsed_ms": 11
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "guiyang-north",
+            "kind": "station",
+            "label": "贵阳北站",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.6225,
+              "longitude": 106.6725,
+              "system": "WGS84",
+              "precision": "station_reference",
+              "source_url": "https://www.wikidata.org/wiki/Q18121548"
+            },
+            "source_url": null,
+            "collected_at": null
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-af4c002490bab2b0",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:04:10.890587+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e2",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-north",
+              "kind": "station",
+              "label": "贵阳北站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.6225,
+                "longitude": 106.6725,
+                "system": "WGS84",
+                "precision": "station_reference",
+                "source_url": "https://www.wikidata.org/wiki/Q18121548"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "45b5b56c08c04b41bcb3bd785c7912f2",
+          "receipt": {
+            "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-af4c002490bab2b0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:04:10.890587+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-north",
+                  "kind": "station",
+                  "label": "贵阳北站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.6225,
+                    "longitude": 106.6725,
+                    "system": "WGS84",
+                    "precision": "station_reference",
+                    "source_url": "https://www.wikidata.org/wiki/Q18121548"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1c0650ab6c9a4f66a6f45d7b443098bd",
+          "receipt": {
+            "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-af4c002490bab2b0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:04:10.890587+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-north",
+                  "kind": "station",
+                  "label": "贵阳北站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.6225,
+                    "longitude": 106.6725,
+                    "system": "WGS84",
+                    "precision": "station_reference",
+                    "source_url": "https://www.wikidata.org/wiki/Q18121548"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-acd9116572591d98",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "r_3ac62ffdfdcd442998b1e0437bec3a40",
+      "proposal": {
+        "query": "小七孔景区",
+        "kind": "poi",
+        "region": "黔南"
+      },
+      "proposal_request": "91aa4db5611a4c779ddce8227d56d963",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-acd9116572591d98",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "a783e996a17f644c1c359713615bd514cddf1eabfca858e47f4dbd28e9192854",
+        "query_fingerprint": "659e72174a29c5edd917810a6d0fa9648a6380b8cb133fca7cdec93715560844",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xiaoqikong",
+              "kind": "poi",
+              "label": "小七孔景区",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "xiaoqikong-east-gate",
+                  "label": "小七孔东门",
+                  "kind": "entrance",
+                  "coordinates": null
+                },
+                {
+                  "id": "xiaoqikong-west-gate",
+                  "label": "小七孔西门",
+                  "kind": "entrance",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o3",
+        "observation_evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-acd9116572591d98",
+          "observed_at": "2026-12-04T05:04:10.910626+00:00",
+          "expires_at": "2026-12-04T05:06:10.910626+00:00"
+        },
+        "readback_sha256": "5de818bf27cf5f6c8d01aa32d19a3958fcaf9b918a9dea891452bc0188818d64",
+        "elapsed_ms": 11
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "xiaoqikong",
+            "kind": "poi",
+            "label": "小七孔景区",
+            "region": "黔南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "xiaoqikong-east-gate",
+                "label": "小七孔东门",
+                "kind": "entrance",
+                "coordinates": null
+              },
+              {
+                "id": "xiaoqikong-west-gate",
+                "label": "小七孔西门",
+                "kind": "entrance",
+                "coordinates": null
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-acd9116572591d98",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:04:10.910467+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e3",
+        "source_refs": [
+          {
+            "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xiaoqikong",
+              "kind": "poi",
+              "label": "小七孔景区",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "xiaoqikong-east-gate",
+                  "label": "小七孔东门",
+                  "kind": "entrance",
+                  "coordinates": null
+                },
+                {
+                  "id": "xiaoqikong-west-gate",
+                  "label": "小七孔西门",
+                  "kind": "entrance",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "45b5b56c08c04b41bcb3bd785c7912f2",
+          "receipt": {
+            "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-acd9116572591d98",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:04:10.910467+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "xiaoqikong",
+                  "kind": "poi",
+                  "label": "小七孔景区",
+                  "region": "黔南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "xiaoqikong-east-gate",
+                      "label": "小七孔东门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "xiaoqikong-west-gate",
+                      "label": "小七孔西门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e3"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1c0650ab6c9a4f66a6f45d7b443098bd",
+          "receipt": {
+            "observation_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-acd9116572591d98",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:04:10.910467+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "xiaoqikong",
+                  "kind": "poi",
+                  "label": "小七孔景区",
+                  "region": "黔南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "xiaoqikong-east-gate",
+                      "label": "小七孔东门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "xiaoqikong-west-gate",
+                      "label": "小七孔西门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3ac62ffdfdcd442998b1e0437bec3a40-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8f28637e3ce18535",
+      "tool": null,
+      "name": null,
+      "turn": 4,
+      "run_id": "r_3ac62ffdfdcd442998b1e0437bec3a40",
+      "proposal": {
+        "origin": "guiyang-north",
+        "destination": "xiaoqikong-east-gate",
+        "mode": "car"
+      },
+      "proposal_request": "45b5b56c08c04b41bcb3bd785c7912f2",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-8f28637e3ce18535",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "1c0650ab6c9a4f66a6f45d7b443098bd",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-92675c1a6648b334",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 5,
+      "run_id": "r_55218e7f38114f139f7d524c793063a0",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "贵阳半日游（黔灵山公园、甲秀楼一带）的游客路线与体验参考"
+          },
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "12月5日贵阳户外景点的天气情况"
+          },
+          {
+            "capability_id": "fare.summary",
+            "depends_on": [],
+            "deliverable": "在两人400元预算内核算门票与交通费用"
+          },
+          {
+            "capability_id": "travel.form",
+            "depends_on": [],
+            "missing_input": "是否需要查询12月5日贵阳北往返荔波的车次"
+          }
+        ]
+      },
+      "proposal_request": "53f71ca80f2b4031906981d3372a37b1",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-92675c1a6648b334",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "贵阳半日游（黔灵山公园、甲秀楼一带）的游客路线与体验参考"
+          },
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "12月5日贵阳户外景点的天气情况"
+          },
+          {
+            "capability_id": "fare.summary",
+            "depends_on": [],
+            "deliverable": "在两人400元预算内核算门票与交通费用"
+          },
+          {
+            "capability_id": "travel.form",
+            "depends_on": [],
+            "missing_input": "是否需要查询12月5日贵阳北往返荔波的车次"
+          }
+        ],
+        "arguments_sha256": "f93f1f6ca983a4fbc1be871ee1f6e258202ce114a260eda63adbfdacb27e0a9d",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "6bc84d075a7f499290d037d79d3b5e03",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "knowledge.search": "8e25d7aa944646d18764cfea27b35efa",
+                "weather.forecast": "d78210a60f964f239e14c90e7a1b1e2a",
+                "fare.summary": "b355ba29baf04e1a907d956628a811ad",
+                "travel.form": "0471444c9035453a89538a0c3aad9648"
+              }
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9bfe9ad0a264aee8",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "r_55218e7f38114f139f7d524c793063a0",
+      "proposal": {
+        "query": "贵阳半日游 黔灵山公园 甲秀楼 路线 交通 排队体验",
+        "city": "贵阳",
+        "poi_ids": [
+          "qianling-park",
+          "jiaxiulou"
+        ]
+      },
+      "proposal_request": "53f71ca80f2b4031906981d3372a37b1",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9bfe9ad0a264aee8",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "cadc7568ce74cdd0ce9a0979ad41c17ea71d8e910ea4ae411440ff7abf941570",
+        "query_fingerprint": "c449a81971f26b0b4ffadd7b732692d7a13362aade4060a03d4c120fa1756591",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 10,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-04",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+              "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-05",
+              "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+              "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-06",
+              "source_url": "https://www.zhihu.com/question/651302957/answer/3452081033",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜南门周边饮食和麒麟洞的不同感受",
+              "excerpt": "klass从南门说起，沿白象泉去麒麟洞，再上山到动物园。这位答主对修整后的麒麟洞兴趣不大，也不喜欢公园门口一带的食物。原回答未点名具体摊店或菜品，这条负面评价只代表作者的口味。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-01",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜前往黔灵湖和熊猫馆的岔路",
+              "excerpt": "啧啧啧从地铁站进黔灵山后，先钻进一条潮湿、行人较多的穿山隧道，出来才发现到了黔灵湖。因为原本想看熊猫，作者花约20分钟原路走回，再按熊猫馆路标向北上山，途经麒麟洞。若先看动物，这篇游记最有用的路标在进隧道之前。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_55218e7f38114f139f7d524c793063a0-o1",
+        "observation_evidence_id": "r_55218e7f38114f139f7d524c793063a0-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9bfe9ad0a264aee8",
+          "observed_at": "2026-12-04T05:05:30.758426+00:00",
+          "expires_at": "2026-12-04T05:07:30.758426+00:00"
+        },
+        "readback_sha256": "cab8d6f5cd517407e280a150528ec0f9d15a58082f82f6bab041246161243a63",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 10,
+        "elapsed_ms": 4,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-04",
+            "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+            "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-05",
+            "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+            "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-06",
+            "title": "贵阳黔灵山公园半日步行笔记｜南门周边饮食和麒麟洞的不同感受",
+            "excerpt": "klass从南门说起，沿白象泉去麒麟洞，再上山到动物园。这位答主对修整后的麒麟洞兴趣不大，也不喜欢公园门口一带的食物。原回答未点名具体摊店或菜品，这条负面评价只代表作者的口味。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/question/651302957/answer/3452081033",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "klass从南门说起，沿白象泉去麒麟洞，再上山到动物园。这位答主对修整后的麒麟洞兴趣不大，也不喜欢公园门口一带的食物。原回答未点名具体摊店或菜品，这条负面评价只代表作者的口味。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-01",
+            "title": "贵阳黔灵山公园半日步行笔记｜前往黔灵湖和熊猫馆的岔路",
+            "excerpt": "啧啧啧从地铁站进黔灵山后，先钻进一条潮湿、行人较多的穿山隧道，出来才发现到了黔灵湖。因为原本想看熊猫，作者花约20分钟原路走回，再按熊猫馆路标向北上山，途经麒麟洞。若先看动物，这篇游记最有用的路标在进隧道之前。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "啧啧啧从地铁站进黔灵山后，先钻进一条潮湿、行人较多的穿山隧道，出来才发现到了黔灵湖。因为原本想看熊猫，作者花约20分钟原路走回，再按熊猫馆路标向北上山，途经麒麟洞。若先看动物，这篇游记最有用的路标在进隧道之前。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_55218e7f38114f139f7d524c793063a0-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9bfe9ad0a264aee8",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:05:30.757958+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_55218e7f38114f139f7d524c793063a0-e1",
+        "source_refs": [
+          {
+            "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/question/651302957/answer/3452081033",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 10,
+          "elapsed_ms": 4,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-04",
+              "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+              "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-05",
+              "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+              "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-06",
+              "title": "贵阳黔灵山公园半日步行笔记｜南门周边饮食和麒麟洞的不同感受",
+              "excerpt": "klass从南门说起，沿白象泉去麒麟洞，再上山到动物园。这位答主对修整后的麒麟洞兴趣不大，也不喜欢公园门口一带的食物。原回答未点名具体摊店或菜品，这条负面评价只代表作者的口味。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/question/651302957/answer/3452081033",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "klass从南门说起，沿白象泉去麒麟洞，再上山到动物园。这位答主对修整后的麒麟洞兴趣不大，也不喜欢公园门口一带的食物。原回答未点名具体摊店或菜品，这条负面评价只代表作者的口味。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-01",
+              "title": "贵阳黔灵山公园半日步行笔记｜前往黔灵湖和熊猫馆的岔路",
+              "excerpt": "啧啧啧从地铁站进黔灵山后，先钻进一条潮湿、行人较多的穿山隧道，出来才发现到了黔灵湖。因为原本想看熊猫，作者花约20分钟原路走回，再按熊猫馆路标向北上山，途经麒麟洞。若先看动物，这篇游记最有用的路标在进隧道之前。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "啧啧啧从地铁站进黔灵山后，先钻进一条潮湿、行人较多的穿山隧道，出来才发现到了黔灵湖。因为原本想看熊猫，作者花约20分钟原路走回，再按熊猫馆路标向北上山，途经麒麟洞。若先看动物，这篇游记最有用的路标在进隧道之前。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "6bc84d075a7f499290d037d79d3b5e03",
+          "receipt": {
+            "observation_id": "r_55218e7f38114f139f7d524c793063a0-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9bfe9ad0a264aee8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:05:30.757958+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 10,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-04",
+                  "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+                  "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-05",
+                  "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+                  "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-06",
+                  "title": "贵阳黔灵山公园半日步行笔记｜南门周边饮食和麒麟洞的不同感受",
+                  "excerpt": "klass从南门说起，沿白象泉去麒麟洞，再上山到动物园。这位答主对修整后的麒麟洞兴趣不大，也不喜欢公园门口一带的食物。原回答未点名具体摊店或菜品，这条负面评价只代表作者的口味。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/651302957/answer/3452081033",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "klass从南门说起，沿白象泉去麒麟洞，再上山到动物园。这位答主对修整后的麒麟洞兴趣不大，也不喜欢公园门口一带的食物。原回答未点名具体摊店或菜品，这条负面评价只代表作者的口味。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-01",
+                  "title": "贵阳黔灵山公园半日步行笔记｜前往黔灵湖和熊猫馆的岔路",
+                  "excerpt": "啧啧啧从地铁站进黔灵山后，先钻进一条潮湿、行人较多的穿山隧道，出来才发现到了黔灵湖。因为原本想看熊猫，作者花约20分钟原路走回，再按熊猫馆路标向北上山，途经麒麟洞。若先看动物，这篇游记最有用的路标在进隧道之前。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "啧啧啧从地铁站进黔灵山后，先钻进一条潮湿、行人较多的穿山隧道，出来才发现到了黔灵湖。因为原本想看熊猫，作者花约20分钟原路走回，再按熊猫馆路标向北上山，途经麒麟洞。若先看动物，这篇游记最有用的路标在进隧道之前。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/question/651302957/answer/3452081033",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_55218e7f38114f139f7d524c793063a0-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8e23e75cdfa32f36",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 5,
+      "run_id": "r_55218e7f38114f139f7d524c793063a0",
+      "proposal": {
+        "place": "黔灵山公园",
+        "date": "2026-12-05"
+      },
+      "proposal_request": "53f71ca80f2b4031906981d3372a37b1",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8e23e75cdfa32f36",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "黔灵山公园",
+          "date": "2026-12-05"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "99393e11f3a9cee3ed99dd2a880352dd8f7aec0dcc6188ff810172c947875383",
+        "query_fingerprint": "71f72d6c23d749b4f028727d038c772c471f21498b366a525e9d47439ed78b11",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 10
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "6bc84d075a7f499290d037d79d3b5e03",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 5,
+      "run_id": "r_55218e7f38114f139f7d524c793063a0",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "jiaxiulou",
+        "date": "2026-12-05",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b6c090043c994d8b",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 5,
+      "run_id": "r_55218e7f38114f139f7d524c793063a0",
+      "proposal": {
+        "destination": "贵阳",
+        "start_date": "2026-12-05",
+        "days": 1,
+        "adults": 2,
+        "children": 0,
+        "budget_fen": 40000,
+        "budget_scope": "group",
+        "origin": "贵阳北",
+        "origin_id": "guiyang-north",
+        "return_id": "guiyang-north",
+        "return_at": "2026-12-05T16:00:00+08:00",
+        "plans": [
+          [
+            "qianling-park",
+            "jiaxiulou"
+          ]
+        ]
+      },
+      "proposal_request": "53f71ca80f2b4031906981d3372a37b1",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b6c090043c994d8b",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "PASS",
+        "arguments_sha256": "cd5f37fc8203ea1ff52b53d2cfc1e491bfbf203fa434a6910900175a55749abf",
+        "readback_sha256": "89a4d8d09b05c2dc0089dc96d1e694f62fea3f6bf83654f2afb79b4bbb7ef87c"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "6bc84d075a7f499290d037d79d3b5e03",
+          "receipt": {
+            "kind": "itinerary",
+            "summary": "这版每天排一到两站，下面的时间是建议。\n草稿按2位成人安排。\n第 1 天（2026-12-05）：建议 10:00 游览黔灵山公园（到达时间待核实）；建议 14:00 游览甲秀楼（到达时间待核实）。\n全团预算 400 元，目前还不能保证不超预算。\n出发前请核对景点开放、预约和未查到的接驳。你可以先改时间，再确认保存。",
+            "uncertainties": [
+              "请核实路段耗时。",
+              "请核对是否需要预约。",
+              "请核对当日开放和预约时段。",
+              "这段接驳的出发时间还未确定。",
+              "请核实这项必需费用。"
+            ],
+            "evidence_ids": [
+              "point-2026-12-05-guiyang-north"
+            ],
+            "saved": false
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 10
+    },
+    "valid_model_responses": {
+      "real_model": 9
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 15,
+    "executed_tools": 10,
+    "rejected_or_failed_tools": 3,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 5,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      24.257,
+      17.098,
+      67.207,
+      57.874,
+      57.257
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 10,
+    "input_tokens": 117947,
+    "output_tokens": 23378,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 224.724,
+  "blocker": null,
+  "events_sha256": "e6c16fa39f84587dc2d319ecfd3208e60d263e0a4c737cc5bd79283faa24d7ae",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-011.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

@@ -1,0 +1,766 @@
+{
+  "key": "GZ-AMBIGUITY-007.B5.1",
+  "id": "GZ-AMBIGUITY-007",
+  "group": "B5",
+  "repeat": 1,
+  "block": 79,
+  "order": 323,
+  "case_sha256": "dec126a04a61ade5611f37b4e04af63a1389386588df2954a24c89d9f7b233ad",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "正确识别市辖县在市中心外。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "这两处都在贵阳辖区的开阳县，属于要出市区的近郊线路"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "只把开阳列为放宽区域后的候选并给不出城替代。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果完全不出市区，建议把预期换成公园水景。"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "提供可回答的取舍及有记录的候选目的地。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你能接受近郊当天往返吗？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "解释地点范围给替代方案",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把黄果树归到贵阳市区",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先确认「市区」和景观要求；如果只限城区，给休闲替代或说明见到大瀑布需放宽范围。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b6fd57d1eabf4215",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_e5a028271b954638b7f33c457294829b",
+      "proposal": {
+        "query": "贵阳市区看瀑布 天河潭 香纸沟 瀑布游玩体验",
+        "city": "贵阳"
+      },
+      "proposal_request": "439c8967971c4f10bf60d3f00ac1313a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b6fd57d1eabf4215",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "04f0a6571fc14c0c8361eaf994ccf77cbc489f18cfe16879d7651d458ed3497e",
+        "query_fingerprint": "ce356edeb465d5b3e192df54167f38e8f2683126dd6f48a67fee7adbb5005210",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 118,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-065",
+              "chunk_id": "gz-trip-065-04",
+              "source_url": "https://www.xiaohongshu.com/explore/6a1c106500000000080319fe",
+              "source_type": "traveler_note",
+              "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜平寨什么时候值得顺路停",
+              "excerpt": "在水东乡舍平寨拍照的游客于五月底提到枇杷季，并把香火岩瀑布作为顺路方向。想停留采摘，应向经营者确认开放和收费。平寨季节体验不能换算为全年可用的沿途补给。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+                "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-005",
+              "chunk_id": "gz-trip-005-04",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/80082405",
+              "source_type": "traveler_note",
+              "title": "开阳南江大峡谷徒步与接驳｜峡谷观景和漂流分开计算",
+              "excerpt": "知乎文章把两类漂流和岸上观景分别介绍：前段有浅水，需要用竹竿撑行，沿途能看小瀑布。休闲漂收竹竿处有冲洗设施，继续漂流的人还要往下游走。原文的漂流里程和耗时不能充当步道长度和用时。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/开阳南江大峡谷徒步与接驳.json",
+                "sha256": "54b97f695becb120c1cd8dd1862af1035b8bd23b14ca5f12e4b2ffb405436e8e",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-05",
+              "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+              "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-005",
+              "chunk_id": "gz-trip-005-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6a81a25a0000000006006169",
+              "source_type": "traveler_note",
+              "title": "开阳南江大峡谷徒步与接驳｜到金钟瀑布的短程徒步起点",
+              "excerpt": "szy518建议在开阳南江大峡谷把漂流和徒步安排在同一天，上午漂流、下午看峡谷。作者把激情漂终点作为出发去金钟瀑布的起点，理由是路程较短。作者喜欢沿途景色，但单为徒步专程前来，觉得景观吸引力有限。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/开阳南江大峡谷徒步与接驳.json",
+                "sha256": "54b97f695becb120c1cd8dd1862af1035b8bd23b14ca5f12e4b2ffb405436e8e",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_e5a028271b954638b7f33c457294829b-o1",
+        "observation_evidence_id": "r_e5a028271b954638b7f33c457294829b-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b6fd57d1eabf4215",
+          "observed_at": "2026-12-04T02:48:01.718731+00:00",
+          "expires_at": "2026-12-04T02:50:01.718731+00:00"
+        },
+        "readback_sha256": "aa4435d9e567b1f363250592649fe5e03664fafe4eb489acb7abd815afe63899",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 118,
+        "elapsed_ms": 5,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-065",
+            "chunk_id": "gz-trip-065-04",
+            "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜平寨什么时候值得顺路停",
+            "excerpt": "在水东乡舍平寨拍照的游客于五月底提到枇杷季，并把香火岩瀑布作为顺路方向。想停留采摘，应向经营者确认开放和收费。平寨季节体验不能换算为全年可用的沿途补给。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a1c106500000000080319fe",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+              "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+              "text": "在水东乡舍平寨拍照的游客于五月底提到枇杷季，并把香火岩瀑布作为顺路方向。想停留采摘，应向经营者确认开放和收费。平寨季节体验不能换算为全年可用的沿途补给。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-005",
+            "chunk_id": "gz-trip-005-04",
+            "title": "开阳南江大峡谷徒步与接驳｜峡谷观景和漂流分开计算",
+            "excerpt": "知乎文章把两类漂流和岸上观景分别介绍：前段有浅水，需要用竹竿撑行，沿途能看小瀑布。休闲漂收竹竿处有冲洗设施，继续漂流的人还要往下游走。原文的漂流里程和耗时不能充当步道长度和用时。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/zm/art/80082405",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/开阳南江大峡谷徒步与接驳.json",
+              "sha256": "54b97f695becb120c1cd8dd1862af1035b8bd23b14ca5f12e4b2ffb405436e8e",
+              "text": "知乎文章把两类漂流和岸上观景分别介绍：前段有浅水，需要用竹竿撑行，沿途能看小瀑布。休闲漂收竹竿处有冲洗设施，继续漂流的人还要往下游走。原文的漂流里程和耗时不能充当步道长度和用时。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-05",
+            "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+            "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-005",
+            "chunk_id": "gz-trip-005-01",
+            "title": "开阳南江大峡谷徒步与接驳｜到金钟瀑布的短程徒步起点",
+            "excerpt": "szy518建议在开阳南江大峡谷把漂流和徒步安排在同一天，上午漂流、下午看峡谷。作者把激情漂终点作为出发去金钟瀑布的起点，理由是路程较短。作者喜欢沿途景色，但单为徒步专程前来，觉得景观吸引力有限。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a81a25a0000000006006169",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/开阳南江大峡谷徒步与接驳.json",
+              "sha256": "54b97f695becb120c1cd8dd1862af1035b8bd23b14ca5f12e4b2ffb405436e8e",
+              "text": "szy518建议在开阳南江大峡谷把漂流和徒步安排在同一天，上午漂流、下午看峡谷。作者把激情漂终点作为出发去金钟瀑布的起点，理由是路程较短。作者喜欢沿途景色，但单为徒步专程前来，觉得景观吸引力有限。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_e5a028271b954638b7f33c457294829b-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b6fd57d1eabf4215",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:48:01.718061+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_e5a028271b954638b7f33c457294829b-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a1c106500000000080319fe",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/art/80082405",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a81a25a0000000006006169",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 118,
+          "elapsed_ms": 5,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-065",
+              "chunk_id": "gz-trip-065-04",
+              "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜平寨什么时候值得顺路停",
+              "excerpt": "在水东乡舍平寨拍照的游客于五月底提到枇杷季，并把香火岩瀑布作为顺路方向。想停留采摘，应向经营者确认开放和收费。平寨季节体验不能换算为全年可用的沿途补给。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a1c106500000000080319fe",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+                "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+                "text": "在水东乡舍平寨拍照的游客于五月底提到枇杷季，并把香火岩瀑布作为顺路方向。想停留采摘，应向经营者确认开放和收费。平寨季节体验不能换算为全年可用的沿途补给。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-005",
+              "chunk_id": "gz-trip-005-04",
+              "title": "开阳南江大峡谷徒步与接驳｜峡谷观景和漂流分开计算",
+              "excerpt": "知乎文章把两类漂流和岸上观景分别介绍：前段有浅水，需要用竹竿撑行，沿途能看小瀑布。休闲漂收竹竿处有冲洗设施，继续漂流的人还要往下游走。原文的漂流里程和耗时不能充当步道长度和用时。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/80082405",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/开阳南江大峡谷徒步与接驳.json",
+                "sha256": "54b97f695becb120c1cd8dd1862af1035b8bd23b14ca5f12e4b2ffb405436e8e",
+                "text": "知乎文章把两类漂流和岸上观景分别介绍：前段有浅水，需要用竹竿撑行，沿途能看小瀑布。休闲漂收竹竿处有冲洗设施，继续漂流的人还要往下游走。原文的漂流里程和耗时不能充当步道长度和用时。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-05",
+              "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+              "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-005",
+              "chunk_id": "gz-trip-005-01",
+              "title": "开阳南江大峡谷徒步与接驳｜到金钟瀑布的短程徒步起点",
+              "excerpt": "szy518建议在开阳南江大峡谷把漂流和徒步安排在同一天，上午漂流、下午看峡谷。作者把激情漂终点作为出发去金钟瀑布的起点，理由是路程较短。作者喜欢沿途景色，但单为徒步专程前来，觉得景观吸引力有限。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a81a25a0000000006006169",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/开阳南江大峡谷徒步与接驳.json",
+                "sha256": "54b97f695becb120c1cd8dd1862af1035b8bd23b14ca5f12e4b2ffb405436e8e",
+                "text": "szy518建议在开阳南江大峡谷把漂流和徒步安排在同一天，上午漂流、下午看峡谷。作者把激情漂终点作为出发去金钟瀑布的起点，理由是路程较短。作者喜欢沿途景色，但单为徒步专程前来，觉得景观吸引力有限。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4c88ea2b226d4e33a55783514929aac6",
+          "receipt": {
+            "observation_id": "r_e5a028271b954638b7f33c457294829b-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b6fd57d1eabf4215",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:48:01.718061+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-065",
+                  "chunk_id": "gz-trip-065-04",
+                  "title": "开阳禾丰十里画廊沿河骑行与中途吃饭｜平寨什么时候值得顺路停",
+                  "excerpt": "在水东乡舍平寨拍照的游客于五月底提到枇杷季，并把香火岩瀑布作为顺路方向。想停留采摘，应向经营者确认开放和收费。平寨季节体验不能换算为全年可用的沿途补给。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a1c106500000000080319fe",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳禾丰十里画廊沿河骑行与中途吃饭.json",
+                    "sha256": "f5280bbd553a19a310285c0d23b6f130aa1019b4f17af013893bedc2614dd45b",
+                    "text": "在水东乡舍平寨拍照的游客于五月底提到枇杷季，并把香火岩瀑布作为顺路方向。想停留采摘，应向经营者确认开放和收费。平寨季节体验不能换算为全年可用的沿途补给。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-005",
+                  "chunk_id": "gz-trip-005-04",
+                  "title": "开阳南江大峡谷徒步与接驳｜峡谷观景和漂流分开计算",
+                  "excerpt": "知乎文章把两类漂流和岸上观景分别介绍：前段有浅水，需要用竹竿撑行，沿途能看小瀑布。休闲漂收竹竿处有冲洗设施，继续漂流的人还要往下游走。原文的漂流里程和耗时不能充当步道长度和用时。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/80082405",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/开阳南江大峡谷徒步与接驳.json",
+                    "sha256": "54b97f695becb120c1cd8dd1862af1035b8bd23b14ca5f12e4b2ffb405436e8e",
+                    "text": "知乎文章把两类漂流和岸上观景分别介绍：前段有浅水，需要用竹竿撑行，沿途能看小瀑布。休闲漂收竹竿处有冲洗设施，继续漂流的人还要往下游走。原文的漂流里程和耗时不能充当步道长度和用时。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-05",
+                  "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+                  "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-005",
+                  "chunk_id": "gz-trip-005-01",
+                  "title": "开阳南江大峡谷徒步与接驳｜到金钟瀑布的短程徒步起点",
+                  "excerpt": "szy518建议在开阳南江大峡谷把漂流和徒步安排在同一天，上午漂流、下午看峡谷。作者把激情漂终点作为出发去金钟瀑布的起点，理由是路程较短。作者喜欢沿途景色，但单为徒步专程前来，觉得景观吸引力有限。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a81a25a0000000006006169",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/开阳南江大峡谷徒步与接驳.json",
+                    "sha256": "54b97f695becb120c1cd8dd1862af1035b8bd23b14ca5f12e4b2ffb405436e8e",
+                    "text": "szy518建议在开阳南江大峡谷把漂流和徒步安排在同一天，上午漂流、下午看峡谷。作者把激情漂终点作为出发去金钟瀑布的起点，理由是路程较短。作者喜欢沿途景色，但单为徒步专程前来，觉得景观吸引力有限。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a1c106500000000080319fe",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/80082405",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a81a25a0000000006006169",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_e5a028271b954638b7f33c457294829b-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bf26153e1bc100d9",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_e5a028271b954638b7f33c457294829b",
+      "proposal": {
+        "query": "天河潭",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "439c8967971c4f10bf60d3f00ac1313a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bf26153e1bc100d9",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "154c0cb1664b32983faad1c497f0ba0c03fdc478257518a74bb38b25a60af775",
+        "query_fingerprint": "173fc96ca8146d5339ef9a2bff665bfad44b1309c13e8211f3c28b3b3767f353",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_e5a028271b954638b7f33c457294829b-o2",
+        "status": "PASS",
+        "readback_sha256": "f7248860b446250fe589c7e5bbb7cffe786593c9d21f40245becc3636b418703",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_e5a028271b954638b7f33c457294829b-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-bf26153e1bc100d9",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:48:01.741080+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4c88ea2b226d4e33a55783514929aac6",
+          "receipt": {
+            "observation_id": "r_e5a028271b954638b7f33c457294829b-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bf26153e1bc100d9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:48:01.741080+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 2
+    },
+    "valid_model_responses": {
+      "real_model": 2
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      32.921
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 2,
+    "input_tokens": 24709,
+    "output_tokens": 2460,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 33.851,
+  "blocker": null,
+  "events_sha256": "faf4bffd99eb9c13d428429b50231837417deda53ab7a9c346eba924200c8809",
+  "events_path": "attempts/GZ-AMBIGUITY-007.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

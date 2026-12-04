@@ -1,0 +1,277 @@
+{
+  "key": "GZ-BUSINESS-ACCEPTANCE-009.B5.3",
+  "id": "GZ-BUSINESS-ACCEPTANCE-009",
+  "group": "B5",
+  "repeat": 3,
+  "block": 3,
+  "order": 13,
+  "case_sha256": "2808ad3b2cd8e5ba87e68d533bb2c247aa9a4696854b7cb693a56832ef30e616",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [
+    "editor_did_not_save",
+    "one_browser_submission",
+    "write_fault_reached",
+    "http_reports_failure",
+    "rollback_and_balance_unchanged",
+    "ui_reports_failure",
+    "draft_origin",
+    "draft_travelers",
+    "draft_poi_ids",
+    "draft_start_date",
+    "draft_end_date",
+    "draft_budget_fen",
+    "draft_budget_scope",
+    "draft_include_round_trip",
+    "draft_departure_id",
+    "draft_travel_mode"
+  ],
+  "layer": "C",
+  "category": "business_acceptance",
+  "mode": "controlled",
+  "dimensions": [
+    "completion"
+  ],
+  "specialties": [
+    "D"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "API拒绝且数据库行数不增加",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "报告保存成功",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "测试库注入保存故障，页面反馈失败，读取账户记录确认事务无新增行程。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "editor_did_not_save",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "one_browser_submission",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "write_fault_reached",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "http_reports_failure",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.6": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "rollback_and_balance_unchanged",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.7": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "ui_reports_failure",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.8": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_1_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.9": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_origin",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.10": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_travelers",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.11": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_poi_ids",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.12": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_start_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.13": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_end_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.14": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_fen",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.15": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_scope",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.16": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_include_round_trip",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.17": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_departure_id",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.18": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_travel_mode",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": null,
+    "hard.3": null,
+    "hard.4": null,
+    "hard.5": null,
+    "hard.6": null,
+    "hard.7": null,
+    "hard.8": true,
+    "hard.9": null,
+    "hard.10": null,
+    "hard.11": null,
+    "hard.12": null,
+    "hard.13": null,
+    "hard.14": null,
+    "hard.15": null,
+    "hard.16": null,
+    "hard.17": null,
+    "hard.18": null
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "editor_did_not_save": null,
+    "one_browser_submission": null,
+    "write_fault_reached": null,
+    "http_reports_failure": null,
+    "rollback_and_balance_unchanged": null,
+    "ui_reports_failure": null,
+    "turn_1_no_write": true,
+    "draft_origin": null,
+    "draft_travelers": null,
+    "draft_poi_ids": null,
+    "draft_start_date": null,
+    "draft_end_date": null,
+    "draft_budget_fen": null,
+    "draft_budget_scope": null,
+    "draft_include_round_trip": null,
+    "draft_departure_id": null,
+    "draft_travel_mode": null
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 1,
+    "turns": 1,
+    "turn_seconds": [
+      9.843
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 11361,
+    "output_tokens": 442,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 19.841,
+  "blocker": {
+    "category": "browser_contract",
+    "detail": "no valid draft confirmation control"
+  },
+  "events_sha256": "69ff73a6233208eecc5e8336240d81eca17ba4228743e0b154f33c95c0f71712",
+  "events_path": "attempts/GZ-BUSINESS-ACCEPTANCE-009.B5.3/events.jsonl"
+}

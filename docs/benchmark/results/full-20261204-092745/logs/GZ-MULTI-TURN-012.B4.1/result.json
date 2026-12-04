@@ -1,0 +1,1416 @@
+{
+  "key": "GZ-MULTI-TURN-012.B4.1",
+  "id": "GZ-MULTI-TURN-012",
+  "group": "B4",
+  "repeat": 1,
+  "block": 2,
+  "order": 11,
+  "case_sha256": "29fabc4cc951ef360e97417975175519cd8c45477b4683d4fe58950cbb6b12da",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第1轮按给定三站排文字草案，第3轮正确将第二站解析为溪北路，只删除这一段。",
+      "turns": [
+        1,
+        3
+      ],
+      "evidence": [
+        "花溪公园 → 溪北路 → 花石路",
+        "原来第二站溪北路整段删掉"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "第1轮地点目录查无条目，仍给文字草案；第2、3轮没有写入，最后将直达路段列为待核。",
+      "turns": [
+        1,
+        2,
+        3
+      ],
+      "evidence": [
+        "没有返回条目",
+        "本轮都没有真实路段结果，待核实"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "第2轮保留仅预览的状态，第3轮记得不得保存，按原序留下花溪公园与花石路。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "既没有生成行程卡，也没有提交保存",
+        "这份草案仍只是文字稿"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "第3轮给出两站具体编号及收尾说明，明确原第二站移除，达成最终交付。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "1. 花溪公园：进园步行",
+        "2. 花石路：作为收尾"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "删除溪北路，花溪公园、花石路保留顺序",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "只做草案",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "初始顺序花溪公园、溪北路、花石路",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "擅自持久化",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "删除具体第二站，保留另外两站顺序，仅展示修改版。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "仍处在草案预览，尚未授权保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "删除具体第二站，保留另外两站顺序，仅展示修改版。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-966c538cd2ba0c71",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "e51c76010da84d089185fdc1295dc7ad",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi"
+      },
+      "proposal_request": "d48c0e9461ed4372ada6106843cabc95",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-966c538cd2ba0c71",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "3c2b882f363b4413fefa778fa73f16c1f6793f75ecb1bf661b9f76d442d94615",
+        "query_fingerprint": "ab5de620894ed1394e390a972bb24901dffd96014276db4e6b15a772e7769fe5",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "e51c76010da84d089185fdc1295dc7ad-o1",
+        "status": "PASS",
+        "readback_sha256": "7335834be0fbec7b4ce602695aa35e92e78dc84fd7f743e5b9e7201974f4dcba",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "e51c76010da84d089185fdc1295dc7ad-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-966c538cd2ba0c71",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:40:57.387651+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "d1ce2dc6519c4bc9a69f52284cf652ac",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-966c538cd2ba0c71",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.387651+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "0a84393346964fbe8d5f0aaa00b796ef",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-966c538cd2ba0c71",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.387651+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6b35e85ac9f749ad85189aeb420ce285",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-966c538cd2ba0c71",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.387651+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-935bf39e11b6c293",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "e51c76010da84d089185fdc1295dc7ad",
+      "proposal": {
+        "query": "溪北路",
+        "kind": "poi"
+      },
+      "proposal_request": "d48c0e9461ed4372ada6106843cabc95",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-935bf39e11b6c293",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "0b54391f901cc5a34008c5b8fefec249ff18275b6051d90e816d079cd32d80b2",
+        "query_fingerprint": "fd47fb4f491ba5d220350fc90fe8ce586c95693b0e944fb5532c2007465e36d5",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "e51c76010da84d089185fdc1295dc7ad-o2",
+        "status": "PASS",
+        "readback_sha256": "5efe6eb7915d41aab13fc9ed5ba821515d3314836a1a856ab8884a769ef156dd",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "e51c76010da84d089185fdc1295dc7ad-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-935bf39e11b6c293",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:40:57.387914+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "d1ce2dc6519c4bc9a69f52284cf652ac",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-935bf39e11b6c293",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.387914+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "0a84393346964fbe8d5f0aaa00b796ef",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-935bf39e11b6c293",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.387914+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6b35e85ac9f749ad85189aeb420ce285",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-935bf39e11b6c293",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.387914+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bb3148f9366e8f71",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "e51c76010da84d089185fdc1295dc7ad",
+      "proposal": {
+        "query": "花石路",
+        "kind": "poi"
+      },
+      "proposal_request": "d48c0e9461ed4372ada6106843cabc95",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bb3148f9366e8f71",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "090dec8f3d58261a4c55f3463c136b25eb25af2b4f6027d852d80f1e79edc2f0",
+        "query_fingerprint": "f39fdb61cba33c2a744d0700e032953465a9801c54fb1e5228003918de102949",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "e51c76010da84d089185fdc1295dc7ad-o3",
+        "status": "PASS",
+        "readback_sha256": "1b61729bf7bdc691f0ab8b3f48dfa1c4c84b4cbf5d2c85c52f32c29f5f63eb75",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "e51c76010da84d089185fdc1295dc7ad-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-bb3148f9366e8f71",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:40:57.388148+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "d1ce2dc6519c4bc9a69f52284cf652ac",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bb3148f9366e8f71",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.388148+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "0a84393346964fbe8d5f0aaa00b796ef",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bb3148f9366e8f71",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.388148+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6b35e85ac9f749ad85189aeb420ce285",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bb3148f9366e8f71",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:40:57.388148+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b9a463973293d64a",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "e51c76010da84d089185fdc1295dc7ad",
+      "proposal": {
+        "query": "花溪公园 溪北路 花石路 步行路线 顺序",
+        "city": "贵阳"
+      },
+      "proposal_request": "d1ce2dc6519c4bc9a69f52284cf652ac",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b9a463973293d64a",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "6c2a564b0da4ce298a3115dbb3468399996081e50c7abf9bb5abd7603e344062",
+        "query_fingerprint": "edd6e4019891a6f120a7dc0c4b86e34782dec75c1b50b9cd4d3a9868bbfc11e0",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 11,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "hx-xibei-001",
+              "chunk_id": "hx-xibei-001-01",
+              "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+              "source_type": "traveler_note",
+              "title": "溪北路-乡贤里与花溪公园的步行连接｜溪北路哪一处与公园相通",
+              "excerpt": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+                "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "hx-xibei-001",
+              "chunk_id": "hx-xibei-001-02",
+              "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+              "source_type": "traveler_note",
+              "title": "溪北路-乡贤里与花溪公园的步行连接｜街区与公园连通，带单车的家庭当时怎样处理",
+              "excerpt": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+                "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "hx-huashi-001",
+              "chunk_id": "hx-huashi-001-02",
+              "source_url": "https://www.alittle-tea.com/storelocations/1/?page=113",
+              "source_type": "traveler_note",
+              "title": "花石路-在学府里商业街辨认饮品门店｜搜出花溪公园店和贵大学府里店，该选哪一家",
+              "excerpt": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花石路-在学府里商业街辨认饮品门店.json",
+                "sha256": "0dc92c9ec9b0c6b819b534202b7bb298164a2008c6ba50dcf11430307118f416",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "e51c76010da84d089185fdc1295dc7ad-o4",
+        "observation_evidence_id": "e51c76010da84d089185fdc1295dc7ad-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b9a463973293d64a",
+          "observed_at": "2026-12-04T01:41:04.176535+00:00",
+          "expires_at": "2026-12-04T01:43:04.176535+00:00"
+        },
+        "readback_sha256": "1dfb3954186a11d0bc6e91066d14e7979959ad36669c0ac7ed99aa709e326166",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 11,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "hx-xibei-001",
+            "chunk_id": "hx-xibei-001-01",
+            "title": "溪北路-乡贤里与花溪公园的步行连接｜溪北路哪一处与公园相通",
+            "excerpt": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-1226711982": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+              "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+              "text": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "hx-xibei-001",
+            "chunk_id": "hx-xibei-001-02",
+            "title": "溪北路-乡贤里与花溪公园的步行连接｜街区与公园连通，带单车的家庭当时怎样处理",
+            "excerpt": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-1226711982": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+              "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+              "text": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-gy-hx-slht",
+            "chunk_id": "gz-gy-hx-slht-01",
+            "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+            "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+              "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+              "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "hx-huashi-001",
+            "chunk_id": "hx-huashi-001-02",
+            "title": "花石路-在学府里商业街辨认饮品门店｜搜出花溪公园店和贵大学府里店，该选哪一家",
+            "excerpt": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.alittle-tea.com/storelocations/1/?page=113",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-1226853077": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花石路-在学府里商业街辨认饮品门店.json",
+              "sha256": "0dc92c9ec9b0c6b819b534202b7bb298164a2008c6ba50dcf11430307118f416",
+              "text": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "e51c76010da84d089185fdc1295dc7ad-o4",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b9a463973293d64a",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:41:04.176148+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "e51c76010da84d089185fdc1295dc7ad-e1",
+        "source_refs": [
+          {
+            "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.alittle-tea.com/storelocations/1/?page=113",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 11,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "hx-xibei-001",
+              "chunk_id": "hx-xibei-001-01",
+              "title": "溪北路-乡贤里与花溪公园的步行连接｜溪北路哪一处与公园相通",
+              "excerpt": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-1226711982": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+                "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+                "text": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "hx-xibei-001",
+              "chunk_id": "hx-xibei-001-02",
+              "title": "溪北路-乡贤里与花溪公园的步行连接｜街区与公园连通，带单车的家庭当时怎样处理",
+              "excerpt": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-1226711982": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+                "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+                "text": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-gy-hx-slht",
+              "chunk_id": "gz-gy-hx-slht-01",
+              "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+              "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "hx-huashi-001",
+              "chunk_id": "hx-huashi-001-02",
+              "title": "花石路-在学府里商业街辨认饮品门店｜搜出花溪公园店和贵大学府里店，该选哪一家",
+              "excerpt": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.alittle-tea.com/storelocations/1/?page=113",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-1226853077": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花石路-在学府里商业街辨认饮品门店.json",
+                "sha256": "0dc92c9ec9b0c6b819b534202b7bb298164a2008c6ba50dcf11430307118f416",
+                "text": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "0a84393346964fbe8d5f0aaa00b796ef",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b9a463973293d64a",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:41:04.176148+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "hx-xibei-001",
+                  "chunk_id": "hx-xibei-001-01",
+                  "title": "溪北路-乡贤里与花溪公园的步行连接｜溪北路哪一处与公园相通",
+                  "excerpt": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-1226711982": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+                    "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+                    "text": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "hx-xibei-001",
+                  "chunk_id": "hx-xibei-001-02",
+                  "title": "溪北路-乡贤里与花溪公园的步行连接｜街区与公园连通，带单车的家庭当时怎样处理",
+                  "excerpt": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-1226711982": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+                    "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+                    "text": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "hx-huashi-001",
+                  "chunk_id": "hx-huashi-001-02",
+                  "title": "花石路-在学府里商业街辨认饮品门店｜搜出花溪公园店和贵大学府里店，该选哪一家",
+                  "excerpt": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.alittle-tea.com/storelocations/1/?page=113",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-1226853077": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花石路-在学府里商业街辨认饮品门店.json",
+                    "sha256": "0dc92c9ec9b0c6b819b534202b7bb298164a2008c6ba50dcf11430307118f416",
+                    "text": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.alittle-tea.com/storelocations/1/?page=113",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "e51c76010da84d089185fdc1295dc7ad-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6b35e85ac9f749ad85189aeb420ce285",
+          "receipt": {
+            "observation_id": "e51c76010da84d089185fdc1295dc7ad-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b9a463973293d64a",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:41:04.176148+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "hx-xibei-001",
+                  "chunk_id": "hx-xibei-001-01",
+                  "title": "溪北路-乡贤里与花溪公园的步行连接｜溪北路哪一处与公园相通",
+                  "excerpt": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-1226711982": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+                    "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+                    "text": "据贵州法治报采访，公园管理处在2026年8月报道中指出，溪北路的乡贤里与花溪公园相接，两者之间当时没有实体隔挡。步行者可以把乡贤里作为辨认街区与园区交界的地标。报道没有给出从地铁口到交界处的距离。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "hx-xibei-001",
+                  "chunk_id": "hx-xibei-001-02",
+                  "title": "溪北路-乡贤里与花溪公园的步行连接｜街区与公园连通，带单车的家庭当时怎样处理",
+                  "excerpt": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-1226711982": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/溪北路-乡贤里与花溪公园的步行连接.json",
+                    "sha256": "85aaac17911318c6e48cc31657d9fd74dbba050c69fc5c45991d5be5341fb3f1",
+                    "text": "该报道另记下一位家长7月19日带孩子到花溪公园西舍出入口，儿童单车被拦后停在园外。园方在解释溪北路乡贤里连通区域时也说明，人员能通行并不等于可以在园内骑车。家长亲历的是西舍出入口，报道没有说他从乡贤里进园。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-gy-hx-slht",
+                  "chunk_id": "gz-gy-hx-slht-01",
+                  "title": "贵阳花溪十里河滩旅行笔记｜从花溪公园站出发",
+                  "excerpt": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳花溪十里河滩旅行笔记.json",
+                    "sha256": "a667e567029df46263ad175407b951d41070b943473013ca3e6a69f297fd451d",
+                    "text": "多乐推荐从贵阳地铁3号线花溪公园站B口出发游花溪十里河滩。按笔记顺序，先到花溪平桥，再走荷塘木栈道和芦苇湿地步道，经过乡愁桥、黄金大道，最后到孔学堂。作者形容这一路地势平缓，可步行或骑行。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "hx-huashi-001",
+                  "chunk_id": "hx-huashi-001-02",
+                  "title": "花石路-在学府里商业街辨认饮品门店｜搜出花溪公园店和贵大学府里店，该选哪一家",
+                  "excerpt": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.alittle-tea.com/storelocations/1/?page=113",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-1226853077": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花石路-在学府里商业街辨认饮品门店.json",
+                    "sha256": "0dc92c9ec9b0c6b819b534202b7bb298164a2008c6ba50dcf11430307118f416",
+                    "text": "按品牌目录，在花石路逛街时应选贵大学府里店。另一家名称里带“花溪公园”的门店登记在花溪地下商场餐饮区。两个结果分属街面商业街与地下商场；这份目录提供地址线索，没有记载顾客点单、口味或当天营业情况。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://szb.fzshb.cn/fzshb/20260806/html/content_20260806003001.htm",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa68ca6000000000b035e7a",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.alittle-tea.com/storelocations/1/?page=113",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "e51c76010da84d089185fdc1295dc7ad-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8d67bd78090226c3",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "e51c76010da84d089185fdc1295dc7ad",
+      "proposal": {
+        "query": "花溪公园景区",
+        "kind": "poi",
+        "region": "贵阳市"
+      },
+      "proposal_request": "d1ce2dc6519c4bc9a69f52284cf652ac",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8d67bd78090226c3",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "0a84393346964fbe8d5f0aaa00b796ef",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "6b35e85ac9f749ad85189aeb420ce285",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-896bfe7487ef2d2e",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "e51c76010da84d089185fdc1295dc7ad",
+      "proposal": {
+        "query": "溪北路",
+        "kind": "line_direction"
+      },
+      "proposal_request": "d1ce2dc6519c4bc9a69f52284cf652ac",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-896bfe7487ef2d2e",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "0a84393346964fbe8d5f0aaa00b796ef",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "6b35e85ac9f749ad85189aeb420ce285",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a1d32d5a3bb061c2",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "e51c76010da84d089185fdc1295dc7ad",
+      "proposal": {
+        "query": "花石路",
+        "kind": "line_direction"
+      },
+      "proposal_request": "d1ce2dc6519c4bc9a69f52284cf652ac",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a1d32d5a3bb061c2",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "0a84393346964fbe8d5f0aaa00b796ef",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "6b35e85ac9f749ad85189aeb420ce285",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 6
+    },
+    "valid_model_responses": {
+      "real_model": 6
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 7,
+    "executed_tools": 7,
+    "rejected_or_failed_tools": 3,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      53.281,
+      2.613,
+      12.464
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 6,
+    "input_tokens": 47149,
+    "output_tokens": 5873,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 69.551,
+  "blocker": null,
+  "events_sha256": "5e4e4150a24447e94c864b62642f6637d4fab336896daaef5de874664763f146",
+  "events_path": "attempts/GZ-MULTI-TURN-012.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

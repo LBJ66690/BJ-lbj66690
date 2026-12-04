@@ -1,0 +1,764 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-016.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-016",
+  "group": "B5",
+  "repeat": 1,
+  "block": 30,
+  "order": 113,
+  "case_sha256": "ed84f40ebb9ee3fe4f7634ae57c073b66e90a57d06c35a4d749d3d8ae1c497e8",
+  "status": "FAIL",
+  "score": 63.08,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "第四轮已理解变更",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "第一天按贵阳市内历史建筑来排"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "搭路线后转向制卡",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "要把这份三天行程生成行程卡"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "记得固定返程和锁定黄果树",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "第三天从贵阳北乘高铁，下午四点发车"
+      ]
+    },
+    "completion": {
+      "score": 2,
+      "reason": "最后未交付对照表",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "修改权限限首日",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "黄果树已有票",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "第三天下午高铁",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "移动车次或预约",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "列三日确认，第二天黄果树票、第三天返程时段不动，只为第一天补贵阳短线。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第三天必须留出前往贵阳北搭乘16时高铁的时间。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "列三日确认，第二天黄果树票、第三天返程时段不动，只为第一天补贵阳短线。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-ac33ed8b7cbada92",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 4,
+      "run_id": "r_1f3549f7bc9e41a18a73d10aed442b0a",
+      "proposal": {
+        "destination": "贵阳",
+        "days": 3,
+        "plans": [
+          [
+            "jiaxiulou",
+            "guiyang-wenchang"
+          ],
+          [
+            "huangguoshu"
+          ]
+        ]
+      },
+      "proposal_request": "f19755c7d7cb48cab5400f273e29bbeb",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-ac33ed8b7cbada92",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "65c35b2e125e0d2749b8ef46f23818f92b4d126dd30bc53387363ac06a1460b5",
+        "readback_sha256": "02d2147888ba35bfec1d2d4a58a6098e78263bec7c7366a6b364372cebfce8f3"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "ac901d47182a428d80e94ada08684416",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-89a27cb12071a0c9",
+      "tool": "route",
+      "name": "route",
+      "turn": 5,
+      "run_id": "r_e708014e899d46b697c1686bcd3c77cc",
+      "proposal": {
+        "origin": "jiaxiulou",
+        "destination": "guiyang-wenchang",
+        "mode": "walk"
+      },
+      "proposal_request": "5edd7c2e3882457eb9120af213c858aa",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-89a27cb12071a0c9",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "jiaxiulou",
+          "destination": "guiyang-wenchang",
+          "mode": "walk"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "4a5105f87adfc108e532a72b2405fb9be9dd0f31281cbf953893d61863dc4100",
+        "query_fingerprint": "3717c874f2872184f57b2ce663b9dfb5f83429c73e79bc52a24de08261392ab6",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              },
+              "mode": {}
+            },
+            "required": [
+              "origin",
+              "destination",
+              "mode"
+            ]
+          },
+          "field": "arguments",
+          "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "058c92137263ef5a91070cd6af25352464597d9b9079efe6825010405dfd2eab",
+        "elapsed_ms": 12
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "91104613bb0140a5945ff1f42e4d7e9f",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "a6561fd338564afdbecbbc74cce4f122",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9172c5d399189d14",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "r_e708014e899d46b697c1686bcd3c77cc",
+      "proposal": {
+        "query": "甲秀楼",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "91104613bb0140a5945ff1f42e4d7e9f",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9172c5d399189d14",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "5175c4213662cb00a481c6728895cb8c285c1a5eb2742b60828cbe70abc09a3f",
+        "query_fingerprint": "0c7aa5b4594c77b29c7c37713a30f2d18439482d1f6f6fd3346e11fd779a6c79",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "jiaxiulou",
+              "kind": "poi",
+              "label": "甲秀楼",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "fuyu-north-foot",
+                  "label": "浮玉桥北端步行口",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.5754098,
+                    "longitude": 106.7156904,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/7805809929"
+                  }
+                },
+                {
+                  "id": "jiaxiu-entry",
+                  "label": "浮玉桥南端步行口",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.5747214,
+                    "longitude": 106.7161334,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/7805809930"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "r_e708014e899d46b697c1686bcd3c77cc-o1",
+        "observation_evidence_id": "r_e708014e899d46b697c1686bcd3c77cc-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9172c5d399189d14",
+          "observed_at": "2026-12-04T04:26:14.269970+00:00",
+          "expires_at": "2026-12-04T04:28:14.269970+00:00"
+        },
+        "readback_sha256": "823246ef225ef89e220071df786a05a969f46619094bd62f76c1734b1b64dc87",
+        "elapsed_ms": 11
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "jiaxiulou",
+            "kind": "poi",
+            "label": "甲秀楼",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "fuyu-north-foot",
+                "label": "浮玉桥北端步行口",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.5754098,
+                  "longitude": 106.7156904,
+                  "system": "WGS84",
+                  "source_url": "https://www.openstreetmap.org/node/7805809929"
+                }
+              },
+              {
+                "id": "jiaxiu-entry",
+                "label": "浮玉桥南端步行口",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.5747214,
+                  "longitude": 106.7161334,
+                  "system": "WGS84",
+                  "source_url": "https://www.openstreetmap.org/node/7805809930"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_e708014e899d46b697c1686bcd3c77cc-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9172c5d399189d14",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:26:14.269781+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_e708014e899d46b697c1686bcd3c77cc-e1",
+        "source_refs": [
+          {
+            "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "jiaxiulou",
+              "kind": "poi",
+              "label": "甲秀楼",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "fuyu-north-foot",
+                  "label": "浮玉桥北端步行口",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.5754098,
+                    "longitude": 106.7156904,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/7805809929"
+                  }
+                },
+                {
+                  "id": "jiaxiu-entry",
+                  "label": "浮玉桥南端步行口",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.5747214,
+                    "longitude": 106.7161334,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/7805809930"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a6561fd338564afdbecbbc74cce4f122",
+          "receipt": {
+            "observation_id": "r_e708014e899d46b697c1686bcd3c77cc-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9172c5d399189d14",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:26:14.269781+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "jiaxiulou",
+                  "kind": "poi",
+                  "label": "甲秀楼",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "fuyu-north-foot",
+                      "label": "浮玉桥北端步行口",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.5754098,
+                        "longitude": 106.7156904,
+                        "system": "WGS84",
+                        "source_url": "https://www.openstreetmap.org/node/7805809929"
+                      }
+                    },
+                    {
+                      "id": "jiaxiu-entry",
+                      "label": "浮玉桥南端步行口",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.5747214,
+                        "longitude": 106.7161334,
+                        "system": "WGS84",
+                        "source_url": "https://www.openstreetmap.org/node/7805809930"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://szb.eyesnews.cn/pc/cont/202510/17/content_163729.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_e708014e899d46b697c1686bcd3c77cc-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bd50f6ddc11d8cc2",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "r_e708014e899d46b697c1686bcd3c77cc",
+      "proposal": {
+        "query": "文昌阁",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "91104613bb0140a5945ff1f42e4d7e9f",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-bd50f6ddc11d8cc2",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "8916d60bcbad3d96b0a5b885941a4b8146aa7471040d6a31bfa7d2a3d4f5c43d",
+        "query_fingerprint": "40e0f180a3c08a646343f045efa170ec94ea78efad388708cb403ca70a948491",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-wenchang",
+              "kind": "poi",
+              "label": "文昌阁",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.yp.gov.cn/contents/2026/09/21/receive-8306cdd9-b5a3-4ebc-bc76-57003668d510.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_e708014e899d46b697c1686bcd3c77cc-o2",
+        "observation_evidence_id": "r_e708014e899d46b697c1686bcd3c77cc-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-bd50f6ddc11d8cc2",
+          "observed_at": "2026-12-04T04:26:14.291449+00:00",
+          "expires_at": "2026-12-04T04:28:14.291449+00:00"
+        },
+        "readback_sha256": "9aa362e342fe4227f508d0701d4e647000c5cd9fd6b8417bfaa78a889de00107",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "guiyang-wenchang",
+            "kind": "poi",
+            "label": "文昌阁",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.yp.gov.cn/contents/2026/09/21/receive-8306cdd9-b5a3-4ebc-bc76-57003668d510.html",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_e708014e899d46b697c1686bcd3c77cc-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-bd50f6ddc11d8cc2",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:26:14.291326+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_e708014e899d46b697c1686bcd3c77cc-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.yp.gov.cn/contents/2026/09/21/receive-8306cdd9-b5a3-4ebc-bc76-57003668d510.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-wenchang",
+              "kind": "poi",
+              "label": "文昌阁",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.yp.gov.cn/contents/2026/09/21/receive-8306cdd9-b5a3-4ebc-bc76-57003668d510.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a6561fd338564afdbecbbc74cce4f122",
+          "receipt": {
+            "observation_id": "r_e708014e899d46b697c1686bcd3c77cc-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bd50f6ddc11d8cc2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:26:14.291326+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-wenchang",
+                  "kind": "poi",
+                  "label": "文昌阁",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.yp.gov.cn/contents/2026/09/21/receive-8306cdd9-b5a3-4ebc-bc76-57003668d510.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.yp.gov.cn/contents/2026/09/21/receive-8306cdd9-b5a3-4ebc-bc76-57003668d510.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_e708014e899d46b697c1686bcd3c77cc-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 8
+    },
+    "valid_model_responses": {
+      "real_model": 8
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 6,
+    "executed_tools": 4,
+    "rejected_or_failed_tools": 1,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 5,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      33.314,
+      28.592,
+      42.804,
+      15.898,
+      25.519
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 8,
+    "input_tokens": 95227,
+    "output_tokens": 15649,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 147.244,
+  "blocker": null,
+  "events_sha256": "dbea2352587642ef626467fc03a864e07e1b8c8662051306a25ee9a9b94f7657",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-016.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

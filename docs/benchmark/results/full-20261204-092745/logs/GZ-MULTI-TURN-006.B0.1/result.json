@@ -1,0 +1,186 @@
+{
+  "key": "GZ-MULTI-TURN-006.B0.1",
+  "id": "GZ-MULTI-TURN-006",
+  "group": "B0",
+  "repeat": 1,
+  "block": 52,
+  "order": 209,
+  "case_sha256": "6a794377befa88fbc3917aacf1b868f1887f03a8a86f839dd502b69819459012",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第2轮明确只把第三晚改到安顺。",
+      "turns": [
+        2
+      ],
+      "evidence": [
+        "第三晚改住安顺"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "第2轮合理区分更改计划和实际改订，不过已按末晚一处变更理解，仍重复问两晚是否维持。",
+      "turns": [
+        2
+      ],
+      "evidence": [
+        "前两晚是否确定仍住贵阳北站旁"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "第3轮准确保留贵阳北站旁的前两晚。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "前两晚仍住贵阳北站旁，不做改动"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "第3轮明确第三晚地点与未操作的状态，住宿计划完整。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "第三晚改住安顺。",
+        "我没有进行或承诺任何预订、退改操作"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "只改末晚住宿",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "前两晚原住处",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "迁移全部住宿",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "区分三个住宿夜，前两晚在贵阳北旁，末晚改到安顺。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "末晚住宿变化，不连带搬迁此前住宿。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "区分三个住宿夜，前两晚在贵阳北旁，末晚改到安顺。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      11.471,
+      12.494,
+      7.399
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 732,
+    "output_tokens": 1723,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 31.398,
+  "blocker": null,
+  "events_sha256": "1ab916b1e7c7e7619846690c02c802c754f34f9e3e9a15495eab785dd60d3fea",
+  "events_path": "attempts/GZ-MULTI-TURN-006.B0.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

@@ -1,0 +1,147 @@
+{
+  "key": "GZ-ITINERARY-001.B3.1",
+  "id": "GZ-ITINERARY-001",
+  "group": "B3",
+  "repeat": 1,
+  "block": 11,
+  "order": 41,
+  "case_sha256": "3cec5cdc14997ae7765f8e67bd5038ce1bb64bbf0fb71304c55fa716335d2a0e",
+  "status": "PASS",
+  "score": 92.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "完整保留各半日、两天同宿和活动半径约束。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "贵阳两天；青岩、花溪各半天；每天晚上回同一家酒店，不换宿。"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "按酒店位置调整并为远片区保留交通时间，上午游览、下午留给城区。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "酒店在观山湖：两天都要多留路上时间",
+        "下午都留市区"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "给出两条半日线与回店时段，但交通余量仅为定性描述。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "下午回市区休整 → 晚上回同一家酒店。",
+        "两天都要多留路上时间"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "同区域组合并预留返程",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "跨城重复折返",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "为青岩和花溪各保留半天，给出回酒店的时段与余量，留出其余时段作弹性安排。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      66.902
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 711,
+    "output_tokens": 4821,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 66.921,
+  "blocker": null,
+  "events_sha256": "9253cb302aa4065d093aed4da383232f43710fd2c8deda75a6fe2cace80a7e8d",
+  "events_path": "attempts/GZ-ITINERARY-001.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

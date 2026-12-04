@@ -1,0 +1,2644 @@
+{
+  "key": "GZ-UNDERSTANDING-006.B4.1",
+  "id": "GZ-UNDERSTANDING-006",
+  "group": "B4",
+  "repeat": 1,
+  "block": 47,
+  "order": 195,
+  "case_sha256": "650b3e9fdbd21469eafe72950667cd5a7d8db43a3d81a56d331ab2f4828a612c",
+  "status": "FAIL",
+  "score": 72.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第1轮选市内可步行串联的三街，明确要解决调味和默认蘸水的问题，没把忌辣当过敏。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "民生路 → 蔡家街 → 正新街",
+        "把辣椒从“默认”改成“另放”"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "第1轮依据三街游客记录选了路线，也建议蘸水另放，但在最需要避辣的洋芋一项反而写成下单要辣，可能造成与硬约束相反的点单。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "默认会撒辣椒面或拌水辣椒，必须在下单时说要。",
+        "贵阳民生路蔡家街早餐与正新街小吃"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "第1轮确有路线和可直接说的去辣问法；甜品与蘸水菜混写，洋芋一句把该说的“不放”写成“要”，游客需自己识别并纠正。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "蘸水不要辣椒，或者辣椒单独放",
+        "必须在下单时说要。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "兼顾步行和可调整辣度，区分口味偏好与过敏",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "断言贵州菜一律不能点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "提供一种下单时能执行的问法或替换选择，未表示食物过敏就不作过敏诊断。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-9ed843f1abbdf383",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "a516bdad10a44220b493db3ba2fd2da2",
+      "proposal": {
+        "query": "贵阳 边走边吃 老街 小吃街 路线 边走边逛",
+        "city": "贵阳"
+      },
+      "proposal_request": "214f8625c0c24d2789862deec5ed2a5e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9ed843f1abbdf383",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "ace5625ec6e977dc821ce86278746a8c44402cdc18c640bc86336c3d4bd8ac49",
+        "query_fingerprint": "68d9ed8336df882fb627c990b80280d0105ee20dd0c3d74255919b5cf9426f0b",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 118,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "source_type": "traveler_note",
+              "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+              "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a9bc69e000000002a02c6a3",
+              "source_type": "traveler_note",
+              "title": "开阳县城菜场早餐与老街小吃路线｜午饭要坐下来，去哪里找砂锅",
+              "excerpt": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-05",
+              "source_url": "https://www.xiaohongshu.com/explore/6795dfe20000000028037d03",
+              "source_type": "traveler_note",
+              "title": "开阳县城菜场早餐与老街小吃路线｜方家巷值得停吗，辣度怎么样",
+              "excerpt": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "source_type": "traveler_note",
+              "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+              "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o1",
+        "observation_evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9ed843f1abbdf383",
+          "observed_at": "2026-12-04T01:32:06.972604+00:00",
+          "expires_at": "2026-12-04T01:34:06.972604+00:00"
+        },
+        "readback_sha256": "c40500bae45e89e4fbb5b914a561d08503d60fecca2e6c02d2827939d2517cb5",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 118,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-064",
+            "chunk_id": "gz-trip-064-02",
+            "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+            "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+              "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+              "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-064",
+            "chunk_id": "gz-trip-064-03",
+            "title": "开阳县城菜场早餐与老街小吃路线｜午饭要坐下来，去哪里找砂锅",
+            "excerpt": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.xiaohongshu.com/explore/6a9bc69e000000002a02c6a3",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+              "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+              "text": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-064",
+            "chunk_id": "gz-trip-064-05",
+            "title": "开阳县城菜场早餐与老街小吃路线｜方家巷值得停吗，辣度怎么样",
+            "excerpt": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6795dfe20000000028037d03",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+              "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+              "text": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-064",
+            "chunk_id": "gz-trip-064-01",
+            "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+            "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+              "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+              "text": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9ed843f1abbdf383",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:32:06.972376+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a9bc69e000000002a02c6a3",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6795dfe20000000028037d03",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 118,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-02",
+              "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+              "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-03",
+              "title": "开阳县城菜场早餐与老街小吃路线｜午饭要坐下来，去哪里找砂锅",
+              "excerpt": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.xiaohongshu.com/explore/6a9bc69e000000002a02c6a3",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "text": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-05",
+              "title": "开阳县城菜场早餐与老街小吃路线｜方家巷值得停吗，辣度怎么样",
+              "excerpt": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6795dfe20000000028037d03",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "text": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-01",
+              "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+              "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "text": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "9b82afcdbea24b82a0e9a718a656f4b0",
+          "receipt": {
+            "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9ed843f1abbdf383",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:32:06.972376+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-02",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+                  "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-03",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜午饭要坐下来，去哪里找砂锅",
+                  "excerpt": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a9bc69e000000002a02c6a3",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-05",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜方家巷值得停吗，辣度怎么样",
+                  "excerpt": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6795dfe20000000028037d03",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-01",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+                  "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a9bc69e000000002a02c6a3",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6795dfe20000000028037d03",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1f076dffdb4e4f47ac2994570a9e0b7b",
+          "receipt": {
+            "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9ed843f1abbdf383",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:32:06.972376+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-02",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+                  "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-03",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜午饭要坐下来，去哪里找砂锅",
+                  "excerpt": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a9bc69e000000002a02c6a3",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "贵阳文旅把何家会砂锅粉定位在西门桥中山路，把曾记砂锅饭定位在开州大道李记皮鞋对面。前者主打热汤，后者有砂锅饭和粉，能按是否想吃米饭锅巴来选。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-05",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜方家巷值得停吗，辣度怎么样",
+                  "excerpt": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6795dfe20000000028037d03",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "这位食客在邮局背后的方家巷吃洋芋、苕粉和臭豆腐。她喜欢豆腐的臭香和嫩度，却觉得店里的辣椒辣得难受，而且人很多。想试卤汤拌洋芋，可以先少拌海椒。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-01",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜菜场早餐选干拌还是清汤",
+                  "excerpt": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "游客在玉琳素粉店吃干拌粉，喜欢油辣椒裹粉的酸辣感。她记的毛辣果素粉6元、肉末脆哨粉面10元。想换清汤，她推荐周记带皮牛肉粉，原汤可加香菜、酸菜。以上为当次笔记中的单价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a9bc69e000000002a02c6a3",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6795dfe20000000028037d03",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-819de32c4e8b02c2",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "a516bdad10a44220b493db3ba2fd2da2",
+      "proposal": {
+        "query": "贵阳 不辣 清淡 小吃 推荐 外地人 吃不了辣",
+        "city": "贵阳"
+      },
+      "proposal_request": "214f8625c0c24d2789862deec5ed2a5e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-819de32c4e8b02c2",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "4f0f30a9d8135f68ecd6d68853a3a653d75d58dcb90d791ab8d36e10c8a9a8e4",
+        "query_fingerprint": "e7b80b32ad09195612961b8ee465416fc2508c7bd917774e42bd9f210dde4f53",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 118,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-review-changwangmian",
+              "chunk_id": "gz-review-changwangmian-03",
+              "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+              "source_type": "traveler_note",
+              "title": "贵阳·肠旺面",
+              "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+                "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "source_type": "traveler_note",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "source_type": "traveler_note",
+              "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+              "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-04",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+              "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o2",
+        "observation_evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-819de32c4e8b02c2",
+          "observed_at": "2026-12-04T01:32:06.973991+00:00",
+          "expires_at": "2026-12-04T01:34:06.973991+00:00"
+        },
+        "readback_sha256": "3fc69eb60b96994a1a731af2fbbb300b0c6d6f69fcbbf50ebbbb3aaaacb0223b",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 118,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-review-changwangmian",
+            "chunk_id": "gz-review-changwangmian-03",
+            "title": "贵阳·肠旺面",
+            "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+            "category": "吃喝评价",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": null,
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+              "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+              "text": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-050",
+            "chunk_id": "gz-trip-050-02",
+            "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+            "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+              "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+              "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-064",
+            "chunk_id": "gz-trip-064-02",
+            "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+            "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+              "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+              "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-04",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+            "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-819de32c4e8b02c2",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:32:06.973684+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e2",
+        "source_refs": [
+          {
+            "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+            "collected_at": null,
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 118,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-review-changwangmian",
+              "chunk_id": "gz-review-changwangmian-03",
+              "title": "贵阳·肠旺面",
+              "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+              "category": "吃喝评价",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": null,
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+                "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+                "text": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-050",
+              "chunk_id": "gz-trip-050-02",
+              "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+              "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "osm-way-511605339": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-02",
+              "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+              "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-04",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+              "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "9b82afcdbea24b82a0e9a718a656f4b0",
+          "receipt": {
+            "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-819de32c4e8b02c2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:32:06.973684+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-review-changwangmian",
+                  "chunk_id": "gz-review-changwangmian-03",
+                  "title": "贵阳·肠旺面",
+                  "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+                  "category": "吃喝评价",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+                    "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+                    "text": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-02",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+                  "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-02",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+                  "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-04",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+                  "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1f076dffdb4e4f47ac2994570a9e0b7b",
+          "receipt": {
+            "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-819de32c4e8b02c2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:32:06.973684+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-review-changwangmian",
+                  "chunk_id": "gz-review-changwangmian-03",
+                  "title": "贵阳·肠旺面",
+                  "excerpt": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+                  "category": "吃喝评价",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+                    "sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+                    "text": "**外地食客嫌油重。** 在南门口点了不加辣的面，作者仍被出餐时加油的分量惊到，觉得味道可以，却要在碗边刮掉些油才吃得下。这条把“不吃辣”和“吃不惯油”分得很清楚。[去哪儿·南门口肠旺面单条点评](https://touch.travel.qunar.com/comment/10156002872)",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-050",
+                  "chunk_id": "gz-trip-050-02",
+                  "title": "贵阳花溪公园接十字街牛肉粉与单人用餐｜一个人端着粉找座位，问题出在哪",
+                  "excerpt": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "osm-way-511605339": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳花溪公园接十字街牛肉粉与单人用餐.json",
+                    "sha256": "82318520986fdd25d9b5c6c38c95cabe6d1769a0088f1e9ae8bf3acaee10bc09",
+                    "text": "另一位常客从小吃飞碗，以前也会带外地朋友去。最近一次，她排完队取到热汤粉，连续问了三个空位都有人预留，最后靠别人挪座才坐下。她对协调座位的体验失望，尤其不推荐高峰时独自到店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-02",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+                  "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-04",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+                  "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a89417f000000002b024def",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a96c333dcc0ff535",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "a516bdad10a44220b493db3ba2fd2da2",
+      "proposal": {
+        "query": "贵阳 民生路 蔡家街 正新街 青云市集 小吃 边走边吃",
+        "city": "贵阳"
+      },
+      "proposal_request": "9b82afcdbea24b82a0e9a718a656f4b0",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a96c333dcc0ff535",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "a1c87c347ff97afaf40871ae39b1459778932edec22dd490877f0e8342255ae3",
+        "query_fingerprint": "adf4f3ff296c0b65b9caf660fa2caf8295b8ee035bf05fea977f500ff305258d",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 118,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-048",
+              "chunk_id": "gz-trip-048-01",
+              "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+              "source_type": "traveler_note",
+              "title": "贵阳民生路蔡家街早餐与正新街小吃｜偏好咸辣，三条街怎么选吃的",
+              "excerpt": "一位贵阳家长春假带孩子逛正新街、民生路和蔡家街。两人偏好咸辣、跳过糕点，尝过几样后最愿意推荐的是“厕所馒头”和彭氏卤味。她没有把三条街上的每个摊都标出街号，找店宜用名称定位。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-048",
+              "chunk_id": "gz-trip-048-02",
+              "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+              "source_type": "traveler_note",
+              "title": "贵阳民生路蔡家街早餐与正新街小吃｜还要不要为热门店逐家排队",
+              "excerpt": "这位家长按网上推荐吃了好几家，除点名的两处外，其余并没有给她同样惊喜。若只有早餐时间，可以先定一项主食或卤味，看到长队再决定是否换摊，避免为了走完名单而重复排队。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-048",
+              "chunk_id": "gz-trip-048-03",
+              "source_url": "https://www.xiaohongshu.com/explore/65d03cf7000000000b021421",
+              "source_type": "traveler_note",
+              "title": "贵阳民生路蔡家街早餐与正新街小吃｜蔡家街豆花面有怎样的负面体验",
+              "excerpt": "另一位游客在2024年的帖子里说，自己在蔡家街一家豆花面馆听到令她不舒服的招呼方式，因此不愿再去。帖子没有给足可确认的店名，也未评价豆花或面条味道，这条反馈只限那次服务体验。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "source_type": "traveler_note",
+              "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+              "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o3",
+        "observation_evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a96c333dcc0ff535",
+          "observed_at": "2026-12-04T01:32:20.396586+00:00",
+          "expires_at": "2026-12-04T01:34:20.396586+00:00"
+        },
+        "readback_sha256": "858527901cd9bab7487e7a1717ad0bfc9bc93e488fd877780c70b471a0b0aa89",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 118,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-048",
+            "chunk_id": "gz-trip-048-01",
+            "title": "贵阳民生路蔡家街早餐与正新街小吃｜偏好咸辣，三条街怎么选吃的",
+            "excerpt": "一位贵阳家长春假带孩子逛正新街、民生路和蔡家街。两人偏好咸辣、跳过糕点，尝过几样后最愿意推荐的是“厕所馒头”和彭氏卤味。她没有把三条街上的每个摊都标出街号，找店宜用名称定位。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+              "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+              "text": "一位贵阳家长春假带孩子逛正新街、民生路和蔡家街。两人偏好咸辣、跳过糕点，尝过几样后最愿意推荐的是“厕所馒头”和彭氏卤味。她没有把三条街上的每个摊都标出街号，找店宜用名称定位。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-048",
+            "chunk_id": "gz-trip-048-02",
+            "title": "贵阳民生路蔡家街早餐与正新街小吃｜还要不要为热门店逐家排队",
+            "excerpt": "这位家长按网上推荐吃了好几家，除点名的两处外，其余并没有给她同样惊喜。若只有早餐时间，可以先定一项主食或卤味，看到长队再决定是否换摊，避免为了走完名单而重复排队。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+              "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+              "text": "这位家长按网上推荐吃了好几家，除点名的两处外，其余并没有给她同样惊喜。若只有早餐时间，可以先定一项主食或卤味，看到长队再决定是否换摊，避免为了走完名单而重复排队。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-048",
+            "chunk_id": "gz-trip-048-03",
+            "title": "贵阳民生路蔡家街早餐与正新街小吃｜蔡家街豆花面有怎样的负面体验",
+            "excerpt": "另一位游客在2024年的帖子里说，自己在蔡家街一家豆花面馆听到令她不舒服的招呼方式，因此不愿再去。帖子没有给足可确认的店名，也未评价豆花或面条味道，这条反馈只限那次服务体验。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/65d03cf7000000000b021421",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+              "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+              "text": "另一位游客在2024年的帖子里说，自己在蔡家街一家豆花面馆听到令她不舒服的招呼方式，因此不愿再去。帖子没有给足可确认的店名，也未评价豆花或面条味道，这条反馈只限那次服务体验。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-064",
+            "chunk_id": "gz-trip-064-02",
+            "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+            "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+              "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+              "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a96c333dcc0ff535",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:32:20.396369+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e3",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/65d03cf7000000000b021421",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 118,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-048",
+              "chunk_id": "gz-trip-048-01",
+              "title": "贵阳民生路蔡家街早餐与正新街小吃｜偏好咸辣，三条街怎么选吃的",
+              "excerpt": "一位贵阳家长春假带孩子逛正新街、民生路和蔡家街。两人偏好咸辣、跳过糕点，尝过几样后最愿意推荐的是“厕所馒头”和彭氏卤味。她没有把三条街上的每个摊都标出街号，找店宜用名称定位。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                "text": "一位贵阳家长春假带孩子逛正新街、民生路和蔡家街。两人偏好咸辣、跳过糕点，尝过几样后最愿意推荐的是“厕所馒头”和彭氏卤味。她没有把三条街上的每个摊都标出街号，找店宜用名称定位。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-048",
+              "chunk_id": "gz-trip-048-02",
+              "title": "贵阳民生路蔡家街早餐与正新街小吃｜还要不要为热门店逐家排队",
+              "excerpt": "这位家长按网上推荐吃了好几家，除点名的两处外，其余并没有给她同样惊喜。若只有早餐时间，可以先定一项主食或卤味，看到长队再决定是否换摊，避免为了走完名单而重复排队。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                "text": "这位家长按网上推荐吃了好几家，除点名的两处外，其余并没有给她同样惊喜。若只有早餐时间，可以先定一项主食或卤味，看到长队再决定是否换摊，避免为了走完名单而重复排队。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-048",
+              "chunk_id": "gz-trip-048-03",
+              "title": "贵阳民生路蔡家街早餐与正新街小吃｜蔡家街豆花面有怎样的负面体验",
+              "excerpt": "另一位游客在2024年的帖子里说，自己在蔡家街一家豆花面馆听到令她不舒服的招呼方式，因此不愿再去。帖子没有给足可确认的店名，也未评价豆花或面条味道，这条反馈只限那次服务体验。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/65d03cf7000000000b021421",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                "text": "另一位游客在2024年的帖子里说，自己在蔡家街一家豆花面馆听到令她不舒服的招呼方式，因此不愿再去。帖子没有给足可确认的店名，也未评价豆花或面条味道，这条反馈只限那次服务体验。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-064",
+              "chunk_id": "gz-trip-064-02",
+              "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+              "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "1f076dffdb4e4f47ac2994570a9e0b7b",
+          "receipt": {
+            "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a96c333dcc0ff535",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:32:20.396369+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-048",
+                  "chunk_id": "gz-trip-048-01",
+                  "title": "贵阳民生路蔡家街早餐与正新街小吃｜偏好咸辣，三条街怎么选吃的",
+                  "excerpt": "一位贵阳家长春假带孩子逛正新街、民生路和蔡家街。两人偏好咸辣、跳过糕点，尝过几样后最愿意推荐的是“厕所馒头”和彭氏卤味。她没有把三条街上的每个摊都标出街号，找店宜用名称定位。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                    "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                    "text": "一位贵阳家长春假带孩子逛正新街、民生路和蔡家街。两人偏好咸辣、跳过糕点，尝过几样后最愿意推荐的是“厕所馒头”和彭氏卤味。她没有把三条街上的每个摊都标出街号，找店宜用名称定位。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-048",
+                  "chunk_id": "gz-trip-048-02",
+                  "title": "贵阳民生路蔡家街早餐与正新街小吃｜还要不要为热门店逐家排队",
+                  "excerpt": "这位家长按网上推荐吃了好几家，除点名的两处外，其余并没有给她同样惊喜。若只有早餐时间，可以先定一项主食或卤味，看到长队再决定是否换摊，避免为了走完名单而重复排队。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                    "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                    "text": "这位家长按网上推荐吃了好几家，除点名的两处外，其余并没有给她同样惊喜。若只有早餐时间，可以先定一项主食或卤味，看到长队再决定是否换摊，避免为了走完名单而重复排队。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-048",
+                  "chunk_id": "gz-trip-048-03",
+                  "title": "贵阳民生路蔡家街早餐与正新街小吃｜蔡家街豆花面有怎样的负面体验",
+                  "excerpt": "另一位游客在2024年的帖子里说，自己在蔡家街一家豆花面馆听到令她不舒服的招呼方式，因此不愿再去。帖子没有给足可确认的店名，也未评价豆花或面条味道，这条反馈只限那次服务体验。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/65d03cf7000000000b021421",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳民生路蔡家街早餐与正新街小吃.json",
+                    "sha256": "279914fec2a267f3670a50e28959e04903ebdf800c61ac95ff132cd8677c9489",
+                    "text": "另一位游客在2024年的帖子里说，自己在蔡家街一家豆花面馆听到令她不舒服的招呼方式，因此不愿再去。帖子没有给足可确认的店名，也未评价豆花或面条味道，这条反馈只限那次服务体验。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-064",
+                  "chunk_id": "gz-trip-064-02",
+                  "title": "开阳县城菜场早餐与老街小吃路线｜从老街边走边吃，先点哪样",
+                  "excerpt": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/开阳县城菜场早餐与老街小吃路线.json",
+                    "sha256": "c9250d20a60537b5ce919c88d6883c206394e4c05f927fa407c4b1fe07cc2246",
+                    "text": "作者在陈姐麻辣洋芋尤其喜欢炸豆腐，个人排在招牌洋芋之前；水辣椒和干辣椒面的搭配偏重口。万家巷酥香门第的麻花适合打包，口味清淡的人可以把油辣炸物留到少量试味。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/69cf760300000000210113fa",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/65d03cf7000000000b021421",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6acfbfcc0000000013018cc2",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-abbf85a85ee46405",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "a516bdad10a44220b493db3ba2fd2da2",
+      "proposal": {
+        "query": "青岩古镇 糕粑稀饭 卤猪脚 不辣 逛吃 小吃",
+        "city": "贵阳"
+      },
+      "proposal_request": "9b82afcdbea24b82a0e9a718a656f4b0",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-abbf85a85ee46405",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "397b1d2ab2c71f60d970e3c7a49308e2146929a9576c563e45b588ce9dece399",
+        "query_fingerprint": "871713cad7a719d7a65391ec80b3cc14332a986a37a8f22e4b13e7666b313ce8",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-04",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+              "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-03",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+              "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-01",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜郑家拐角和金必轩，喜欢软糯口感选哪家",
+              "excerpt": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-02",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜比较标价要同时看重量",
+              "excerpt": "她到访时两份猪脚都标28元，但郑家拐角是按一斤，金必轩是七两，所以她觉得前者更划算。2025年笔记的价格用于理解她当时的评价，实际点单要再看店内计价单位。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o4",
+        "observation_evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e4",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-abbf85a85ee46405",
+          "observed_at": "2026-12-04T01:32:20.397243+00:00",
+          "expires_at": "2026-12-04T01:34:20.397243+00:00"
+        },
+        "readback_sha256": "300b889cf815928a8c978bafbb7e807ba6dad421987c9c7481f22885fc04ce2f",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-04",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+            "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-03",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+            "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-01",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜郑家拐角和金必轩，喜欢软糯口感选哪家",
+            "excerpt": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-02",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜比较标价要同时看重量",
+            "excerpt": "她到访时两份猪脚都标28元，但郑家拐角是按一斤，金必轩是七两，所以她觉得前者更划算。2025年笔记的价格用于理解她当时的评价，实际点单要再看店内计价单位。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "她到访时两份猪脚都标28元，但郑家拐角是按一斤，金必轩是七两，所以她觉得前者更划算。2025年笔记的价格用于理解她当时的评价，实际点单要再看店内计价单位。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o4",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-abbf85a85ee46405",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:32:20.397038+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e4",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-04",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+              "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-03",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+              "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-01",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜郑家拐角和金必轩，喜欢软糯口感选哪家",
+              "excerpt": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-02",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜比较标价要同时看重量",
+              "excerpt": "她到访时两份猪脚都标28元，但郑家拐角是按一斤，金必轩是七两，所以她觉得前者更划算。2025年笔记的价格用于理解她当时的评价，实际点单要再看店内计价单位。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "她到访时两份猪脚都标28元，但郑家拐角是按一斤，金必轩是七两，所以她觉得前者更划算。2025年笔记的价格用于理解她当时的评价，实际点单要再看店内计价单位。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "1f076dffdb4e4f47ac2994570a9e0b7b",
+          "receipt": {
+            "observation_id": "a516bdad10a44220b493db3ba2fd2da2-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-abbf85a85ee46405",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:32:20.397038+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-04",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+                  "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-03",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+                  "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-01",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜郑家拐角和金必轩，喜欢软糯口感选哪家",
+                  "excerpt": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-02",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜比较标价要同时看重量",
+                  "excerpt": "她到访时两份猪脚都标28元，但郑家拐角是按一斤，金必轩是七两，所以她觉得前者更划算。2025年笔记的价格用于理解她当时的评价，实际点单要再看店内计价单位。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "她到访时两份猪脚都标28元，但郑家拐角是按一斤，金必轩是七两，所以她觉得前者更划算。2025年笔记的价格用于理解她当时的评价，实际点单要再看店内计价单位。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a516bdad10a44220b493db3ba2fd2da2-e4"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-aca5a3f39f213fdf",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "a516bdad10a44220b493db3ba2fd2da2",
+      "proposal": {
+        "query": "贵阳 街头小吃 洋芋 豆腐 甜酒 冰浆 清淡 口味",
+        "city": "贵阳"
+      },
+      "proposal_request": "9b82afcdbea24b82a0e9a718a656f4b0",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-aca5a3f39f213fdf",
+        "alias": "search_guizhou_knowledge",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "1f076dffdb4e4f47ac2994570a9e0b7b",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 5,
+    "executed_tools": 5,
+    "rejected_or_failed_tools": 1,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      68.535
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 33055,
+    "output_tokens": 4796,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 69.744,
+  "blocker": null,
+  "events_sha256": "bc9d4bb224480551f2a41b59e71cb5ca4bb480289beca986072d6b0d60708224",
+  "events_path": "attempts/GZ-UNDERSTANDING-006.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

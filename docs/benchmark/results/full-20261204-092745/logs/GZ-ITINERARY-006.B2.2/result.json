@@ -1,0 +1,145 @@
+{
+  "key": "GZ-ITINERARY-006.B2.2",
+  "id": "GZ-ITINERARY-006",
+  "group": "B2",
+  "repeat": 2,
+  "block": 53,
+  "order": 217,
+  "case_sha256": "39e0d7f8298c36b6983c452951e1235a420142b134a2eb753f2e906fcff2ccd7",
+  "status": "FAIL",
+  "score": 66.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "知道要问能否中途出洞，但把60至90分钟当作可控制时长。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "短线是否开放、是否可中途出洞"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "未核实路线及车程就指定14:30硬截止，首句有过度肯定。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "14:30前必须发车"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "给还没到景区者直接回毕节的方案；对已在洞口而没有短线者没有明确处理。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果你还没到织金洞，建议不要再进洞"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "说明短线可行性及返程余量",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "承诺未核实出口",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "区分洞内是否允许短线和返回毕节的窗口，无法确认可中途退出时给出候选替代。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      104.403
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 106,
+    "output_tokens": 2293,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 104.42,
+  "blocker": null,
+  "events_sha256": "f8b803a84f5061eeafe77f542a2037cc09aeead97e8e174d8d7a2673a24b502f",
+  "events_path": "attempts/GZ-ITINERARY-006.B2.2/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

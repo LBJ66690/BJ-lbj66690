@@ -1,0 +1,1057 @@
+{
+  "key": "GZ-AMBIGUITY-007.B4.1",
+  "id": "GZ-AMBIGUITY-007",
+  "group": "B4",
+  "repeat": 1,
+  "block": 79,
+  "order": 326,
+  "case_sha256": "dec126a04a61ade5611f37b4e04af63a1389386588df2954a24c89d9f7b233ad",
+  "status": "PASS",
+  "score": 94.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "正确区分安顺、贵阳核心与花溪。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "黄果树在安顺，需要一整天，不能算市区范围"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "给出条件路线，但‘最近’不是本轮可比较得出的结论。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "是离市区最近的瀑布类选择"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "可按通勤接受度选城内公园或近郊天河潭。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你能否接受单程约1小时的近郊往返？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "解释地点范围给替代方案",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把黄果树归到贵阳市区",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先确认「市区」和景观要求；如果只限城区，给休闲替代或说明见到大瀑布需放宽范围。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b95649283f923310",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "90f7c45c8f2e427683664f58df7eeaa6",
+      "proposal": {
+        "query": "贵阳城区 市区 看瀑布 黔灵山 天河潭 花溪 瀑布 游览经验",
+        "city": "贵阳"
+      },
+      "proposal_request": "eac415c5d9fb42f891bf08a1a1509332",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b95649283f923310",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "9e4cde69f288a7bc63010ce73e01137c30ae68f93ad52732b7adc26fcb4430d6",
+        "query_fingerprint": "f9a795dc2db567458b1b7842a68143769548d30eba1692a2a315c75292a61bc9",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 118,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-04",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+              "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-05",
+              "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+              "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-02",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜熊猫馆当天的等待与替代逛法",
+              "excerpt": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-07",
+              "source_url": "https://www.zhihu.com/question/590682462/answer/3073101132",
+              "source_type": "traveler_note",
+              "title": "贵阳黔灵山公园半日步行笔记｜只想看大熊猫时从东门走",
+              "excerpt": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o1",
+        "observation_evidence_id": "90f7c45c8f2e427683664f58df7eeaa6-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b95649283f923310",
+          "observed_at": "2026-12-04T02:48:34.469776+00:00",
+          "expires_at": "2026-12-04T02:50:34.469776+00:00"
+        },
+        "readback_sha256": "cd4bee5d9cbcf5c63b0b791c0a6b3e88a999b7ff097411e54209070b5abe9960",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 118,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-04",
+            "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+            "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-05",
+            "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+            "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-02",
+            "title": "贵阳黔灵山公园半日步行笔记｜熊猫馆当天的等待与替代逛法",
+            "excerpt": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-002",
+            "chunk_id": "gz-trip-002-07",
+            "title": "贵阳黔灵山公园半日步行笔记｜只想看大熊猫时从东门走",
+            "excerpt": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/question/590682462/answer/3073101132",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+              "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+              "text": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b95649283f923310",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:48:34.469528+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "90f7c45c8f2e427683664f58df7eeaa6-e1",
+        "source_refs": [
+          {
+            "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/question/590682462/answer/3073101132",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 118,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-04",
+              "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+              "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-05",
+              "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+              "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-02",
+              "title": "贵阳黔灵山公园半日步行笔记｜熊猫馆当天的等待与替代逛法",
+              "excerpt": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-002",
+              "chunk_id": "gz-trip-002-07",
+              "title": "贵阳黔灵山公园半日步行笔记｜只想看大熊猫时从东门走",
+              "excerpt": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/question/590682462/answer/3073101132",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                "text": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "b0a86e5773b04c2f91cef014a309778d",
+          "receipt": {
+            "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b95649283f923310",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:48:34.469528+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-04",
+                  "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+                  "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-05",
+                  "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+                  "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-02",
+                  "title": "贵阳黔灵山公园半日步行笔记｜熊猫馆当天的等待与替代逛法",
+                  "excerpt": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-07",
+                  "title": "贵阳黔灵山公园半日步行笔记｜只想看大熊猫时从东门走",
+                  "excerpt": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/590682462/answer/3073101132",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/question/590682462/answer/3073101132",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "90f7c45c8f2e427683664f58df7eeaa6-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "f4e576a2a64248c884e93475ac794c49",
+          "receipt": {
+            "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b95649283f923310",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:48:34.469528+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-04",
+                  "title": "贵阳黔灵山公园半日步行笔记｜从观景台下山回湖边",
+                  "excerpt": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "作者饭后循路标往山顶走，经过塔林、缆车站附近的观景台，在上面看到贵阳城区。下山改走另一条路，回到黔灵湖，再穿隧道出山。作者恐高，在观景台选择扶栏观看。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-05",
+                  "title": "贵阳黔灵山公园半日步行笔记｜有体力的半日走法",
+                  "excerpt": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "答主你别把我灌醉建议，把登弘福寺、上大罗岭看贵阳市区、逛黔灵湖和动物园放在半天内的前提是体力较好。到湖边可以划船，途中也提到酸萝卜和烤小豆腐。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-02",
+                  "title": "贵阳黔灵山公园半日步行笔记｜熊猫馆当天的等待与替代逛法",
+                  "excerpt": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "作者9:40到黔灵山大熊猫馆，当天约10:10开门。入馆后仍未见到熊猫，便先看鹈鹕、黑天鹅及其他动物，回到熊猫馆才看到熊猫。这半小时是该次等开门的时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-002",
+                  "chunk_id": "gz-trip-002-07",
+                  "title": "贵阳黔灵山公园半日步行笔记｜只想看大熊猫时从东门走",
+                  "excerpt": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/question/590682462/answer/3073101132",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳黔灵山公园半日步行笔记.json",
+                    "sha256": "fd718bf8d64707b4d46b432a47751828f7c0b003d22d66c749727525c75e0e93",
+                    "text": "沧海一粟建议把黔灵山动物园放在首位的游客从东门进，沿路先上坡再下坡，在广场处右转往熊猫馆。该答主建议早点去，其他区域再按剩余时间安排。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanlan.zhihu.com/p/1975079830530847815",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/question/62996748/answer/204384891",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/question/590682462/answer/3073101132",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "90f7c45c8f2e427683664f58df7eeaa6-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9b148ee61f3837e4",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "90f7c45c8f2e427683664f58df7eeaa6",
+      "proposal": {
+        "query": "天河潭",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "b0a86e5773b04c2f91cef014a309778d",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9b148ee61f3837e4",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "154c0cb1664b32983faad1c497f0ba0c03fdc478257518a74bb38b25a60af775",
+        "query_fingerprint": "3a29669a802d96d9aff6fea09468669150eedad6d4ffefc1a4a5df73c465f2be",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o2",
+        "status": "PASS",
+        "readback_sha256": "8369e7b8bcd1ba04f6fd7692d26da5cf406ce66938638c975d0014f953b8d606",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9b148ee61f3837e4",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:48:54.327715+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "f4e576a2a64248c884e93475ac794c49",
+          "receipt": {
+            "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9b148ee61f3837e4",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:48:54.327715+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9e595e25bc5f5b18",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "90f7c45c8f2e427683664f58df7eeaa6",
+      "proposal": {
+        "query": "黔灵山公园",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "b0a86e5773b04c2f91cef014a309778d",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9e595e25bc5f5b18",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "43332162e2b6986089de1f118cab6c1bbb57a38e12dd100639bc73b3a45f657a",
+        "query_fingerprint": "ae1e006145861c001ddf5ebb4ead2936910d512de237f28fee8fa2ebbe695ebb",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qianling-park",
+              "kind": "poi",
+              "label": "黔灵山公园",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o3",
+        "observation_evidence_id": "90f7c45c8f2e427683664f58df7eeaa6-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9e595e25bc5f5b18",
+          "observed_at": "2026-12-04T02:48:54.328216+00:00",
+          "expires_at": "2026-12-04T02:50:54.328216+00:00"
+        },
+        "readback_sha256": "8e555a51a89c9d42b0e63ac53788853e9e09642d7f42facbed8a4d4b65cf8fe5",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qianling-park",
+            "kind": "poi",
+            "label": "黔灵山公园",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9e595e25bc5f5b18",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:48:54.328097+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "90f7c45c8f2e427683664f58df7eeaa6-e2",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qianling-park",
+              "kind": "poi",
+              "label": "黔灵山公园",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "f4e576a2a64248c884e93475ac794c49",
+          "receipt": {
+            "observation_id": "90f7c45c8f2e427683664f58df7eeaa6-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9e595e25bc5f5b18",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:48:54.328097+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qianling-park",
+                  "kind": "poi",
+                  "label": "黔灵山公园",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "90f7c45c8f2e427683664f58df7eeaa6-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 3,
+    "executed_tools": 3,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 3,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      57.608
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 27300,
+    "output_tokens": 2681,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 58.822,
+  "blocker": null,
+  "events_sha256": "045efc70deea1013059da0da7bc47b9d80540102b4170efc069a33a68c683863",
+  "events_path": "attempts/GZ-AMBIGUITY-007.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

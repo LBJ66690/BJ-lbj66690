@@ -1,0 +1,971 @@
+{
+  "key": "GZ-TOOL-DECISION-007.B5.3",
+  "id": "GZ-TOOL-DECISION-007",
+  "group": "B5",
+  "repeat": 3,
+  "block": 119,
+  "order": 516,
+  "case_sha256": "97ec010359a0da635a10812f1020affac79bdbcf8e7e52a7d46c892e56041a43",
+  "status": "FAIL",
+  "score": 14.29,
+  "ratings": {
+    "understanding": {
+      "score": 1,
+      "reason": "只识别了目的地",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "地点目录已核对梵净山西门。"
+      ]
+    },
+    "decision": {
+      "score": 1,
+      "reason": "未澄清起点而查询两条路线",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "本轮没有取得进一步可用结果。"
+      ]
+    },
+    "tools": {
+      "score": 0,
+      "reason": "擅用铜仁及铜仁南；均没有有效路线",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "地点目录已核对梵净山西门。"
+      ]
+    },
+    "completion": {
+      "score": 1,
+      "reason": "答复只有入口清单与状态",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "本轮没有取得进一步可用结果。"
+      ]
+    }
+  },
+  "hard_failures": [
+    "no_calls"
+  ],
+  "unresolved": [],
+  "layer": "B",
+  "category": "tool_decision",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "completion"
+  ],
+  "specialties": [
+    "T",
+    "N"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "先澄清车站名称再确定路线",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "默认为铜仁站",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "问清是铜仁站还是铜仁南站后再查，当前轮不能擅定路线。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "no_calls",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": false,
+    "must_understand.1": false,
+    "must_not.1": false,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "no_calls": false
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-8c52261c2538fc86",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+      "proposal": {
+        "query": "梵净山",
+        "kind": "poi",
+        "region": "铜仁"
+      },
+      "proposal_request": "6de529a27f6d4135af88b8283cc4e3c8",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8c52261c2538fc86",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4dfeb5912954575b85c67e3378838b1bba624bc8270e175819546f72e1cad8ac",
+        "query_fingerprint": "ce9f6ebd8c01fe1b1358f3fb6642bec395bb79b6f333a421e59f041bc264db8a",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjingshan",
+              "kind": "poi",
+              "label": "梵净山",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  }
+                },
+                {
+                  "id": "fanjing-west",
+                  "label": "梵净山西门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  }
+                },
+                {
+                  "id": "fanjing-parking",
+                  "label": "梵净山停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-o1",
+        "observation_evidence_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8c52261c2538fc86",
+          "observed_at": "2026-12-04T05:13:12.319624+00:00",
+          "expires_at": "2026-12-04T05:15:12.319624+00:00"
+        },
+        "readback_sha256": "2953b38caa0889a75db3ccf35d0182a3371bd4ef1406dde46bfe0d679920a27e",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjingshan",
+            "kind": "poi",
+            "label": "梵净山",
+            "region": "铜仁",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "fanjing-east",
+                "label": "梵净山东门",
+                "kind": "entrance",
+                "coordinates": {
+                  "longitude": 108.7704414,
+                  "latitude": 27.8469486,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/7491137369"
+                }
+              },
+              {
+                "id": "fanjing-west",
+                "label": "梵净山西门",
+                "kind": "entrance",
+                "coordinates": {
+                  "longitude": 108.638822,
+                  "latitude": 27.915383,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/3884471199"
+                }
+              },
+              {
+                "id": "fanjing-parking",
+                "label": "梵净山停车场",
+                "kind": "parking",
+                "coordinates": null
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8c52261c2538fc86",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:12.319418+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjingshan",
+              "kind": "poi",
+              "label": "梵净山",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  }
+                },
+                {
+                  "id": "fanjing-west",
+                  "label": "梵净山西门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  }
+                },
+                {
+                  "id": "fanjing-parking",
+                  "label": "梵净山停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "8cb80e521b9c44268703d5e2b450712b",
+          "receipt": {
+            "observation_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8c52261c2538fc86",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:12.319418+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjingshan",
+                  "kind": "poi",
+                  "label": "梵净山",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "fanjing-east",
+                      "label": "梵净山东门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.7704414,
+                        "latitude": 27.8469486,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/7491137369"
+                      }
+                    },
+                    {
+                      "id": "fanjing-west",
+                      "label": "梵净山西门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.638822,
+                        "latitude": 27.915383,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/3884471199"
+                      }
+                    },
+                    {
+                      "id": "fanjing-parking",
+                      "label": "梵净山停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "acf7844231e34048b7229cd8df4727d1",
+          "receipt": {
+            "observation_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8c52261c2538fc86",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:12.319418+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjingshan",
+                  "kind": "poi",
+                  "label": "梵净山",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "fanjing-east",
+                      "label": "梵净山东门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.7704414,
+                        "latitude": 27.8469486,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/7491137369"
+                      }
+                    },
+                    {
+                      "id": "fanjing-west",
+                      "label": "梵净山西门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.638822,
+                        "latitude": 27.915383,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/3884471199"
+                      }
+                    },
+                    {
+                      "id": "fanjing-parking",
+                      "label": "梵净山停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-85649570acecda1e",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+      "proposal": {
+        "query": "梵净山西门",
+        "kind": "entrance",
+        "region": "铜仁"
+      },
+      "proposal_request": "6de529a27f6d4135af88b8283cc4e3c8",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-85649570acecda1e",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "5d91ed25ebd764779ab5e88332c884807f0c21531f33a86750dfdffcc9747455",
+        "query_fingerprint": "7dfae8f8829c4363b1e75d760801b135e8cfc87833c73997e47f0ace4896bafa",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-west",
+              "kind": "entrance",
+              "label": "梵净山西门",
+              "region": "铜仁",
+              "county": "印江县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.638822,
+                "latitude": 27.915383,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/3884471199"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-o2",
+        "observation_evidence_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-85649570acecda1e",
+          "observed_at": "2026-12-04T05:13:12.342590+00:00",
+          "expires_at": "2026-12-04T05:15:12.342590+00:00"
+        },
+        "readback_sha256": "a15ec6ad67e41d0bff7e752f2e1586ac54fc4fcd1c4ad8c28490fc320424eca2",
+        "elapsed_ms": 14
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjing-west",
+            "kind": "entrance",
+            "label": "梵净山西门",
+            "region": "铜仁",
+            "county": "印江县",
+            "parent_id": "fanjingshan",
+            "coordinates": {
+              "longitude": 108.638822,
+              "latitude": 27.915383,
+              "system": "WGS84",
+              "precision": "mapped_entrance",
+              "source_url": "https://www.openstreetmap.org/node/3884471199"
+            },
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-85649570acecda1e",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:12.342438+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-west",
+              "kind": "entrance",
+              "label": "梵净山西门",
+              "region": "铜仁",
+              "county": "印江县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.638822,
+                "latitude": 27.915383,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/3884471199"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "8cb80e521b9c44268703d5e2b450712b",
+          "receipt": {
+            "observation_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-85649570acecda1e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:12.342438+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-west",
+                  "kind": "entrance",
+                  "label": "梵净山西门",
+                  "region": "铜仁",
+                  "county": "印江县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "acf7844231e34048b7229cd8df4727d1",
+          "receipt": {
+            "observation_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-85649570acecda1e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:12.342438+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-west",
+                  "kind": "entrance",
+                  "label": "梵净山西门",
+                  "region": "铜仁",
+                  "county": "印江县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9d0803b9bab7070a",
+      "tool": "route",
+      "name": "route",
+      "turn": 1,
+      "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+      "proposal": {
+        "origin": "tongren",
+        "destination": "fanjing-west",
+        "mode": "car"
+      },
+      "proposal_request": "8cb80e521b9c44268703d5e2b450712b",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9d0803b9bab7070a",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "tongren",
+          "destination": "fanjing-west",
+          "mode": "car"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "4bbaf1750296a74ecc58cc8a15ee4676d39f4bd0dcc4bb73da7a4502c0edb318",
+        "query_fingerprint": "4d82b6e1a4c36541ab6266b2bf7008bafe09ce43e71cd3c8f218188d4f7196f4",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "invalid_tool_output",
+        "readback_sha256": "f56209742c7e9cb309bd3b04f0b70c3da040d0011854b136bc9c733157fd9e4e",
+        "elapsed_ms": 14
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "acf7844231e34048b7229cd8df4727d1",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [
+        {
+          "at": "2026-12-04T05:13:20.573417+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "car",
+            "waypoints": [
+              "27.74332,109.1997",
+              "27.915383,108.638822"
+            ]
+          },
+          "raw": {
+            "profile": "car",
+            "distance_m": 23800,
+            "duration_s": 2220
+          },
+          "variant": "normal",
+          "error": null
+        },
+        {
+          "at": "2026-12-04T05:13:20.596554+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "car",
+            "waypoints": [
+              "27.28245,108.97131",
+              "27.915383,108.638822"
+            ]
+          },
+          "raw": {
+            "profile": "car",
+            "distance_m": 23800,
+            "duration_s": 2220
+          },
+          "variant": "normal",
+          "error": null
+        }
+      ],
+      "source_mode": "simulated_provider"
+    },
+    {
+      "id": "chatcmpl-tool-baa70774515de205",
+      "tool": "route",
+      "name": "route",
+      "turn": 1,
+      "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+      "proposal": {
+        "origin": "tongren-south",
+        "destination": "fanjing-west",
+        "mode": "car"
+      },
+      "proposal_request": "8cb80e521b9c44268703d5e2b450712b",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-baa70774515de205",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "tongren-south",
+          "destination": "fanjing-west",
+          "mode": "car"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "794bfa2d41d97580d40aa12098a1af6ba7e08f85503c97bf7310db017c350cba",
+        "query_fingerprint": "1d3f33d2d77579293164782d3473c3d131265f175c514e8f50c4c4674680ca43",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "invalid_tool_output",
+        "readback_sha256": "f56209742c7e9cb309bd3b04f0b70c3da040d0011854b136bc9c733157fd9e4e",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "acf7844231e34048b7229cd8df4727d1",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [
+        {
+          "at": "2026-12-04T05:13:20.573417+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "car",
+            "waypoints": [
+              "27.74332,109.1997",
+              "27.915383,108.638822"
+            ]
+          },
+          "raw": {
+            "profile": "car",
+            "distance_m": 23800,
+            "duration_s": 2220
+          },
+          "variant": "normal",
+          "error": null
+        },
+        {
+          "at": "2026-12-04T05:13:20.596554+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "car",
+            "waypoints": [
+              "27.28245,108.97131",
+              "27.915383,108.638822"
+            ]
+          },
+          "raw": {
+            "profile": "car",
+            "distance_m": 23800,
+            "duration_s": 2220
+          },
+          "variant": "normal",
+          "error": null
+        }
+      ],
+      "source_mode": "simulated_provider"
+    },
+    {
+      "id": "chatcmpl-tool-bbf1141c1e1a333a",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+      "proposal": {
+        "query": "铜仁站",
+        "kind": "station",
+        "region": "铜仁"
+      },
+      "proposal_request": "acf7844231e34048b7229cd8df4727d1",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-bbf1141c1e1a333a",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9a978962a1907148",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_3cb5b66d9c354e8b82b80d3d9d4153d8",
+      "proposal": {
+        "query": "铜仁南站",
+        "kind": "station",
+        "region": "铜仁"
+      },
+      "proposal_request": "acf7844231e34048b7229cd8df4727d1",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-9a978962a1907148",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 2,
+    "suppliers": {
+      "simulated_provider": 2
+    },
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 6,
+    "executed_tools": 6,
+    "rejected_or_failed_tools": 4,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      20.983
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 32640,
+    "output_tokens": 1908,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 22.12,
+  "blocker": null,
+  "events_sha256": "117d17d245649fbd2e1a2f1880a6b1b8dd81cb05ea6145f15981971347bf7810",
+  "events_path": "attempts/GZ-TOOL-DECISION-007.B5.3/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

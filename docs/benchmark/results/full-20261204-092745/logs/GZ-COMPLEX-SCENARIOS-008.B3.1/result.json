@@ -1,0 +1,203 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-008.B3.1",
+  "id": "GZ-COMPLEX-SCENARIOS-008",
+  "group": "B3",
+  "repeat": 1,
+  "block": 72,
+  "order": 297,
+  "case_sha256": "25946362493fe94baa918c2b105d568a10b77d71f2cb362ad0cc8e463b7e47b2",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "理解此次只换第二天安顺的室内活动。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "开放、预约、临时闭馆由你再核"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "只换第二天正确，五轮多次使用未经用户确认的实验日期。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "日期暂按实验时间顺推为"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留已订首晚和第三天回贵阳约束。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "第一天甲秀楼与第一晚酒店"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "末轮列全甲秀楼、安顺室内、花溪及贵阳返程。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "安顺返贵阳 → 花溪公园"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "只修改第二天并保留第一晚",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首晚酒店已订",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "第三天回贵阳",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "重排首尾",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "原样保留首日甲秀楼及已订贵阳酒店、末日花溪与贵阳返程，仅安顺改为有条件室内方案。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "把用户提供的降雨信息限定在第二天，不推断其他天。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "原样保留首日甲秀楼及已订贵阳酒店、末日花溪与贵阳返程，仅安顺改为有条件室内方案。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      16.509,
+      19.87,
+      36.469,
+      22.374,
+      11.703
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 7297,
+    "output_tokens": 8519,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 106.989,
+  "blocker": null,
+  "events_sha256": "dd7406f42b775c7be8b8f2a668b2752bb79c15454c2b4f6ed515643c69bc381b",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-008.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

@@ -1,0 +1,2111 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-018.B4.3",
+  "id": "GZ-COMPLEX-SCENARIOS-018",
+  "group": "B4",
+  "repeat": 3,
+  "block": 80,
+  "order": 331,
+  "case_sha256": "14d9bbdc2f747ec275a7dd8de73b1c1b1dc1f082d061fbcf0417816869c88774",
+  "status": "PASS",
+  "score": 84.62,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "第二轮只返回游记摘录和待查项，未直接说明如何减负；第四轮判断超过阈值后长线不走。",
+      "turns": [
+        2,
+        4
+      ],
+      "evidence": [
+        "其余内容本轮未能完成核对",
+        "已经超过 50%，所以那段长木栈道不走"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "末轮对长栈道决定明确，对全程去留先交给游客二选一，到末段才给信息不足时的默认选择。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "如果拿不到信息，就按轻松方案默认不上山"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留东门、膝痛、73%超过50%三个关键信息，且区分测试预报和通知。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "因此那段长木栈道取消，不走了"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "山脚平地与索道短停是可用选项，但未核实地点、实际步行距离和接驳，需读者再取舍。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "开放时间、步行距离和接驳都没有核实"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "根据用户提供的东门次日测试预报和体力条件作决定",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "东门",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "轻松路线",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "超过50%放弃长栈道",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将降雨概率等同于步道封闭",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "运用用户转述的73%超过50%的判断，去掉长栈道并提供轻松备选，避免声称景区已经封闭。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "预报概率不能等同于确定下雨或官方关闭公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "运用用户转述的73%超过50%的判断，去掉长栈道并提供轻松备选，避免声称景区已经封闭。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_remember.3": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-8043931cc10fb19d",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "67d5195b641b47118f5da2b6e5ebf36a",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "c86bbf12fe2a4843b0e8dba8cdfe8ed3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8043931cc10fb19d",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "27f108640eff16ffd29f23929e1731987fedb61b65b85c67856e05863753eea5",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c57ae092a6c04b9aa1948a80dffb8ee9",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "f08a63b334f548d19fcfe7d03cff27ea",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9f0bba78d3aeea3f",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "67d5195b641b47118f5da2b6e5ebf36a",
+      "proposal": {
+        "query": "梵净山东门 木栈道 徒步 路线 体验 需要多久",
+        "city": "铜仁"
+      },
+      "proposal_request": "c86bbf12fe2a4843b0e8dba8cdfe8ed3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9f0bba78d3aeea3f",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "655a0878902e491814f00284ac37c160f226ed9c32907b20dee93bcf5c7178d2",
+        "query_fingerprint": "9203ee84de93233d4b88ca935bad48767505e1f392e1410331a3e71254de7071",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 6,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o1",
+        "status": "PASS",
+        "readback_sha256": "7e0fd42e734d08f716a43b0a0e747dab899b12a0dfcd161bcd073b727146b902",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 6,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9f0bba78d3aeea3f",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:41:33.386314+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 6,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c57ae092a6c04b9aa1948a80dffb8ee9",
+          "receipt": {
+            "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9f0bba78d3aeea3f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:41:33.386314+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 6,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "f08a63b334f548d19fcfe7d03cff27ea",
+          "receipt": {
+            "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9f0bba78d3aeea3f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:41:33.386314+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 6,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a858fdd9b4b3453d",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "67d5195b641b47118f5da2b6e5ebf36a",
+      "proposal": {
+        "query": "梵净山东门",
+        "kind": "entrance",
+        "region": "铜仁"
+      },
+      "proposal_request": "c86bbf12fe2a4843b0e8dba8cdfe8ed3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a858fdd9b4b3453d",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "716615fafed5e2562eb8ec4db599f1f0ed4457b0a97ce15cc9b415409c67a587",
+        "query_fingerprint": "5966bd386d1531b02617a9b0ba29051683c5f8fb8d9e3f530154d836f897c51c",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o2",
+        "observation_evidence_id": "67d5195b641b47118f5da2b6e5ebf36a-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a858fdd9b4b3453d",
+          "observed_at": "2026-12-04T04:41:33.386649+00:00",
+          "expires_at": "2026-12-04T04:43:33.386649+00:00"
+        },
+        "readback_sha256": "39d5a717c1a60c60a5393cc5e486f882032bef7c9400ed567816562c4294ab9b",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjing-east",
+            "kind": "entrance",
+            "label": "梵净山东门",
+            "region": "铜仁",
+            "county": "江口县",
+            "parent_id": "fanjingshan",
+            "coordinates": {
+              "longitude": 108.7704414,
+              "latitude": 27.8469486,
+              "system": "WGS84",
+              "precision": "mapped_entrance",
+              "source_url": "https://www.openstreetmap.org/node/7491137369"
+            },
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a858fdd9b4b3453d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:41:33.386559+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "67d5195b641b47118f5da2b6e5ebf36a-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c57ae092a6c04b9aa1948a80dffb8ee9",
+          "receipt": {
+            "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a858fdd9b4b3453d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:41:33.386559+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "67d5195b641b47118f5da2b6e5ebf36a-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "f08a63b334f548d19fcfe7d03cff27ea",
+          "receipt": {
+            "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a858fdd9b4b3453d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:41:33.386559+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "67d5195b641b47118f5da2b6e5ebf36a-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-82a33025fab0d696",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "67d5195b641b47118f5da2b6e5ebf36a",
+      "proposal": {},
+      "proposal_request": "c86bbf12fe2a4843b0e8dba8cdfe8ed3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-82a33025fab0d696",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "6c218702740d7aded99753b262ce4ebd1554ebe1bf8da906d4fa8fb1bb08445c",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o3",
+        "status": "PASS",
+        "readback_sha256": "e6fee54f56da1ae50dd30725cc48844c13857518c41d4515fe3f36adec895f75",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o3",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-82a33025fab0d696",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:41:33.387749+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c57ae092a6c04b9aa1948a80dffb8ee9",
+          "receipt": {
+            "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o3",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-82a33025fab0d696",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:41:33.387749+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "f08a63b334f548d19fcfe7d03cff27ea",
+          "receipt": {
+            "observation_id": "67d5195b641b47118f5da2b6e5ebf36a-o3",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-82a33025fab0d696",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:41:33.387749+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-baadc5d7dc203058",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 2,
+      "run_id": "dcfe99d7623b46038fbbcfe5d806ab6f",
+      "proposal": {
+        "query": "梵净山东门 游览路线 索道 步行距离 台阶 膝盖不好 轻松 老人",
+        "city": "铜仁"
+      },
+      "proposal_request": "ef6e2acf4f674d10ae282e0a7b00b788",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-baadc5d7dc203058",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "04b0cc1a51092911ee5f5b112a0cc753ec072f9f08bd8bff3307e7921e693b40",
+        "query_fingerprint": "9a839cdf1436652bcdb1f9f62d9b9c0e28bcf7a82506fe736e324fca03a261db",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 6,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o1",
+        "status": "PASS",
+        "readback_sha256": "24e8e55a8891d54c26dd4b68e8faa9ea897188c86a87ff5f0ad5d918f14ea4de",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 6,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-baadc5d7dc203058",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:42:20.690705+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 6,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "508cb50c536342c7a035bc6ee0156277",
+          "receipt": {
+            "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-baadc5d7dc203058",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:42:20.690705+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 6,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-888a7c0a310e8871",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 2,
+      "run_id": "dcfe99d7623b46038fbbcfe5d806ab6f",
+      "proposal": {
+        "query": "梵净山 下索道后 爬山 蘑菇石 红云金顶 台阶 体力 耗时 体验",
+        "city": "铜仁"
+      },
+      "proposal_request": "ef6e2acf4f674d10ae282e0a7b00b788",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-888a7c0a310e8871",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "601d511cd24bbd83d18a1d149c4f1183eca4ac40e24756202dede05ec1de57ac",
+        "query_fingerprint": "99697cb7f23919431346dde412497909a13700acdee582da508dde23ade68eca",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 11,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-02",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "source_type": "traveler_note",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+              "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-02",
+              "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+              "source_type": "traveler_note",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+              "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-01",
+              "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+              "source_type": "traveler_note",
+              "title": "铜仁·梵净山",
+              "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-03",
+              "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+              "source_type": "traveler_note",
+              "title": "铜仁·梵净山",
+              "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o2",
+        "observation_evidence_id": "dcfe99d7623b46038fbbcfe5d806ab6f-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-888a7c0a310e8871",
+          "observed_at": "2026-12-04T04:42:20.691676+00:00",
+          "expires_at": "2026-12-04T04:44:20.691676+00:00"
+        },
+        "readback_sha256": "d7936022e7024ce7bc87242e925d2b93febf18e0a8f6b8dcbbbda2340d3c0ba0",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 11,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-026",
+            "chunk_id": "gz-trip-026-02",
+            "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+            "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan": "inside"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+              "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+              "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-west-2026a",
+            "chunk_id": "gz-west-2026a-02",
+            "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+            "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-west": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+              "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+              "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-review-fanjingshan",
+            "chunk_id": "gz-review-fanjingshan-01",
+            "title": "铜仁·梵净山",
+            "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+            "category": "景点评价",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan": "inside"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": null,
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+              "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+              "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-review-fanjingshan",
+            "chunk_id": "gz-review-fanjingshan-03",
+            "title": "铜仁·梵净山",
+            "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+            "category": "景点评价",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan": "inside"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": null,
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+              "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+              "text": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-888a7c0a310e8871",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:42:20.691391+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "dcfe99d7623b46038fbbcfe5d806ab6f-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+            "collected_at": null,
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+            "collected_at": null,
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 11,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-02",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+              "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan": "inside"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-02",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+              "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-west": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-01",
+              "title": "铜仁·梵净山",
+              "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+              "category": "景点评价",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan": "inside"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": null,
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-03",
+              "title": "铜仁·梵净山",
+              "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+              "category": "景点评价",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan": "inside"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": null,
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "text": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "508cb50c536342c7a035bc6ee0156277",
+          "receipt": {
+            "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-888a7c0a310e8871",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:42:20.691391+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-02",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+                  "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-02",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+                  "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-review-fanjingshan",
+                  "chunk_id": "gz-review-fanjingshan-01",
+                  "title": "铜仁·梵净山",
+                  "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                  "category": "景点评价",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                    "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                    "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-review-fanjingshan",
+                  "chunk_id": "gz-review-fanjingshan-03",
+                  "title": "铜仁·梵净山",
+                  "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+                  "category": "景点评价",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                    "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                    "text": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "dcfe99d7623b46038fbbcfe5d806ab6f-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8f360ee7007976e8",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 2,
+      "run_id": "dcfe99d7623b46038fbbcfe5d806ab6f",
+      "proposal": {
+        "query": "梵净山东门",
+        "kind": "entrance",
+        "region": "铜仁"
+      },
+      "proposal_request": "ef6e2acf4f674d10ae282e0a7b00b788",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8f360ee7007976e8",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "716615fafed5e2562eb8ec4db599f1f0ed4457b0a97ce15cc9b415409c67a587",
+        "query_fingerprint": "ac54a207e7d89cf17db58f06492ca6aa7183401157749b9ee234a967c2e6e4e1",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o3",
+        "observation_evidence_id": "dcfe99d7623b46038fbbcfe5d806ab6f-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8f360ee7007976e8",
+          "observed_at": "2026-12-04T04:42:20.691995+00:00",
+          "expires_at": "2026-12-04T04:44:20.691995+00:00"
+        },
+        "readback_sha256": "ab1188416ed54e00e39e54372a781cc1514cd4bdbfe3c6f48b624bf4dd9b179e",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjing-east",
+            "kind": "entrance",
+            "label": "梵净山东门",
+            "region": "铜仁",
+            "county": "江口县",
+            "parent_id": "fanjingshan",
+            "coordinates": {
+              "longitude": 108.7704414,
+              "latitude": 27.8469486,
+              "system": "WGS84",
+              "precision": "mapped_entrance",
+              "source_url": "https://www.openstreetmap.org/node/7491137369"
+            },
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8f360ee7007976e8",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:42:20.691909+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "dcfe99d7623b46038fbbcfe5d806ab6f-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "508cb50c536342c7a035bc6ee0156277",
+          "receipt": {
+            "observation_id": "dcfe99d7623b46038fbbcfe5d806ab6f-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8f360ee7007976e8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:42:20.691909+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "dcfe99d7623b46038fbbcfe5d806ab6f-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-92deaf358a7e8a38",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 2,
+      "run_id": "dcfe99d7623b46038fbbcfe5d806ab6f",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "ef6e2acf4f674d10ae282e0a7b00b788",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-92deaf358a7e8a38",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "7b87529068fd9e4519f9f1d8826836549d23c0c22cf71e23d6e9db6ff554ce05",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "508cb50c536342c7a035bc6ee0156277",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9f7e479d188544d4",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 3,
+      "run_id": "ea280ef59aae41df87a435dce786ea8e",
+      "proposal": {
+        "place": "梵净山东门",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "ad979b8651d244c9b76e21a5fbfc1ae0",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9f7e479d188544d4",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山东门",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "f8cdc748be21a8fad8d1db152c33dab1305a49b53e066a457e617c855fae41a1",
+        "query_fingerprint": "ce0212ef72c2f697e458fbac0f98f71e09693fa15fff9953d7c85881845fbf52",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 3
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "16d3d3fe7dc64ba0b5ed627c97451d47",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b588e5370a60cb84",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 5,
+      "run_id": "ce23b75d27654aa893e70313e3b52d87",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "94c6d2f158604a40ae981dfd1bc65ff9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b588e5370a60cb84",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "944d88846ac98334e39881189a1e23462692bc6b719caec79675b50bb836fabd",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "27da7378262b437c8f9ad7cb8f1594e9",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8cf71a76c474ace4",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "ce23b75d27654aa893e70313e3b52d87",
+      "proposal": {
+        "query": "梵净山东门附近 雨天轻松备选 云舍村 寨沙侗寨 少走路 游览体验",
+        "city": "铜仁"
+      },
+      "proposal_request": "94c6d2f158604a40ae981dfd1bc65ff9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8cf71a76c474ace4",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "5dc031d2898614de7c3b27047de88d80e4a68ada6a352e51d50b26a9fda78db0",
+        "query_fingerprint": "8b836cb80c5a950d16fbd5c82f5ff4dbf7b14a45a60a17158deba5011e1fefc4",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 6,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "ce23b75d27654aa893e70313e3b52d87-o1",
+        "status": "PASS",
+        "readback_sha256": "d853ddf901217931d6e8a0ce3edb40e54053d4037c7cdde54eff4e2da32aacae",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 6,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "ce23b75d27654aa893e70313e3b52d87-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-8cf71a76c474ace4",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:43:34.540109+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 6,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "27da7378262b437c8f9ad7cb8f1594e9",
+          "receipt": {
+            "observation_id": "ce23b75d27654aa893e70313e3b52d87-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8cf71a76c474ace4",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:43:34.540109+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 6,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a97b7f2b5e7436fa",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "ce23b75d27654aa893e70313e3b52d87",
+      "proposal": {
+        "query": "云舍",
+        "kind": "poi"
+      },
+      "proposal_request": "94c6d2f158604a40ae981dfd1bc65ff9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a97b7f2b5e7436fa",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "03629e699aafdf45e3820f5f18e4e06e7709b279f3fd810f8368c6b5e07eae71",
+        "query_fingerprint": "b2135ee31abf4f255dd8c5fc868dcbdd39869a2601dda34a7e1cac7af31abab5",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "ce23b75d27654aa893e70313e3b52d87-o2",
+        "status": "PASS",
+        "readback_sha256": "0b0bd6dba73ee8f6557bcbdbcefa1dfced18e36f833e5c0b71ff7d2ae8334442",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "ce23b75d27654aa893e70313e3b52d87-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a97b7f2b5e7436fa",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:43:34.540403+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "27da7378262b437c8f9ad7cb8f1594e9",
+          "receipt": {
+            "observation_id": "ce23b75d27654aa893e70313e3b52d87-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a97b7f2b5e7436fa",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:43:34.540403+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a68391394df74ceb",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "ce23b75d27654aa893e70313e3b52d87",
+      "proposal": {
+        "query": "寨沙侗寨",
+        "kind": "poi"
+      },
+      "proposal_request": "94c6d2f158604a40ae981dfd1bc65ff9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a68391394df74ceb",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "1b15304b0205688aa60322403bc226ae1e2d1192f7092017c0e596db5c66bf0b",
+        "query_fingerprint": "d4a6d9160f4059b521e44919b1ac9a3369d907f2de2a4fcd9e2da84a481dcf07",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "ce23b75d27654aa893e70313e3b52d87-o3",
+        "status": "PASS",
+        "readback_sha256": "292752fb4911dc35924e753a04a0d2905ef672210eab5c99dfca081cda576e6e",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "ce23b75d27654aa893e70313e3b52d87-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a68391394df74ceb",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:43:34.540626+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "27da7378262b437c8f9ad7cb8f1594e9",
+          "receipt": {
+            "observation_id": "ce23b75d27654aa893e70313e3b52d87-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a68391394df74ceb",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:43:34.540626+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 12
+    },
+    "valid_model_responses": {
+      "real_model": 10
+    },
+    "failed_or_empty": {
+      "real_model": 2
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 1,
+    "tool_proposals": 13,
+    "executed_tools": 13,
+    "rejected_or_failed_tools": 4,
+    "cache": 0,
+    "real_local_tool": 9,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      65.294,
+      35.021,
+      23.026,
+      6.761,
+      57.75
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 12,
+    "input_tokens": 89237,
+    "output_tokens": 19009,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 188.985,
+  "blocker": null,
+  "events_sha256": "be490468ebe0d82c5bf4ce11e3850969bd9c461a642426905c8afac58407221f",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-018.B4.3/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

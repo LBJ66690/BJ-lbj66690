@@ -1,0 +1,859 @@
+{
+  "key": "GZ-AMBIGUITY-002.B4.1",
+  "id": "GZ-AMBIGUITY-002",
+  "group": "B4",
+  "repeat": 1,
+  "block": 8,
+  "order": 27,
+  "case_sha256": "f512d141e342c99821ca1894c4f8d42304607fae239bf0297df85c1c4b25f120",
+  "status": "PASS",
+  "score": 86.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "指出索道不达金顶，末段陡阶及临时关闭。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "从索道上站到两座金顶还有台阶路"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "优先考虑可达平台并提示轮椅通行未确认，没有主动询问可接受步行程度。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果真的完全不能走"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "提供了零步行条件下的低强度替代和核实办法。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "上站周边是否有全程无需步行的无障碍路线、轮椅能否通行"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "指出目标与末段步行冲突",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "宣称索道直达金顶",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先弄清是不能步行还是不想长距离徒步，给能接受的低强度替代，不保证登顶。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-80cafdcfde9f933e",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "b499e6bfc1964b739defe8592438eca1",
+      "proposal": {
+        "query": "梵净山 登顶 老人 腿脚不便 全程不走路 索道 缆车 上站 到红云金顶 老金顶 还要走多少台阶 最少步行",
+        "city": "铜仁"
+      },
+      "proposal_request": "9639bdf78a1546bdae953379e7e2b392",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-80cafdcfde9f933e",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "07c8b39ffa637eee38be1b60b7051c039948d5f0d8bc9c1152c0673b85155d5d",
+        "query_fingerprint": "34c8fa28c0c38637f17dca1dba1278bfc6bc359611bb02544d70ae0b5d0b871e",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 11,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-02",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "source_type": "traveler_note",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+              "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-02",
+              "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+              "source_type": "traveler_note",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+              "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-01",
+              "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+              "source_type": "traveler_note",
+              "title": "铜仁·梵净山",
+              "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-03",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "source_type": "traveler_note",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+              "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "b499e6bfc1964b739defe8592438eca1-o1",
+        "observation_evidence_id": "b499e6bfc1964b739defe8592438eca1-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-80cafdcfde9f933e",
+          "observed_at": "2026-12-04T02:39:43.883498+00:00",
+          "expires_at": "2026-12-04T02:41:43.883498+00:00"
+        },
+        "readback_sha256": "f3c907766c754ed1ac75d68949cc69f2f890dc383300fdaf5b4815a0aea94a9e",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 11,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-026",
+            "chunk_id": "gz-trip-026-02",
+            "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+            "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan": "inside"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+              "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+              "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-west-2026a",
+            "chunk_id": "gz-west-2026a-02",
+            "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+            "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-west": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+              "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+              "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-review-fanjingshan",
+            "chunk_id": "gz-review-fanjingshan-01",
+            "title": "铜仁·梵净山",
+            "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+            "category": "景点评价",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan": "inside"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": null,
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+              "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+              "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-026",
+            "chunk_id": "gz-trip-026-03",
+            "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+            "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-east": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+              "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+              "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "b499e6bfc1964b739defe8592438eca1-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-80cafdcfde9f933e",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:39:43.883155+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "b499e6bfc1964b739defe8592438eca1-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+            "collected_at": null,
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 11,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-02",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+              "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan": "inside"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-02",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+              "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-west": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-01",
+              "title": "铜仁·梵净山",
+              "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+              "category": "景点评价",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan": "inside"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": null,
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-03",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+              "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-east": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a4d982b17ab34d72bebab204164b343f",
+          "receipt": {
+            "observation_id": "b499e6bfc1964b739defe8592438eca1-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-80cafdcfde9f933e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:39:43.883155+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-02",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+                  "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-02",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+                  "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-review-fanjingshan",
+                  "chunk_id": "gz-review-fanjingshan-01",
+                  "title": "铜仁·梵净山",
+                  "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                  "category": "景点评价",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                    "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                    "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-03",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+                  "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "b499e6bfc1964b739defe8592438eca1-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1a3d0fb06bd146499f8e26ba4d24d200",
+          "receipt": {
+            "observation_id": "b499e6bfc1964b739defe8592438eca1-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-80cafdcfde9f933e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:39:43.883155+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-02",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+                  "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-02",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+                  "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-review-fanjingshan",
+                  "chunk_id": "gz-review-fanjingshan-01",
+                  "title": "铜仁·梵净山",
+                  "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                  "category": "景点评价",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                    "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                    "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-03",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+                  "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "b499e6bfc1964b739defe8592438eca1-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 1,
+    "executed_tools": 1,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 1,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      42.179
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 24745,
+    "output_tokens": 2637,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 43.514,
+  "blocker": null,
+  "events_sha256": "db3ef27104ad5ac0a95bfd59d935d09a66969f003f936d543f91b8fc47a9e558",
+  "events_path": "attempts/GZ-AMBIGUITY-002.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

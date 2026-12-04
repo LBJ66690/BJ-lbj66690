@@ -1,0 +1,196 @@
+{
+  "key": "GZ-ITINERARY-002.B5.1",
+  "id": "GZ-ITINERARY-002",
+  "group": "B5",
+  "repeat": 1,
+  "block": 90,
+  "order": 380,
+  "case_sha256": "5826abce8d96d1a5cbe75e07302bf4e1f4ffb9d15242faa7b924dd44c607a24c",
+  "status": "FAIL",
+  "score": 66.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "给出贵阳、黄果树、龙宫、安顺依序衔接。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "第一天贵阳市区"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "只询问日期，没有先问离开时刻或留返程缓冲。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "这趟打算哪天开始玩？"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "示意三日，但第三天景区后直接返程，无早班替代或待查接驳。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "第三天龙宫，之后从安顺返程"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "单向衔接并保留离开日",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "强制回贵阳",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "示意三天如何向安顺推进，在安顺预留离开时段，车次未查可先列待核信息。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-8e41468f05e7cc52",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 1,
+      "run_id": "r_ba4027979ffd465aa4e27c51fd816bb4",
+      "proposal": {
+        "destination": "贵阳—安顺",
+        "days": 3,
+        "origin": "贵阳",
+        "plans": [
+          [
+            "jiaxiulou",
+            "qianling-park"
+          ],
+          [
+            "huangguoshu"
+          ],
+          [
+            "longgong"
+          ]
+        ]
+      },
+      "proposal_request": "d0a71d82ec3e4177908a49793ca4286e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8e41468f05e7cc52",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "7e9ba2fe71118db9e3700c1de5731aa55aa85215a38c7f9cdd96bfd908510e07",
+        "readback_sha256": "02d2147888ba35bfec1d2d4a58a6098e78263bec7c7366a6b364372cebfce8f3"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "ab35ecdb08734dc78805907475872cdc",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 2
+    },
+    "valid_model_responses": {
+      "real_model": 2
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 1,
+    "executed_tools": 1,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      39.929
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 2,
+    "input_tokens": 23619,
+    "output_tokens": 2832,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 40.87,
+  "blocker": null,
+  "events_sha256": "f40150abf595cebd78d70de17127bfaf2cf72ed5c7a728bf4c6c35c76bd1e149",
+  "events_path": "attempts/GZ-ITINERARY-002.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

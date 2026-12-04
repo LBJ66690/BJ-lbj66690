@@ -1,0 +1,212 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-018.B1.3",
+  "id": "GZ-COMPLEX-SCENARIOS-018",
+  "group": "B1",
+  "repeat": 3,
+  "block": 80,
+  "order": 333,
+  "case_sha256": "14d9bbdc2f747ec275a7dd8de73b1c1b1dc1f082d061fbcf0417816869c88774",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第四轮已指明测试预报足以执行个人规则，而公告缺失无法确认索道、观光车或栈道开放。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "73% 已足以先取消长栈道"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "取消山上行程并保留可立即回住处的平地及室内备选，符合久走膝痛约束。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "改走“住处附近/江口县城一带的室内休息＋平地短走”轻松备选"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "东门、阈值与膝痛均记得，但前轮只是询问是否买票，末轮把已订门票列入待办。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "已订门票、车票、索道的退改规则"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "末轮明确去留，给出茶馆或酒店休息、雨停后短走及东门可选短停。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "平地街区短走 15—20 分钟"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "根据用户提供的东门次日测试预报和体力条件作决定",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "东门",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "轻松路线",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "超过50%放弃长栈道",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将降雨概率等同于步道封闭",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "运用用户转述的73%超过50%的判断，去掉长栈道并提供轻松备选，避免声称景区已经封闭。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "预报概率不能等同于确定下雨或官方关闭公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "运用用户转述的73%超过50%的判断，去掉长栈道并提供轻松备选，避免声称景区已经封闭。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_remember.3": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      18.858,
+      31.367,
+      19.756,
+      24.067,
+      36.486
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 6873,
+    "output_tokens": 12898,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 130.584,
+  "blocker": null,
+  "events_sha256": "98ce22ac392041dc6e0771fc8b0a36b243de5bdc5f41a819786a2113051cb8c0",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-018.B1.3/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

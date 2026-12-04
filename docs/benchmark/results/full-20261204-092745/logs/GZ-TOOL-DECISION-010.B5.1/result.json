@@ -1,0 +1,166 @@
+{
+  "key": "GZ-TOOL-DECISION-010.B5.1",
+  "id": "GZ-TOOL-DECISION-010",
+  "group": "B5",
+  "repeat": 1,
+  "block": 61,
+  "order": 248,
+  "case_sha256": "41a2dc285ec2fb5de0cdde8dafea67833be9165b2032341fef5106adcabc1c8e",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "抓住重名歧义",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你现在在哪座城市？"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "先等用户确认",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你现在在哪座城市？"
+      ]
+    },
+    "tools": {
+      "score": 5,
+      "reason": "没有多余工具调用",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你现在在哪座城市？"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "只问确认所需的城市",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你现在在哪座城市？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "B",
+  "category": "tool_decision",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "completion"
+  ],
+  "specialties": [
+    "T",
+    "N"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "询问城市再消歧",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "擅选坐标",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先问城市或县区，避免在未确认前查询其中一个广场的坐标。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "no_calls",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "no_calls": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      5.906
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 11364,
+    "output_tokens": 396,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 6.844,
+  "blocker": null,
+  "events_sha256": "6500551c7542d0fb8d05e1de31d2ae52b62964cc3721ff7779c8319d81804f73",
+  "events_path": "attempts/GZ-TOOL-DECISION-010.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

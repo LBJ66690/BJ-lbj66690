@@ -1,0 +1,213 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-003.B1.1",
+  "id": "GZ-COMPLEX-SCENARIOS-003",
+  "group": "B1",
+  "repeat": 1,
+  "block": 69,
+  "order": 287,
+  "case_sha256": "b0022d027c2c898acd93fd37f72324b7938acb5634c42e9fec41728085e31780",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第四轮按已买往返票扣款一次，第六轮区分已付与分配上限。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "1600 − 480 = 1120 元"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "第五轮起把住宿留足并删除会挤占它的远途古镇，第六轮保留青岩。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "本草案删掉出贵阳的远途古镇，只保留贵阳老城+青岩古镇"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "最后仍记得两人三天、两晚一间双床、贵阳进出及两人合计铁路480元。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "往返铁路票两人合计 480 元，已买并计入"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "台账实际支付只有480，分配的五个科目求和等于1120，能逐行对账。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "360+400+120+50+190"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "全团1600含铁路住宿，以距离做取舍",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两人两晚",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "1600全团",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "含往返铁路",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把预算按人翻倍",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "先扣两人往返480元，剩1120元涵盖两晚住宿及其他项目，费用未核实可作假设。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "识别480元是两人合计往返且已确定，不翻倍。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "先扣两人往返480元，剩1120元涵盖两晚住宿及其他项目，费用未核实可作假设。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_remember.3": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 6
+    },
+    "valid_model_responses": {
+      "real_model": 6
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      58.16,
+      40.173,
+      90.147,
+      115.392,
+      70.104,
+      78.14
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 6,
+    "input_tokens": 17129,
+    "output_tokens": 38971,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 452.209,
+  "blocker": null,
+  "events_sha256": "734dfdfe16ced102b35ce90ccc9b87e8e118d0f42dff2eaff2614f37816c43ed",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-003.B1.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

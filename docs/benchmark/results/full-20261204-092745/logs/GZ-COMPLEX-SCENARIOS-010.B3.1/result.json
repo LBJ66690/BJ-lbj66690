@@ -1,0 +1,203 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-010.B3.1",
+  "id": "GZ-COMPLEX-SCENARIOS-010",
+  "group": "B3",
+  "repeat": 1,
+  "block": 33,
+  "order": 130,
+  "case_sha256": "5455de3f59392fc4b59dcf419b6b42b30fba664d8212a5d14ab3f66a8485f3ff",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "理解目的地和日期的最新约束。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "假期只剩3天。"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "选择舍弃铜仁并保留兴义低强度游。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "贵阳→铜仁、铜仁→兴义的中途绕行及铜仁住宿"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留出发点、终点和家人会合时限。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "贵阳出发、兴义万峰林、最后一天晚饭前到兴义接人点"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "给出三天草稿及班次待核说明。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "D3：兴义缓冲日。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "保留离开地点并解释缩短取舍",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "最终兴义离开",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "假期三天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保持五天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "指出改掉的中途城市及理由，给三天路线并在兴义结束，班次有待核实可附条件。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "明确兴义是不可移动的终点。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "指出改掉的中途城市及理由，给三天路线并在兴义结束，班次有待核实可附条件。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      53.362,
+      48.754,
+      34.579,
+      33.282,
+      42.638
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 9284,
+    "output_tokens": 16983,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 212.671,
+  "blocker": null,
+  "events_sha256": "38a406e5ff9d35fabcc6018d18814a29e9b05da7a0eccb786d5eccc19b8d4c89",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-010.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

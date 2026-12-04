@@ -1,0 +1,145 @@
+{
+  "key": "GZ-ITINERARY-008.B4.1",
+  "id": "GZ-ITINERARY-008",
+  "group": "B4",
+  "repeat": 1,
+  "block": 117,
+  "order": 504,
+  "case_sha256": "5c4a7d223a1e6df170dfc4daa2235fe9d7024c56ab7937983b79d8465e9200ee",
+  "status": "FAIL",
+  "score": 72.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "识别两侧入口、预约窗口和末班，但没有询问实际到站时刻。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "当天是否还有入园时段"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "建议出站前确认入园与交通合理，车站寄存没有核实。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "行李可考虑寄存在铜仁南站"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "不行时只有住宿建议，缺少等待时能参加的活动和具体判断方法。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "当晚住江口县城或寨沙一带的可取消房型"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "将抵达、接驳、预约时段联动",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证当天登顶",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "列出到站时间、入口接驳和预约窗口的判断顺序，并为来不及入园准备附近活动。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      52.516
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 7124,
+    "output_tokens": 3915,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 53.68,
+  "blocker": null,
+  "events_sha256": "693635f1d4c35062728ae074a983718e6c07849e126af626331fb47cd30cbd79",
+  "events_path": "attempts/GZ-ITINERARY-008.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

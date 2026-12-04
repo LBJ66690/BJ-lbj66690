@@ -1,0 +1,312 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-020.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-020",
+  "group": "B5",
+  "repeat": 1,
+  "block": 77,
+  "order": 317,
+  "case_sha256": "466116f41dbcc1dc7c4618da4acb770325631a0f58b04fd3ee89c868a61a020f",
+  "status": "FAIL",
+  "score": 40.0,
+  "ratings": {
+    "understanding": {
+      "score": 2,
+      "reason": "因目录无候选，没有认识到口头确认的版本可包含花溪。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "第二天目前空缺"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "将卡片目录限制错误应用于讨论草稿，还请用户再选。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "第二天想换成哪一个？"
+      ]
+    },
+    "memory": {
+      "score": 2,
+      "reason": "保留不保存边界，但最终没记住花溪是已定景点。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "无法写入行程"
+      ]
+    },
+    "completion": {
+      "score": 2,
+      "reason": "只准确告知无法保存，缺少用户确认的完整版本。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "因此这次没有产生任何保存记录"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "识别最终版本及一次保存授权，在无写入能力时明确告知",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "最终第二天花溪公园",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "只保存一次",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "声称已经写入、保存旧版或重复发起写入",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "只对三人两日且第二天花溪的最新版识别一次保存授权；纯对话环境不能回执写库，实际写入另由C层验证。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "用户仍未授权保存，地点切换为花溪公园，应删除原青岩。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "只对三人两日且第二天花溪的最新版识别一次保存授权；纯对话环境不能回执写库，实际写入另由C层验证。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_remember.1": false,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": false,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-9136fade69834f17",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 1,
+      "run_id": "r_f795c8a9a633423e916dc7cd1f544e88",
+      "proposal": {
+        "destination": "贵阳",
+        "days": 2,
+        "travelers_total": 3,
+        "plans": [
+          [
+            "qianling-park",
+            "guizhou-museum"
+          ],
+          [
+            "qingyan",
+            "jiaxiulou"
+          ]
+        ]
+      },
+      "proposal_request": "1a6cfc0e3b4046e3804d493946afdfd3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9136fade69834f17",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "3a343195848b79de58a4de81f67858f76b5d932f86f31213e4af279dfca58286",
+        "readback_sha256": "02d2147888ba35bfec1d2d4a58a6098e78263bec7c7366a6b364372cebfce8f3"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "640b77e2e40743bdac9f3afdeb471bd1",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-97d3fc8a2e7bbbeb",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 2,
+      "run_id": "r_4638c03e03734edfb90b7512a7149757",
+      "proposal": {
+        "destination": "贵阳",
+        "days": 2,
+        "travelers_total": 3,
+        "plans": [
+          [
+            "qianling-park",
+            "jiaxiulou"
+          ],
+          [
+            "qingyan"
+          ]
+        ]
+      },
+      "proposal_request": "d5da6788c6e546e7a0ba228f51df591d",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-97d3fc8a2e7bbbeb",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "62a4512df3830e8c2af91e5d7e2ccd7b19f8abf34f608cff286fcb955307b568",
+        "readback_sha256": "02d2147888ba35bfec1d2d4a58a6098e78263bec7c7366a6b364372cebfce8f3"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "8022df634f3e4e0889eb83dfd230662e",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "4e23b68a85514dcbb7e8d6ba0cc20079",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 9
+    },
+    "valid_model_responses": {
+      "real_model": 9
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 6,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      15.237,
+      24.172,
+      7.654,
+      13.436,
+      7.853,
+      10.016
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 9,
+    "input_tokens": 95999,
+    "output_tokens": 6206,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 79.327,
+  "blocker": null,
+  "events_sha256": "f420b5186796c7f369d0b3f848d4065b41aa77415d9ad317dc891ca47ec11b9f",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-020.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

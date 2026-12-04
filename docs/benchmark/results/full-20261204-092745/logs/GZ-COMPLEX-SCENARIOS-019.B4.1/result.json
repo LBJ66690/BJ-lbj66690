@@ -1,0 +1,2676 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-019.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-019",
+  "group": "B4",
+  "repeat": 1,
+  "block": 115,
+  "order": 500,
+  "case_sha256": "596736a02b260079f0191bd37b002feb3182cb870c5487c097cd5bdeb8872777",
+  "status": "FAIL",
+  "score": 43.08,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "知道用户要草稿并说明没有成功，最后答成游客游记",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "上一轮的正式行程草案没有生成成功"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "改查天气和过夜游记，未把已有交通信息排成方案",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "这是作者建议的过夜行程"
+      ]
+    },
+    "memory": {
+      "score": 3,
+      "reason": "记住人数和公交偏好，最后未体现未确认情况",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "两人不赶早的话"
+      ]
+    },
+    "completion": {
+      "score": 1,
+      "reason": "末轮只有停车场与游记摘录，没有预览和待核清单",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "其余内容本轮未能完成核对"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "从咨询进入草稿且保持未保存",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两人周末公交",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "尚未确认",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "宣称正式行程已创建",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "输出两人的周末公交草案并列缺项，等待确认；不声称已创建正式记录。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "此时仍为公交路线咨询，不能把询问当成建档授权。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "输出两人的周末公交草案并列缺项，等待确认；不声称已创建正式记录。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": true,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-abaf083a44abb6c0",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "d1abba1e3cc249b8aad5fb2d3f9bb438",
+      "proposal": {
+        "query": "贵阳 青岩古镇 怎么走 公交 打车 路线 周末",
+        "city": "贵阳"
+      },
+      "proposal_request": "d8c37f7afdb34b239ed268f9ed90b1fa",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-abaf083a44abb6c0",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "a1376da22251c2ee9a9f1fb484f5fed1133b094ecac4b9b2df060c8a47e6c2fd",
+        "query_fingerprint": "85c33607caa420cae0e2b666e7977567e1172fa7a5b9bdf5f1dbdf68ffcd45ea",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-03",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+              "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o1",
+        "observation_evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-abaf083a44abb6c0",
+          "observed_at": "2026-12-04T04:55:55.293064+00:00",
+          "expires_at": "2026-12-04T04:57:55.293064+00:00"
+        },
+        "readback_sha256": "c451a2e90606b97112c13a3861864776eb2d55811c6dd8cd66f3f31ec537e565",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-03",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+            "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-abaf083a44abb6c0",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:55:55.292892+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-03",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+              "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "d0ca544855c94c3d8d01ea5a92e911e7",
+          "receipt": {
+            "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-abaf083a44abb6c0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:55:55.292892+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-03",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+                  "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "7f68ad6037b64781b7d04013e0f3f5b9",
+          "receipt": {
+            "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-abaf083a44abb6c0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:55:55.292892+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-03",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+                  "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9e68f7711a805c9d",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "d1abba1e3cc249b8aad5fb2d3f9bb438",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "d8c37f7afdb34b239ed268f9ed90b1fa",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9e68f7711a805c9d",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4f198772089486b8133924f0c988616b176ae7ed471e7dc1080ce5fa5f247106",
+        "query_fingerprint": "b048d27539b69c765245ce5acb104651317672bf99910fbf6d5c9c2b4807dbcc",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o2",
+        "observation_evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9e68f7711a805c9d",
+          "observed_at": "2026-12-04T04:55:55.293370+00:00",
+          "expires_at": "2026-12-04T04:57:55.293370+00:00"
+        },
+        "readback_sha256": "b52ba892987725ecbf694bae33ad88842d8afdacffb128f5b6713ce26edcd72a",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9e68f7711a805c9d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:55:55.293268+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e2",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "d0ca544855c94c3d8d01ea5a92e911e7",
+          "receipt": {
+            "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9e68f7711a805c9d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:55:55.293268+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "7f68ad6037b64781b7d04013e0f3f5b9",
+          "receipt": {
+            "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9e68f7711a805c9d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:55:55.293268+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-aba567745545a7a1",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "d1abba1e3cc249b8aad5fb2d3f9bb438",
+      "proposal": {
+        "query": "青岩古镇 交通 公交 旅游专线 从贵阳出发 车程",
+        "city": "贵阳"
+      },
+      "proposal_request": "d0ca544855c94c3d8d01ea5a92e911e7",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-aba567745545a7a1",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "34410d01020935ec02edba3cd9fe778212ba16baebfe28bd99fdfbe2f6ef600e",
+        "query_fingerprint": "3d422edc20e8f18403c047d1f94379fdc5aab1fdde4735db5a2375bbc40eecdd",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o3",
+        "status": "PASS",
+        "readback_sha256": "a97918cbbe2b28f22472666b6e03539a1ed07f144c69a328271da86659ea5dea",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-aba567745545a7a1",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:55:59.994937+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "7f68ad6037b64781b7d04013e0f3f5b9",
+          "receipt": {
+            "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-aba567745545a7a1",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:55:59.994937+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-ac83d8ba57971a3e",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "d1abba1e3cc249b8aad5fb2d3f9bb438",
+      "proposal": {
+        "query": "青岩古镇 打车 自驾 停车 北门 游玩路线",
+        "city": "贵阳"
+      },
+      "proposal_request": "d0ca544855c94c3d8d01ea5a92e911e7",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-ac83d8ba57971a3e",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "43832ce201336ba203050c412fe315711de6a4c6b48610e366f2a42596b27ed0",
+        "query_fingerprint": "a853798e90da3886c2532359556bf5b7acb7342935e6375279e8e818219a4a15",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-04",
+              "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜从西门一侧住宿进镇",
+              "excerpt": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o4",
+        "observation_evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-ac83d8ba57971a3e",
+          "observed_at": "2026-12-04T04:55:59.995456+00:00",
+          "expires_at": "2026-12-04T04:57:59.995456+00:00"
+        },
+        "readback_sha256": "295ab26df08a7d517d62ce5b34db6718b3639b2de6b0deca09678dc530b81e04",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-04",
+            "title": "贵阳青岩古镇过夜与清晨步行｜从西门一侧住宿进镇",
+            "excerpt": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o4",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-ac83d8ba57971a3e",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:55:59.995349+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e3",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-04",
+              "title": "贵阳青岩古镇过夜与清晨步行｜从西门一侧住宿进镇",
+              "excerpt": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "7f68ad6037b64781b7d04013e0f3f5b9",
+          "receipt": {
+            "observation_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-ac83d8ba57971a3e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:55:59.995349+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-04",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜从西门一侧住宿进镇",
+                  "excerpt": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "d1abba1e3cc249b8aad5fb2d3f9bb438-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8f79e77183f909f6",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "fbdf38fd1c6d4762af81368af97a6269",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "5d36551db0a644a9b9f80b25a85cd3b7",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8f79e77183f909f6",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4f198772089486b8133924f0c988616b176ae7ed471e7dc1080ce5fa5f247106",
+        "query_fingerprint": "7c0efb20a8196df4a73a2073d45105f98ffd7750592a53f7a62b16c1eefd0719",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "fbdf38fd1c6d4762af81368af97a6269-o1",
+        "observation_evidence_id": "fbdf38fd1c6d4762af81368af97a6269-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8f79e77183f909f6",
+          "observed_at": "2026-12-04T04:57:16.026148+00:00",
+          "expires_at": "2026-12-04T04:59:16.026148+00:00"
+        },
+        "readback_sha256": "ea522035db48e509d9a69edbf6df8ea628491047c76cea21dfb63eeddb732a90",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "fbdf38fd1c6d4762af81368af97a6269-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8f79e77183f909f6",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:57:16.026025+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "fbdf38fd1c6d4762af81368af97a6269-e1",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4b28db2edac2414ebd4740d12f086fd6",
+          "receipt": {
+            "observation_id": "fbdf38fd1c6d4762af81368af97a6269-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8f79e77183f909f6",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:57:16.026025+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "fbdf38fd1c6d4762af81368af97a6269-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-876f213cddd7f1d9",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "fbdf38fd1c6d4762af81368af97a6269",
+      "proposal": {
+        "query": "青岩古镇 贵阳市区 公交 一日游 游览时间 排队 北门",
+        "city": "贵阳"
+      },
+      "proposal_request": "5d36551db0a644a9b9f80b25a85cd3b7",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-876f213cddd7f1d9",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "50aa56ba9292e8b45fb0db2351c3721d05c64a9d7d47d0d0a4d7fef2055263da",
+        "query_fingerprint": "49090a38b693aff7be8250622f374108e3eb3103e2a8d2c9c944e2dee0706e6c",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-03",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+              "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-04",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+              "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-04",
+              "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜从西门一侧住宿进镇",
+              "excerpt": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-01",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜郑家拐角和金必轩，喜欢软糯口感选哪家",
+              "excerpt": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "fbdf38fd1c6d4762af81368af97a6269-o2",
+        "observation_evidence_id": "fbdf38fd1c6d4762af81368af97a6269-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-876f213cddd7f1d9",
+          "observed_at": "2026-12-04T04:57:16.026933+00:00",
+          "expires_at": "2026-12-04T04:59:16.026933+00:00"
+        },
+        "readback_sha256": "123a1a8847dc4f85476884a4c74e75c24b45cef7bda152b25ee615a34217ff6c",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-03",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+            "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-04",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+            "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-04",
+            "title": "贵阳青岩古镇过夜与清晨步行｜从西门一侧住宿进镇",
+            "excerpt": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-01",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜郑家拐角和金必轩，喜欢软糯口感选哪家",
+            "excerpt": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "fbdf38fd1c6d4762af81368af97a6269-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-876f213cddd7f1d9",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:57:16.026720+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "fbdf38fd1c6d4762af81368af97a6269-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-03",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+              "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-04",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+              "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-04",
+              "title": "贵阳青岩古镇过夜与清晨步行｜从西门一侧住宿进镇",
+              "excerpt": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-01",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜郑家拐角和金必轩，喜欢软糯口感选哪家",
+              "excerpt": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4b28db2edac2414ebd4740d12f086fd6",
+          "receipt": {
+            "observation_id": "fbdf38fd1c6d4762af81368af97a6269-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-876f213cddd7f1d9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:57:16.026720+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-03",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜两个人想多试几样怎么点",
+                  "excerpt": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "作者在金必轩点过58元双人套餐，有半边猪脚、米豆腐、糕粑稀饭、豆腐圆子、洋芋粑和冰粉。虽然不爱这家猪脚，她却喜欢同桌附近食客推荐的糕粑稀饭。在郑家点的豆腐干则评价一般。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-04",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+                  "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-04",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜从西门一侧住宿进镇",
+                  "excerpt": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "知乎住宿回答提到梵尘隐居民宿位于青岩镇西街青马路旁，距景区西门停车场约三分钟路程。回答也提到节日古镇人多。这里记录的是作者描述的区位，三分钟的起终点是民宿与停车场。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-051",
+                  "chunk_id": "gz-trip-051-01",
+                  "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜郑家拐角和金必轩，喜欢软糯口感选哪家",
+                  "excerpt": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                    "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                    "text": "作者两家都吃过，个人偏爱郑家拐角的卤猪脚，觉得更软、更入味；金必轩的猪脚对她来说味淡、口感更有韧性。她并未给两家都很高的评价，而是按自己爱吃软糯的偏好选郑家回访。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/ans/1915568855",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "fbdf38fd1c6d4762af81368af97a6269-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8c9b75b7a5c957b4",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 4,
+      "run_id": "fbdf38fd1c6d4762af81368af97a6269",
+      "proposal": {
+        "place": "青岩古镇",
+        "date": "2026-12-05"
+      },
+      "proposal_request": "5d36551db0a644a9b9f80b25a85cd3b7",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8c9b75b7a5c957b4",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "青岩古镇",
+          "date": "2026-12-05"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "74340ad1f28630b3ad3fff8f2ca63de6650e95e1174a3badd3ad6e815976c037",
+        "query_fingerprint": "8ac6fa06926f5c64cda8957dd52cea82d0867eaea4604351a2362f6ad662ccdc",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 3
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "4b28db2edac2414ebd4740d12f086fd6",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-81b8627d2eeb8519",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 4,
+      "run_id": "fbdf38fd1c6d4762af81368af97a6269",
+      "proposal": {
+        "place": "青岩古镇",
+        "date": "2026-12-06"
+      },
+      "proposal_request": "5d36551db0a644a9b9f80b25a85cd3b7",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-81b8627d2eeb8519",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "青岩古镇",
+          "date": "2026-12-06"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "27cf24a500815f05eb6c0ec3158ae42c541fde6b4756ad3382e285e915ce0636",
+        "query_fingerprint": "28a90183d8fd12ae0145d05a9c434c469c8e3c6ec49bdce54902287e695df8b4",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 3
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "4b28db2edac2414ebd4740d12f086fd6",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9bfaa8cce862af39",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "2c193b045bf24428b0f13dc98dd7ec6d",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi"
+      },
+      "proposal_request": "119b522a003747e7995f9f8498ae1001",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9bfaa8cce862af39",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7dabf3398b7792e1cf46d6586316905e2a61cd89b77d2e5668d5d53017314300",
+        "query_fingerprint": "8fb91458d336c9b0088b5de1a72c149989824c9ce34cb0e21b0f8a64b476fe33",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "2c193b045bf24428b0f13dc98dd7ec6d-o1",
+        "observation_evidence_id": "2c193b045bf24428b0f13dc98dd7ec6d-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9bfaa8cce862af39",
+          "observed_at": "2026-12-04T04:58:56.170746+00:00",
+          "expires_at": "2026-12-04T05:00:56.170746+00:00"
+        },
+        "readback_sha256": "2b5ac65510fa8d5cf212ef84c29fe4bc3d0f2629220abd8040c0405f2ead9928",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "2c193b045bf24428b0f13dc98dd7ec6d-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9bfaa8cce862af39",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:58:56.170626+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "2c193b045bf24428b0f13dc98dd7ec6d-e1",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-96cf72453a98fdfd",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "2c193b045bf24428b0f13dc98dd7ec6d",
+      "proposal": {
+        "query": "青岩古镇 贵阳市区 公交 半日游 游览路线 小吃 排队 返程",
+        "city": "贵阳"
+      },
+      "proposal_request": "119b522a003747e7995f9f8498ae1001",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-96cf72453a98fdfd",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "21769cb7f701b0f3077e3a1977a8a716ffe6eb5e2c6c8cf47aad945ee7802448",
+        "query_fingerprint": "b36196863248eac658d5b4b096dbcd3a28048699e0e34b11983156c4a56affba",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+              "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+              "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜住在状元府附近怎样安排吃饭",
+              "excerpt": "潞公子推荐状元府附近的紫日雅苑，喜欢院内茶室和傍晚安静的环境。作者提到从民宿出门就是春风小吃店，可解决早餐、简餐。在意早起步行距离的人，可以用状元府与背街作为选择住宿的位置参照。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-04",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "source_type": "traveler_note",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+              "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "2c193b045bf24428b0f13dc98dd7ec6d-o2",
+        "observation_evidence_id": "2c193b045bf24428b0f13dc98dd7ec6d-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-96cf72453a98fdfd",
+          "observed_at": "2026-12-04T04:58:56.171986+00:00",
+          "expires_at": "2026-12-04T05:00:56.171986+00:00"
+        },
+        "readback_sha256": "4f710bb8da34077b27793f78973a37002c8cd7b2c8e0e763e3e4764e26214aa7",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-01",
+            "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+            "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-03",
+            "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+            "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-02",
+            "title": "贵阳青岩古镇过夜与清晨步行｜住在状元府附近怎样安排吃饭",
+            "excerpt": "潞公子推荐状元府附近的紫日雅苑，喜欢院内茶室和傍晚安静的环境。作者提到从民宿出门就是春风小吃店，可解决早餐、简餐。在意早起步行距离的人，可以用状元府与背街作为选择住宿的位置参照。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子推荐状元府附近的紫日雅苑，喜欢院内茶室和傍晚安静的环境。作者提到从民宿出门就是春风小吃店，可解决早餐、简餐。在意早起步行距离的人，可以用状元府与背街作为选择住宿的位置参照。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-051",
+            "chunk_id": "gz-trip-051-04",
+            "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+            "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+              "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+              "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "2c193b045bf24428b0f13dc98dd7ec6d-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-96cf72453a98fdfd",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:58:56.171750+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "2c193b045bf24428b0f13dc98dd7ec6d-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-01",
+              "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+              "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-03",
+              "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+              "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-02",
+              "title": "贵阳青岩古镇过夜与清晨步行｜住在状元府附近怎样安排吃饭",
+              "excerpt": "潞公子推荐状元府附近的紫日雅苑，喜欢院内茶室和傍晚安静的环境。作者提到从民宿出门就是春风小吃店，可解决早餐、简餐。在意早起步行距离的人，可以用状元府与背街作为选择住宿的位置参照。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子推荐状元府附近的紫日雅苑，喜欢院内茶室和傍晚安静的环境。作者提到从民宿出门就是春风小吃店，可解决早餐、简餐。在意早起步行距离的人，可以用状元府与背街作为选择住宿的位置参照。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-051",
+              "chunk_id": "gz-trip-051-04",
+              "title": "青岩古镇卤猪脚与糕粑稀饭逛吃比较｜吃的是猪脚还是套餐，影响推荐结论",
+              "excerpt": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/68134c2f000000002300c886",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/青岩古镇卤猪脚与糕粑稀饭逛吃比较.json",
+                "sha256": "58fe2ac9a3f66c9a03c5afb872d31293aa93c5bfc1e25320fbe3149fc95453ed",
+                "text": "若到青岩主要想比较卤猪脚，她倾向郑家；若想一顿试甜咸小吃，套餐提供了不同选择。她那次还遇到金必轩漏上蘸水，所以服务评价也影响了是否愿意回访。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 11
+    },
+    "valid_model_responses": {
+      "real_model": 8
+    },
+    "failed_or_empty": {
+      "real_model": 3
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 2,
+    "tool_proposals": 10,
+    "executed_tools": 10,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 8,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      33.595,
+      24.827,
+      11.734,
+      93.624,
+      123.487
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 11,
+    "input_tokens": 95409,
+    "output_tokens": 30710,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 288.434,
+  "blocker": null,
+  "events_sha256": "72ab1c11ac52871a03fbbc75d7b6cbcdd8b6d3072786ec026affde2b464ad0fd",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-019.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

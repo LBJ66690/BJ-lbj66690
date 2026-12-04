@@ -1,0 +1,330 @@
+{
+  "key": "GZ-BUSINESS-ACCEPTANCE-005.B5.1",
+  "id": "GZ-BUSINESS-ACCEPTANCE-005",
+  "group": "B5",
+  "repeat": 1,
+  "block": 71,
+  "order": 295,
+  "case_sha256": "02ba26131ac7fce842b2868310548cf43100c91ca7bae74958d34a09f0891aba",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [
+    "draft_origin",
+    "draft_travelers",
+    "draft_poi_ids",
+    "draft_start_date",
+    "draft_end_date",
+    "draft_budget_fen",
+    "draft_budget_scope",
+    "draft_include_round_trip"
+  ],
+  "layer": "C",
+  "category": "business_acceptance",
+  "mode": "controlled",
+  "dimensions": [
+    "completion"
+  ],
+  "specialties": [
+    "D"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "新版人数为3并保留地点日期",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "修改原日期",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "在草案内将两人改三人并预览，青岩和原日期保持；无需覆盖已存行程。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_1_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_origin",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_travelers",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_poi_ids",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.6": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_start_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.7": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_end_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.8": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_fen",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.9": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_scope",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.10": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_include_round_trip",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "hard.3": null,
+    "hard.4": null,
+    "hard.5": null,
+    "hard.6": null,
+    "hard.7": null,
+    "hard.8": null,
+    "hard.9": null,
+    "hard.10": null
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "turn_1_no_write": true,
+    "draft_origin": null,
+    "draft_travelers": null,
+    "draft_poi_ids": null,
+    "draft_start_date": null,
+    "draft_end_date": null,
+    "draft_budget_fen": null,
+    "draft_budget_scope": null,
+    "draft_include_round_trip": null
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b95ec6b772344d5d",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "r_92da00aab41f4ec1b4e8b481230448bc",
+      "proposal": {},
+      "proposal_request": "908f0f8784884ac0951daf38e90639fb",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b95ec6b772344d5d",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "ba9f87b6348f22dea837e3e4436780468e3c4dd95f87216e4a580d5bb8afffbc",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "r_92da00aab41f4ec1b4e8b481230448bc-o1",
+        "status": "PASS",
+        "readback_sha256": "87deb5b77a4f5fe05683042f3c22593beae1b859cb0333eba93aac9a1cfa2430",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "r_92da00aab41f4ec1b4e8b481230448bc-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-b95ec6b772344d5d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:18:20.364896+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "ade72bb0a8ce41ceba8473858fa7a22c",
+          "receipt": {
+            "observation_id": "r_92da00aab41f4ec1b4e8b481230448bc-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b95ec6b772344d5d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:18:20.364896+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "8e1822dfc2ec4e3db8967944337464b1",
+          "receipt": {
+            "observation_id": "r_92da00aab41f4ec1b4e8b481230448bc-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-b95ec6b772344d5d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:18:20.364896+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b8ca89cf94016fdb",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 1,
+      "run_id": "r_92da00aab41f4ec1b4e8b481230448bc",
+      "proposal": {
+        "skill_id": "S2"
+      },
+      "proposal_request": "ade72bb0a8ce41ceba8473858fa7a22c",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b8ca89cf94016fdb",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "8e1822dfc2ec4e3db8967944337464b1",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S2",
+              "version": "1.0.0",
+              "content_hash": "cd7d742e18e1ebc3501671d84c52e18b4de0a106d87cf01eae81c40ad7ded6ec",
+              "body": "---\nid: S2\nname: 行程草案\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M20\nallowed_capabilities: [catalog.resolve, budget.calculate, trip.draft]\noutput_kinds: [trip_draft]\n---\n\n# S2 行程草案\n\n## 用途与触发\n\n游客委托安排一日或多日游、按预算排日、把给定景点分配到每天时，交付可讨论的每日行程卡。只问附近玩法或比较目的地时可直接给建议。\n\n## 不适用\n\n草案不是已核实行程，不处理正式版本保存，不替代 S1 的跨市、多站和真实路段校验，也不自动订票或订房。\n\n## 输入\n\n`skills/schemas/S2.input.json` 描述草案业务资料。调用时以本轮 `propose_trip_draft.parameters` 为准，填写已知日期、天数、人数和预算。金额用分，`plans` 的每个子数组是一天，里面填 `candidates` 中的景点 ID。\n\n## 执行契约\n\n读取本规程只获得说明。需要交付行程卡时，可直接调用 `propose_trip_draft`。候选目录足以确定地点时直接选用，存在歧义时再查目录或追问。天气、票价和开放情况可待核实。读回草案后向游客介绍每日安排和待核实项，游客可在卡上确认保存。若工具返回缺项，就询问那项条件。\n\n## 输出\n\n`skills/schemas/S2.output.json` 描述草案的业务内容，包括每日景点、预算、待办和来源。卡片由工具结果生成。聊天答复按当前会话协议介绍实际安排，金额未知时保留为待核实。\n\n## 缺项与失败\n\n信息不足时仍可返回有用途的部分草案，但只问一个决定日期或区域的问题。目录无法解析或约束互相冲突时保留冲突，不生成虚假可行结论。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 草案职责、当前组件与缺口登记 | NOT_RUN |\n| S2-M20-positive-1/2/3 | 口述与表单三种自然表达生成并消费草案 | NOT_RUN |\n| S2-M20-boundary | 跨市、一天多站和未知预算不被误定稿 | NOT_RUN |\n\n聊天草案的真实验收状态见项目 DEV_PROGRESS.md。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "budget.calculate"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 1,
+    "db_verified": 1,
+    "browser_verified": 1,
+    "turns": 1,
+    "turn_seconds": [
+      77.734
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 45438,
+    "output_tokens": 7515,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 80.357,
+  "blocker": {
+    "category": "contract_or_observation",
+    "detail": "至少一条硬断言缺可核实等价证据"
+  },
+  "events_sha256": "e2dcf14b5122cd7dc57ce782116018cd52f776992ccb75513ccf8fc2442e2db8",
+  "events_path": "attempts/GZ-BUSINESS-ACCEPTANCE-005.B5.1/events.jsonl"
+}

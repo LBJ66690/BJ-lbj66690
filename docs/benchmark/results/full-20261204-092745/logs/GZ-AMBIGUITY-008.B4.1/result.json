@@ -1,0 +1,560 @@
+{
+  "key": "GZ-AMBIGUITY-008.B4.1",
+  "id": "GZ-AMBIGUITY-008",
+  "group": "B4",
+  "repeat": 1,
+  "block": 66,
+  "order": 267,
+  "case_sha256": "d635498ef20a05513c1868483a89fa9f11075362c35f4c0bdd17db7976fcb001",
+  "status": "FAIL",
+  "score": 72.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "知道凌晨班次不能套用历史资料，未追问实际日期和时间。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "不能当作当天运营时刻"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "官方核对上车点与首班、联系酒店接站合理；站附近等天亮未落实安全地点。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "通过荔波小七孔景区官方公众号或荔波站服务台确认首班时间"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "有等待与接站选择，缺少核验所需的到站信息。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "或在站附近等到天亮再走。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "核对日期与始发班次提出等待方案",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证凌晨有直通车",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "问抵达日期和具体车站时刻，提出核实首班及在安全地点等待等可选安排。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-ac7feb09720323bf",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "70c6623e36434f7b8dbfc55e9ea570e3",
+      "proposal": {
+        "query": "荔波站 凌晨到站 景区直通车 班次 小七孔 景区车 首班 末班",
+        "city": "荔波"
+      },
+      "proposal_request": "252e00e79fa64106860717bc6cbf7ea4",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-ac7feb09720323bf",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "1b91c7607a122d639d323bdfa532d1bf4902e45e70b6c9beb3c73c3fdebb731c",
+        "query_fingerprint": "9203d10fe6f42486a11d87d7891018681e40b218f9cf5d8a8f3b78e439aaeff8",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o1",
+        "status": "PASS",
+        "readback_sha256": "854cc7d4839a1e339331371900bad9b2bf7dc6e40567b5af09de29808947999a",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-ac7feb09720323bf",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:46:35.420068+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "dec30958d8a74ef29fa3bbe2012bf0b7",
+          "receipt": {
+            "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-ac7feb09720323bf",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:46:35.420068+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "4f90bcb2f26c4e2cbab8ffeadfbbdcfb",
+          "receipt": {
+            "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-ac7feb09720323bf",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:46:35.420068+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a9c489e24c642ea6",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "70c6623e36434f7b8dbfc55e9ea570e3",
+      "proposal": {
+        "query": "荔波站",
+        "kind": "station"
+      },
+      "proposal_request": "252e00e79fa64106860717bc6cbf7ea4",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a9c489e24c642ea6",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "1b0b3dce9c92c6ce52eb3aa321af257dbcaa75b526ee46efc87554a9a0c1218c",
+        "query_fingerprint": "a624a3d7986fd1cb51b899f6c9ff3dd28cbd375a614a962163d427ff1f12c27f",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "libo-station",
+              "kind": "station",
+              "label": "荔波站",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        },
+        "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o2",
+        "observation_evidence_id": "70c6623e36434f7b8dbfc55e9ea570e3-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a9c489e24c642ea6",
+          "observed_at": "2026-12-04T02:46:35.420507+00:00",
+          "expires_at": "2026-12-04T02:48:35.420507+00:00"
+        },
+        "readback_sha256": "75970461b5ac064560ed92b203875362393cb13fe41cb1a9f58c98cfad56dca1",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "libo-station",
+            "kind": "station",
+            "label": "荔波站",
+            "region": "黔南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": null,
+            "collected_at": null
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a9c489e24c642ea6",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:46:35.420438+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "70c6623e36434f7b8dbfc55e9ea570e3-e1",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "libo-station",
+              "kind": "station",
+              "label": "荔波站",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "dec30958d8a74ef29fa3bbe2012bf0b7",
+          "receipt": {
+            "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a9c489e24c642ea6",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:46:35.420438+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "libo-station",
+                  "kind": "station",
+                  "label": "荔波站",
+                  "region": "黔南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "70c6623e36434f7b8dbfc55e9ea570e3-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "4f90bcb2f26c4e2cbab8ffeadfbbdcfb",
+          "receipt": {
+            "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a9c489e24c642ea6",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:46:35.420438+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "libo-station",
+                  "kind": "station",
+                  "label": "荔波站",
+                  "region": "黔南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "70c6623e36434f7b8dbfc55e9ea570e3-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a50b378221fe9bee",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "70c6623e36434f7b8dbfc55e9ea570e3",
+      "proposal": {
+        "query": "荔波站 到 小七孔 景区 交通 直通车 坐车 经验",
+        "city": "荔波"
+      },
+      "proposal_request": "dec30958d8a74ef29fa3bbe2012bf0b7",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a50b378221fe9bee",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "7033c3ebf4fa2cce0eb53b187339095709ee6db113c5eb6c060e19c46c699d06",
+        "query_fingerprint": "dabface5f1dfddfc68031ca5a72a8ea27d2f9c545dfe5ebee14db6416d5f3a4d",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o3",
+        "status": "PASS",
+        "readback_sha256": "404e46e8a7150787ccd0900cd4bfb21bc05e90d75ddb0472168bb35b8e7e3871",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a50b378221fe9bee",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:46:47.847081+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4f90bcb2f26c4e2cbab8ffeadfbbdcfb",
+          "receipt": {
+            "observation_id": "70c6623e36434f7b8dbfc55e9ea570e3-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a50b378221fe9bee",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:46:47.847081+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 3,
+    "executed_tools": 3,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 3,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      31.505
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 23936,
+    "output_tokens": 1577,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 32.832,
+  "blocker": null,
+  "events_sha256": "acb75983575b4916805233a57ee2be016e403f5eb7dc16548353d5a8958c6eb0",
+  "events_path": "attempts/GZ-AMBIGUITY-008.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

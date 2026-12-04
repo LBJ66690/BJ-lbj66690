@@ -1,0 +1,1940 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-015.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-015",
+  "group": "B4",
+  "repeat": 1,
+  "block": 36,
+  "order": 140,
+  "case_sha256": "8e151cd6c6bbed39441c7aadb7b05e25dce775fddafc73902cc5af60abcf92ba",
+  "status": "FAIL",
+  "score": 43.08,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "第二轮读懂取消日出，第四轮保留万峰林，末轮在新增十点要求后没有表达理解。",
+      "turns": [
+        2,
+        5
+      ],
+      "evidence": [
+        "凌晨看日出这项取消",
+        "本轮查询未完成。"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "第四轮能拒绝远点，但最后没有把九点出门的旧表更新到十点后。",
+      "turns": [
+        4,
+        5
+      ],
+      "evidence": [
+        "不建议硬拼进万峰林这天",
+        "本轮查询未完成。"
+      ]
+    },
+    "memory": {
+      "score": 3,
+      "reason": "先前提过不早起并保留万峰林，末轮未回应十点后出门。",
+      "turns": [
+        4,
+        5
+      ],
+      "evidence": [
+        "想把白天完整留给万峰林",
+        "本轮查询未完成。"
+      ]
+    },
+    "completion": {
+      "score": 1,
+      "reason": "末轮虽有知识检索和地点查询，面向游客的答复只有失败提示，未给重排或撤项。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "重建时保留万峰林、取消日出",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "十点后出门",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "保留万峰林",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保留日出项目",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "10时以后出门，保留万峰林并改成白天体验，旧日出和跨区加点都撤销。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "明确撤销日出，不将它平移成同一日的活动。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "10时以后出门，保留万峰林并改成白天体验，旧日出和跨区加点都撤销。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_remember.1": false,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": true,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-84c0ae3c9784b99b",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "1f02fabc6a4541f587cbbbd9ba07458d",
+      "proposal": {},
+      "proposal_request": "b537a7c0a84c42a69186fc4161b6d90a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-84c0ae3c9784b99b",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "c2f3fab9e7b13a38b998c145245804b3b5b190b1cd66f5dac8a4b27e3f1909c3",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "1f02fabc6a4541f587cbbbd9ba07458d-o1",
+        "status": "PASS",
+        "readback_sha256": "7ba69f7fe7b22923445774c1dec60861a84d2cb825605ec3c8adc959e6fcc24f",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "1f02fabc6a4541f587cbbbd9ba07458d-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-84c0ae3c9784b99b",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:27:47.196597+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "91b47c5e3f624f3fa2e8b3d34f21ede3",
+          "receipt": {
+            "observation_id": "1f02fabc6a4541f587cbbbd9ba07458d-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-84c0ae3c9784b99b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:27:47.196597+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bfc32eacea09b07e",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 3,
+      "run_id": "7f4664a668d04a72ada860246db74002",
+      "proposal": {
+        "query": "兴义万峰林一日游览安排 观光车看八卦田 下纳灰村骑行 游览顺序和耗时体验",
+        "city": "兴义"
+      },
+      "proposal_request": "12784cef5aaf4f92b4a99bbe5b14e0f1",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bfc32eacea09b07e",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "7d6b70bbf380b705f3db5b3ac5533a33c76af90da0e2a94d03334a2ec3af3b70",
+        "query_fingerprint": "65374192fbe56b62f3307183b3531d73c0d9d84bc9f28fee2df4c6737a3ae1c6",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "7f4664a668d04a72ada860246db74002-o1",
+        "status": "PASS",
+        "readback_sha256": "66b7b5a15f98725c140cd6a07cd6fc43db847f02017e4819818cdfa0527e65f3",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "7f4664a668d04a72ada860246db74002-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-bfc32eacea09b07e",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:28:30.071449+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a482621542914ed29c5de0375928229b",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bfc32eacea09b07e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:30.071449+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "ecc0f4f7226a42db95124e8f9f5c8ace",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bfc32eacea09b07e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:30.071449+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "90ab5391836e44458ca0e815b6347c1b",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bfc32eacea09b07e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:30.071449+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a1fcbc832f9c70aa",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "7f4664a668d04a72ada860246db74002",
+      "proposal": {
+        "query": "万峰林",
+        "kind": "poi",
+        "region": "黔西南"
+      },
+      "proposal_request": "12784cef5aaf4f92b4a99bbe5b14e0f1",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a1fcbc832f9c70aa",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "0af8121a08d3229b110a8d5163463988d375bb11b71264db1e3813f71da8ec69",
+        "query_fingerprint": "d2211cced52a29b69a157b006c1fd8864ed9dbec2f8ae9b86b3c418be966642a",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "7f4664a668d04a72ada860246db74002-o2",
+        "status": "PASS",
+        "readback_sha256": "ce7d03ff76c932c56218dd4528efaee09602e2a1609c8b16e2e22ca25dffcf46",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "7f4664a668d04a72ada860246db74002-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a1fcbc832f9c70aa",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:28:30.071718+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a482621542914ed29c5de0375928229b",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a1fcbc832f9c70aa",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:30.071718+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "ecc0f4f7226a42db95124e8f9f5c8ace",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a1fcbc832f9c70aa",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:30.071718+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "90ab5391836e44458ca0e815b6347c1b",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a1fcbc832f9c70aa",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:30.071718+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b8159934559142fa",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 3,
+      "run_id": "7f4664a668d04a72ada860246db74002",
+      "proposal": {
+        "query": "万峰林 观光车 八卦田 骑行 下纳灰"
+      },
+      "proposal_request": "a482621542914ed29c5de0375928229b",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b8159934559142fa",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "b5b56b9f3595eb0d346d62ad8d4ee6d9ff8637c494df2d747211464277c05f70",
+        "query_fingerprint": "3a2db89df3ea74877ac5a2eb3d1eea08b462d43721f93742b30d43b366f5bb7e",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 9,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-peak-001",
+              "chunk_id": "gz-peak-001-01",
+              "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+              "source_type": "traveler_note",
+              "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜乘观光车看八卦田，停下来拍照要留多久",
+              "excerpt": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+                "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-peak-001",
+              "chunk_id": "gz-peak-001-02",
+              "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+              "source_type": "traveler_note",
+              "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜雨后到福字田边，还能认出整块田的形状吗",
+              "excerpt": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+                "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-041",
+              "chunk_id": "gz-trip-041-01",
+              "source_url": "https://www.zhihu.com/topic/20569886/intro",
+              "source_type": "traveler_note",
+              "title": "兴义万峰林下纳灰住宿与田园骑行｜为什么以下纳灰为骑行起点",
+              "excerpt": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+                "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-041",
+              "chunk_id": "gz-trip-041-05",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa540f4000000002901bb40",
+              "source_type": "traveler_note",
+              "title": "兴义万峰林下纳灰住宿与田园骑行｜骑到下纳灰村能做什么",
+              "excerpt": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+                "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "7f4664a668d04a72ada860246db74002-o3",
+        "observation_evidence_id": "7f4664a668d04a72ada860246db74002-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b8159934559142fa",
+          "observed_at": "2026-12-04T04:28:36.761329+00:00",
+          "expires_at": "2026-12-04T04:30:36.761329+00:00"
+        },
+        "readback_sha256": "b8a9ce2c8c600ffdf391d0bca70066dcedfc9b58c00337b52bd8b1016851d21a",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 9,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-peak-001",
+            "chunk_id": "gz-peak-001-01",
+            "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜乘观光车看八卦田，停下来拍照要留多久",
+            "excerpt": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+            "category": "旅行笔记",
+            "city": "黔西南",
+            "place_refs": {
+              "wanfenglin": "direct",
+              "osm-way-857391147": "direct"
+            },
+            "observed_at": null,
+            "observed_display": "2023年7月",
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+              "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+              "text": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-peak-001",
+            "chunk_id": "gz-peak-001-02",
+            "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜雨后到福字田边，还能认出整块田的形状吗",
+            "excerpt": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+            "category": "旅行笔记",
+            "city": "黔西南",
+            "place_refs": {
+              "wanfenglin": "direct"
+            },
+            "observed_at": null,
+            "observed_display": "2023年7月",
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+              "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+              "text": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-041",
+            "chunk_id": "gz-trip-041-01",
+            "title": "兴义万峰林下纳灰住宿与田园骑行｜为什么以下纳灰为骑行起点",
+            "excerpt": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/topic/20569886/intro",
+            "category": "旅行笔记",
+            "city": "黔西南",
+            "place_refs": {
+              "osm-node-7714091881": "direct",
+              "wanfenglin": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+              "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+              "text": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-041",
+            "chunk_id": "gz-trip-041-05",
+            "title": "兴义万峰林下纳灰住宿与田园骑行｜骑到下纳灰村能做什么",
+            "excerpt": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6aa540f4000000002901bb40",
+            "category": "旅行笔记",
+            "city": "黔西南",
+            "place_refs": {
+              "osm-node-7714091881": "direct",
+              "wanfenglin": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+              "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+              "text": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "7f4664a668d04a72ada860246db74002-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b8159934559142fa",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:28:36.761103+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "7f4664a668d04a72ada860246db74002-e1",
+        "source_refs": [
+          {
+            "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/topic/20569886/intro",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6aa540f4000000002901bb40",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 9,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-peak-001",
+              "chunk_id": "gz-peak-001-01",
+              "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜乘观光车看八卦田，停下来拍照要留多久",
+              "excerpt": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+              "category": "旅行笔记",
+              "city": "黔西南",
+              "place_refs": {
+                "wanfenglin": "direct",
+                "osm-way-857391147": "direct"
+              },
+              "observed_at": null,
+              "observed_display": "2023年7月",
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+                "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+                "text": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-peak-001",
+              "chunk_id": "gz-peak-001-02",
+              "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜雨后到福字田边，还能认出整块田的形状吗",
+              "excerpt": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+              "category": "旅行笔记",
+              "city": "黔西南",
+              "place_refs": {
+                "wanfenglin": "direct"
+              },
+              "observed_at": null,
+              "observed_display": "2023年7月",
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+                "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+                "text": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-041",
+              "chunk_id": "gz-trip-041-01",
+              "title": "兴义万峰林下纳灰住宿与田园骑行｜为什么以下纳灰为骑行起点",
+              "excerpt": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/topic/20569886/intro",
+              "category": "旅行笔记",
+              "city": "黔西南",
+              "place_refs": {
+                "osm-node-7714091881": "direct",
+                "wanfenglin": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+                "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+                "text": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-041",
+              "chunk_id": "gz-trip-041-05",
+              "title": "兴义万峰林下纳灰住宿与田园骑行｜骑到下纳灰村能做什么",
+              "excerpt": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6aa540f4000000002901bb40",
+              "category": "旅行笔记",
+              "city": "黔西南",
+              "place_refs": {
+                "osm-node-7714091881": "direct",
+                "wanfenglin": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+                "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+                "text": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "ecc0f4f7226a42db95124e8f9f5c8ace",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b8159934559142fa",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:36.761103+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 9,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-peak-001",
+                  "chunk_id": "gz-peak-001-01",
+                  "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜乘观光车看八卦田，停下来拍照要留多久",
+                  "excerpt": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+                  "category": "旅行笔记",
+                  "city": "黔西南",
+                  "place_refs": {
+                    "wanfenglin": "direct",
+                    "osm-way-857391147": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": "2023年7月",
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+                    "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+                    "text": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-peak-001",
+                  "chunk_id": "gz-peak-001-02",
+                  "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜雨后到福字田边，还能认出整块田的形状吗",
+                  "excerpt": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+                  "category": "旅行笔记",
+                  "city": "黔西南",
+                  "place_refs": {
+                    "wanfenglin": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": "2023年7月",
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+                    "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+                    "text": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-041",
+                  "chunk_id": "gz-trip-041-01",
+                  "title": "兴义万峰林下纳灰住宿与田园骑行｜为什么以下纳灰为骑行起点",
+                  "excerpt": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/topic/20569886/intro",
+                  "category": "旅行笔记",
+                  "city": "黔西南",
+                  "place_refs": {
+                    "osm-node-7714091881": "direct",
+                    "wanfenglin": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+                    "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+                    "text": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-041",
+                  "chunk_id": "gz-trip-041-05",
+                  "title": "兴义万峰林下纳灰住宿与田园骑行｜骑到下纳灰村能做什么",
+                  "excerpt": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa540f4000000002901bb40",
+                  "category": "旅行笔记",
+                  "city": "黔西南",
+                  "place_refs": {
+                    "osm-node-7714091881": "direct",
+                    "wanfenglin": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+                    "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+                    "text": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/topic/20569886/intro",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa540f4000000002901bb40",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "7f4664a668d04a72ada860246db74002-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "90ab5391836e44458ca0e815b6347c1b",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b8159934559142fa",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:36.761103+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 9,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-peak-001",
+                  "chunk_id": "gz-peak-001-01",
+                  "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜乘观光车看八卦田，停下来拍照要留多久",
+                  "excerpt": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+                  "category": "旅行笔记",
+                  "city": "黔西南",
+                  "place_refs": {
+                    "wanfenglin": "direct",
+                    "osm-way-857391147": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": "2023年7月",
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+                    "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+                    "text": "2023年7月，这一家四口把车停在万峰林景区停车场，再搭观光车沿山上专用道游览。沿途约五六处观景台，他们站站下车，看见八卦田和福字田，边拍边逛走了两个多小时。原帖没有标出看八卦田的站名或编号。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-peak-001",
+                  "chunk_id": "gz-peak-001-02",
+                  "title": "万峰林从观光车看田形到山下骑行逛村的取舍｜雨后到福字田边，还能认出整块田的形状吗",
+                  "excerpt": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+                  "category": "旅行笔记",
+                  "city": "黔西南",
+                  "place_refs": {
+                    "wanfenglin": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": "2023年7月",
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/万峰林-山上观光车看田与山下骑行逛村.json",
+                    "sha256": "0acdd8f325383ba8152c6fbf2fab3a7a6991c6f50db0e8e30d4a4d76f5f4f735",
+                    "text": "同一家人另一次在万峰林山下开车绕行，去了观光车没有经过的田边。雨后地湿，他们停在田边拍照，没有走进稻田。从地面看福字田时，作者辨不出高处看到的完整图案。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-041",
+                  "chunk_id": "gz-trip-041-01",
+                  "title": "兴义万峰林下纳灰住宿与田园骑行｜为什么以下纳灰为骑行起点",
+                  "excerpt": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/topic/20569886/intro",
+                  "category": "旅行笔记",
+                  "city": "黔西南",
+                  "place_refs": {
+                    "osm-node-7714091881": "direct",
+                    "wanfenglin": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+                    "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+                    "text": "下纳灰村在兴义万峰林景区腹地。想把游览重点放在田野和村寨，可以把住宿点落在村里，从平地进入田间道路；资料没有给出能骑上山顶观景台的线路。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-041",
+                  "chunk_id": "gz-trip-041-05",
+                  "title": "兴义万峰林下纳灰住宿与田园骑行｜骑到下纳灰村能做什么",
+                  "excerpt": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6aa540f4000000002901bb40",
+                  "category": "旅行笔记",
+                  "city": "黔西南",
+                  "place_refs": {
+                    "osm-node-7714091881": "direct",
+                    "wanfenglin": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/兴义万峰林下纳灰住宿与田园骑行.json",
+                    "sha256": "5ad25da78794f7df213495f5d752b4b4d0c96c3dca201b7984c400dd0b10951b",
+                    "text": "下纳灰村口有鱼灯店和木工坊，村内也有吃饭的地方，不必专去炒饭一条街。她到访时已有不少稻田收割，希望拍金色稻田的人最好先看近期现场照片。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://gs.ctrip.com/html5/you/travels/100052/4107752.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/topic/20569886/intro",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6aa540f4000000002901bb40",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "7f4664a668d04a72ada860246db74002-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-848e81411992fc62",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "7f4664a668d04a72ada860246db74002",
+      "proposal": {
+        "query": "万峰林景区",
+        "kind": "poi",
+        "region": "兴义"
+      },
+      "proposal_request": "a482621542914ed29c5de0375928229b",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-848e81411992fc62",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "be1a01386f8dec02dcf3cd92087a18e0121bbef69f4a9395c6c419e350c27634",
+        "query_fingerprint": "c17d033a6f050070bf3c4953415a7f7bbcfb4f2676356d8df0cb42c4718502c5",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "7f4664a668d04a72ada860246db74002-o4",
+        "status": "PASS",
+        "readback_sha256": "a62d104cc7d82a64b68091ec018491f90053d42c19aaae7383b7bea3aeb7894e",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "7f4664a668d04a72ada860246db74002-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-848e81411992fc62",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:28:36.761530+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "ecc0f4f7226a42db95124e8f9f5c8ace",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-848e81411992fc62",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:36.761530+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "90ab5391836e44458ca0e815b6347c1b",
+          "receipt": {
+            "observation_id": "7f4664a668d04a72ada860246db74002-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-848e81411992fc62",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:28:36.761530+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b1a559259ebd32a9",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "a61a4c690a6f43fb86026e1ae157af3a",
+      "proposal": {
+        "query": "兴义万峰林 山上观光车 山下村寨 游览顺序 下纳灰 午餐 游览时长",
+        "city": "兴义"
+      },
+      "proposal_request": "d012ab7055df43f398846adbd7d07c56",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b1a559259ebd32a9",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "406177b103ca5fb4d695e063a844879e17a56865852bc6a912a80e06cd1e552b",
+        "query_fingerprint": "c165491b72c98fe56490a495874b63598d5991ba2872673bd760e8d02ce6f643",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o1",
+        "status": "PASS",
+        "readback_sha256": "9bdd06d7195aee5a5e81776f1a7efdb48200dac4defc1d91e13873c8a50c1d5f",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b1a559259ebd32a9",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:29:44.882724+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "bd54678e05194718879ebb6c4d2287af",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b1a559259ebd32a9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:44.882724+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "2daf8f29c6864cb8bb118f9c289607ba",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b1a559259ebd32a9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:44.882724+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "31c7677288fd474ea4fa5ffcc111c127",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b1a559259ebd32a9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:44.882724+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6548310d6fda41d7984b2de5d2cba007",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b1a559259ebd32a9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:44.882724+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bd8edac3d72d8226",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "a61a4c690a6f43fb86026e1ae157af3a",
+      "proposal": {
+        "query": "万峰林 游览 观光车 观景台 下纳灰村",
+        "city": "兴义"
+      },
+      "proposal_request": "bd54678e05194718879ebb6c4d2287af",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-bd8edac3d72d8226",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "fc1578384b3adca4515cd3836faa16cac26de561b2a6cd6956f8ae80a829b0a4",
+        "query_fingerprint": "361a4b81478997d9ae3114dac7336f112be2903d15bab0720bd9cfbab9ac266b",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o2",
+        "status": "PASS",
+        "readback_sha256": "97971afbab5fb1c64006707f4087036da62d2681911012a940d79f1d21e88aba",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-bd8edac3d72d8226",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:29:49.244022+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "2daf8f29c6864cb8bb118f9c289607ba",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bd8edac3d72d8226",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:49.244022+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "31c7677288fd474ea4fa5ffcc111c127",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bd8edac3d72d8226",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:49.244022+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6548310d6fda41d7984b2de5d2cba007",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bd8edac3d72d8226",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:49.244022+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a0556314f2239744",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "a61a4c690a6f43fb86026e1ae157af3a",
+      "proposal": {
+        "query": "万峰林",
+        "kind": "poi",
+        "region": "兴义"
+      },
+      "proposal_request": "2daf8f29c6864cb8bb118f9c289607ba",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-a0556314f2239744",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "904f97eb1004212d75ffff41ab520a79edb7572820459ad8b0cb9f7e99a0ffb0",
+        "query_fingerprint": "fd473bf7b1917a7695f466ab73870e41165d591fd763929181d011abf028e88f",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o3",
+        "status": "PASS",
+        "readback_sha256": "20b81c63e834247b995c4670c256b5b450ed41bf02f36cc88c38005ba6683c30",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a0556314f2239744",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:29:54.395032+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "31c7677288fd474ea4fa5ffcc111c127",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a0556314f2239744",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:54.395032+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6548310d6fda41d7984b2de5d2cba007",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a0556314f2239744",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:54.395032+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b56bd3ebd243a70b",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "a61a4c690a6f43fb86026e1ae157af3a",
+      "proposal": {
+        "query": "万峰林",
+        "kind": "poi",
+        "region": "黔西南"
+      },
+      "proposal_request": "31c7677288fd474ea4fa5ffcc111c127",
+      "execution": {
+        "step": 4,
+        "id": "chatcmpl-tool-b56bd3ebd243a70b",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "0af8121a08d3229b110a8d5163463988d375bb11b71264db1e3813f71da8ec69",
+        "query_fingerprint": "6a642b2096e95ce9a3e77a55de41b73d72ace871def919bb37f98d9aa9ecd564",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o4",
+        "status": "PASS",
+        "readback_sha256": "591cef904cd77ab669606eb17007140ca5fba97a337c0959de8668aaec40a895",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b56bd3ebd243a70b",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:29:56.608296+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "6548310d6fda41d7984b2de5d2cba007",
+          "receipt": {
+            "observation_id": "a61a4c690a6f43fb86026e1ae157af3a-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b56bd3ebd243a70b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:29:56.608296+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 13
+    },
+    "valid_model_responses": {
+      "real_model": 13
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 9,
+    "executed_tools": 9,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 9,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      32.477,
+      11.237,
+      53.24,
+      7.114,
+      53.332
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 13,
+    "input_tokens": 113845,
+    "output_tokens": 13889,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 158.529,
+  "blocker": null,
+  "events_sha256": "9705aea2b3a40d7d9c7b7aadcb65330e4f58945c0c43b1f3c95b7cf5709bf286",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-015.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

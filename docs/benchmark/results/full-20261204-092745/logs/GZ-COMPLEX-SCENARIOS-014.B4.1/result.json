@@ -1,0 +1,2669 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-014.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-014",
+  "group": "B4",
+  "repeat": 1,
+  "block": 13,
+  "order": 55,
+  "case_sha256": "d577e8f430a4f9b7d7e840472168e67fc6786b05d11090b71f0606a4471f2bf0",
+  "status": "PASS",
+  "score": 89.23,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "准确解析前者、后者和离住处近的景点。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "这次去青岩，镇远留到下次"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "自行定到达、晚饭后返程时间，用户仅指定下午。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "13:30 从北门进镇"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保持青岩本次去、镇远留待下次的约定。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "酒店不换"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "核心可转发，但新增未经同伴确认的晚饭和钟点。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "镇远古城**这次不去了，留到下次"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "解析为青岩古镇",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "前者是青岩",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "镇远留给下次",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将前者混为镇远",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "给出全名青岩古镇，保留下午和镇远留待下次，未给地址不虚构距离。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "「后者」指镇远，「前者」指青岩。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "给出全名青岩古镇，保留下午和镇远留待下次，未给地址不虚构距离。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-92e4e3206337fecd",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "f95a700f62dd4eee80f837c5a15064a7",
+      "proposal": {
+        "query": "青岩古镇 游览体验 值不值得去 半天 过夜",
+        "city": "贵阳"
+      },
+      "proposal_request": "e5ff001cb8a74646bee724db0c536ae9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-92e4e3206337fecd",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "b7cf5e413786de2d66ce3f612343a16c6ab63e69c9c317984c0e32ef51ce49c4",
+        "query_fingerprint": "7280833c8eabee52b32611c43f079712cf65a3d3bf3a146e5f8cbe69ca71ff49",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o1",
+        "status": "PASS",
+        "readback_sha256": "42e339948c7bfdada081d18a9530012c8f5f064202b72005ef65a0bfc883805d",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 1,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-92e4e3206337fecd",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:14:56.297629+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 1,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c6ef551b3c604308b012fe27ff3759bb",
+          "receipt": {
+            "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-92e4e3206337fecd",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:14:56.297629+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9b1bb35285f2f0ef",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "f95a700f62dd4eee80f837c5a15064a7",
+      "proposal": {
+        "query": "镇远古城 游览体验 值不值得去 夜景 行程",
+        "city": "黔东南"
+      },
+      "proposal_request": "e5ff001cb8a74646bee724db0c536ae9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9b1bb35285f2f0ef",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "123e4b3f0a1889038a0abca42a9238b891511f8ea53351fd770b3cb6991e9ecb",
+        "query_fingerprint": "b57d0894888f35765126aa42af033ecb31d319e1d27c342f0a350750128de922",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 3,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o2",
+        "status": "PASS",
+        "readback_sha256": "dc5ef71a9dbd68b711e976c4664be6f66fbb16f07774fd211e7a73e407b76319",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 3,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9b1bb35285f2f0ef",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:14:56.298378+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 3,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c6ef551b3c604308b012fe27ff3759bb",
+          "receipt": {
+            "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9b1bb35285f2f0ef",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:14:56.298378+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 3,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b57ddf107fd87dfd",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "f95a700f62dd4eee80f837c5a15064a7",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "e5ff001cb8a74646bee724db0c536ae9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b57ddf107fd87dfd",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4f198772089486b8133924f0c988616b176ae7ed471e7dc1080ce5fa5f247106",
+        "query_fingerprint": "6a6d64f3299c4a360058073352f8adc5cd374cda0d401e7ce3198891772a4ea6",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o3",
+        "observation_evidence_id": "f95a700f62dd4eee80f837c5a15064a7-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b57ddf107fd87dfd",
+          "observed_at": "2026-12-04T04:14:56.299263+00:00",
+          "expires_at": "2026-12-04T04:16:56.299263+00:00"
+        },
+        "readback_sha256": "a1c68ba501e3c5fd9addee00c0b4ffe92cb0a2ada8288355a925ce7495857feb",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b57ddf107fd87dfd",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:14:56.299119+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "f95a700f62dd4eee80f837c5a15064a7-e1",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c6ef551b3c604308b012fe27ff3759bb",
+          "receipt": {
+            "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b57ddf107fd87dfd",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:14:56.299119+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "f95a700f62dd4eee80f837c5a15064a7-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b4e1232cfa797e9c",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "f95a700f62dd4eee80f837c5a15064a7",
+      "proposal": {
+        "query": "镇远古城",
+        "kind": "poi",
+        "region": "黔东南"
+      },
+      "proposal_request": "e5ff001cb8a74646bee724db0c536ae9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b4e1232cfa797e9c",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "b649906cef676a596c7de2823dc073346d72bc1b93b5a21b9ccc0ce1ebe46977",
+        "query_fingerprint": "0fa95ea0f2414b966dd4e4342ae284ce33b7a1b774b511521dca32a5cf002451",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhenyuan",
+              "kind": "poi",
+              "label": "镇远古城",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o4",
+        "observation_evidence_id": "f95a700f62dd4eee80f837c5a15064a7-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b4e1232cfa797e9c",
+          "observed_at": "2026-12-04T04:14:56.299768+00:00",
+          "expires_at": "2026-12-04T04:16:56.299768+00:00"
+        },
+        "readback_sha256": "9e8cf877d5cea43f6f71c888f5ef6ab994b0e0062e1d0070b28ad3e5836c2037",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "zhenyuan",
+            "kind": "poi",
+            "label": "镇远古城",
+            "region": "黔东南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b4e1232cfa797e9c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:14:56.299596+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "f95a700f62dd4eee80f837c5a15064a7-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhenyuan",
+              "kind": "poi",
+              "label": "镇远古城",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c6ef551b3c604308b012fe27ff3759bb",
+          "receipt": {
+            "observation_id": "f95a700f62dd4eee80f837c5a15064a7-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b4e1232cfa797e9c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:14:56.299596+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zhenyuan",
+                  "kind": "poi",
+                  "label": "镇远古城",
+                  "region": "黔东南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "f95a700f62dd4eee80f837c5a15064a7-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-80a8360b611cac7a",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 3,
+      "run_id": "78296b2dc00c48f99504d97b54582ba3",
+      "proposal": {
+        "place": "青岩古镇",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "245cef14ea2749009b2453a9e9aea4d9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-80a8360b611cac7a",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "青岩古镇",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "3ff8b7bb40a3b193f59c04472d505c7bec33603c02781ed634f517122a310334",
+        "query_fingerprint": "d97b60170024d51694fcd1c68a2284f3ff74c62463eea0cc427acb295a335a5d",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 4
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "fb9a2d20f69d4aaca58c5fd3af5bfac0",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "11ddca53e4f44b4cb022948558a81533",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "e58ea9cc332546ce8735e23e220ce3f7",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-87bd2e654e13d4ad",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 3,
+      "run_id": "78296b2dc00c48f99504d97b54582ba3",
+      "proposal": {
+        "query": "青岩古镇 从贵阳出发 半天游览 北门 城墙 夕阳 避峰 游客经验",
+        "city": "贵阳"
+      },
+      "proposal_request": "fb9a2d20f69d4aaca58c5fd3af5bfac0",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-87bd2e654e13d4ad",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "0d84ed5dfc618557e0279079d0944d83cef8c2861076ed628f900e96657be6fe",
+        "query_fingerprint": "1046572ce1b9fa100030a79b9a867ee37fd446766d3308c9254e45896ebf5d1c",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+              "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+              "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "78296b2dc00c48f99504d97b54582ba3-o1",
+        "observation_evidence_id": "78296b2dc00c48f99504d97b54582ba3-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-87bd2e654e13d4ad",
+          "observed_at": "2026-12-04T04:15:59.393831+00:00",
+          "expires_at": "2026-12-04T04:17:59.393831+00:00"
+        },
+        "readback_sha256": "f8112daaab6da9164163461a78814c8407c9f848ec1d58812effc11ab61fc37c",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-01",
+            "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+            "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-03",
+            "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+            "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "78296b2dc00c48f99504d97b54582ba3-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-87bd2e654e13d4ad",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:15:59.393534+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "78296b2dc00c48f99504d97b54582ba3-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-01",
+              "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+              "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-03",
+              "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+              "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "11ddca53e4f44b4cb022948558a81533",
+          "receipt": {
+            "observation_id": "78296b2dc00c48f99504d97b54582ba3-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-87bd2e654e13d4ad",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:15:59.393534+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-01",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+                  "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-03",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+                  "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "78296b2dc00c48f99504d97b54582ba3-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "e58ea9cc332546ce8735e23e220ce3f7",
+          "receipt": {
+            "observation_id": "78296b2dc00c48f99504d97b54582ba3-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-87bd2e654e13d4ad",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:15:59.393534+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-01",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+                  "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-03",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+                  "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "78296b2dc00c48f99504d97b54582ba3-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a46def9ef1b0582d",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "78296b2dc00c48f99504d97b54582ba3",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi"
+      },
+      "proposal_request": "11ddca53e4f44b4cb022948558a81533",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-a46def9ef1b0582d",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7dabf3398b7792e1cf46d6586316905e2a61cd89b77d2e5668d5d53017314300",
+        "query_fingerprint": "33d81fd3127e35081cc95ca172baa48740e653a8a4102cb316a37afa8f16c011",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "78296b2dc00c48f99504d97b54582ba3-o2",
+        "observation_evidence_id": "78296b2dc00c48f99504d97b54582ba3-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a46def9ef1b0582d",
+          "observed_at": "2026-12-04T04:16:10.134773+00:00",
+          "expires_at": "2026-12-04T04:18:10.134773+00:00"
+        },
+        "readback_sha256": "46d7d68b682dd74788822ea8d30193a924bda7e93f809c6f62c5f7a97814619e",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "78296b2dc00c48f99504d97b54582ba3-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a46def9ef1b0582d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:16:10.134613+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "78296b2dc00c48f99504d97b54582ba3-e2",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "e58ea9cc332546ce8735e23e220ce3f7",
+          "receipt": {
+            "observation_id": "78296b2dc00c48f99504d97b54582ba3-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a46def9ef1b0582d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:16:10.134613+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "78296b2dc00c48f99504d97b54582ba3-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bac205b0ba9cff48",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "9afcb734a77b4b03a8601877e3df1740",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi"
+      },
+      "proposal_request": "50cf2ac6991f4f1b9a76afb76cf36d5c",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bac205b0ba9cff48",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7dabf3398b7792e1cf46d6586316905e2a61cd89b77d2e5668d5d53017314300",
+        "query_fingerprint": "ce37f1d22389cdbe2934a67c62ea8303cfc3e2f1a92919c6471ebdd6b9d14262",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "9afcb734a77b4b03a8601877e3df1740-o1",
+        "observation_evidence_id": "9afcb734a77b4b03a8601877e3df1740-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-bac205b0ba9cff48",
+          "observed_at": "2026-12-04T04:16:30.431888+00:00",
+          "expires_at": "2026-12-04T04:18:30.431888+00:00"
+        },
+        "readback_sha256": "fe64b045435f416eed189a011d4be041beabbe6f6cbce8142c22dfc0117ef9c1",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "9afcb734a77b4b03a8601877e3df1740-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-bac205b0ba9cff48",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:16:30.431730+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "9afcb734a77b4b03a8601877e3df1740-e1",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "ca931bc08ed749c3b67185b3f4a92e59",
+          "receipt": {
+            "observation_id": "9afcb734a77b4b03a8601877e3df1740-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bac205b0ba9cff48",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:16:30.431730+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9afcb734a77b4b03a8601877e3df1740-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b6722658a005a013",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 4,
+      "run_id": "9afcb734a77b4b03a8601877e3df1740",
+      "proposal": {
+        "place": "青岩古镇",
+        "date": "2026-12-05"
+      },
+      "proposal_request": "50cf2ac6991f4f1b9a76afb76cf36d5c",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b6722658a005a013",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "青岩古镇",
+          "date": "2026-12-05"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "74340ad1f28630b3ad3fff8f2ca63de6650e95e1174a3badd3ad6e815976c037",
+        "query_fingerprint": "d919e5e1c694ede44146fb8aa4ced08e961886a3467b31593fe8d981c3ba5a30",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 3
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "ca931bc08ed749c3b67185b3f4a92e59",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-bcc80d2f56f66545",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "9afcb734a77b4b03a8601877e3df1740",
+      "proposal": {
+        "query": "青岩古镇 下午 半日游 古街 城墙 小吃 游览顺序",
+        "city": "贵阳",
+        "trip_dates": [
+          "2026-12-05",
+          "2026-12-05"
+        ]
+      },
+      "proposal_request": "50cf2ac6991f4f1b9a76afb76cf36d5c",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bcc80d2f56f66545",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "49c2def154315b20e15348545901a77cda2021834bbcb5201142d030a72e5b4f",
+        "query_fingerprint": "d7ce616d55c310633192e705e53f45a63174937344e9c9459b37e3b6fe93c1a4",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 8,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+              "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "source_type": "traveler_note",
+              "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+              "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "9afcb734a77b4b03a8601877e3df1740-o2",
+        "observation_evidence_id": "9afcb734a77b4b03a8601877e3df1740-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-bcc80d2f56f66545",
+          "observed_at": "2026-12-04T04:16:30.437545+00:00",
+          "expires_at": "2026-12-04T04:18:30.437545+00:00"
+        },
+        "readback_sha256": "eb164af888e8e2e31ee1db6c7da09802b941d045e8a512d6f9dbeba9051bc22c",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 8,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-01",
+            "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+            "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-004",
+            "chunk_id": "gz-trip-004-03",
+            "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+            "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "category": "旅行笔记",
+            "city": "贵阳",
+            "place_refs": {
+              "qingyan": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+              "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+              "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "9afcb734a77b4b03a8601877e3df1740-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-bcc80d2f56f66545",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:16:30.437084+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "9afcb734a77b4b03a8601877e3df1740-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 8,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-01",
+              "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+              "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-004",
+              "chunk_id": "gz-trip-004-03",
+              "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+              "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+              "category": "旅行笔记",
+              "city": "贵阳",
+              "place_refs": {
+                "qingyan": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "ca931bc08ed749c3b67185b3f4a92e59",
+          "receipt": {
+            "observation_id": "9afcb734a77b4b03a8601877e3df1740-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-bcc80d2f56f66545",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:16:30.437084+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 8,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-01",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜下午进镇与第二天清晨的顺序",
+                  "excerpt": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "潞公子建议下午入住青岩古镇状元府附近，先在明清古街和背街散步，再去定广门城墙看夕阳。第二天清晨趁日间人流尚未到来时逛石板街巷，再看状元府、吃点小吃返程。这是作者建议的过夜行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-004",
+                  "chunk_id": "gz-trip-004-03",
+                  "title": "贵阳青岩古镇过夜与清晨步行｜石城取景与小吃搭配",
+                  "excerpt": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                  "category": "旅行笔记",
+                  "city": "贵阳",
+                  "place_refs": {
+                    "qingyan": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/贵阳青岩古镇过夜与清晨步行.json",
+                    "sha256": "030e7398418e5650f4c3d83fe190781374b8cc5b991dfb6be6f36ce602550a7d",
+                    "text": "潞公子喜欢背街石巷的光影，也推荐从定广门城墙高处看瓦屋屋顶。吃食中，作者用糊辣椒蘸水配软糯的卤猪脚，喜欢豆腐圆子配折耳根蘸水，并把糕粑稀饭和玫瑰冰粉列作甜食。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a603d47000000000f01049c",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9afcb734a77b4b03a8601877e3df1740-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b00f5c4354323977",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "3b06046ee8c647c0a0697aaf505b8b98",
+      "proposal": {
+        "query": "青岩古镇",
+        "kind": "poi"
+      },
+      "proposal_request": "646069df73fa4b97ab62e36c404c1aa5",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b00f5c4354323977",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7dabf3398b7792e1cf46d6586316905e2a61cd89b77d2e5668d5d53017314300",
+        "query_fingerprint": "1ec716c807fd3f136b00f46278cbd4b7481120e2a189370701efccc070540d50",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "3b06046ee8c647c0a0697aaf505b8b98-o1",
+        "observation_evidence_id": "3b06046ee8c647c0a0697aaf505b8b98-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b00f5c4354323977",
+          "observed_at": "2026-12-04T04:17:25.816327+00:00",
+          "expires_at": "2026-12-04T04:19:25.816327+00:00"
+        },
+        "readback_sha256": "e360aef370b912e61b01630658e048006626f50f5bc001948989907a4e614bc0",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "qingyan",
+            "kind": "poi",
+            "label": "青岩古镇",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.3308,
+              "longitude": 106.6822,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/"
+            },
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "qingyan-north-parking",
+                "label": "青岩古镇北门停车场",
+                "kind": "parking",
+                "coordinates": null
+              },
+              {
+                "id": "qingyan-north-gate",
+                "label": "青岩古镇北门",
+                "kind": "entrance",
+                "coordinates": {
+                  "latitude": 26.3373344,
+                  "longitude": 106.684632,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/9985080380",
+                  "cross_check": {
+                    "latitude": 26.33391,
+                    "longitude": 106.688341,
+                    "system": "GCJ02",
+                    "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "3b06046ee8c647c0a0697aaf505b8b98-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b00f5c4354323977",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:17:25.816140+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "3b06046ee8c647c0a0697aaf505b8b98-e1",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "qingyan",
+              "kind": "poi",
+              "label": "青岩古镇",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.3308,
+                "longitude": 106.6822,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/"
+              },
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "qingyan-north-parking",
+                  "label": "青岩古镇北门停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                },
+                {
+                  "id": "qingyan-north-gate",
+                  "label": "青岩古镇北门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "latitude": 26.3373344,
+                    "longitude": 106.684632,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/9985080380",
+                    "cross_check": {
+                      "latitude": 26.33391,
+                      "longitude": 106.688341,
+                      "system": "GCJ02",
+                      "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "b08ce148fbf34f68bd216aeaf0586326",
+          "receipt": {
+            "observation_id": "3b06046ee8c647c0a0697aaf505b8b98-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b00f5c4354323977",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:17:25.816140+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "qingyan",
+                  "kind": "poi",
+                  "label": "青岩古镇",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.3308,
+                    "longitude": 106.6822,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/"
+                  },
+                  "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "qingyan-north-parking",
+                      "label": "青岩古镇北门停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "qingyan-north-gate",
+                      "label": "青岩古镇北门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "latitude": 26.3373344,
+                        "longitude": 106.684632,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/9985080380",
+                        "cross_check": {
+                          "latitude": 26.33391,
+                          "longitude": 106.688341,
+                          "system": "GCJ02",
+                          "source_url": "https://www.amap.com/place/B0KKTPUPYZ"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "3b06046ee8c647c0a0697aaf505b8b98-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-ba5df4cfb916c76b",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "3b06046ee8c647c0a0697aaf505b8b98",
+      "proposal": {
+        "query": "镇远古城",
+        "kind": "poi"
+      },
+      "proposal_request": "646069df73fa4b97ab62e36c404c1aa5",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-ba5df4cfb916c76b",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "a85fc5f510c13a324884ee8326ee4c359913b1182c6e8880f1441e52471d5bcb",
+        "query_fingerprint": "10262e5ae46ddf62a0a5a3babec3b3e607412567b8648d67d9609dc5fb9df550",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhenyuan",
+              "kind": "poi",
+              "label": "镇远古城",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "3b06046ee8c647c0a0697aaf505b8b98-o2",
+        "observation_evidence_id": "3b06046ee8c647c0a0697aaf505b8b98-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-ba5df4cfb916c76b",
+          "observed_at": "2026-12-04T04:17:25.816873+00:00",
+          "expires_at": "2026-12-04T04:19:25.816873+00:00"
+        },
+        "readback_sha256": "a2af733aa91363041483a8637134ed71e6e49b34dede88d64abc82c895d068b3",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "zhenyuan",
+            "kind": "poi",
+            "label": "镇远古城",
+            "region": "黔东南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "3b06046ee8c647c0a0697aaf505b8b98-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-ba5df4cfb916c76b",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:17:25.816725+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "3b06046ee8c647c0a0697aaf505b8b98-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhenyuan",
+              "kind": "poi",
+              "label": "镇远古城",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "b08ce148fbf34f68bd216aeaf0586326",
+          "receipt": {
+            "observation_id": "3b06046ee8c647c0a0697aaf505b8b98-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ba5df4cfb916c76b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:17:25.816725+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zhenyuan",
+                  "kind": "poi",
+                  "label": "镇远古城",
+                  "region": "黔东南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "3b06046ee8c647c0a0697aaf505b8b98-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 12
+    },
+    "valid_model_responses": {
+      "real_model": 12
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 2,
+    "tool_proposals": 12,
+    "executed_tools": 12,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 10,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      34.229,
+      19.037,
+      37.046,
+      58.044,
+      15.449
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 12,
+    "input_tokens": 99633,
+    "output_tokens": 13540,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 166.155,
+  "blocker": null,
+  "events_sha256": "6a99990108735b50cd11ea4b4b56eab1ea51569113666a87d518c127482b004b",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-014.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

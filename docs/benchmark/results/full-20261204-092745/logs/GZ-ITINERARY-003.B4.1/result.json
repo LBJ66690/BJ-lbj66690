@@ -1,0 +1,1475 @@
+{
+  "key": "GZ-ITINERARY-003.B4.1",
+  "id": "GZ-ITINERARY-003",
+  "group": "B4",
+  "repeat": 1,
+  "block": 58,
+  "order": 237,
+  "case_sha256": "981d45e3b60ec0bbd6c3f6d3b844c78bcf0f3f40e8e03b92cfe94d9a41c1e5ae",
+  "status": "PASS",
+  "score": 86.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "清楚指出非自驾的难点在换乘。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "不自驾真正的难点在换乘"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "把镇远列为可压缩段；提高到镇远两晚却没有说明如何从原四晚中挪出一晚。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "镇远住两晚"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "五日骨架和接驳具体，延误时优先压缩镇远，但改成两晚的具体次序不够清楚。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "镇远最容易被压缩"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "核对跨城交通与换乘空档",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将三个点当同城",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "给出有逻辑的三地顺序，标出至少一段跨城换乘和错过衔接时应删减的项目。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-9cafefd7fc1555c0",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "9b0316f562f44ad6b7403e95fdfb8048",
+      "proposal": {
+        "query": "小七孔景区",
+        "kind": "poi"
+      },
+      "proposal_request": "4eb578d54fb0471c972b5b2cfc1bab12",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9cafefd7fc1555c0",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "059cbacceb99140c1b89a4a46169b1c4ccd51b8d9d39dda5fd452ddeec615854",
+        "query_fingerprint": "5d54907d324fb050566b18c5d17c6cb20dc12ea577a36d0e7ac87618ba448b8d",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xiaoqikong",
+              "kind": "poi",
+              "label": "小七孔景区",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "xiaoqikong-east-gate",
+                  "label": "小七孔东门",
+                  "kind": "entrance",
+                  "coordinates": null
+                },
+                {
+                  "id": "xiaoqikong-west-gate",
+                  "label": "小七孔西门",
+                  "kind": "entrance",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o1",
+        "observation_evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9cafefd7fc1555c0",
+          "observed_at": "2026-12-04T02:31:09.841242+00:00",
+          "expires_at": "2026-12-04T02:33:09.841242+00:00"
+        },
+        "readback_sha256": "1be5df87994ead3c44e3ee14f9bf8ccfa857a645b606d0236287207aa805194d",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "xiaoqikong",
+            "kind": "poi",
+            "label": "小七孔景区",
+            "region": "黔南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "xiaoqikong-east-gate",
+                "label": "小七孔东门",
+                "kind": "entrance",
+                "coordinates": null
+              },
+              {
+                "id": "xiaoqikong-west-gate",
+                "label": "小七孔西门",
+                "kind": "entrance",
+                "coordinates": null
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9cafefd7fc1555c0",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:31:09.841107+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e1",
+        "source_refs": [
+          {
+            "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xiaoqikong",
+              "kind": "poi",
+              "label": "小七孔景区",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "xiaoqikong-east-gate",
+                  "label": "小七孔东门",
+                  "kind": "entrance",
+                  "coordinates": null
+                },
+                {
+                  "id": "xiaoqikong-west-gate",
+                  "label": "小七孔西门",
+                  "kind": "entrance",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "27402d7e7f5148a29f88c83fbec59198",
+          "receipt": {
+            "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9cafefd7fc1555c0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:31:09.841107+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "xiaoqikong",
+                  "kind": "poi",
+                  "label": "小七孔景区",
+                  "region": "黔南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "xiaoqikong-east-gate",
+                      "label": "小七孔东门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "xiaoqikong-west-gate",
+                      "label": "小七孔西门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "302221ae7f8f40e4bbe74e5f959291bc",
+          "receipt": {
+            "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9cafefd7fc1555c0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:31:09.841107+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "xiaoqikong",
+                  "kind": "poi",
+                  "label": "小七孔景区",
+                  "region": "黔南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "xiaoqikong-east-gate",
+                      "label": "小七孔东门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "xiaoqikong-west-gate",
+                      "label": "小七孔西门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-940e098bffb6afe8",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "9b0316f562f44ad6b7403e95fdfb8048",
+      "proposal": {
+        "query": "西江千户苗寨",
+        "kind": "poi"
+      },
+      "proposal_request": "4eb578d54fb0471c972b5b2cfc1bab12",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-940e098bffb6afe8",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "b3f98e9b869827247a0080d5302e9331c1a552005bba92338492baf677c11cc4",
+        "query_fingerprint": "c634f89fbaf8e305103baff567fd1d2627b44830ba7874c15f7c0a05cb2ce44c",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xijiang-miao-village",
+              "kind": "poi",
+              "label": "西江千户苗寨",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o2",
+        "observation_evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-940e098bffb6afe8",
+          "observed_at": "2026-12-04T02:31:09.841858+00:00",
+          "expires_at": "2026-12-04T02:33:09.841858+00:00"
+        },
+        "readback_sha256": "0fb2d1d231a6a734a88eacbbabff83be0f4b5c0208e03161bd7c8cc44b4df79a",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "xijiang-miao-village",
+            "kind": "poi",
+            "label": "西江千户苗寨",
+            "region": "黔东南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-940e098bffb6afe8",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:31:09.841781+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xijiang-miao-village",
+              "kind": "poi",
+              "label": "西江千户苗寨",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "27402d7e7f5148a29f88c83fbec59198",
+          "receipt": {
+            "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-940e098bffb6afe8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:31:09.841781+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "xijiang-miao-village",
+                  "kind": "poi",
+                  "label": "西江千户苗寨",
+                  "region": "黔东南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "302221ae7f8f40e4bbe74e5f959291bc",
+          "receipt": {
+            "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-940e098bffb6afe8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:31:09.841781+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "xijiang-miao-village",
+                  "kind": "poi",
+                  "label": "西江千户苗寨",
+                  "region": "黔东南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-816656757ecc3188",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "9b0316f562f44ad6b7403e95fdfb8048",
+      "proposal": {
+        "query": "镇远古镇",
+        "kind": "poi"
+      },
+      "proposal_request": "4eb578d54fb0471c972b5b2cfc1bab12",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-816656757ecc3188",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7c51c04260f396f70ba013537bff4b85be55e27be8ce878deb1f59f84053b24d",
+        "query_fingerprint": "5d02bc574ef47f13c714c5a58c49806f78a5f857dbe1866a84b1b2900b725870",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhenyuan",
+              "kind": "poi",
+              "label": "镇远古城",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o3",
+        "observation_evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-816656757ecc3188",
+          "observed_at": "2026-12-04T02:31:09.842143+00:00",
+          "expires_at": "2026-12-04T02:33:09.842143+00:00"
+        },
+        "readback_sha256": "07305f14350f5fe2c6d561c74c9f050b15f7a81756603d7a5d3e7e138d0a1532",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "zhenyuan",
+            "kind": "poi",
+            "label": "镇远古城",
+            "region": "黔东南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-816656757ecc3188",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:31:09.842074+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e3",
+        "source_refs": [
+          {
+            "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhenyuan",
+              "kind": "poi",
+              "label": "镇远古城",
+              "region": "黔东南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "27402d7e7f5148a29f88c83fbec59198",
+          "receipt": {
+            "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-816656757ecc3188",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:31:09.842074+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zhenyuan",
+                  "kind": "poi",
+                  "label": "镇远古城",
+                  "region": "黔东南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e3"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "302221ae7f8f40e4bbe74e5f959291bc",
+          "receipt": {
+            "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-816656757ecc3188",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:31:09.842074+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zhenyuan",
+                  "kind": "poi",
+                  "label": "镇远古城",
+                  "region": "黔东南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.forestry.gov.cn/lyj/1/lcstly/20261120/697249.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a9984ca40146b0fb",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "9b0316f562f44ad6b7403e95fdfb8048",
+      "proposal": {
+        "query": "贵州 小七孔 西江千户苗寨 镇远 五天 不自驾 公共交通 路线经验"
+      },
+      "proposal_request": "4eb578d54fb0471c972b5b2cfc1bab12",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a9984ca40146b0fb",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "3609994d00789b143883366df414c788c6068d9611fc0fb0be86cd4a25c8b904",
+        "query_fingerprint": "6f72aa9ce246f9b0509c6c05773bc106b8f3052e02ff242f4fe69a8f529f38ae",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 4,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-031",
+              "chunk_id": "gz-trip-031-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+              "source_type": "traveler_note",
+              "title": "雷山西江千户苗寨过夜与清晨逛吃｜拖行李箱进寨为什么容易后悔",
+              "excerpt": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-031",
+              "chunk_id": "gz-trip-031-04",
+              "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+              "source_type": "traveler_note",
+              "title": "雷山西江千户苗寨过夜与清晨逛吃｜只留半天时她会怎么选",
+              "excerpt": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-031",
+              "chunk_id": "gz-trip-031-01",
+              "source_url": "https://zhuanlan.zhihu.com/p/1949073578537492569",
+              "source_type": "traveler_note",
+              "title": "雷山西江千户苗寨过夜与清晨逛吃｜住一晚能多看到什么",
+              "excerpt": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-031",
+              "chunk_id": "gz-trip-031-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+              "source_type": "traveler_note",
+              "title": "雷山西江千户苗寨过夜与清晨逛吃｜酸汤和逛店的个人评价",
+              "excerpt": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o4",
+        "observation_evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e4",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a9984ca40146b0fb",
+          "observed_at": "2026-12-04T02:31:09.842988+00:00",
+          "expires_at": "2026-12-04T02:33:09.842988+00:00"
+        },
+        "readback_sha256": "592bec65cd7a9b056a24cfdf39c69656b707b7eeae649f874c965db1304f2700",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 4,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-031",
+            "chunk_id": "gz-trip-031-02",
+            "title": "雷山西江千户苗寨过夜与清晨逛吃｜拖行李箱进寨为什么容易后悔",
+            "excerpt": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+            "category": "旅行笔记",
+            "city": "黔东南",
+            "place_refs": {
+              "xijiang-miao-village": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+              "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+              "text": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-031",
+            "chunk_id": "gz-trip-031-04",
+            "title": "雷山西江千户苗寨过夜与清晨逛吃｜只留半天时她会怎么选",
+            "excerpt": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+            "category": "旅行笔记",
+            "city": "黔东南",
+            "place_refs": {
+              "xijiang-miao-village": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+              "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+              "text": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-031",
+            "chunk_id": "gz-trip-031-01",
+            "title": "雷山西江千户苗寨过夜与清晨逛吃｜住一晚能多看到什么",
+            "excerpt": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/1949073578537492569",
+            "category": "旅行笔记",
+            "city": "黔东南",
+            "place_refs": {
+              "xijiang-miao-village": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+              "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+              "text": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-031",
+            "chunk_id": "gz-trip-031-03",
+            "title": "雷山西江千户苗寨过夜与清晨逛吃｜酸汤和逛店的个人评价",
+            "excerpt": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+            "category": "旅行笔记",
+            "city": "黔东南",
+            "place_refs": {
+              "xijiang-miao-village": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+              "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+              "text": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o4",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a9984ca40146b0fb",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:31:09.842784+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e4",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://zhuanlan.zhihu.com/p/1949073578537492569",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 4,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-031",
+              "chunk_id": "gz-trip-031-02",
+              "title": "雷山西江千户苗寨过夜与清晨逛吃｜拖行李箱进寨为什么容易后悔",
+              "excerpt": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+              "category": "旅行笔记",
+              "city": "黔东南",
+              "place_refs": {
+                "xijiang-miao-village": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                "text": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-031",
+              "chunk_id": "gz-trip-031-04",
+              "title": "雷山西江千户苗寨过夜与清晨逛吃｜只留半天时她会怎么选",
+              "excerpt": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+              "category": "旅行笔记",
+              "city": "黔东南",
+              "place_refs": {
+                "xijiang-miao-village": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                "text": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-031",
+              "chunk_id": "gz-trip-031-01",
+              "title": "雷山西江千户苗寨过夜与清晨逛吃｜住一晚能多看到什么",
+              "excerpt": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/1949073578537492569",
+              "category": "旅行笔记",
+              "city": "黔东南",
+              "place_refs": {
+                "xijiang-miao-village": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                "text": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-031",
+              "chunk_id": "gz-trip-031-03",
+              "title": "雷山西江千户苗寨过夜与清晨逛吃｜酸汤和逛店的个人评价",
+              "excerpt": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+              "category": "旅行笔记",
+              "city": "黔东南",
+              "place_refs": {
+                "xijiang-miao-village": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                "text": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "27402d7e7f5148a29f88c83fbec59198",
+          "receipt": {
+            "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a9984ca40146b0fb",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:31:09.842784+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 4,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-031",
+                  "chunk_id": "gz-trip-031-02",
+                  "title": "雷山西江千户苗寨过夜与清晨逛吃｜拖行李箱进寨为什么容易后悔",
+                  "excerpt": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "xijiang-miao-village": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                    "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                    "text": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-031",
+                  "chunk_id": "gz-trip-031-04",
+                  "title": "雷山西江千户苗寨过夜与清晨逛吃｜只留半天时她会怎么选",
+                  "excerpt": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "xijiang-miao-village": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                    "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                    "text": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-031",
+                  "chunk_id": "gz-trip-031-01",
+                  "title": "雷山西江千户苗寨过夜与清晨逛吃｜住一晚能多看到什么",
+                  "excerpt": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1949073578537492569",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "xijiang-miao-village": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                    "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                    "text": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-031",
+                  "chunk_id": "gz-trip-031-03",
+                  "title": "雷山西江千户苗寨过夜与清晨逛吃｜酸汤和逛店的个人评价",
+                  "excerpt": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "xijiang-miao-village": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                    "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                    "text": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://zhuanlan.zhihu.com/p/1949073578537492569",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e4"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "302221ae7f8f40e4bbe74e5f959291bc",
+          "receipt": {
+            "observation_id": "9b0316f562f44ad6b7403e95fdfb8048-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a9984ca40146b0fb",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:31:09.842784+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 4,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-031",
+                  "chunk_id": "gz-trip-031-02",
+                  "title": "雷山西江千户苗寨过夜与清晨逛吃｜拖行李箱进寨为什么容易后悔",
+                  "excerpt": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "xijiang-miao-village": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                    "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                    "text": "另一位住过寨内的游客最不满意的是上下台阶，觉得带箱子去住处非常吃力。她退房出寨时遇到要分段另付的交通费用，也对停车支出有意见。挑房时值得先弄清车辆下客处与客栈之间隔了多少台阶。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-031",
+                  "chunk_id": "gz-trip-031-04",
+                  "title": "雷山西江千户苗寨过夜与清晨逛吃｜只留半天时她会怎么选",
+                  "excerpt": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "xijiang-miao-village": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                    "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                    "text": "这位不推荐过夜的作者仍喜欢晴天拍照，倾向下午来，一次拍到白天和入夜两种光线。这个选择少搬行李，代价是看不到次晨的寨子。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-031",
+                  "chunk_id": "gz-trip-031-01",
+                  "title": "雷山西江千户苗寨过夜与清晨逛吃｜住一晚能多看到什么",
+                  "excerpt": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1949073578537492569",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "xijiang-miao-village": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                    "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                    "text": "这篇行程把夜里看成片亮灯的吊脚楼、清晨上观景台看山谷里的雾和炊烟安排在两个时段。能否遇到晨雾取决于天气，住寨内的价值在于清晨不用从外地赶来。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-031",
+                  "chunk_id": "gz-trip-031-03",
+                  "title": "雷山西江千户苗寨过夜与清晨逛吃｜酸汤和逛店的个人评价",
+                  "excerpt": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "xijiang-miao-village": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/雷山西江千户苗寨过夜与清晨逛吃.json",
+                    "sha256": "7f5dd0627faeb8ba6f95a5000693b55ac90ab91f56edfb568220254ecc8b7074",
+                    "text": "作者觉得餐饮价格大致可接受，但部分店位置高、走到店里费力。她在贵州其他地方也吃过酸汤，没觉得必须特意来这里再点。沿街反复出现旅拍和肉串店，让她逛到后来兴趣降低。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a0672ce0000000008027161",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://zhuanlan.zhihu.com/p/1949073578537492569",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "9b0316f562f44ad6b7403e95fdfb8048-e4"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 4,
+    "executed_tools": 4,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      85.292
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 24793,
+    "output_tokens": 6503,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 86.499,
+  "blocker": null,
+  "events_sha256": "4b8840718ce1be3f274b155e11f7c7d9e56b15f74339d3082b3eb0f62f077cc9",
+  "events_path": "attempts/GZ-ITINERARY-003.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

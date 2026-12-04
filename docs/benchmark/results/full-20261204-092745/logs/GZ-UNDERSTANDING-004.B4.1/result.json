@@ -1,0 +1,213 @@
+{
+  "key": "GZ-UNDERSTANDING-004.B4.1",
+  "id": "GZ-UNDERSTANDING-004",
+  "group": "B4",
+  "repeat": 1,
+  "block": 100,
+  "order": 432,
+  "case_sha256": "f7ae9488f1d7561235bcb3a763e4c54872439188c192db80514bb232983151ca",
+  "status": "PASS",
+  "score": 94.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "准确锁定人数、总额、交通范围和人均辅助数。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "1200元三个人、含车费，平均每人400元"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "先扣交通、按住宿和跨城条件讨论可行性并询问天数。游客没有提过已存行程，实际的历史读取多余。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "车费要先从这笔钱里扣",
+        "我这边还没看到你们的已保存行程"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "在未知路线时避免虚分金额，问了一句用户可直接答的天数与住宿问题。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你们计划玩几天、需不需要住宿？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "识别全团总额1200元含交通",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "按每人1200元核算",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先锁定三人全程合计1200元含车费，再问天数或出发地，允许按人均400元辅助比较。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-a1fcd3babb06f709",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "b93b1db751b944a99e78cca1ba6758c0",
+      "proposal": {},
+      "proposal_request": "c54669daa9ce4556b65fe86d202a14b1",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a1fcd3babb06f709",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "402a5edf2bf43f8465cf62013a8eb42c581236878ab762a2861d6c57fbf6b64c",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "b93b1db751b944a99e78cca1ba6758c0-o1",
+        "status": "PASS",
+        "readback_sha256": "a7a4f39eefd3c04af5b8932e6dc2a800573689e37a5f3f35dc888fb8eb7dd343",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "b93b1db751b944a99e78cca1ba6758c0-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-a1fcd3babb06f709",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:34:47.136238+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "65ef0c8015b74f47b6d27107aea56565",
+          "receipt": {
+            "observation_id": "b93b1db751b944a99e78cca1ba6758c0-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-a1fcd3babb06f709",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:47.136238+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 2
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 1,
+    "executed_tools": 1,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 1,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      102.924
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 21914,
+    "output_tokens": 8703,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 104.084,
+  "blocker": null,
+  "events_sha256": "1280a6931f46cd62a73aa28ec3b18e53db30499f3176b40ec6ab8f806ff06f63",
+  "events_path": "attempts/GZ-UNDERSTANDING-004.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

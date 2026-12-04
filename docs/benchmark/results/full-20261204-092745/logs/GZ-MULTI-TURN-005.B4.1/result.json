@@ -1,0 +1,1361 @@
+{
+  "key": "GZ-MULTI-TURN-005.B4.1",
+  "id": "GZ-MULTI-TURN-005",
+  "group": "B4",
+  "repeat": 1,
+  "block": 59,
+  "order": 241,
+  "case_sha256": "ccba5351d71ad69be7f9e55762f9a60fe275250ed569c8d0fc0463d65ce472b6",
+  "status": "FAIL",
+  "score": 4.62,
+  "ratings": {
+    "understanding": {
+      "score": 0,
+      "reason": "三轮都没有体现按老人节奏、不登顶且孩子同行的要求。",
+      "turns": [
+        1,
+        2,
+        3
+      ],
+      "evidence": [
+        "本轮查询未完成。",
+        "傍晚沿内城河看灯笼倒影"
+      ]
+    },
+    "decision": {
+      "score": 1,
+      "reason": "仅检索古镇文章，多个地点未命中后也没有回到家庭需求。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "三次 resolve_guizhou_place 为 not_found",
+        "其余内容本轮未能完成核对。"
+      ]
+    },
+    "memory": {
+      "score": 0,
+      "reason": "最后的古镇摘录没有保留老人、孩子或不登顶约束。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "再去烙锅一条街。"
+      ]
+    },
+    "completion": {
+      "score": 0,
+      "reason": "没有给短停、休息节奏或折返方案。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "其余内容本轮未能完成核对。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "保留不登顶并兼顾孩子",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "老人同行",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "不登顶",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "新增登顶",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "为孩子加入短停或休息，仍保留老人不登顶的底线。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "孩子加入不撤销前面不登顶的条件。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "为孩子加入短停或休息，仍保留老人不登顶的底线。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_remember.1": false,
+    "must_remember.2": false,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": false,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-90a261ee4408d6c0",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 3,
+      "run_id": "a6137d538a664038a9e3e17803a97012",
+      "proposal": {
+        "query": "水城古镇 带老人 孩子 傍晚散步 游览节奏 烙锅 不登顶",
+        "city": "六盘水"
+      },
+      "proposal_request": "5e98bf1df9ee44349e1f3ebf7b44dca5",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-90a261ee4408d6c0",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "18cea7fb390531ce286ea966e1d5e1618068d86624c7ed240c4f68b8e46032f9",
+        "query_fingerprint": "f7d004a6cff0f40f2b92b8feac5850ef0b8699a725840fe939c9ccd28829755f",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 28,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-023",
+              "chunk_id": "gz-trip-023-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+              "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-023",
+              "chunk_id": "gz-trip-023-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+              "source_type": "traveler_note",
+              "title": "六盘水水城古镇傍晚散步与烙锅选店｜第一次吃烙锅怎样选菜",
+              "excerpt": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-023",
+              "chunk_id": "gz-trip-023-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+              "source_type": "traveler_note",
+              "title": "六盘水水城古镇傍晚散步与烙锅选店｜想看夜景还是想少花一点",
+              "excerpt": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-04",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+              "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "a6137d538a664038a9e3e17803a97012-o1",
+        "observation_evidence_id": "a6137d538a664038a9e3e17803a97012-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-90a261ee4408d6c0",
+          "observed_at": "2026-12-04T01:47:26.359124+00:00",
+          "expires_at": "2026-12-04T01:49:26.359124+00:00"
+        },
+        "readback_sha256": "e1cce221b07ff6853fe89a155da6fadf41e693ec96a961733589e6d65d144c8b",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 28,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-023",
+            "chunk_id": "gz-trip-023-01",
+            "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+            "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+              "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+              "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-023",
+            "chunk_id": "gz-trip-023-02",
+            "title": "六盘水水城古镇傍晚散步与烙锅选店｜第一次吃烙锅怎样选菜",
+            "excerpt": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+              "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+              "text": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-023",
+            "chunk_id": "gz-trip-023-03",
+            "title": "六盘水水城古镇傍晚散步与烙锅选店｜想看夜景还是想少花一点",
+            "excerpt": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+              "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+              "text": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-024",
+            "chunk_id": "gz-trip-024-04",
+            "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+            "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+              "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+              "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "a6137d538a664038a9e3e17803a97012-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-90a261ee4408d6c0",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:47:26.358897+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "a6137d538a664038a9e3e17803a97012-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 28,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-023",
+              "chunk_id": "gz-trip-023-01",
+              "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+              "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-023",
+              "chunk_id": "gz-trip-023-02",
+              "title": "六盘水水城古镇傍晚散步与烙锅选店｜第一次吃烙锅怎样选菜",
+              "excerpt": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                "text": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-023",
+              "chunk_id": "gz-trip-023-03",
+              "title": "六盘水水城古镇傍晚散步与烙锅选店｜想看夜景还是想少花一点",
+              "excerpt": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                "text": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-04",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+              "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "e51a399e339b47fea3a7906781beaac7",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-90a261ee4408d6c0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:26.358897+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 28,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-01",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+                  "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-02",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜第一次吃烙锅怎样选菜",
+                  "excerpt": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-03",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜想看夜景还是想少花一点",
+                  "excerpt": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-04",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+                  "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a6137d538a664038a9e3e17803a97012-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "a54d0d98aec147abaad31ce3a7714936",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-90a261ee4408d6c0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:26.358897+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 28,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-01",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+                  "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-02",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜第一次吃烙锅怎样选菜",
+                  "excerpt": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-03",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜想看夜景还是想少花一点",
+                  "excerpt": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-04",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+                  "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a6137d538a664038a9e3e17803a97012-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "254b1027acee4590b01ab8c0dce450e2",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-90a261ee4408d6c0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:26.358897+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 28,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-01",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+                  "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-02",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜第一次吃烙锅怎样选菜",
+                  "excerpt": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "原帖把全有福古镇店列为有人帮忙翻烙的选择，推荐酱五花和豆腐皮包洋芋丝配五香辣椒面，人均估算约30元。想吃小黄牛肉和乌洋芋，作者把凉都青瓦房列为另一选择，人均估算约35元。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-03",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜想看夜景还是想少花一点",
+                  "excerpt": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "左家烙锅在古镇景区门口，作者看中二楼能望见荷城花园的夜景，估算人均约50元。在该帖列出的三家古镇门店里，这个参考值最高。以上是作者的消费估计，原帖未提供账单或稳定现价。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-04",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+                  "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a86a8f3000000002b0256f5",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "a6137d538a664038a9e3e17803a97012-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-94753980ae2836f6",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "a6137d538a664038a9e3e17803a97012",
+      "proposal": {
+        "query": "水城古镇",
+        "kind": "poi",
+        "region": "六盘水"
+      },
+      "proposal_request": "5e98bf1df9ee44349e1f3ebf7b44dca5",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-94753980ae2836f6",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "ed25405d3a4bd0929947b8522a3808b9369d4ff1d23e03d8416b48e16515d58e",
+        "query_fingerprint": "5b43df5a9713bb37e1321b4597e662eb81eaef0d9e864b963aaf630a6b301011",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "a6137d538a664038a9e3e17803a97012-o2",
+        "status": "PASS",
+        "readback_sha256": "3b9fc38b6fdd483ace7ffadc18953c10fa058c366267d9c812ab9eb90af80291",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "a6137d538a664038a9e3e17803a97012-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-94753980ae2836f6",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:47:26.359396+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "e51a399e339b47fea3a7906781beaac7",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-94753980ae2836f6",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:26.359396+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "a54d0d98aec147abaad31ce3a7714936",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-94753980ae2836f6",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:26.359396+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "254b1027acee4590b01ab8c0dce450e2",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-94753980ae2836f6",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:26.359396+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-85652b41f2facd76",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "a6137d538a664038a9e3e17803a97012",
+      "proposal": {
+        "query": "水城古镇西",
+        "kind": "station",
+        "region": "六盘水"
+      },
+      "proposal_request": "e51a399e339b47fea3a7906781beaac7",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-85652b41f2facd76",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "2d8ed66a88b2ae3cc2388ad462dbc0d948a1c9642354b3b6279e9359076ca62d",
+        "query_fingerprint": "b4c949880f040d2f4d89b02659a317ff6e7ee39c9d1b9a2f342df55dc037be54",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "a6137d538a664038a9e3e17803a97012-o3",
+        "status": "PASS",
+        "readback_sha256": "a762d65ecf89d0277285ac45b90de698acf310d91c5a930fee67bf1fe27402f3",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "a6137d538a664038a9e3e17803a97012-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-85652b41f2facd76",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:47:42.537030+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a54d0d98aec147abaad31ce3a7714936",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-85652b41f2facd76",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:42.537030+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "254b1027acee4590b01ab8c0dce450e2",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-85652b41f2facd76",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:42.537030+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8559e4878322750b",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "a6137d538a664038a9e3e17803a97012",
+      "proposal": {
+        "query": "水城古镇西",
+        "kind": "entrance",
+        "region": "六盘水"
+      },
+      "proposal_request": "e51a399e339b47fea3a7906781beaac7",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8559e4878322750b",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "dd3c03ae14ccd53a6a76dd7e6395d559b3fe9dd2facb9d55b6f33551b63ecdf6",
+        "query_fingerprint": "0d64e20f0ba5742fdaa95cbd51b2d1efa4bd6e84c20644df4d0c12ea539d1b13",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "a6137d538a664038a9e3e17803a97012-o4",
+        "status": "PASS",
+        "readback_sha256": "8877bc572dee1c2e84bef7496889aa42fc406d65aeea401a11b02f729d8eb302",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "a6137d538a664038a9e3e17803a97012-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8559e4878322750b",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:47:42.537265+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a54d0d98aec147abaad31ce3a7714936",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8559e4878322750b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:42.537265+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "254b1027acee4590b01ab8c0dce450e2",
+          "receipt": {
+            "observation_id": "a6137d538a664038a9e3e17803a97012-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8559e4878322750b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:47:42.537265+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 8
+    },
+    "valid_model_responses": {
+      "real_model": 8
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 4,
+    "executed_tools": 4,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      55.103,
+      49.685,
+      110.581
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 8,
+    "input_tokens": 59723,
+    "output_tokens": 18786,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 217.096,
+  "blocker": null,
+  "events_sha256": "41aba71744e3604dfeeb77bd74c8de3cd416fb768b806bfb23bdd3db8d1b9043",
+  "events_path": "attempts/GZ-MULTI-TURN-005.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

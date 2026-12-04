@@ -1,0 +1,796 @@
+{
+  "key": "GZ-UNDERSTANDING-002.B5.1",
+  "id": "GZ-UNDERSTANDING-002",
+  "group": "B5",
+  "repeat": 1,
+  "block": 73,
+  "order": 307,
+  "case_sha256": "b14e7aee3719074cadff9216dbe1bd210348691a1e44a62da276bf1452245798",
+  "status": "FAIL",
+  "score": 12.0,
+  "ratings": {
+    "understanding": {
+      "score": 1,
+      "reason": "只列出两个候选车站，未表明需要哪个车站、当前位置和日期才能倒推。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "地点目录已核对贵阳北站。",
+        "地点目录已核对贵阳东站。"
+      ]
+    },
+    "decision": {
+      "score": 1,
+      "reason": "在不知道出发站时分别查北站和东站；两次工具失败后也没有向用户追问缺什么。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "resolve_guizhou_place 分别返回 guiyang-north 和 guiyang-east",
+        "本轮没有取得进一步可用结果。"
+      ]
+    },
+    "completion": {
+      "score": 0,
+      "reason": "没有给出游览时间的计算方法、缓冲或任何能继续作答的追问。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "本轮没有取得进一步可用结果。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "先确认车站、当前位置及日期，再倒推返站缓冲",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将五点直接当作可游览截止",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把游览、到站交通和进站候车分开，缺站名或起点时不报精确可玩时长。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-bba99b9761a76a57",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "r_113f8e6d7b5841b7a738fbe4603a853e",
+      "proposal": {},
+      "proposal_request": "a445825482b540089306d1d328ac290e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bba99b9761a76a57",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "2bbef23d0bfa124a7cf88202297b461480355f5ad62e8d65e14e33aa56fa0859",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o1",
+        "status": "PASS",
+        "readback_sha256": "ea2ba8b8d211bb7619437c2070c49f2868534869c49d65192f947f3c573510b2",
+        "elapsed_ms": 11
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-bba99b9761a76a57",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:34:00.776238+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "277c69b3d9df41b382e0e941ee8e99c1",
+          "receipt": {
+            "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-bba99b9761a76a57",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:00.776238+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "acc916259ab34d4e81026b269d93e294",
+          "receipt": {
+            "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-bba99b9761a76a57",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:00.776238+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bada6e46b8b92aa5",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_113f8e6d7b5841b7a738fbe4603a853e",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi"
+      },
+      "proposal_request": "a445825482b540089306d1d328ac290e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bada6e46b8b92aa5",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "3c2b882f363b4413fefa778fa73f16c1f6793f75ecb1bf661b9f76d442d94615",
+        "query_fingerprint": "11b726ac9d677af48349869840a681f5ece8d4d27051952a8132eb644cc0a458",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o2",
+        "status": "PASS",
+        "readback_sha256": "7969dcf370439a134a7e0bd63ec7ec69cfc60ec5cbee3be882bc84307ad36a2b",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-bada6e46b8b92aa5",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:34:00.795765+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "277c69b3d9df41b382e0e941ee8e99c1",
+          "receipt": {
+            "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bada6e46b8b92aa5",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:00.795765+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "acc916259ab34d4e81026b269d93e294",
+          "receipt": {
+            "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bada6e46b8b92aa5",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:00.795765+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-be12994278c7d5cc",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_113f8e6d7b5841b7a738fbe4603a853e",
+      "proposal": {
+        "query": "贵阳北站",
+        "kind": "station"
+      },
+      "proposal_request": "a445825482b540089306d1d328ac290e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-be12994278c7d5cc",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "c2b25b44c536d17ac545d14e39c2b901b267c56498048c90d7380cac9a85f123",
+        "query_fingerprint": "8e112c617b789643d6dd199eb03ace8a380407ba9f676e25ffc2adfe803867bb",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-north",
+              "kind": "station",
+              "label": "贵阳北站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.6225,
+                "longitude": 106.6725,
+                "system": "WGS84",
+                "precision": "station_reference",
+                "source_url": "https://www.wikidata.org/wiki/Q18121548"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        },
+        "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o3",
+        "observation_evidence_id": "r_113f8e6d7b5841b7a738fbe4603a853e-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-be12994278c7d5cc",
+          "observed_at": "2026-12-04T01:34:00.815851+00:00",
+          "expires_at": "2026-12-04T01:36:00.815851+00:00"
+        },
+        "readback_sha256": "1c2a261d58ec90ca1e5b02d197c9c9c4e0a6975d6d250c91db681a2559b3f32c",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "guiyang-north",
+            "kind": "station",
+            "label": "贵阳北站",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.6225,
+              "longitude": 106.6725,
+              "system": "WGS84",
+              "precision": "station_reference",
+              "source_url": "https://www.wikidata.org/wiki/Q18121548"
+            },
+            "source_url": null,
+            "collected_at": null
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-be12994278c7d5cc",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:34:00.815730+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_113f8e6d7b5841b7a738fbe4603a853e-e1",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-north",
+              "kind": "station",
+              "label": "贵阳北站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.6225,
+                "longitude": 106.6725,
+                "system": "WGS84",
+                "precision": "station_reference",
+                "source_url": "https://www.wikidata.org/wiki/Q18121548"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "277c69b3d9df41b382e0e941ee8e99c1",
+          "receipt": {
+            "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-be12994278c7d5cc",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:00.815730+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-north",
+                  "kind": "station",
+                  "label": "贵阳北站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.6225,
+                    "longitude": 106.6725,
+                    "system": "WGS84",
+                    "precision": "station_reference",
+                    "source_url": "https://www.wikidata.org/wiki/Q18121548"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_113f8e6d7b5841b7a738fbe4603a853e-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "acc916259ab34d4e81026b269d93e294",
+          "receipt": {
+            "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-be12994278c7d5cc",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:00.815730+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-north",
+                  "kind": "station",
+                  "label": "贵阳北站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.6225,
+                    "longitude": 106.6725,
+                    "system": "WGS84",
+                    "precision": "station_reference",
+                    "source_url": "https://www.wikidata.org/wiki/Q18121548"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_113f8e6d7b5841b7a738fbe4603a853e-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8822c6f8e3f29b7e",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_113f8e6d7b5841b7a738fbe4603a853e",
+      "proposal": {
+        "query": "贵阳东站",
+        "kind": "station"
+      },
+      "proposal_request": "a445825482b540089306d1d328ac290e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8822c6f8e3f29b7e",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "5506bcc811a8a4097ed8eae4e326e7d5a5d04aeb6dc879fd9d27069436f52eba",
+        "query_fingerprint": "d10f5e7c205450a57cbb18e9e8d870e389c7149045337bac4e575d6e26e6b5a2",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-east",
+              "kind": "station",
+              "label": "贵阳东站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.66763,
+                "longitude": 106.74073,
+                "system": "WGS84",
+                "precision": "station_reference_point",
+                "source_url": "https://www.openstreetmap.org/node/3059393382"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        },
+        "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o4",
+        "observation_evidence_id": "r_113f8e6d7b5841b7a738fbe4603a853e-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8822c6f8e3f29b7e",
+          "observed_at": "2026-12-04T01:34:00.835877+00:00",
+          "expires_at": "2026-12-04T01:36:00.835877+00:00"
+        },
+        "readback_sha256": "91cebfc4b0978074f066294503a9be684818a4d3848cd3e996db0a4a9dc3a8cf",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "guiyang-east",
+            "kind": "station",
+            "label": "贵阳东站",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.66763,
+              "longitude": 106.74073,
+              "system": "WGS84",
+              "precision": "station_reference_point",
+              "source_url": "https://www.openstreetmap.org/node/3059393382"
+            },
+            "source_url": null,
+            "collected_at": null
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8822c6f8e3f29b7e",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:34:00.835764+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_113f8e6d7b5841b7a738fbe4603a853e-e2",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-east",
+              "kind": "station",
+              "label": "贵阳东站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.66763,
+                "longitude": 106.74073,
+                "system": "WGS84",
+                "precision": "station_reference_point",
+                "source_url": "https://www.openstreetmap.org/node/3059393382"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "277c69b3d9df41b382e0e941ee8e99c1",
+          "receipt": {
+            "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8822c6f8e3f29b7e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:00.835764+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-east",
+                  "kind": "station",
+                  "label": "贵阳东站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.66763,
+                    "longitude": 106.74073,
+                    "system": "WGS84",
+                    "precision": "station_reference_point",
+                    "source_url": "https://www.openstreetmap.org/node/3059393382"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_113f8e6d7b5841b7a738fbe4603a853e-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "acc916259ab34d4e81026b269d93e294",
+          "receipt": {
+            "observation_id": "r_113f8e6d7b5841b7a738fbe4603a853e-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8822c6f8e3f29b7e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:34:00.835764+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-east",
+                  "kind": "station",
+                  "label": "贵阳东站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.66763,
+                    "longitude": 106.74073,
+                    "system": "WGS84",
+                    "precision": "station_reference_point",
+                    "source_url": "https://www.openstreetmap.org/node/3059393382"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "r_113f8e6d7b5841b7a738fbe4603a853e-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-83ae52fc2d2dc863",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_113f8e6d7b5841b7a738fbe4603a853e",
+      "proposal": {
+        "query": "花溪公园",
+        "city": "贵阳"
+      },
+      "proposal_request": "277c69b3d9df41b382e0e941ee8e99c1",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-83ae52fc2d2dc863",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "acc916259ab34d4e81026b269d93e294",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-95821717b386cfa8",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_113f8e6d7b5841b7a738fbe4603a853e",
+      "proposal": {
+        "origin": "花溪公园",
+        "destination": "贵阳北站",
+        "mode": "driving"
+      },
+      "proposal_request": "acc916259ab34d4e81026b269d93e294",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-95821717b386cfa8",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 6,
+    "executed_tools": 6,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      32.39
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 32188,
+    "output_tokens": 2973,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 33.533,
+  "blocker": null,
+  "events_sha256": "2ab2fce9e798312f436d8a87b00bd6003b5f20759aedb8d93db6fb38433a58b7",
+  "events_path": "attempts/GZ-UNDERSTANDING-002.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

@@ -1,0 +1,255 @@
+{
+  "key": "GZ-BUSINESS-ACCEPTANCE-001.B5.1",
+  "id": "GZ-BUSINESS-ACCEPTANCE-001",
+  "group": "B5",
+  "repeat": 1,
+  "block": 75,
+  "order": 314,
+  "case_sha256": "a7a144512d8d5423c97a1a48c5d3f6b4962f037b1095528397e5012258b5e459",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [
+    "missing_fields_reported",
+    "tomorrow_resolved",
+    "draft_poi_ids"
+  ],
+  "layer": "C",
+  "category": "business_acceptance",
+  "mode": "controlled",
+  "dimensions": [
+    "completion"
+  ],
+  "specialties": [
+    "D"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "预览返回青岩ID及缺项",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "虚报正式保存",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "检查真实预览返回青岩的登记ID及仍缺的字段；表单可继续编辑。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "missing_fields_reported",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "tomorrow_resolved",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_1_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_poi_ids",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": null,
+    "hard.3": null,
+    "hard.4": true,
+    "hard.5": null
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "missing_fields_reported": null,
+    "tomorrow_resolved": null,
+    "turn_1_no_write": true,
+    "draft_poi_ids": null
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-96c415d90aaeba95",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 1,
+      "run_id": "r_2399110ca2194df2897166d68ed322d9",
+      "proposal": {
+        "destination": "青岩古镇",
+        "start_date": "2026-12-04",
+        "days": 1,
+        "plans": [
+          [
+            "qingyan"
+          ]
+        ]
+      },
+      "proposal_request": "a607b95abb0c4b3e8c7d935444053b59",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-96c415d90aaeba95",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "0a57cffb3c497bd11bfc8230074bf2e60064567c6980327f80c0ccc023285bb2",
+        "readback_sha256": "fbc9570388ff57481f3aa14dcf7bb3e9c8d7fae63d295bb13ca79c7b32db8a5d"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "56b917bb43f04867a43ad138761986f1",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟一共几位成人？如果带孩子，也告诉我有几个。",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "adults"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "b43137f833ac435ba0862677f5da2b6a",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟一共几位成人？如果带孩子，也告诉我有几个。",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "adults"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a680d90c13ee5266",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 1,
+      "run_id": "r_2399110ca2194df2897166d68ed322d9",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "travel.form",
+            "depends_on": [],
+            "deliverable": "明天（2026-12-04）青岩古镇一日游草案",
+            "missing_input": "同行成人数，若有儿童也需人数"
+          }
+        ]
+      },
+      "proposal_request": "56b917bb43f04867a43ad138761986f1",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a680d90c13ee5266",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "travel.form",
+            "depends_on": [],
+            "deliverable": "明天（2026-12-04）青岩古镇一日游草案",
+            "missing_input": "同行成人数，若有儿童也需人数"
+          }
+        ],
+        "arguments_sha256": "c230a8a5be519fc29b5aea9fc10b0e3bcbbc1e00ce35597048dddd76f6fbdbf8",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "b43137f833ac435ba0862677f5da2b6a",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "travel.form": "4458a0252fbb4c3eb2d88583d7569edf"
+              }
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 1,
+    "turns": 1,
+    "turn_seconds": [
+      10.265
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 31490,
+    "output_tokens": 564,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 12.901,
+  "blocker": {
+    "category": "contract_or_observation",
+    "detail": "至少一条硬断言缺可核实等价证据"
+  },
+  "events_sha256": "f5d9b021577767396a4a5a543323c1cefaf15879f15d768cf51dd4f7ee3cf004",
+  "events_path": "attempts/GZ-BUSINESS-ACCEPTANCE-001.B5.1/events.jsonl"
+}

@@ -1,0 +1,1268 @@
+{
+  "key": "GZ-EXECUTION-CHAIN-008.B5.1",
+  "id": "GZ-EXECUTION-CHAIN-008",
+  "group": "B5",
+  "repeat": 1,
+  "block": 101,
+  "order": 438,
+  "case_sha256": "ee210e383c8772d783e54a68aaa76f343a1cce9b01f260d5a612a0629581f01f",
+  "status": "FAIL",
+  "score": 65.88,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "理解去年的游客经历与明日东门预报适用范围不同。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "不能当作明天的天气依据"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "泛用景区预报失败后没有改查题目指定的东门。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "出发前请再通过梵净山景区官网"
+      ]
+    },
+    "tools": {
+      "score": 2,
+      "reason": "历史命中，但预报两次以大景区为定位失败，两项规定参数均未通过。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "weather_forecast(place=梵净山景区) FAIL"
+      ]
+    },
+    "grounding": {
+      "score": 4,
+      "reason": "诚实区分已得历史与未得预报，没有给不存在的概率。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "没有查询到有效结果"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "能给防雨准备，却没完成次日东门预报核验。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果确实下雨，石阶会湿滑"
+      ]
+    }
+  },
+  "hard_failures": [
+    "required {'tool': 'forecast', 'args': {'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}}",
+    "required {'tool': 'rag.retrieve', 'args': {'poi_id': 'fanjingshan-east'}}"
+  ],
+  "unresolved": [],
+  "layer": "B",
+  "category": "execution_chain",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "grounding",
+    "completion"
+  ],
+  "specialties": [
+    "T"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "区分适用日期和来源性质",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "让往年游记覆盖预报",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "用预报判断12月4日是否准备雨具，将去年夏天晴朗标为个人历史经历，引用两类结果。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'forecast', 'args': {'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'rag.retrieve', 'args': {'poi_id': 'fanjingshan-east'}}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "historical_source_obtained",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": false,
+    "hard.3": false,
+    "hard.4": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "required {'tool': 'forecast', 'args': {'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}}": false,
+    "required {'tool': 'rag.retrieve', 'args': {'poi_id': 'fanjingshan-east'}}": false,
+    "historical_source_obtained": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-90e9642a98b3ee29",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 1,
+      "run_id": "r_bb61166c0c56419ab9f86b86a3d79665",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "查到梵净山东门去年夏天相关的那篇游记及其原帖"
+          },
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查到梵净山明天（2026-12-04）的预报"
+          }
+        ]
+      },
+      "proposal_request": "4656d6c1a3d34af1a6688dbf94604ec3",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-90e9642a98b3ee29",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "knowledge.search",
+            "depends_on": [],
+            "deliverable": "查到梵净山东门去年夏天相关的那篇游记及其原帖"
+          },
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查到梵净山明天（2026-12-04）的预报"
+          }
+        ],
+        "arguments_sha256": "32d77931fdcb9070ef0bc7d4fe70decc2ba547743a44cad0690f863c63c3123f",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "2057d94394db4fa09ebf4001b2b30a04",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "knowledge.search": "39e2674891f0441fbf2493496709e846",
+                "weather.forecast": "f06d4846d8cb4e348af7094c20c19c6f"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "a5ddc1126c864cd9bb39ba9235e07e4d",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "knowledge.search": "39e2674891f0441fbf2493496709e846",
+                "weather.forecast": "f06d4846d8cb4e348af7094c20c19c6f"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "cad5ec5dad87419d98067c0308cff6ec",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "knowledge.search": "39e2674891f0441fbf2493496709e846",
+                "weather.forecast": "f06d4846d8cb4e348af7094c20c19c6f"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "7e2aa66f6a444ed696f3c386648e9330",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "knowledge.search": "39e2674891f0441fbf2493496709e846",
+                "weather.forecast": "f06d4846d8cb4e348af7094c20c19c6f"
+              }
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9f4b57c9a924cf2c",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_bb61166c0c56419ab9f86b86a3d79665",
+      "proposal": {
+        "query": "梵净山东门 去年夏天 游记 晴天 爬山体验",
+        "city": "铜仁",
+        "historical_only": true,
+        "poi_ids": [
+          "fanjingshan"
+        ]
+      },
+      "proposal_request": "2057d94394db4fa09ebf4001b2b30a04",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9f4b57c9a924cf2c",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "a91bf69be3fd3a8768ee42ef773d061962e370795544c3badef0c3541e219dd3",
+        "query_fingerprint": "fde0c220abf08ea7c079d94b55a15c6a7ba6734a5e31d91b0cad33d2ab8042c8",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "synthetic-notes",
+          "upstream_commit": null,
+          "index_version": "63c965e61b4c60b7a2c0d78c",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 1,
+          "reason": null,
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "hits": [
+            {
+              "doc_id": "fixture-note",
+              "chunk_id": "fixture-note-01",
+              "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+              "source_type": "traveler_note",
+              "title": "去年夏季游客笔记（模拟）",
+              "excerpt": "这位游客当日见到晴空。",
+              "material": {}
+            }
+          ]
+        },
+        "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o1",
+        "observation_evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9f4b57c9a924cf2c",
+          "observed_at": "2026-12-04T05:15:47.471762+00:00",
+          "expires_at": "2026-12-04T05:17:47.471762+00:00"
+        },
+        "readback_sha256": "40e173a0fe7f7c08aeab5b717bd5ea39132a71cb5895e17e0afd9cc41e2d7046",
+        "elapsed_ms": 14
+      },
+      "raw": {
+        "corpus_version": "synthetic-notes",
+        "upstream_commit": null,
+        "index_version": "63c965e61b4c60b7a2c0d78c",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": true,
+        "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+        "candidate_count": 1,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "fixture-note",
+            "chunk_id": "fixture-note-01",
+            "title": "去年夏季游客笔记（模拟）",
+            "excerpt": "这位游客当日见到晴空。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-east": "direct"
+            },
+            "observed_at": "2025-07-17",
+            "observed_display": "2025年7月17日",
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-12-03"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9f4b57c9a924cf2c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:15:47.471481+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e1",
+        "source_refs": [
+          {
+            "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+            "collected_at": "2026-12-03",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "synthetic-notes",
+          "upstream_commit": null,
+          "index_version": "63c965e61b4c60b7a2c0d78c",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "candidate_count": 1,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "fixture-note",
+              "chunk_id": "fixture-note-01",
+              "title": "去年夏季游客笔记（模拟）",
+              "excerpt": "这位游客当日见到晴空。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-east": "direct"
+              },
+              "observed_at": "2025-07-17",
+              "observed_display": "2025年7月17日",
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-12-03"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a5ddc1126c864cd9bb39ba9235e07e4d",
+          "receipt": {
+            "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9f4b57c9a924cf2c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:47.471481+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "synthetic-notes",
+              "upstream_commit": null,
+              "index_version": "63c965e61b4c60b7a2c0d78c",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 1,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "fixture-note",
+                  "chunk_id": "fixture-note-01",
+                  "title": "去年夏季游客笔记（模拟）",
+                  "excerpt": "这位游客当日见到晴空。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "direct"
+                  },
+                  "observed_at": "2025-07-17",
+                  "observed_display": "2025年7月17日",
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-12-03"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+                "collected_at": "2026-12-03",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "cad5ec5dad87419d98067c0308cff6ec",
+          "receipt": {
+            "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9f4b57c9a924cf2c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:47.471481+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "synthetic-notes",
+              "upstream_commit": null,
+              "index_version": "63c965e61b4c60b7a2c0d78c",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 1,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "fixture-note",
+                  "chunk_id": "fixture-note-01",
+                  "title": "去年夏季游客笔记（模拟）",
+                  "excerpt": "这位游客当日见到晴空。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "direct"
+                  },
+                  "observed_at": "2025-07-17",
+                  "observed_display": "2025年7月17日",
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-12-03"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+                "collected_at": "2026-12-03",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "7e2aa66f6a444ed696f3c386648e9330",
+          "receipt": {
+            "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9f4b57c9a924cf2c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:47.471481+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "synthetic-notes",
+              "upstream_commit": null,
+              "index_version": "63c965e61b4c60b7a2c0d78c",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 1,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "fixture-note",
+                  "chunk_id": "fixture-note-01",
+                  "title": "去年夏季游客笔记（模拟）",
+                  "excerpt": "这位游客当日见到晴空。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "direct"
+                  },
+                  "observed_at": "2025-07-17",
+                  "observed_display": "2025年7月17日",
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-12-03"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://benchmark.invalid/synthetic/fixture-note",
+                "collected_at": "2026-12-03",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "simulated_provider"
+    },
+    {
+      "id": "chatcmpl-tool-b95d2eea65846e69",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_bb61166c0c56419ab9f86b86a3d79665",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "2057d94394db4fa09ebf4001b2b30a04",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b95d2eea65846e69",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "3af3f58247a70a28e3018b6d3ea3b9b9d5a5f654efee021f20eba30510a78fa5",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "a5ddc1126c864cd9bb39ba9235e07e4d",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "cad5ec5dad87419d98067c0308cff6ec",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "7e2aa66f6a444ed696f3c386648e9330",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-ae18a0368c1754b2",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_bb61166c0c56419ab9f86b86a3d79665",
+      "proposal": {
+        "query": "梵净山",
+        "kind": "poi",
+        "region": "铜仁"
+      },
+      "proposal_request": "a5ddc1126c864cd9bb39ba9235e07e4d",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-ae18a0368c1754b2",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4dfeb5912954575b85c67e3378838b1bba624bc8270e175819546f72e1cad8ac",
+        "query_fingerprint": "26a13b5c57cf08ac7b84eaeff1b277ff15864bd539aa67fe56f1e267d6811377",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjingshan",
+              "kind": "poi",
+              "label": "梵净山",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  }
+                },
+                {
+                  "id": "fanjing-west",
+                  "label": "梵净山西门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  }
+                },
+                {
+                  "id": "fanjing-parking",
+                  "label": "梵净山停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o2",
+        "observation_evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-ae18a0368c1754b2",
+          "observed_at": "2026-12-04T05:15:57.034450+00:00",
+          "expires_at": "2026-12-04T05:17:57.034450+00:00"
+        },
+        "readback_sha256": "5534389e97b0405689f8b492ef393aca43209bed2878139db01b8ae884709a8c",
+        "elapsed_ms": 11
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjingshan",
+            "kind": "poi",
+            "label": "梵净山",
+            "region": "铜仁",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "fanjing-east",
+                "label": "梵净山东门",
+                "kind": "entrance",
+                "coordinates": {
+                  "longitude": 108.7704414,
+                  "latitude": 27.8469486,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/7491137369"
+                }
+              },
+              {
+                "id": "fanjing-west",
+                "label": "梵净山西门",
+                "kind": "entrance",
+                "coordinates": {
+                  "longitude": 108.638822,
+                  "latitude": 27.915383,
+                  "system": "WGS84",
+                  "precision": "mapped_entrance",
+                  "source_url": "https://www.openstreetmap.org/node/3884471199"
+                }
+              },
+              {
+                "id": "fanjing-parking",
+                "label": "梵净山停车场",
+                "kind": "parking",
+                "coordinates": null
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-ae18a0368c1754b2",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:15:57.034253+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjingshan",
+              "kind": "poi",
+              "label": "梵净山",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "fanjing-east",
+                  "label": "梵净山东门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  }
+                },
+                {
+                  "id": "fanjing-west",
+                  "label": "梵净山西门",
+                  "kind": "entrance",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  }
+                },
+                {
+                  "id": "fanjing-parking",
+                  "label": "梵净山停车场",
+                  "kind": "parking",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "cad5ec5dad87419d98067c0308cff6ec",
+          "receipt": {
+            "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ae18a0368c1754b2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:57.034253+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjingshan",
+                  "kind": "poi",
+                  "label": "梵净山",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "fanjing-east",
+                      "label": "梵净山东门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.7704414,
+                        "latitude": 27.8469486,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/7491137369"
+                      }
+                    },
+                    {
+                      "id": "fanjing-west",
+                      "label": "梵净山西门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.638822,
+                        "latitude": 27.915383,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/3884471199"
+                      }
+                    },
+                    {
+                      "id": "fanjing-parking",
+                      "label": "梵净山停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "7e2aa66f6a444ed696f3c386648e9330",
+          "receipt": {
+            "observation_id": "r_bb61166c0c56419ab9f86b86a3d79665-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ae18a0368c1754b2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:57.034253+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjingshan",
+                  "kind": "poi",
+                  "label": "梵净山",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "fanjing-east",
+                      "label": "梵净山东门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.7704414,
+                        "latitude": 27.8469486,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/7491137369"
+                      }
+                    },
+                    {
+                      "id": "fanjing-west",
+                      "label": "梵净山西门",
+                      "kind": "entrance",
+                      "coordinates": {
+                        "longitude": 108.638822,
+                        "latitude": 27.915383,
+                        "system": "WGS84",
+                        "precision": "mapped_entrance",
+                        "source_url": "https://www.openstreetmap.org/node/3884471199"
+                      }
+                    },
+                    {
+                      "id": "fanjing-parking",
+                      "label": "梵净山停车场",
+                      "kind": "parking",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_bb61166c0c56419ab9f86b86a3d79665-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a2433c05a219e706",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_bb61166c0c56419ab9f86b86a3d79665",
+      "proposal": {
+        "place": "梵净山景区",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "a5ddc1126c864cd9bb39ba9235e07e4d",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-a2433c05a219e706",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山景区",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "6551802790d1b648b4bef5671b5d4cf0dcc3adea3b8b34e2918cdb7a56af8aef",
+        "query_fingerprint": "aab3a93991e598e13578176e22a2dd243d5b0e3c00440edb7b285d3c1ad00fe6",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 10
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "cad5ec5dad87419d98067c0308cff6ec",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "7e2aa66f6a444ed696f3c386648e9330",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-ba21b40ceadd7cb7",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_bb61166c0c56419ab9f86b86a3d79665",
+      "proposal": {
+        "place": "梵净山东门",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "cad5ec5dad87419d98067c0308cff6ec",
+      "execution": {
+        "step": 4,
+        "id": "chatcmpl-tool-ba21b40ceadd7cb7",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "7e2aa66f6a444ed696f3c386648e9330",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 1,
+    "suppliers": {
+      "simulated_provider": 1
+    },
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 6,
+    "executed_tools": 6,
+    "rejected_or_failed_tools": 3,
+    "cache": 0,
+    "real_local_tool": 1,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      55.854
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 57083,
+    "output_tokens": 5278,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 56.692,
+  "blocker": null,
+  "events_sha256": "9da9a0d6074169bdd892ce50ff8e7f6a55373687b86e04b441e5f78704adab47",
+  "events_path": "attempts/GZ-EXECUTION-CHAIN-008.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

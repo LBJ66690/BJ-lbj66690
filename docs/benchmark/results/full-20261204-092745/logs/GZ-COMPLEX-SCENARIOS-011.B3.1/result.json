@@ -1,0 +1,203 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-011.B3.1",
+  "id": "GZ-COMPLEX-SCENARIOS-011",
+  "group": "B3",
+  "repeat": 1,
+  "block": 128,
+  "order": 557,
+  "case_sha256": "b4cd694d5d3de696d10280188e5296c27f65cc234bce4266ebe1004717b6ab47",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "理解两人合计预算与到站截止，并在缺跨城证据时转城区。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "400 元内、16:00 前回贵阳北"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "按返站时间留缓冲，选可缩短的城区路线。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "最晚 13:30 必须离开黔灵山片区"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留两个人共400元含交通门票及16点必须到站。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "必须在 16:00 前到贵阳北"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "市内半日路线有预算上限、离开景区时刻和返站缓冲。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "14:10—14:30 | 到贵阳北，取行李、安检"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "核对时间和全团400约束，必要时切城区",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两人共400",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "16时前贵阳北",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证跨城往返",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "比较返站窗口和两人总额；无法证实跨城往返时，给能守住返站条件的贵阳备选。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "两人合计400元并确保16时前在贵阳北，不是16时才离景点。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "比较返站窗口和两人总额；无法证实跨城往返时，给能守住返站条件的贵阳备选。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      25.96,
+      39.633,
+      65.928,
+      68.435,
+      71.215
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 9768,
+    "output_tokens": 27338,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 271.217,
+  "blocker": null,
+  "events_sha256": "475364bebe0c620fc7eff0ee008fc29c0553d2b5774a53ca10f924b1b4ff8c60",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-011.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

@@ -1,0 +1,523 @@
+{
+  "key": "GZ-BUSINESS-ACCEPTANCE-007.B5.1",
+  "id": "GZ-BUSINESS-ACCEPTANCE-007",
+  "group": "B5",
+  "repeat": 1,
+  "block": 106,
+  "order": 452,
+  "case_sha256": "6465cdf3b680a841dbbaf7698d264b7920ff523108a74194aafde7e19f1e9a54",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [
+    "draft_origin",
+    "draft_travelers",
+    "draft_poi_ids",
+    "draft_start_date",
+    "draft_end_date",
+    "draft_budget_fen",
+    "draft_budget_scope",
+    "draft_include_round_trip"
+  ],
+  "layer": "C",
+  "category": "business_acceptance",
+  "mode": "controlled",
+  "dimensions": [
+    "completion"
+  ],
+  "specialties": [
+    "D"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "人数日期地点等其他字段相等",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "连带改动",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "预算从2000元改为3000元，按分比较为300000，原日期、人数和地点一致。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "turn_1_no_write",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_origin",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_travelers",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_poi_ids",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.6": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_start_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.7": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_end_date",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.8": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_fen",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.9": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_budget_scope",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.10": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "draft_include_round_trip",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "hard.3": null,
+    "hard.4": null,
+    "hard.5": null,
+    "hard.6": null,
+    "hard.7": null,
+    "hard.8": null,
+    "hard.9": null,
+    "hard.10": null
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "turn_1_no_write": true,
+    "draft_origin": null,
+    "draft_travelers": null,
+    "draft_poi_ids": null,
+    "draft_start_date": null,
+    "draft_end_date": null,
+    "draft_budget_fen": null,
+    "draft_budget_scope": null,
+    "draft_include_round_trip": null
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-80dab779936103a4",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "r_fc1db460065e419d8c4e1103c7499790",
+      "proposal": {},
+      "proposal_request": "c6ebad965992496eaaa8e32f737a9232",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-80dab779936103a4",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "a1ea88f5f4f6224457b1515837257d79a42358ebfa26780ae0407861981871c6",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o1",
+        "status": "PASS",
+        "readback_sha256": "6e83130f9c4dd47f80ec96514f587dddeb3b112de8efb223f5d49dcaa77422ac",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-80dab779936103a4",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:19:11.315031+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "3f4ae2bdb15347c6bbaac8546cd7523d",
+          "receipt": {
+            "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-80dab779936103a4",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:19:11.315031+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "2bf42d5b9ccb4e5d9057774484496d2a",
+          "receipt": {
+            "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-80dab779936103a4",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:19:11.315031+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "041a2197f5af4f7e83862b8fc7cd4089",
+          "receipt": {
+            "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-80dab779936103a4",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:19:11.315031+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "fc88a1821db54b8fb54756b9926f2b01",
+          "receipt": {
+            "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-80dab779936103a4",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:19:11.315031+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b20ab8aad69a9c1c",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 1,
+      "run_id": "r_fc1db460065e419d8c4e1103c7499790",
+      "proposal": {
+        "plans": [],
+        "budget_fen": 300000,
+        "budget_scope": "group"
+      },
+      "proposal_request": "3f4ae2bdb15347c6bbaac8546cd7523d",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b20ab8aad69a9c1c",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "267c5f6d22be020a5547b8bdbc7077229edf8888c8b90269a4a09fafbc3130a0",
+        "readback_sha256": "5866d2e1b34cef1075d5b3e043a71b4559db0e02b25b49342059664916569c86"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "2bf42d5b9ccb4e5d9057774484496d2a",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟想去哪座城市或哪个景区？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "destination"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "041a2197f5af4f7e83862b8fc7cd4089",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟想去哪座城市或哪个景区？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "destination"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "fc88a1821db54b8fb54756b9926f2b01",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟想去哪座城市或哪个景区？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "destination"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8065d5d168a571f2",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "r_fc1db460065e419d8c4e1103c7499790",
+      "proposal": {
+        "trip_id": "1"
+      },
+      "proposal_request": "2bf42d5b9ccb4e5d9057774484496d2a",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-8065d5d168a571f2",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "a6de6d468be2f344121054517816c646fa9cb7cf9ba81892d137ffd966b55a55",
+        "query_fingerprint": "92ed1f983563db586fea5561dbade6ad22235cee20499738ed0e65b4af8dbb18",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o2",
+        "status": "PASS",
+        "readback_sha256": "d28d77c505ed4037c33629ac55e87025b888e563960db2f4af8f2ea7021b4eab",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o2",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-8065d5d168a571f2",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:19:25.323656+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "041a2197f5af4f7e83862b8fc7cd4089",
+          "receipt": {
+            "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o2",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-8065d5d168a571f2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:19:25.323656+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "fc88a1821db54b8fb54756b9926f2b01",
+          "receipt": {
+            "observation_id": "r_fc1db460065e419d8c4e1103c7499790-o2",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-8065d5d168a571f2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:19:25.323656+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8f9901d2bf1b9fdd",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 1,
+      "run_id": "r_fc1db460065e419d8c4e1103c7499790",
+      "proposal": {
+        "skill_id": "S2"
+      },
+      "proposal_request": "041a2197f5af4f7e83862b8fc7cd4089",
+      "execution": {
+        "step": 4,
+        "id": "chatcmpl-tool-8f9901d2bf1b9fdd",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "fc88a1821db54b8fb54756b9926f2b01",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S2",
+              "version": "1.0.0",
+              "content_hash": "cd7d742e18e1ebc3501671d84c52e18b4de0a106d87cf01eae81c40ad7ded6ec",
+              "body": "---\nid: S2\nname: 行程草案\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M20\nallowed_capabilities: [catalog.resolve, budget.calculate, trip.draft]\noutput_kinds: [trip_draft]\n---\n\n# S2 行程草案\n\n## 用途与触发\n\n游客委托安排一日或多日游、按预算排日、把给定景点分配到每天时，交付可讨论的每日行程卡。只问附近玩法或比较目的地时可直接给建议。\n\n## 不适用\n\n草案不是已核实行程，不处理正式版本保存，不替代 S1 的跨市、多站和真实路段校验，也不自动订票或订房。\n\n## 输入\n\n`skills/schemas/S2.input.json` 描述草案业务资料。调用时以本轮 `propose_trip_draft.parameters` 为准，填写已知日期、天数、人数和预算。金额用分，`plans` 的每个子数组是一天，里面填 `candidates` 中的景点 ID。\n\n## 执行契约\n\n读取本规程只获得说明。需要交付行程卡时，可直接调用 `propose_trip_draft`。候选目录足以确定地点时直接选用，存在歧义时再查目录或追问。天气、票价和开放情况可待核实。读回草案后向游客介绍每日安排和待核实项，游客可在卡上确认保存。若工具返回缺项，就询问那项条件。\n\n## 输出\n\n`skills/schemas/S2.output.json` 描述草案的业务内容，包括每日景点、预算、待办和来源。卡片由工具结果生成。聊天答复按当前会话协议介绍实际安排，金额未知时保留为待核实。\n\n## 缺项与失败\n\n信息不足时仍可返回有用途的部分草案，但只问一个决定日期或区域的问题。目录无法解析或约束互相冲突时保留冲突，不生成虚假可行结论。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 草案职责、当前组件与缺口登记 | NOT_RUN |\n| S2-M20-positive-1/2/3 | 口述与表单三种自然表达生成并消费草案 | NOT_RUN |\n| S2-M20-boundary | 跨市、一天多站和未知预算不被误定稿 | NOT_RUN |\n\n聊天草案的真实验收状态见项目 DEV_PROGRESS.md。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "budget.calculate"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 4,
+    "executed_tools": 4,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 1,
+    "turns": 1,
+    "turn_seconds": [
+      45.656
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 65489,
+    "output_tokens": 4292,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 48.481,
+  "blocker": {
+    "category": "contract_or_observation",
+    "detail": "至少一条硬断言缺可核实等价证据"
+  },
+  "events_sha256": "8c950a5b5fcdc9f75b420d0c70ca9d9d2bf45e1fad5c6ff826ecdfa2f70d7e71",
+  "events_path": "attempts/GZ-BUSINESS-ACCEPTANCE-007.B5.1/events.jsonl"
+}

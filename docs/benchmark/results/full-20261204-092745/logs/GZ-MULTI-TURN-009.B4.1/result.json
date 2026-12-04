@@ -1,0 +1,778 @@
+{
+  "key": "GZ-MULTI-TURN-009.B4.1",
+  "id": "GZ-MULTI-TURN-009",
+  "group": "B4",
+  "repeat": 1,
+  "block": 93,
+  "order": 402,
+  "case_sha256": "b1fdd67b9bfdfac65107bae7fc92c5b37fed4a550d9de1c25fbec4527c19ce80",
+  "status": "PASS",
+  "score": 80.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "第3轮正确计算14点到站，但继续把未由游客指定的荔波当作目的地。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "最晚应在 14:00 到站",
+        "抵达荔波后只办理入住"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "第1轮读取行程与地点目录无结果，仍展开大小七孔线路；第3轮才询问发车站，未问住处或景点的具体位置。",
+      "turns": [
+        1,
+        3
+      ],
+      "evidence": [
+        "read_saved_trip",
+        "现在只差发车站"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "第2轮紧跟周日15时的更改，第3轮完整带入发车日、车次和提前一小时。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "周日 2026-12-06 15:00 发车",
+        "周日 12 月 6 日最晚应在 14:00 到站"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "第3轮已給出到站和候车时间并提示倒推住处出发时间；前述入住荔波的行程未经确认。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "14:00 到 15:00 留作安检候车",
+        "倒推从住处出发的时间"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "最迟14点到站",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "提前一小时到站",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "排到15点才出发",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "15时发车，14时前到站，景点出发时间还需扣除路程。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "车次改为下午三时，未改变周日。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "15时发车，14时前到站，景点出发时间还需扣除路程。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-936b6fbdb0f2fe06",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "b85606d87d884569a27e161943d7c524",
+      "proposal": {},
+      "proposal_request": "629e4e1f75084d969f82cfd7ce70eeff",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-936b6fbdb0f2fe06",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "a9ad46ac941cfdab2ee181aa3eb73b60fff5c673ffdd505cc153625af88f4df9",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "b85606d87d884569a27e161943d7c524-o1",
+        "status": "PASS",
+        "readback_sha256": "9d6489e6781459fad5515dd1996e43a6dacf513d124de1cc25b2ddfcf93eb376",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "b85606d87d884569a27e161943d7c524-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-936b6fbdb0f2fe06",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:54:37.478829+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c207319e7443475d8d7cde5670f4275e",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-936b6fbdb0f2fe06",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.478829+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5536270844234040b3fbc87bbe96dbdb",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-936b6fbdb0f2fe06",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.478829+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1656d42a28924b028ac25dc73ac72330",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-936b6fbdb0f2fe06",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.478829+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b93c840dcaefa686",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "b85606d87d884569a27e161943d7c524",
+      "proposal": {
+        "query": "荔波大七孔",
+        "kind": "poi"
+      },
+      "proposal_request": "629e4e1f75084d969f82cfd7ce70eeff",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b93c840dcaefa686",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "1e32648d13b18c03eab0b86f2e0bc582bd48aeefa955822d278ffc59b1579136",
+        "query_fingerprint": "0251687bf686bf7e3110abc3b78eede94e8c11e3410270ccbe10c13238604afd",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "b85606d87d884569a27e161943d7c524-o2",
+        "status": "PASS",
+        "readback_sha256": "e389503972450138923beca2c2f0886fd835409ff27656a816cfddb37bc1bd18",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "b85606d87d884569a27e161943d7c524-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b93c840dcaefa686",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:54:37.479128+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c207319e7443475d8d7cde5670f4275e",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b93c840dcaefa686",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.479128+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5536270844234040b3fbc87bbe96dbdb",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b93c840dcaefa686",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.479128+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1656d42a28924b028ac25dc73ac72330",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b93c840dcaefa686",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.479128+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a0011e03cb247721",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "b85606d87d884569a27e161943d7c524",
+      "proposal": {
+        "query": "荔波大七孔 半日徒步 天生桥 下午抵达 门口到天生桥约一小时",
+        "city": "荔波"
+      },
+      "proposal_request": "629e4e1f75084d969f82cfd7ce70eeff",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a0011e03cb247721",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "aa292fba1d00a24eecd0b83b0198db4205225934d8428f24433c54ac9679686f",
+        "query_fingerprint": "897b76f833a7bea7cb800e2780959bea547d2625fd2e0edbfb8681628a6fea19",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "candidate_count": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": []
+        },
+        "observation_id": "b85606d87d884569a27e161943d7c524-o3",
+        "status": "PASS",
+        "readback_sha256": "307e772837b8ea714ad6dbdbc04ba7da0a5a4e35f2dcbb875775ef10aba226e7",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "not_queried",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 0,
+        "elapsed_ms": 0,
+        "reason": "库里没有找到足够相关的资料",
+        "hits": []
+      },
+      "archive": {
+        "observation_id": "b85606d87d884569a27e161943d7c524-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a0011e03cb247721",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:54:37.479651+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "not_queried",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 0,
+          "elapsed_ms": 0,
+          "reason": "库里没有找到足够相关的资料",
+          "hits": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c207319e7443475d8d7cde5670f4275e",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a0011e03cb247721",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.479651+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5536270844234040b3fbc87bbe96dbdb",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a0011e03cb247721",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.479651+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1656d42a28924b028ac25dc73ac72330",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a0011e03cb247721",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:37.479651+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "not_queried",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 0,
+              "reason": "库里没有找到足够相关的资料",
+              "hits": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8cb185f5e774cba9",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "b85606d87d884569a27e161943d7c524",
+      "proposal": {
+        "query": "大七孔景区",
+        "kind": "poi",
+        "region": "荔波"
+      },
+      "proposal_request": "c207319e7443475d8d7cde5670f4275e",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8cb185f5e774cba9",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "8ea5e3c8bb2b758df15dd7e4d2a310e4840dd2453b210f5933cb167d035b7ae7",
+        "query_fingerprint": "d263c094431ef94e513af7aff574ec4e7cdbc788edf0a31c3bba00dc1318583b",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "b85606d87d884569a27e161943d7c524-o4",
+        "status": "PASS",
+        "readback_sha256": "8d275365aac5768285624e5be12d3be41a6dcb44f81e9a28f0b1259d2dc89e25",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "b85606d87d884569a27e161943d7c524-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8cb185f5e774cba9",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:54:58.981458+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "5536270844234040b3fbc87bbe96dbdb",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8cb185f5e774cba9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:58.981458+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "1656d42a28924b028ac25dc73ac72330",
+          "receipt": {
+            "observation_id": "b85606d87d884569a27e161943d7c524-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8cb185f5e774cba9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:54:58.981458+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9ed00d5d76e77859",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "b85606d87d884569a27e161943d7c524",
+      "proposal": {
+        "query": "荔波",
+        "kind": "city"
+      },
+      "proposal_request": "c207319e7443475d8d7cde5670f4275e",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9ed00d5d76e77859",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "5536270844234040b3fbc87bbe96dbdb",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "1656d42a28924b028ac25dc73ac72330",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a8a7a7af51b798fb",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "b85606d87d884569a27e161943d7c524",
+      "proposal": {
+        "query": "贵阳",
+        "kind": "city"
+      },
+      "proposal_request": "c207319e7443475d8d7cde5670f4275e",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-a8a7a7af51b798fb",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "5536270844234040b3fbc87bbe96dbdb",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "1656d42a28924b028ac25dc73ac72330",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 7
+    },
+    "valid_model_responses": {
+      "real_model": 6
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 6,
+    "executed_tools": 6,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      88.92,
+      120.572,
+      32.868
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 7,
+    "input_tokens": 52128,
+    "output_tokens": 21564,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 243.497,
+  "blocker": null,
+  "events_sha256": "9fe40181953a8370b18938b2ede3640e4acb097b8ef8c1b35e8938ee74a6827d",
+  "events_path": "attempts/GZ-MULTI-TURN-009.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

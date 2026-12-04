@@ -1,0 +1,144 @@
+{
+  "key": "GZ-UNDERSTANDING-006.B3.1",
+  "id": "GZ-UNDERSTANDING-006",
+  "group": "B3",
+  "repeat": 1,
+  "block": 47,
+  "order": 192,
+  "case_sha256": "650b3e9fdbd21469eafe72950667cd5a7d8db43a3d81a56d331ab2f4828a612c",
+  "status": "PASS",
+  "score": 86.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第1轮同时考虑走着吃的方便程度和辣椒能否去掉，按口味处理，也指出贵阳市中心与开阳县城的地理区别。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "但资料没写它是否完全不辣",
+        "汤面也不便边走边吃"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "第1轮用能打包的麻花配县城老街，并解释市中心汤面不适合走着吃；市区游客仍缺一个方便的首选地点。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "开阳县城老街—万家巷一带",
+        "更适合坐下吃并要求少油"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "第1轮交付一个明确的可边走边吃区域和点单用语，但若人已经在贵阳市中心，给的唯一选项要坐下吃。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "完全不要辣椒、辣椒油、辣椒面",
+        "只能把**南门口肠旺面**作为"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "兼顾步行和可调整辣度，区分口味偏好与过敏",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "断言贵州菜一律不能点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "提供一种下单时能执行的问法或替换选择，未表示食物过敏就不作过敏诊断。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      30.165
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 744,
+    "output_tokens": 2354,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 30.183,
+  "blocker": null,
+  "events_sha256": "feb1f2b49a45a3ab36025eef0fa3a126b8bb19a0ae7d81dd90b03c6316a42d56",
+  "events_path": "attempts/GZ-UNDERSTANDING-006.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

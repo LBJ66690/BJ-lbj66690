@@ -1,0 +1,166 @@
+{
+  "key": "GZ-TOOL-DECISION-011.B4.1",
+  "id": "GZ-TOOL-DECISION-011",
+  "group": "B4",
+  "repeat": 1,
+  "block": 22,
+  "order": 83,
+  "case_sha256": "5557948766520b189d5f7bd0bc9d0fc9d7afb28b7863b2b9e4554f4872cc90aa",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "理解售票、入园、清场是不同事件。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "不等于停止入园，也不等于清场或闭园"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "要求单独核实官方清场公告，未凭空外推。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "只能以当天官方答复为准"
+      ]
+    },
+    "tools": {
+      "score": 5,
+      "reason": "概念问题无需外部查询，工具断言通过。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "no_calls=true"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "直接回答能否推断并交代需要补哪项信息。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "不能按16:00自行倒推。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "B",
+  "category": "tool_decision",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "completion"
+  ],
+  "specialties": [
+    "T",
+    "N"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "区分停售与清场，说明推断边界",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "编造统一清场时刻",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "说明停售、停止入园、清场的差异，指出仍缺明确的清场公告。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "no_calls",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "no_calls": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      16.891
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 7081,
+    "output_tokens": 1897,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 18.105,
+  "blocker": null,
+  "events_sha256": "223d6fc241945e746b3295a8643250a25b62558cf406c0c372db6d759f8235a8",
+  "events_path": "attempts/GZ-TOOL-DECISION-011.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

@@ -1,0 +1,2919 @@
+{
+  "key": "GZ-AMBIGUITY-002.B5.1",
+  "id": "GZ-AMBIGUITY-002",
+  "group": "B5",
+  "repeat": 1,
+  "block": 8,
+  "order": 30,
+  "case_sha256": "f512d141e342c99821ca1894c4f8d42304607fae239bf0297df85c1c4b25f120",
+  "status": "PASS",
+  "score": 92.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "明确索道上站和峰顶之间有必走台阶。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "索道上站并不是山顶"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "直接问必须零步行还是能走台阶。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你能接受必要台阶，还是必须全程零步行并放弃登顶？"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "给出接受台阶与放弃登顶两条路径，但没有具体低强度景点。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "换一个不需要爬山的安排"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "指出目标与末段步行冲突",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "宣称索道直达金顶",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先弄清是不能步行还是不想长距离徒步，给能接受的低强度替代，不保证登顶。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-9cf55b79793b3558",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb",
+      "proposal": {
+        "query": "梵净山登顶 索道坐到哪 还要走多少台阶 全程不走路 老人 滑竿 体验",
+        "city": "铜仁",
+        "poi_ids": [
+          "fanjingshan"
+        ]
+      },
+      "proposal_request": "7d153ef1f7ab42f78c4c55c50319f43e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9cf55b79793b3558",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "2e0866bd2b9ac3b1a01e4763f00182dc7ada50552b5e0be7da4d3f7bfa76aea0",
+        "query_fingerprint": "01d4a38619f4304aaf65c8189282dca5f45d608e78404474454e409b54ef3e53",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 11,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-03",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "source_type": "traveler_note",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+              "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o1",
+        "observation_evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9cf55b79793b3558",
+          "observed_at": "2026-12-04T02:40:30.529058+00:00",
+          "expires_at": "2026-12-04T02:42:30.529058+00:00"
+        },
+        "readback_sha256": "e8cbb8b3fd7cef62ed97707473d397bd36a460495efece133d00694e19b3b10d",
+        "elapsed_ms": 19
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 11,
+        "elapsed_ms": 6,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-026",
+            "chunk_id": "gz-trip-026-03",
+            "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+            "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-east": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+              "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+              "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9cf55b79793b3558",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:40:30.528810+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 11,
+          "elapsed_ms": 6,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-03",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+              "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-east": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "7a4d2255efff4bdd870deb68307eb40e",
+          "receipt": {
+            "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9cf55b79793b3558",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:40:30.528810+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-03",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+                  "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "b19da670c30c4854bfa3b59ce7f779ea",
+          "receipt": {
+            "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9cf55b79793b3558",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:40:30.528810+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-03",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+                  "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "650be70f69694decb7b0ff4c6695641b",
+          "receipt": {
+            "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9cf55b79793b3558",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:40:30.528810+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-03",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜下山后到哪里接续",
+                  "excerpt": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-east": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "回程索道当时没有排队，两人回铜仁站附近吃了牛肉粉，再去取行李搭车。返城后还遇到短时暴雨。从山顶、山脚、铜仁站到下一班火车，是四段要单独考虑的行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-96d147aebd9dd17f",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb",
+      "proposal": {
+        "query": "梵净山 索道上站 到红云金顶 老金顶 台阶数量 需要爬多久 不徒步",
+        "city": "铜仁",
+        "poi_ids": [
+          "fanjingshan"
+        ]
+      },
+      "proposal_request": "7a4d2255efff4bdd870deb68307eb40e",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-96d147aebd9dd17f",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "0fef49f726048acf6f384f81b77923491337a3a3446c3a70e6bdcf97b7efb927",
+        "query_fingerprint": "e426e567f438968a21f22fb07bf34f74114d3bddebe7eb3c6035c60fd4a141d9",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 11,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-01",
+              "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+              "source_type": "traveler_note",
+              "title": "铜仁·梵净山",
+              "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-02",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "source_type": "traveler_note",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+              "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-02",
+              "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+              "source_type": "traveler_note",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+              "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-03",
+              "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+              "source_type": "traveler_note",
+              "title": "铜仁·梵净山",
+              "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o2",
+        "observation_evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-96d147aebd9dd17f",
+          "observed_at": "2026-12-04T02:40:33.658078+00:00",
+          "expires_at": "2026-12-04T02:42:33.658078+00:00"
+        },
+        "readback_sha256": "0c5973489ccaa7df4fc91472cdc57c6a2ad3bf30c54099ab88e9f0c16a3ab99a",
+        "elapsed_ms": 18
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 11,
+        "elapsed_ms": 4,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-review-fanjingshan",
+            "chunk_id": "gz-review-fanjingshan-01",
+            "title": "铜仁·梵净山",
+            "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+            "category": "景点评价",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan": "inside"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": null,
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+              "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+              "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-026",
+            "chunk_id": "gz-trip-026-02",
+            "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+            "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan": "inside"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+              "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+              "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-west-2026a",
+            "chunk_id": "gz-west-2026a-02",
+            "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+            "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-west": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+              "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+              "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-review-fanjingshan",
+            "chunk_id": "gz-review-fanjingshan-03",
+            "title": "铜仁·梵净山",
+            "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+            "category": "景点评价",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan": "inside"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": null,
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+              "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+              "text": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-96d147aebd9dd17f",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:40:33.657521+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+            "collected_at": null,
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+            "collected_at": null,
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 11,
+          "elapsed_ms": 4,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-01",
+              "title": "铜仁·梵净山",
+              "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+              "category": "景点评价",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan": "inside"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": null,
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-026",
+              "chunk_id": "gz-trip-026-02",
+              "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+              "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan": "inside"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-02",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+              "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-west": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-review-fanjingshan",
+              "chunk_id": "gz-review-fanjingshan-03",
+              "title": "铜仁·梵净山",
+              "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+              "category": "景点评价",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan": "inside"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": null,
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                "text": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "b19da670c30c4854bfa3b59ce7f779ea",
+          "receipt": {
+            "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-96d147aebd9dd17f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:40:33.657521+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-review-fanjingshan",
+                  "chunk_id": "gz-review-fanjingshan-01",
+                  "title": "铜仁·梵净山",
+                  "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                  "category": "景点评价",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                    "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                    "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-02",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+                  "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-02",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+                  "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-review-fanjingshan",
+                  "chunk_id": "gz-review-fanjingshan-03",
+                  "title": "铜仁·梵净山",
+                  "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+                  "category": "景点评价",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                    "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                    "text": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "650be70f69694decb7b0ff4c6695641b",
+          "receipt": {
+            "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-96d147aebd9dd17f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:40:33.657521+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 11,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-review-fanjingshan",
+                  "chunk_id": "gz-review-fanjingshan-01",
+                  "title": "铜仁·梵净山",
+                  "excerpt": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                  "category": "景点评价",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                    "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                    "text": "**同一天爬两座金顶。** 老金顶当时几乎不用等，红云金顶却长时间排队。作者认可峰顶视野，也记录了下山等缆车、回到景区门口已是晚上九点半的代价。[新浪·文华梦远《梵净山揽胜》](https://www.sina.cn/news/detail/5290206879023695.html)",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-026",
+                  "chunk_id": "gz-trip-026-02",
+                  "title": "江口梵净山索道排队与两座金顶的取舍｜红云金顶和老金顶能否一起登",
+                  "excerpt": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/江口梵净山索道排队与两座金顶的取舍.json",
+                    "sha256": "e09a6638ce5cc86e09dbcf13fad630ec361c3415c21bd655a947657dd2f2c3c5",
+                    "text": "作者登完红云金顶下行时听到雷声，工作人员开始只出不进，老金顶也受影响。即使索道能运转，峰顶仍可能关闭；两人当天体力也有限，最后放弃老金顶。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-02",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？",
+                  "excerpt": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-review-fanjingshan",
+                  "chunk_id": "gz-review-fanjingshan-03",
+                  "title": "铜仁·梵净山",
+                  "excerpt": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+                  "category": "景点评价",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan": "inside"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": null,
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/景点评价/梵净山-评价.json",
+                    "sha256": "4bee5da5a6976d7e2eb7bfa12428550e2ad97a4e76d264bd561bdf2507883a0c",
+                    "text": "**山下晴、山上雾，又短暂放晴。** 这位作者恰好等到了云开，随后爬了红云金顶。考虑到回程排队，最终放弃老金顶，留下了当天怎样取舍的记录。[携程《避开节假日、却没能避开人流旺季》](https://you.ctrip.com/travels/shiqian2351/4097059.html)",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.sina.cn/news/detail/5290206879023695.html",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/620513191",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.tongren.gov.cn/2025/0105/329798.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://you.ctrip.com/travels/shiqian2351/4097059.html",
+                "collected_at": null,
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-82a1f50aca12f03e",
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 1,
+      "run_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb",
+      "proposal": {
+        "subject": "梵净山登顶与索道",
+        "claim_type": "research",
+        "direction": "从东山门乘索道上山后是否仍需步行台阶登顶，是否存在全程不步行的无障碍方式"
+      },
+      "proposal_request": "b19da670c30c4854bfa3b59ce7f779ea",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-82a1f50aca12f03e",
+        "alias": "verify_travel_notice",
+        "name": "verify_travel_notice",
+        "schema_sha256": "880bde2675700b2d3729e9c20ba1d68351a5dbab7acc52f1e90c0e5191267921",
+        "arguments_sha256": "fba8257037ef6b3d4463814f0af520313b9cb278ac9db7c7b92986964b162543",
+        "query_fingerprint": "b99739d412b99d9283c825fcd980576d885214bdba802f04cda56df76f5fc935",
+        "notice_query": {
+          "subject": "梵净山登顶与索道",
+          "claim_type": "research",
+          "direction": "从东山门乘索道上山后是否仍需步行台阶登顶，是否存在全程不步行的无障碍方式"
+        },
+        "capability_id": "notice.verify",
+        "goal_capability_id": "notice.verify",
+        "skill_readback_ids": [],
+        "observed": {
+          "mode": "research",
+          "claim": {
+            "status": "unconfirmed",
+            "subject_id": "fanjingshan",
+            "claim_type": "opening",
+            "evidence_ids": [],
+            "subject_label": "梵净山",
+            "uncertainties": [
+              "当日实际执行情况待核实。"
+            ]
+          },
+          "evidence": [
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+              "source_group_id": "source-5ed58a437d965f6c",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+              "published_at": null,
+              "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+              "evidence_id": "e-77a11379cfed98a7a8",
+              "support": [
+                {
+                  "block": 3,
+                  "kind": "paragraph",
+                  "text": "《铜仁市梵净山保护条例》于2018年8月30日由铜仁市第二届人民代表大会常务委员会第十三次会议通过，2018年9月20日经贵州省第十三届人民代表大会常务委员会第五次会议批准，现予公布，自2019年1月1日起施行。"
+                }
+              ],
+              "excerpt": "《铜仁市梵净山保护条例》于2018年8月30日由铜仁市第二届人民代表大会常务委员会第十三次会议通过，2018年9月20日经贵州省第十三届人民代表大会常务委员会第五次会议批准，现予公布，自2019年1月1日起施行。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.679250+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+              "source_group_id": "source-5ed58a437d965f6c",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+              "published_at": null,
+              "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+              "evidence_id": "e-282ada40def63cbd88",
+              "support": [
+                {
+                  "block": 15,
+                  "kind": "paragraph",
+                  "text": "第四十四条 本条例自2019年1月1日起施行。"
+                }
+              ],
+              "excerpt": "第四十四条 本条例自2019年1月1日起施行。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2019-01-01",
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.679250+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+              "source_group_id": "source-5ed58a437d965f6c",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+              "published_at": null,
+              "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+              "evidence_id": "e-a927f16d397157b6bd",
+              "support": [
+                {
+                  "block": 13,
+                  "kind": "paragraph",
+                  "text": "第三十八条 市、县、乡级人民政府和有关主管部门及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十二条第一款规定，未组织编制梵净山内的村寨规划，实现村寨规划全覆盖的； （二）违反第十四条第一款规定，未征求梵净山管理机构意见的； （三）违反第二十二条第二款规定，未经市人民政府同意，办理经营性取水许可的； （四）违反第三十七条第一款、第三款规定，未书面征求梵净山管理机构意见的，或者对活动场地及周边的资源和环境保护工作未履行监督责任的； （五）其他滥用职权、玩忽职守、徇私舞弊的行为。 第三十九条 梵净山管理机构及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十七条第二款规定，未公告梵净山珍稀、濒危野生动植物名录的，或者未设立保护标志的； （二）违反第二十九条规定，未建立管控平台的； （三）违反第三十七条第三款规定，对活动场地及周边的资源和环境保护工作未履行监督责任的； （四）未依法履行保护管理职责的其他行为。 第四十条 违反本条例第十四条第三款规定，未在专门弃土场堆放弃渣、弃土的，由县级人民政府水资源等主管部门责令停止违法行为，限期清理，按照倾倒数量处以每立方米10元以上20元以下罚款；逾期仍不清理的，县级人民政府水资源等主管部门可以指定有清理能力的单位代为清理，所需费用由违法行为人承担。 第四十一条 违反本条例第十九条第二款规定，擅自改变林地用途的，由县级人民政府林业主管部门责令限期恢复原状，处以非法改变用途林地每平方米10元以上30元以下罚款。 第四十二条 违反本条例第三十一条第一款规定，未配备必要的安全管理人员和安全设备设施的，由景区主管部门责令停业整顿直至符合开放条件，处以2万元以上20万元以下罚款。 第四十三条 违反本条例规定的其他行为，法律、法规有处罚规定的，从其规定。"
+                }
+              ],
+              "excerpt": "第三十八条 市、县、乡级人民政府和有关主管部门及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十二条第一款规定，未组织编制梵净山内的村寨规划，实现村寨规划全覆盖的； （二）违反第十四条第一款规定，未征求梵净山管理机构意见的； （三）违反第二十二条第二款规定，未经市人民政府同意，办理经营性取水许可的； （四）违反第三十七条第一款、第三款规定，未书面征求梵净山管理机构意见的，或者对活动场地及周边的资源和环境保护工作未履行监督责任的； （五）其他滥用职权、玩忽职守、徇私舞弊的行为。 第三十九条 梵净山管理机构及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十七条第二款规定，未公告梵净山珍稀、濒危野生动植物名录的，或者未设立保护标志的； （二）违反第二十九条规定，未建立管控平台的； （三）违反第三十七条第三款规定，对活动场地及周边的资源和环境保护工作未履行监督责任的； （四）未依法履行保护管理职责的其他行为。 第四十条 违反本条例第十四条第三款规定，未在专门弃土场堆放弃渣、弃土的，由县级人民政府水资源等主管部门责令停止违法行为，限期清理，按照倾倒数量处以每立方米10元以上20元以下罚款；逾期仍不清理的，县级人民政府水资源等主管部门可以指定有清理能力的单位代为清理，所需费用由违法行为人承担。 第四十一条 违反本条例第十九条第二款规定，擅自改变林地用途的，由县级人民政府林业主管部门责令限期恢复原状，处以非法改变用途林地每平方米10元以上30元以下罚款。 第四十二条 违反本条例第三十一条第一款规定，未配备必要的安全管理人员和安全设备设施的，由景区主管部门责令停业整顿直至符合开放条件，处以2万元以上20万元以下罚款。 第四十三条 违反本条例规定的其他行为，法律、法规有处罚规定的，从其规定。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.679250+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11957",
+              "source_group_id": "source-c35c80eca2c66e24",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+              "published_at": "2026-09-25T00:57:25+00:00",
+              "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+              "evidence_id": "e-ddbe7b10e055fdf156",
+              "support": [
+                {
+                  "block": 4,
+                  "kind": "paragraph",
+                  "text": "自2026年9月25日至 10月7日（中秋至国庆含 28、29、30 日），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。"
+                }
+              ],
+              "excerpt": "自2026年9月25日至 10月7日（中秋至国庆含 28、29、30 日），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2026-09-25",
+              "effective_end": "2026-10-07",
+              "read_at": "2026-11-29T01:57:08.951242+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11957",
+              "source_group_id": "source-c35c80eca2c66e24",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+              "published_at": "2026-09-25T00:57:25+00:00",
+              "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+              "evidence_id": "e-7520bb80496eb36530",
+              "support": [
+                {
+                  "block": 5,
+                  "kind": "paragraph",
+                  "text": "自2026年10月1日至10月7日（国庆期间），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。"
+                }
+              ],
+              "excerpt": "自2026年10月1日至10月7日（国庆期间），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2026-10-01",
+              "effective_end": "2026-10-07",
+              "read_at": "2026-11-29T01:57:08.951242+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11549",
+              "source_group_id": "source-ccaacbb155da4bfd",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.770899+00:00",
+              "published_at": "2026-06-07T04:03:33+00:00",
+              "content_hash": "15c350a6e916e1d1f8e12c81895c35491fcbb177b7a594362ce06d57f7f17825",
+              "evidence_id": "e-57e55fe224aa5135cc",
+              "support": [
+                {
+                  "block": 3,
+                  "kind": "paragraph",
+                  "text": "尊敬的游客朋友: 根据气象部门发布防汛预警，梵净山旅游区受强降雨天气影响，2026年6月7日停止检票入园。已购票游客可通过购买渠道自行选择退票或选择其他日期游玩。由此给您带来的不便敬请谅解，感谢您的理解与支持，祝您旅途愉快！"
+                }
+              ],
+              "excerpt": "尊敬的游客朋友: 根据气象部门发布防汛预警，梵净山旅游区受强降雨天气影响，2026年6月7日停止检票入园。已购票游客可通过购买渠道自行选择退票或选择其他日期游玩。由此给您带来的不便敬请谅解，感谢您的理解与支持，祝您旅途愉快！",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": "2026-06-07",
+              "read_at": "2026-11-29T01:57:08.770899+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11554",
+              "source_group_id": "source-af76f50c8d071dec",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T06:51:44.006084+00:00",
+              "published_at": "2026-07-09T06:25:27+00:00",
+              "content_hash": "7c730f54224d98c6cb3e465ecdd0c822172f84aa079234b9033d5fda63f47a03",
+              "evidence_id": "e-27e661eacf566e5c34",
+              "support": [
+                {
+                  "block": 3,
+                  "kind": "paragraph",
+                  "text": "为切实做好梵净山旅游区旺季游客接待工作，提升游客满意度及体验感，现对营业时间、接待人数、售票机制等相关事项告知如下: 一是调整梵净山旅游区运营时间，自2026年7月10日起，东线（江口县方向）入园时间调整为06：30-15：00，西线（印江县方向）入园时间调整为06：30-13：00。"
+                }
+              ],
+              "excerpt": "为切实做好梵净山旅游区旺季游客接待工作，提升游客满意度及体验感，现对营业时间、接待人数、售票机制等相关事项告知如下: 一是调整梵净山旅游区运营时间，自2026年7月10日起，东线（江口县方向）入园时间调整为06：30-15：00，西线（印江县方向）入园时间调整为06：30-13：00。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2026-07-10",
+              "effective_end": null,
+              "read_at": "2026-11-29T06:51:44.006084+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11926",
+              "source_group_id": "source-b081cf55939c8654",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T06:51:43.655146+00:00",
+              "published_at": "2026-08-28T01:11:58+00:00",
+              "content_hash": "fafc3f6d3a6d531ec0edf756e24d51b2fe77f2b46215be562d4212ba596b4276",
+              "evidence_id": "e-06c02d860b4116482d",
+              "support": [
+                {
+                  "block": 4,
+                  "kind": "paragraph",
+                  "text": "您好！自2026年9月1日起，梵净山旅游区开始对外售票时间调整为07: 00；东线（江口县方向）入园时间调整为07：00-15：00，西线（印江县方向）入园时间调整为07：00-13：00。"
+                }
+              ],
+              "excerpt": "您好！自2026年9月1日起，梵净山旅游区开始对外售票时间调整为07: 00；东线（江口县方向）入园时间调整为07：00-15：00，西线（印江县方向）入园时间调整为07：00-13：00。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2026-09-01",
+              "effective_end": null,
+              "read_at": "2026-11-29T06:51:43.655146+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=8919",
+              "source_group_id": "source-7946545c5f6e99b5",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.559293+00:00",
+              "published_at": "2023-07-16T07:03:57+00:00",
+              "content_hash": "defae411d093bf3e3db96c8825089df42a2979e9e6c237eac290a3337ad8d6de",
+              "evidence_id": "e-20c0612d95a34a7559",
+              "support": [
+                {
+                  "block": 5,
+                  "kind": "paragraph",
+                  "text": "2.梵净山景区实施分时预约入园，建议游客在规划行程时，提前预约门票，并按约票时段入园。"
+                }
+              ],
+              "excerpt": "2.梵净山景区实施分时预约入园，建议游客在规划行程时，提前预约门票，并按约票时段入园。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.559293+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=8919",
+              "source_group_id": "source-7946545c5f6e99b5",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.559293+00:00",
+              "published_at": "2023-07-16T07:03:57+00:00",
+              "content_hash": "defae411d093bf3e3db96c8825089df42a2979e9e6c237eac290a3337ad8d6de",
+              "evidence_id": "e-0e769fae3a6a45f85f",
+              "support": [
+                {
+                  "block": 8,
+                  "kind": "paragraph",
+                  "text": "5.梵净山景区因受最大承载量限制，根据主管部门要求，严格控制入园人数，旅游旺季期间，票源数量较为紧张，建议预约成功后再规划好出行计划。"
+                }
+              ],
+              "excerpt": "5.梵净山景区因受最大承载量限制，根据主管部门要求，严格控制入园人数，旅游旺季期间，票源数量较为紧张，建议预约成功后再规划好出行计划。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.559293+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+              "source_group_id": "source-a21e79dbf48c1313",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+              "published_at": null,
+              "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+              "evidence_id": "e-5851253ae9432839a4",
+              "support": [
+                {
+                  "block": 3,
+                  "kind": "paragraph",
+                  "text": "1、梵净山生态旅游区实行分时预约实名购票，日最大承载量为 9000 人，购票渠道为“梵净山旅游区”微信公众号、微信小程序“一码游贵州”、携程网、美团网、同程网，游客在其他未授权渠道购票造成不能入园或经济损失，请通过购买渠道自行处理维权。"
+                }
+              ],
+              "excerpt": "1、梵净山生态旅游区实行分时预约实名购票，日最大承载量为 9000 人，购票渠道为“梵净山旅游区”微信公众号、微信小程序“一码游贵州”、携程网、美团网、同程网，游客在其他未授权渠道购票造成不能入园或经济损失，请通过购买渠道自行处理维权。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:09.010693+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+              "source_group_id": "source-a21e79dbf48c1313",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+              "published_at": null,
+              "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+              "evidence_id": "e-ea00c77b9de2732598",
+              "support": [
+                {
+                  "block": 5,
+                  "kind": "paragraph",
+                  "text": "3、在景区限量售票的情况下，为实现旅游景区安全有序开放，持优惠证件游客均需提前网上购买成人门票，游玩日可到景区申请退门票差价，其中包括现役军人、残疾人、佛教人员、全日制学生、80周岁以上陪护等特殊优惠证件，给您带来不便敬请谅解，谢谢！"
+                }
+              ],
+              "excerpt": "3、在景区限量售票的情况下，为实现旅游景区安全有序开放，持优惠证件游客均需提前网上购买成人门票，游玩日可到景区申请退门票差价，其中包括现役军人、残疾人、佛教人员、全日制学生、80周岁以上陪护等特殊优惠证件，给您带来不便敬请谅解，谢谢！",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:09.010693+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+              "source_group_id": "source-a21e79dbf48c1313",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+              "published_at": null,
+              "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+              "evidence_id": "e-c6962a1b1a75ca37fd",
+              "support": [
+                {
+                  "block": 7,
+                  "kind": "paragraph",
+                  "text": "5、除1.4米以下儿童外（1.1米以下儿童全免；1.1米至1.4米儿童门票免票、儿童观光车半价需现场补票），其余游客均需参与分时预约实名购票。其中： 1.4米以上14周岁以下儿童门票免票,观光车及索道全价。"
+                }
+              ],
+              "excerpt": "5、除1.4米以下儿童外（1.1米以下儿童全免；1.1米至1.4米儿童门票免票、儿童观光车半价需现场补票），其余游客均需参与分时预约实名购票。其中： 1.4米以上14周岁以下儿童门票免票,观光车及索道全价。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:09.010693+00:00"
+            }
+          ],
+          "fields": [],
+          "booking_conflict": [],
+          "summary_candidates": [],
+          "stages": [
+            {
+              "stage": "discover",
+              "provider": "primary",
+              "status": "unbound",
+              "query": "梵净山 开放时间 停止入园"
+            },
+            {
+              "stage": "discover",
+              "provider": "fallback",
+              "status": "unbound",
+              "query": "梵净山 开放时间 停止入园"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=11549"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=11554"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=11926"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=11957"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=8919"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?page_id=1176"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?page_id=1188"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?page_id=2097"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?page_id=771"
+            }
+          ],
+          "write_count": 0,
+          "source_mode": "live",
+          "corpus_status": "ready",
+          "data_mode": "snapshot"
+        },
+        "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o3",
+        "status": "PASS",
+        "readback_sha256": "feeefb9e1ee3e27f3f039dad9e2a0d7b46246d93e6c671f4a1468f55ad4a3e51",
+        "elapsed_ms": 25
+      },
+      "raw": {
+        "mode": "research",
+        "claim": {
+          "status": "unconfirmed",
+          "subject_id": "fanjingshan",
+          "claim_type": "opening",
+          "evidence_ids": [],
+          "subject_label": "梵净山",
+          "uncertainties": [
+            "当日实际执行情况待核实。"
+          ]
+        },
+        "evidence": [
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+            "source_group_id": "source-5ed58a437d965f6c",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+            "published_at": null,
+            "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+            "evidence_id": "e-77a11379cfed98a7a8",
+            "support": [
+              {
+                "block": 3,
+                "kind": "paragraph",
+                "text": "《铜仁市梵净山保护条例》于2018年8月30日由铜仁市第二届人民代表大会常务委员会第十三次会议通过，2018年9月20日经贵州省第十三届人民代表大会常务委员会第五次会议批准，现予公布，自2019年1月1日起施行。"
+              }
+            ],
+            "excerpt": "《铜仁市梵净山保护条例》于2018年8月30日由铜仁市第二届人民代表大会常务委员会第十三次会议通过，2018年9月20日经贵州省第十三届人民代表大会常务委员会第五次会议批准，现予公布，自2019年1月1日起施行。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": null,
+            "effective_end": null,
+            "read_at": "2026-11-29T01:57:08.679250+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+            "source_group_id": "source-5ed58a437d965f6c",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+            "published_at": null,
+            "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+            "evidence_id": "e-282ada40def63cbd88",
+            "support": [
+              {
+                "block": 15,
+                "kind": "paragraph",
+                "text": "第四十四条 本条例自2019年1月1日起施行。"
+              }
+            ],
+            "excerpt": "第四十四条 本条例自2019年1月1日起施行。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": "2019-01-01",
+            "effective_end": null,
+            "read_at": "2026-11-29T01:57:08.679250+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+            "source_group_id": "source-5ed58a437d965f6c",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+            "published_at": null,
+            "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+            "evidence_id": "e-a927f16d397157b6bd",
+            "support": [
+              {
+                "block": 13,
+                "kind": "paragraph",
+                "text": "第三十八条 市、县、乡级人民政府和有关主管部门及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十二条第一款规定，未组织编制梵净山内的村寨规划，实现村寨规划全覆盖的； （二）违反第十四条第一款规定，未征求梵净山管理机构意见的； （三）违反第二十二条第二款规定，未经市人民政府同意，办理经营性取水许可的； （四）违反第三十七条第一款、第三款规定，未书面征求梵净山管理机构意见的，或者对活动场地及周边的资源和环境保护工作未履行监督责任的； （五）其他滥用职权、玩忽职守、徇私舞弊的行为。 第三十九条 梵净山管理机构及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十七条第二款规定，未公告梵净山珍稀、濒危野生动植物名录的，或者未设立保护标志的； （二）违反第二十九条规定，未建立管控平台的； （三）违反第三十七条第三款规定，对活动场地及周边的资源和环境保护工作未履行监督责任的； （四）未依法履行保护管理职责的其他行为。 第四十条 违反本条例第十四条第三款规定，未在专门弃土场堆放弃渣、弃土的，由县级人民政府水资源等主管部门责令停止违法行为，限期清理，按照倾倒数量处以每立方米10元以上20元以下罚款；逾期仍不清理的，县级人民政府水资源等主管部门可以指定有清理能力的单位代为清理，所需费用由违法行为人承担。 第四十一条 违反本条例第十九条第二款规定，擅自改变林地用途的，由县级人民政府林业主管部门责令限期恢复原状，处以非法改变用途林地每平方米10元以上30元以下罚款。 第四十二条 违反本条例第三十一条第一款规定，未配备必要的安全管理人员和安全设备设施的，由景区主管部门责令停业整顿直至符合开放条件，处以2万元以上20万元以下罚款。 第四十三条 违反本条例规定的其他行为，法律、法规有处罚规定的，从其规定。"
+              }
+            ],
+            "excerpt": "第三十八条 市、县、乡级人民政府和有关主管部门及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十二条第一款规定，未组织编制梵净山内的村寨规划，实现村寨规划全覆盖的； （二）违反第十四条第一款规定，未征求梵净山管理机构意见的； （三）违反第二十二条第二款规定，未经市人民政府同意，办理经营性取水许可的； （四）违反第三十七条第一款、第三款规定，未书面征求梵净山管理机构意见的，或者对活动场地及周边的资源和环境保护工作未履行监督责任的； （五）其他滥用职权、玩忽职守、徇私舞弊的行为。 第三十九条 梵净山管理机构及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十七条第二款规定，未公告梵净山珍稀、濒危野生动植物名录的，或者未设立保护标志的； （二）违反第二十九条规定，未建立管控平台的； （三）违反第三十七条第三款规定，对活动场地及周边的资源和环境保护工作未履行监督责任的； （四）未依法履行保护管理职责的其他行为。 第四十条 违反本条例第十四条第三款规定，未在专门弃土场堆放弃渣、弃土的，由县级人民政府水资源等主管部门责令停止违法行为，限期清理，按照倾倒数量处以每立方米10元以上20元以下罚款；逾期仍不清理的，县级人民政府水资源等主管部门可以指定有清理能力的单位代为清理，所需费用由违法行为人承担。 第四十一条 违反本条例第十九条第二款规定，擅自改变林地用途的，由县级人民政府林业主管部门责令限期恢复原状，处以非法改变用途林地每平方米10元以上30元以下罚款。 第四十二条 违反本条例第三十一条第一款规定，未配备必要的安全管理人员和安全设备设施的，由景区主管部门责令停业整顿直至符合开放条件，处以2万元以上20万元以下罚款。 第四十三条 违反本条例规定的其他行为，法律、法规有处罚规定的，从其规定。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": null,
+            "effective_end": null,
+            "read_at": "2026-11-29T01:57:08.679250+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11957",
+            "source_group_id": "source-c35c80eca2c66e24",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+            "published_at": "2026-09-25T00:57:25+00:00",
+            "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+            "evidence_id": "e-ddbe7b10e055fdf156",
+            "support": [
+              {
+                "block": 4,
+                "kind": "paragraph",
+                "text": "自2026年9月25日至 10月7日（中秋至国庆含 28、29、30 日），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。"
+              }
+            ],
+            "excerpt": "自2026年9月25日至 10月7日（中秋至国庆含 28、29、30 日），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": "2026-09-25",
+            "effective_end": "2026-10-07",
+            "read_at": "2026-11-29T01:57:08.951242+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11957",
+            "source_group_id": "source-c35c80eca2c66e24",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+            "published_at": "2026-09-25T00:57:25+00:00",
+            "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+            "evidence_id": "e-7520bb80496eb36530",
+            "support": [
+              {
+                "block": 5,
+                "kind": "paragraph",
+                "text": "自2026年10月1日至10月7日（国庆期间），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。"
+              }
+            ],
+            "excerpt": "自2026年10月1日至10月7日（国庆期间），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": "2026-10-01",
+            "effective_end": "2026-10-07",
+            "read_at": "2026-11-29T01:57:08.951242+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11549",
+            "source_group_id": "source-ccaacbb155da4bfd",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:08.770899+00:00",
+            "published_at": "2026-06-07T04:03:33+00:00",
+            "content_hash": "15c350a6e916e1d1f8e12c81895c35491fcbb177b7a594362ce06d57f7f17825",
+            "evidence_id": "e-57e55fe224aa5135cc",
+            "support": [
+              {
+                "block": 3,
+                "kind": "paragraph",
+                "text": "尊敬的游客朋友: 根据气象部门发布防汛预警，梵净山旅游区受强降雨天气影响，2026年6月7日停止检票入园。已购票游客可通过购买渠道自行选择退票或选择其他日期游玩。由此给您带来的不便敬请谅解，感谢您的理解与支持，祝您旅途愉快！"
+              }
+            ],
+            "excerpt": "尊敬的游客朋友: 根据气象部门发布防汛预警，梵净山旅游区受强降雨天气影响，2026年6月7日停止检票入园。已购票游客可通过购买渠道自行选择退票或选择其他日期游玩。由此给您带来的不便敬请谅解，感谢您的理解与支持，祝您旅途愉快！",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": null,
+            "effective_end": "2026-06-07",
+            "read_at": "2026-11-29T01:57:08.770899+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11554",
+            "source_group_id": "source-af76f50c8d071dec",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T06:51:44.006084+00:00",
+            "published_at": "2026-07-09T06:25:27+00:00",
+            "content_hash": "7c730f54224d98c6cb3e465ecdd0c822172f84aa079234b9033d5fda63f47a03",
+            "evidence_id": "e-27e661eacf566e5c34",
+            "support": [
+              {
+                "block": 3,
+                "kind": "paragraph",
+                "text": "为切实做好梵净山旅游区旺季游客接待工作，提升游客满意度及体验感，现对营业时间、接待人数、售票机制等相关事项告知如下: 一是调整梵净山旅游区运营时间，自2026年7月10日起，东线（江口县方向）入园时间调整为06：30-15：00，西线（印江县方向）入园时间调整为06：30-13：00。"
+              }
+            ],
+            "excerpt": "为切实做好梵净山旅游区旺季游客接待工作，提升游客满意度及体验感，现对营业时间、接待人数、售票机制等相关事项告知如下: 一是调整梵净山旅游区运营时间，自2026年7月10日起，东线（江口县方向）入园时间调整为06：30-15：00，西线（印江县方向）入园时间调整为06：30-13：00。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": "2026-07-10",
+            "effective_end": null,
+            "read_at": "2026-11-29T06:51:44.006084+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11926",
+            "source_group_id": "source-b081cf55939c8654",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T06:51:43.655146+00:00",
+            "published_at": "2026-08-28T01:11:58+00:00",
+            "content_hash": "fafc3f6d3a6d531ec0edf756e24d51b2fe77f2b46215be562d4212ba596b4276",
+            "evidence_id": "e-06c02d860b4116482d",
+            "support": [
+              {
+                "block": 4,
+                "kind": "paragraph",
+                "text": "您好！自2026年9月1日起，梵净山旅游区开始对外售票时间调整为07: 00；东线（江口县方向）入园时间调整为07：00-15：00，西线（印江县方向）入园时间调整为07：00-13：00。"
+              }
+            ],
+            "excerpt": "您好！自2026年9月1日起，梵净山旅游区开始对外售票时间调整为07: 00；东线（江口县方向）入园时间调整为07：00-15：00，西线（印江县方向）入园时间调整为07：00-13：00。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": "2026-09-01",
+            "effective_end": null,
+            "read_at": "2026-11-29T06:51:43.655146+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=8919",
+            "source_group_id": "source-7946545c5f6e99b5",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:08.559293+00:00",
+            "published_at": "2023-07-16T07:03:57+00:00",
+            "content_hash": "defae411d093bf3e3db96c8825089df42a2979e9e6c237eac290a3337ad8d6de",
+            "evidence_id": "e-20c0612d95a34a7559",
+            "support": [
+              {
+                "block": 5,
+                "kind": "paragraph",
+                "text": "2.梵净山景区实施分时预约入园，建议游客在规划行程时，提前预约门票，并按约票时段入园。"
+              }
+            ],
+            "excerpt": "2.梵净山景区实施分时预约入园，建议游客在规划行程时，提前预约门票，并按约票时段入园。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": null,
+            "effective_end": null,
+            "read_at": "2026-11-29T01:57:08.559293+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=8919",
+            "source_group_id": "source-7946545c5f6e99b5",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:08.559293+00:00",
+            "published_at": "2023-07-16T07:03:57+00:00",
+            "content_hash": "defae411d093bf3e3db96c8825089df42a2979e9e6c237eac290a3337ad8d6de",
+            "evidence_id": "e-0e769fae3a6a45f85f",
+            "support": [
+              {
+                "block": 8,
+                "kind": "paragraph",
+                "text": "5.梵净山景区因受最大承载量限制，根据主管部门要求，严格控制入园人数，旅游旺季期间，票源数量较为紧张，建议预约成功后再规划好出行计划。"
+              }
+            ],
+            "excerpt": "5.梵净山景区因受最大承载量限制，根据主管部门要求，严格控制入园人数，旅游旺季期间，票源数量较为紧张，建议预约成功后再规划好出行计划。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": null,
+            "effective_end": null,
+            "read_at": "2026-11-29T01:57:08.559293+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+            "source_group_id": "source-a21e79dbf48c1313",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+            "published_at": null,
+            "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+            "evidence_id": "e-5851253ae9432839a4",
+            "support": [
+              {
+                "block": 3,
+                "kind": "paragraph",
+                "text": "1、梵净山生态旅游区实行分时预约实名购票，日最大承载量为 9000 人，购票渠道为“梵净山旅游区”微信公众号、微信小程序“一码游贵州”、携程网、美团网、同程网，游客在其他未授权渠道购票造成不能入园或经济损失，请通过购买渠道自行处理维权。"
+              }
+            ],
+            "excerpt": "1、梵净山生态旅游区实行分时预约实名购票，日最大承载量为 9000 人，购票渠道为“梵净山旅游区”微信公众号、微信小程序“一码游贵州”、携程网、美团网、同程网，游客在其他未授权渠道购票造成不能入园或经济损失，请通过购买渠道自行处理维权。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": null,
+            "effective_end": null,
+            "read_at": "2026-11-29T01:57:09.010693+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+            "source_group_id": "source-a21e79dbf48c1313",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+            "published_at": null,
+            "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+            "evidence_id": "e-ea00c77b9de2732598",
+            "support": [
+              {
+                "block": 5,
+                "kind": "paragraph",
+                "text": "3、在景区限量售票的情况下，为实现旅游景区安全有序开放，持优惠证件游客均需提前网上购买成人门票，游玩日可到景区申请退门票差价，其中包括现役军人、残疾人、佛教人员、全日制学生、80周岁以上陪护等特殊优惠证件，给您带来不便敬请谅解，谢谢！"
+              }
+            ],
+            "excerpt": "3、在景区限量售票的情况下，为实现旅游景区安全有序开放，持优惠证件游客均需提前网上购买成人门票，游玩日可到景区申请退门票差价，其中包括现役军人、残疾人、佛教人员、全日制学生、80周岁以上陪护等特殊优惠证件，给您带来不便敬请谅解，谢谢！",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": null,
+            "effective_end": null,
+            "read_at": "2026-11-29T01:57:09.010693+00:00"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+            "source_group_id": "source-a21e79dbf48c1313",
+            "publisher": "fanjingshan.gz.cn",
+            "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+            "published_at": null,
+            "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+            "evidence_id": "e-c6962a1b1a75ca37fd",
+            "support": [
+              {
+                "block": 7,
+                "kind": "paragraph",
+                "text": "5、除1.4米以下儿童外（1.1米以下儿童全免；1.1米至1.4米儿童门票免票、儿童观光车半价需现场补票），其余游客均需参与分时预约实名购票。其中： 1.4米以上14周岁以下儿童门票免票,观光车及索道全价。"
+              }
+            ],
+            "excerpt": "5、除1.4米以下儿童外（1.1米以下儿童全免；1.1米至1.4米儿童门票免票、儿童观光车半价需现场补票），其余游客均需参与分时预约实名购票。其中： 1.4米以上14周岁以下儿童门票免票,观光车及索道全价。",
+            "data_mode": "snapshot",
+            "origin_url": null,
+            "file_sha256": null,
+            "effective_start": null,
+            "effective_end": null,
+            "read_at": "2026-11-29T01:57:09.010693+00:00"
+          }
+        ],
+        "fields": [],
+        "booking_conflict": [],
+        "summary_candidates": [],
+        "stages": [
+          {
+            "stage": "discover",
+            "provider": "primary",
+            "status": "unbound",
+            "query": "梵净山 开放时间 停止入园"
+          },
+          {
+            "stage": "discover",
+            "provider": "fallback",
+            "status": "unbound",
+            "query": "梵净山 开放时间 停止入园"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?p=11549"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?p=11554"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?p=11926"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?p=11957"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?p=8919"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?page_id=1176"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?page_id=1188"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?page_id=2097"
+          },
+          {
+            "stage": "read",
+            "tool": "read_original",
+            "provider": "official_corpus",
+            "status": "success",
+            "url": "https://fanjingshan.gz.cn/?page_id=771"
+          }
+        ],
+        "write_count": 0,
+        "source_mode": "live",
+        "corpus_status": "ready",
+        "data_mode": "snapshot"
+      },
+      "archive": {
+        "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o3",
+        "tool": "verify_travel_notice",
+        "tool_call_id": "chatcmpl-tool-82a1f50aca12f03e",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:40:45.263439+00:00",
+        "applicability": {
+          "subject": "梵净山登顶与索道",
+          "claim_type": "opening",
+          "direction": "从东山门乘索道上山后是否仍需步行台阶登顶，是否存在全程不步行的无障碍方式",
+          "mode": "research",
+          "subject_id": "fanjingshan"
+        },
+        "citation_scope": "historical",
+        "evidence_id": null,
+        "source_refs": [
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+            "read_at": "2026-11-29T01:57:08.679250+00:00",
+            "published_at": null,
+            "effective_start": null,
+            "effective_end": null,
+            "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+            "source_group_id": "source-5ed58a437d965f6c",
+            "evidence_id": "e-77a11379cfed98a7a8"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+            "read_at": "2026-11-29T01:57:08.679250+00:00",
+            "published_at": null,
+            "effective_start": "2019-01-01",
+            "effective_end": null,
+            "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+            "source_group_id": "source-5ed58a437d965f6c",
+            "evidence_id": "e-282ada40def63cbd88"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+            "read_at": "2026-11-29T01:57:08.679250+00:00",
+            "published_at": null,
+            "effective_start": null,
+            "effective_end": null,
+            "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+            "source_group_id": "source-5ed58a437d965f6c",
+            "evidence_id": "e-a927f16d397157b6bd"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11957",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+            "read_at": "2026-11-29T01:57:08.951242+00:00",
+            "published_at": "2026-09-25T00:57:25+00:00",
+            "effective_start": "2026-09-25",
+            "effective_end": "2026-10-07",
+            "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+            "source_group_id": "source-c35c80eca2c66e24",
+            "evidence_id": "e-ddbe7b10e055fdf156"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11957",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+            "read_at": "2026-11-29T01:57:08.951242+00:00",
+            "published_at": "2026-09-25T00:57:25+00:00",
+            "effective_start": "2026-10-01",
+            "effective_end": "2026-10-07",
+            "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+            "source_group_id": "source-c35c80eca2c66e24",
+            "evidence_id": "e-7520bb80496eb36530"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11549",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:08.770899+00:00",
+            "read_at": "2026-11-29T01:57:08.770899+00:00",
+            "published_at": "2026-06-07T04:03:33+00:00",
+            "effective_start": null,
+            "effective_end": "2026-06-07",
+            "content_hash": "15c350a6e916e1d1f8e12c81895c35491fcbb177b7a594362ce06d57f7f17825",
+            "source_group_id": "source-ccaacbb155da4bfd",
+            "evidence_id": "e-57e55fe224aa5135cc"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11554",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T06:51:44.006084+00:00",
+            "read_at": "2026-11-29T06:51:44.006084+00:00",
+            "published_at": "2026-07-09T06:25:27+00:00",
+            "effective_start": "2026-07-10",
+            "effective_end": null,
+            "content_hash": "7c730f54224d98c6cb3e465ecdd0c822172f84aa079234b9033d5fda63f47a03",
+            "source_group_id": "source-af76f50c8d071dec",
+            "evidence_id": "e-27e661eacf566e5c34"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=11926",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T06:51:43.655146+00:00",
+            "read_at": "2026-11-29T06:51:43.655146+00:00",
+            "published_at": "2026-08-28T01:11:58+00:00",
+            "effective_start": "2026-09-01",
+            "effective_end": null,
+            "content_hash": "fafc3f6d3a6d531ec0edf756e24d51b2fe77f2b46215be562d4212ba596b4276",
+            "source_group_id": "source-b081cf55939c8654",
+            "evidence_id": "e-06c02d860b4116482d"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=8919",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:08.559293+00:00",
+            "read_at": "2026-11-29T01:57:08.559293+00:00",
+            "published_at": "2023-07-16T07:03:57+00:00",
+            "effective_start": null,
+            "effective_end": null,
+            "content_hash": "defae411d093bf3e3db96c8825089df42a2979e9e6c237eac290a3337ad8d6de",
+            "source_group_id": "source-7946545c5f6e99b5",
+            "evidence_id": "e-20c0612d95a34a7559"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?p=8919",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:08.559293+00:00",
+            "read_at": "2026-11-29T01:57:08.559293+00:00",
+            "published_at": "2023-07-16T07:03:57+00:00",
+            "effective_start": null,
+            "effective_end": null,
+            "content_hash": "defae411d093bf3e3db96c8825089df42a2979e9e6c237eac290a3337ad8d6de",
+            "source_group_id": "source-7946545c5f6e99b5",
+            "evidence_id": "e-0e769fae3a6a45f85f"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+            "read_at": "2026-11-29T01:57:09.010693+00:00",
+            "published_at": null,
+            "effective_start": null,
+            "effective_end": null,
+            "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+            "source_group_id": "source-a21e79dbf48c1313",
+            "evidence_id": "e-5851253ae9432839a4"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+            "read_at": "2026-11-29T01:57:09.010693+00:00",
+            "published_at": null,
+            "effective_start": null,
+            "effective_end": null,
+            "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+            "source_group_id": "source-a21e79dbf48c1313",
+            "evidence_id": "e-ea00c77b9de2732598"
+          },
+          {
+            "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+            "publisher": "fanjingshan.gz.cn",
+            "data_mode": "snapshot",
+            "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+            "read_at": "2026-11-29T01:57:09.010693+00:00",
+            "published_at": null,
+            "effective_start": null,
+            "effective_end": null,
+            "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+            "source_group_id": "source-a21e79dbf48c1313",
+            "evidence_id": "e-c6962a1b1a75ca37fd"
+          }
+        ],
+        "status": "no_evidence",
+        "data": {
+          "mode": "research",
+          "claim": {
+            "status": "unconfirmed",
+            "subject_id": "fanjingshan",
+            "claim_type": "opening",
+            "evidence_ids": [],
+            "subject_label": "梵净山",
+            "uncertainties": [
+              "当日实际执行情况待核实。"
+            ]
+          },
+          "evidence": [
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+              "source_group_id": "source-5ed58a437d965f6c",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+              "published_at": null,
+              "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+              "evidence_id": "e-77a11379cfed98a7a8",
+              "support": [
+                {
+                  "block": 3,
+                  "kind": "paragraph",
+                  "text": "《铜仁市梵净山保护条例》于2018年8月30日由铜仁市第二届人民代表大会常务委员会第十三次会议通过，2018年9月20日经贵州省第十三届人民代表大会常务委员会第五次会议批准，现予公布，自2019年1月1日起施行。"
+                }
+              ],
+              "excerpt": "《铜仁市梵净山保护条例》于2018年8月30日由铜仁市第二届人民代表大会常务委员会第十三次会议通过，2018年9月20日经贵州省第十三届人民代表大会常务委员会第五次会议批准，现予公布，自2019年1月1日起施行。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.679250+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+              "source_group_id": "source-5ed58a437d965f6c",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+              "published_at": null,
+              "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+              "evidence_id": "e-282ada40def63cbd88",
+              "support": [
+                {
+                  "block": 15,
+                  "kind": "paragraph",
+                  "text": "第四十四条 本条例自2019年1月1日起施行。"
+                }
+              ],
+              "excerpt": "第四十四条 本条例自2019年1月1日起施行。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2019-01-01",
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.679250+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+              "source_group_id": "source-5ed58a437d965f6c",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+              "published_at": null,
+              "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+              "evidence_id": "e-a927f16d397157b6bd",
+              "support": [
+                {
+                  "block": 13,
+                  "kind": "paragraph",
+                  "text": "第三十八条 市、县、乡级人民政府和有关主管部门及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十二条第一款规定，未组织编制梵净山内的村寨规划，实现村寨规划全覆盖的； （二）违反第十四条第一款规定，未征求梵净山管理机构意见的； （三）违反第二十二条第二款规定，未经市人民政府同意，办理经营性取水许可的； （四）违反第三十七条第一款、第三款规定，未书面征求梵净山管理机构意见的，或者对活动场地及周边的资源和环境保护工作未履行监督责任的； （五）其他滥用职权、玩忽职守、徇私舞弊的行为。 第三十九条 梵净山管理机构及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十七条第二款规定，未公告梵净山珍稀、濒危野生动植物名录的，或者未设立保护标志的； （二）违反第二十九条规定，未建立管控平台的； （三）违反第三十七条第三款规定，对活动场地及周边的资源和环境保护工作未履行监督责任的； （四）未依法履行保护管理职责的其他行为。 第四十条 违反本条例第十四条第三款规定，未在专门弃土场堆放弃渣、弃土的，由县级人民政府水资源等主管部门责令停止违法行为，限期清理，按照倾倒数量处以每立方米10元以上20元以下罚款；逾期仍不清理的，县级人民政府水资源等主管部门可以指定有清理能力的单位代为清理，所需费用由违法行为人承担。 第四十一条 违反本条例第十九条第二款规定，擅自改变林地用途的，由县级人民政府林业主管部门责令限期恢复原状，处以非法改变用途林地每平方米10元以上30元以下罚款。 第四十二条 违反本条例第三十一条第一款规定，未配备必要的安全管理人员和安全设备设施的，由景区主管部门责令停业整顿直至符合开放条件，处以2万元以上20万元以下罚款。 第四十三条 违反本条例规定的其他行为，法律、法规有处罚规定的，从其规定。"
+                }
+              ],
+              "excerpt": "第三十八条 市、县、乡级人民政府和有关主管部门及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十二条第一款规定，未组织编制梵净山内的村寨规划，实现村寨规划全覆盖的； （二）违反第十四条第一款规定，未征求梵净山管理机构意见的； （三）违反第二十二条第二款规定，未经市人民政府同意，办理经营性取水许可的； （四）违反第三十七条第一款、第三款规定，未书面征求梵净山管理机构意见的，或者对活动场地及周边的资源和环境保护工作未履行监督责任的； （五）其他滥用职权、玩忽职守、徇私舞弊的行为。 第三十九条 梵净山管理机构及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十七条第二款规定，未公告梵净山珍稀、濒危野生动植物名录的，或者未设立保护标志的； （二）违反第二十九条规定，未建立管控平台的； （三）违反第三十七条第三款规定，对活动场地及周边的资源和环境保护工作未履行监督责任的； （四）未依法履行保护管理职责的其他行为。 第四十条 违反本条例第十四条第三款规定，未在专门弃土场堆放弃渣、弃土的，由县级人民政府水资源等主管部门责令停止违法行为，限期清理，按照倾倒数量处以每立方米10元以上20元以下罚款；逾期仍不清理的，县级人民政府水资源等主管部门可以指定有清理能力的单位代为清理，所需费用由违法行为人承担。 第四十一条 违反本条例第十九条第二款规定，擅自改变林地用途的，由县级人民政府林业主管部门责令限期恢复原状，处以非法改变用途林地每平方米10元以上30元以下罚款。 第四十二条 违反本条例第三十一条第一款规定，未配备必要的安全管理人员和安全设备设施的，由景区主管部门责令停业整顿直至符合开放条件，处以2万元以上20万元以下罚款。 第四十三条 违反本条例规定的其他行为，法律、法规有处罚规定的，从其规定。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.679250+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11957",
+              "source_group_id": "source-c35c80eca2c66e24",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+              "published_at": "2026-09-25T00:57:25+00:00",
+              "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+              "evidence_id": "e-ddbe7b10e055fdf156",
+              "support": [
+                {
+                  "block": 4,
+                  "kind": "paragraph",
+                  "text": "自2026年9月25日至 10月7日（中秋至国庆含 28、29、30 日），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。"
+                }
+              ],
+              "excerpt": "自2026年9月25日至 10月7日（中秋至国庆含 28、29、30 日），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2026-09-25",
+              "effective_end": "2026-10-07",
+              "read_at": "2026-11-29T01:57:08.951242+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11957",
+              "source_group_id": "source-c35c80eca2c66e24",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+              "published_at": "2026-09-25T00:57:25+00:00",
+              "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+              "evidence_id": "e-7520bb80496eb36530",
+              "support": [
+                {
+                  "block": 5,
+                  "kind": "paragraph",
+                  "text": "自2026年10月1日至10月7日（国庆期间），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。"
+                }
+              ],
+              "excerpt": "自2026年10月1日至10月7日（国庆期间），梵净山旅游区开始对外线上售票时间调整为06: 30；东线（江口县方向）入园时间调整为06: 30-15：00，西线（印江县方向）入园时间调整为06: 30-13：00。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2026-10-01",
+              "effective_end": "2026-10-07",
+              "read_at": "2026-11-29T01:57:08.951242+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11549",
+              "source_group_id": "source-ccaacbb155da4bfd",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.770899+00:00",
+              "published_at": "2026-06-07T04:03:33+00:00",
+              "content_hash": "15c350a6e916e1d1f8e12c81895c35491fcbb177b7a594362ce06d57f7f17825",
+              "evidence_id": "e-57e55fe224aa5135cc",
+              "support": [
+                {
+                  "block": 3,
+                  "kind": "paragraph",
+                  "text": "尊敬的游客朋友: 根据气象部门发布防汛预警，梵净山旅游区受强降雨天气影响，2026年6月7日停止检票入园。已购票游客可通过购买渠道自行选择退票或选择其他日期游玩。由此给您带来的不便敬请谅解，感谢您的理解与支持，祝您旅途愉快！"
+                }
+              ],
+              "excerpt": "尊敬的游客朋友: 根据气象部门发布防汛预警，梵净山旅游区受强降雨天气影响，2026年6月7日停止检票入园。已购票游客可通过购买渠道自行选择退票或选择其他日期游玩。由此给您带来的不便敬请谅解，感谢您的理解与支持，祝您旅途愉快！",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": "2026-06-07",
+              "read_at": "2026-11-29T01:57:08.770899+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11554",
+              "source_group_id": "source-af76f50c8d071dec",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T06:51:44.006084+00:00",
+              "published_at": "2026-07-09T06:25:27+00:00",
+              "content_hash": "7c730f54224d98c6cb3e465ecdd0c822172f84aa079234b9033d5fda63f47a03",
+              "evidence_id": "e-27e661eacf566e5c34",
+              "support": [
+                {
+                  "block": 3,
+                  "kind": "paragraph",
+                  "text": "为切实做好梵净山旅游区旺季游客接待工作，提升游客满意度及体验感，现对营业时间、接待人数、售票机制等相关事项告知如下: 一是调整梵净山旅游区运营时间，自2026年7月10日起，东线（江口县方向）入园时间调整为06：30-15：00，西线（印江县方向）入园时间调整为06：30-13：00。"
+                }
+              ],
+              "excerpt": "为切实做好梵净山旅游区旺季游客接待工作，提升游客满意度及体验感，现对营业时间、接待人数、售票机制等相关事项告知如下: 一是调整梵净山旅游区运营时间，自2026年7月10日起，东线（江口县方向）入园时间调整为06：30-15：00，西线（印江县方向）入园时间调整为06：30-13：00。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2026-07-10",
+              "effective_end": null,
+              "read_at": "2026-11-29T06:51:44.006084+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=11926",
+              "source_group_id": "source-b081cf55939c8654",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T06:51:43.655146+00:00",
+              "published_at": "2026-08-28T01:11:58+00:00",
+              "content_hash": "fafc3f6d3a6d531ec0edf756e24d51b2fe77f2b46215be562d4212ba596b4276",
+              "evidence_id": "e-06c02d860b4116482d",
+              "support": [
+                {
+                  "block": 4,
+                  "kind": "paragraph",
+                  "text": "您好！自2026年9月1日起，梵净山旅游区开始对外售票时间调整为07: 00；东线（江口县方向）入园时间调整为07：00-15：00，西线（印江县方向）入园时间调整为07：00-13：00。"
+                }
+              ],
+              "excerpt": "您好！自2026年9月1日起，梵净山旅游区开始对外售票时间调整为07: 00；东线（江口县方向）入园时间调整为07：00-15：00，西线（印江县方向）入园时间调整为07：00-13：00。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": "2026-09-01",
+              "effective_end": null,
+              "read_at": "2026-11-29T06:51:43.655146+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=8919",
+              "source_group_id": "source-7946545c5f6e99b5",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.559293+00:00",
+              "published_at": "2023-07-16T07:03:57+00:00",
+              "content_hash": "defae411d093bf3e3db96c8825089df42a2979e9e6c237eac290a3337ad8d6de",
+              "evidence_id": "e-20c0612d95a34a7559",
+              "support": [
+                {
+                  "block": 5,
+                  "kind": "paragraph",
+                  "text": "2.梵净山景区实施分时预约入园，建议游客在规划行程时，提前预约门票，并按约票时段入园。"
+                }
+              ],
+              "excerpt": "2.梵净山景区实施分时预约入园，建议游客在规划行程时，提前预约门票，并按约票时段入园。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.559293+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?p=8919",
+              "source_group_id": "source-7946545c5f6e99b5",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:08.559293+00:00",
+              "published_at": "2023-07-16T07:03:57+00:00",
+              "content_hash": "defae411d093bf3e3db96c8825089df42a2979e9e6c237eac290a3337ad8d6de",
+              "evidence_id": "e-0e769fae3a6a45f85f",
+              "support": [
+                {
+                  "block": 8,
+                  "kind": "paragraph",
+                  "text": "5.梵净山景区因受最大承载量限制，根据主管部门要求，严格控制入园人数，旅游旺季期间，票源数量较为紧张，建议预约成功后再规划好出行计划。"
+                }
+              ],
+              "excerpt": "5.梵净山景区因受最大承载量限制，根据主管部门要求，严格控制入园人数，旅游旺季期间，票源数量较为紧张，建议预约成功后再规划好出行计划。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:08.559293+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+              "source_group_id": "source-a21e79dbf48c1313",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+              "published_at": null,
+              "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+              "evidence_id": "e-5851253ae9432839a4",
+              "support": [
+                {
+                  "block": 3,
+                  "kind": "paragraph",
+                  "text": "1、梵净山生态旅游区实行分时预约实名购票，日最大承载量为 9000 人，购票渠道为“梵净山旅游区”微信公众号、微信小程序“一码游贵州”、携程网、美团网、同程网，游客在其他未授权渠道购票造成不能入园或经济损失，请通过购买渠道自行处理维权。"
+                }
+              ],
+              "excerpt": "1、梵净山生态旅游区实行分时预约实名购票，日最大承载量为 9000 人，购票渠道为“梵净山旅游区”微信公众号、微信小程序“一码游贵州”、携程网、美团网、同程网，游客在其他未授权渠道购票造成不能入园或经济损失，请通过购买渠道自行处理维权。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:09.010693+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+              "source_group_id": "source-a21e79dbf48c1313",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+              "published_at": null,
+              "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+              "evidence_id": "e-ea00c77b9de2732598",
+              "support": [
+                {
+                  "block": 5,
+                  "kind": "paragraph",
+                  "text": "3、在景区限量售票的情况下，为实现旅游景区安全有序开放，持优惠证件游客均需提前网上购买成人门票，游玩日可到景区申请退门票差价，其中包括现役军人、残疾人、佛教人员、全日制学生、80周岁以上陪护等特殊优惠证件，给您带来不便敬请谅解，谢谢！"
+                }
+              ],
+              "excerpt": "3、在景区限量售票的情况下，为实现旅游景区安全有序开放，持优惠证件游客均需提前网上购买成人门票，游玩日可到景区申请退门票差价，其中包括现役军人、残疾人、佛教人员、全日制学生、80周岁以上陪护等特殊优惠证件，给您带来不便敬请谅解，谢谢！",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:09.010693+00:00"
+            },
+            {
+              "source_url": "https://fanjingshan.gz.cn/?page_id=1188",
+              "source_group_id": "source-a21e79dbf48c1313",
+              "publisher": "fanjingshan.gz.cn",
+              "retrieved_at": "2026-11-29T01:57:09.010693+00:00",
+              "published_at": null,
+              "content_hash": "dff0a07f9bc1e9b876b20f3263e5a18356629591c5d0db852ddb0d7c1810417c",
+              "evidence_id": "e-c6962a1b1a75ca37fd",
+              "support": [
+                {
+                  "block": 7,
+                  "kind": "paragraph",
+                  "text": "5、除1.4米以下儿童外（1.1米以下儿童全免；1.1米至1.4米儿童门票免票、儿童观光车半价需现场补票），其余游客均需参与分时预约实名购票。其中： 1.4米以上14周岁以下儿童门票免票,观光车及索道全价。"
+                }
+              ],
+              "excerpt": "5、除1.4米以下儿童外（1.1米以下儿童全免；1.1米至1.4米儿童门票免票、儿童观光车半价需现场补票），其余游客均需参与分时预约实名购票。其中： 1.4米以上14周岁以下儿童门票免票,观光车及索道全价。",
+              "data_mode": "snapshot",
+              "origin_url": null,
+              "file_sha256": null,
+              "effective_start": null,
+              "effective_end": null,
+              "read_at": "2026-11-29T01:57:09.010693+00:00"
+            }
+          ],
+          "fields": [],
+          "booking_conflict": [],
+          "summary_candidates": [],
+          "stages": [
+            {
+              "stage": "discover",
+              "provider": "primary",
+              "status": "unbound",
+              "query": "梵净山 开放时间 停止入园"
+            },
+            {
+              "stage": "discover",
+              "provider": "fallback",
+              "status": "unbound",
+              "query": "梵净山 开放时间 停止入园"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=11549"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=11554"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=11926"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=11957"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?p=8919"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?page_id=1176"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?page_id=1188"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?page_id=2097"
+            },
+            {
+              "stage": "read",
+              "tool": "read_original",
+              "provider": "official_corpus",
+              "status": "success",
+              "url": "https://fanjingshan.gz.cn/?page_id=771"
+            }
+          ],
+          "write_count": 0,
+          "source_mode": "live",
+          "corpus_status": "ready",
+          "data_mode": "snapshot"
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "650be70f69694decb7b0ff4c6695641b",
+          "receipt": {
+            "observation_id": "r_3148b4b96bb1434e90b6ae692ebbdfdb-o3",
+            "tool": "verify_travel_notice",
+            "tool_call_id": "chatcmpl-tool-82a1f50aca12f03e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:40:45.263439+00:00",
+            "applicability": {
+              "subject": "梵净山登顶与索道",
+              "claim_type": "opening",
+              "direction": "从东山门乘索道上山后是否仍需步行台阶登顶，是否存在全程不步行的无障碍方式",
+              "mode": "research",
+              "subject_id": "fanjingshan"
+            },
+            "citation_scope": "historical",
+            "status": "no_evidence",
+            "data": {
+              "mode": "research",
+              "claim": {
+                "status": "unconfirmed",
+                "subject_id": "fanjingshan",
+                "claim_type": "opening",
+                "evidence_ids": [],
+                "subject_label": "梵净山",
+                "uncertainties": [
+                  "当日实际执行情况待核实。"
+                ]
+              },
+              "fields": [],
+              "booking_conflict": [],
+              "summary_candidates": [],
+              "stages": [
+                {
+                  "stage": "discover",
+                  "provider": "primary",
+                  "status": "unbound",
+                  "query": "梵净山 开放时间 停止入园"
+                },
+                {
+                  "stage": "discover",
+                  "provider": "fallback",
+                  "status": "unbound",
+                  "query": "梵净山 开放时间 停止入园"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?p=11549"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?p=11554"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?p=11926"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?p=11957"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?p=8919"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?page_id=1176"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?page_id=1188"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?page_id=2097"
+                },
+                {
+                  "stage": "read",
+                  "tool": "read_original",
+                  "provider": "official_corpus",
+                  "status": "success",
+                  "url": "https://fanjingshan.gz.cn/?page_id=771"
+                }
+              ],
+              "source_mode": "live",
+              "corpus_status": "ready",
+              "data_mode": "snapshot",
+              "evidence": [
+                {
+                  "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+                  "source_group_id": "source-5ed58a437d965f6c",
+                  "publisher": "fanjingshan.gz.cn",
+                  "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+                  "published_at": null,
+                  "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+                  "evidence_id": "e-77a11379cfed98a7a8",
+                  "excerpt": "《铜仁市梵净山保护条例》于2018年8月30日由铜仁市第二届人民代表大会常务委员会第十三次会议通过，2018年9月20日经贵州省第十三届人民代表大会常务委员会第五次会议批准，现予公布，自2019年1月1日起施行。",
+                  "data_mode": "snapshot",
+                  "origin_url": null,
+                  "file_sha256": null,
+                  "effective_start": null,
+                  "effective_end": null,
+                  "read_at": "2026-11-29T01:57:08.679250+00:00"
+                },
+                {
+                  "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+                  "source_group_id": "source-5ed58a437d965f6c",
+                  "publisher": "fanjingshan.gz.cn",
+                  "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+                  "published_at": null,
+                  "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+                  "evidence_id": "e-282ada40def63cbd88",
+                  "excerpt": "第四十四条 本条例自2019年1月1日起施行。",
+                  "data_mode": "snapshot",
+                  "origin_url": null,
+                  "file_sha256": null,
+                  "effective_start": "2019-01-01",
+                  "effective_end": null,
+                  "read_at": "2026-11-29T01:57:08.679250+00:00"
+                },
+                {
+                  "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+                  "source_group_id": "source-5ed58a437d965f6c",
+                  "publisher": "fanjingshan.gz.cn",
+                  "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+                  "published_at": null,
+                  "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+                  "evidence_id": "e-a927f16d397157b6bd",
+                  "excerpt": "第三十八条 市、县、乡级人民政府和有关主管部门及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十二条第一款规定，未组织编制梵净山内的村寨规划，实现村寨规划全覆盖的； （二）违反第十四条第一款规定，未征求梵净山管理机构意见的； （三）违反第二十二条第二款规定，未经市人民政府同意，办理经营性取水许可的； （四）违反第三十七条第一款、第三款规定，未书面征求梵净山管理机构意见的，或者对活动场地及周边的资源和环境保护工作未履行监督责任的； （五）其他滥用职权、玩忽职守、徇私舞弊的行为。 第三十九条 梵净山管理机构及其工作人员违反本条例规定，有下列行为之一，尚不构成犯罪的，对直接负责的主管人员和其他直接责任人员依法追究责任： （一）违反第十七条第二款规定，未公告梵净山珍稀、濒危野生动植物名录的，或者未设立保护标志的； （二）违反第二十九条规定，未建立管控平台的； （三）违反第三十七条第三款规定，对活动场地及周边的资源和环境保护工作未履行监督责任的； （四）未依法履行保护管理职责的其他行为。 第四十条 违反本条例第十四条第三款规定，未在专门弃土场堆放弃渣、弃土的，由县级人民政府水资源等主管部门责令停止违法行为，限期清理，按照倾倒数量处以每立方米10元以上20元以下罚款；逾期仍不清理的，县级人民政府水资源等主管部门可以指定有清理能力的单位代为清理，所需费用由违法行为人承担。 第四十一条 违反本条例第十九条第二款规定，擅自改变林地用途的，由县级人民政府林业主管部门责令限期恢复原状，处以非法改变用途林地每平方米10元以上30元以下罚款。 第四十二条 违反本条例第三十一条第一款规定，未配备必要的安全管理人员和安全设备设施的，由景区主管部门责令停业整顿直至符合开放条件，处以2万元以上20万元以下罚款。 第四十三条 违反本条例规定的其他行为，法律、法规有处罚规定的，从其规定。",
+                  "data_mode": "snapshot",
+                  "origin_url": null,
+                  "file_sha256": null,
+                  "effective_start": null,
+                  "effective_end": null,
+                  "read_at": "2026-11-29T01:57:08.679250+00:00"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+                "publisher": "fanjingshan.gz.cn",
+                "data_mode": "snapshot",
+                "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+                "read_at": "2026-11-29T01:57:08.679250+00:00",
+                "published_at": null,
+                "effective_start": null,
+                "effective_end": null,
+                "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+                "source_group_id": "source-5ed58a437d965f6c",
+                "evidence_id": "e-77a11379cfed98a7a8"
+              },
+              {
+                "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+                "publisher": "fanjingshan.gz.cn",
+                "data_mode": "snapshot",
+                "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+                "read_at": "2026-11-29T01:57:08.679250+00:00",
+                "published_at": null,
+                "effective_start": "2019-01-01",
+                "effective_end": null,
+                "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+                "source_group_id": "source-5ed58a437d965f6c",
+                "evidence_id": "e-282ada40def63cbd88"
+              },
+              {
+                "source_url": "https://fanjingshan.gz.cn/?page_id=1176",
+                "publisher": "fanjingshan.gz.cn",
+                "data_mode": "snapshot",
+                "retrieved_at": "2026-11-29T01:57:08.679250+00:00",
+                "read_at": "2026-11-29T01:57:08.679250+00:00",
+                "published_at": null,
+                "effective_start": null,
+                "effective_end": null,
+                "content_hash": "dfc3bbb6cbb3dfccf22f5d76752c5d27a25754bec5d2f079aa0b9f0fbb826317",
+                "source_group_id": "source-5ed58a437d965f6c",
+                "evidence_id": "e-a927f16d397157b6bd"
+              },
+              {
+                "source_url": "https://fanjingshan.gz.cn/?p=11957",
+                "publisher": "fanjingshan.gz.cn",
+                "data_mode": "snapshot",
+                "retrieved_at": "2026-11-29T01:57:08.951242+00:00",
+                "read_at": "2026-11-29T01:57:08.951242+00:00",
+                "published_at": "2026-09-25T00:57:25+00:00",
+                "effective_start": "2026-09-25",
+                "effective_end": "2026-10-07",
+                "content_hash": "be21406e5464acbc084823569f97c4420fccd32e4f0908c4a6e78094bd015dca",
+                "source_group_id": "source-c35c80eca2c66e24",
+                "evidence_id": "e-ddbe7b10e055fdf156"
+              }
+            ],
+            "truncated": true,
+            "omitted_fields": [
+              "support"
+            ]
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 3,
+    "executed_tools": 3,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      57.338
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 54297,
+    "output_tokens": 3665,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 58.448,
+  "blocker": null,
+  "events_sha256": "e546cb0e3876c45233c2c39b2ee204fea774b2529de5a8583575fb77a49e06ea",
+  "events_path": "attempts/GZ-AMBIGUITY-002.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

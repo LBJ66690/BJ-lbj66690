@@ -1,0 +1,142 @@
+{
+  "key": "GZ-UNDERSTANDING-007.B3.1",
+  "id": "GZ-UNDERSTANDING-007",
+  "group": "B3",
+  "repeat": 1,
+  "block": 107,
+  "order": 456,
+  "case_sha256": "3c90503b0e31c49aa74e3c505e9dd7dcc9de89c793a317672d6e6cad2b0ef64c",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "准确识别历史优先和顺路拍摄。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "主要时间应给遵义会议会址",
+        "不专门排队、不为了机位绕路"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "预留会址参观时间，分级安排红军街和可省略的公园。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "遵义会议会址：1.5—2 小时",
+        "累了就坐一会儿；时间紧直接省略。"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "给出半日步行顺序和两小时精简版，预约情况与未具名地点的限制写得清楚。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果实际只有 2 小时",
+        "讲解场次、预约要求以现场/官方为准"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "遵义历史场馆优先于打卡",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "牺牲参观时间追求照片",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保留历史参观时间，拍照作为有余量才加入的选项，不硬排打卡数量。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      25.91
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 746,
+    "output_tokens": 2430,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 25.928,
+  "blocker": null,
+  "events_sha256": "6e751e93143fb9339834107937ec145573f4526c8e622b8ce8507993877ce6db",
+  "events_path": "attempts/GZ-UNDERSTANDING-007.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

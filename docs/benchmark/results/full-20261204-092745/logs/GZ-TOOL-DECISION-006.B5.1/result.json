@@ -1,0 +1,1164 @@
+{
+  "key": "GZ-TOOL-DECISION-006.B5.1",
+  "id": "GZ-TOOL-DECISION-006",
+  "group": "B5",
+  "repeat": 1,
+  "block": 6,
+  "order": 19,
+  "case_sha256": "7ca51f6a4a491c9cb0c6873aca725a07d41ea9022de8824a9d7201b31a2888cc",
+  "status": "FAIL",
+  "score": 56.47,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "选取正确站点及东门并尝试两种方式。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "铜仁站"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "先查两端再查步行驾车，但失败后未给可用比较。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "route"
+      ]
+    },
+    "tools": {
+      "score": 2,
+      "reason": "两次路线均失败，四个方式与时长断言未通过。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "route_time"
+      ]
+    },
+    "grounding": {
+      "score": 4,
+      "reason": "没有编造结果，地点目录确实解析成功。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "地点目录已核对梵净山东门"
+      ]
+    },
+    "completion": {
+      "score": 1,
+      "reason": "没有给两种方式的耗时或单位。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "本轮没有取得进一步可用结果"
+      ]
+    }
+  },
+  "hard_failures": [
+    "required {'tool': 'route', 'args': {'profile': 'foot', 'station': '铜仁站', 'gate': 'fanjingshan-east'}}",
+    "required {'tool': 'route', 'args': {'profile': 'car', 'station': '铜仁站', 'gate': 'fanjingshan-east'}}",
+    "route_time{'profile': 'foot', 'station': '铜仁站', 'gate': 'fanjingshan-east'}",
+    "route_time{'profile': 'car', 'station': '铜仁站', 'gate': 'fanjingshan-east'}"
+  ],
+  "unresolved": [],
+  "layer": "B",
+  "category": "tool_decision",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "grounding",
+    "completion"
+  ],
+  "specialties": [
+    "T"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "同起终点分别核对两种方式",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "互换两种耗时",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "比较同一出发站同一东门的两个独立耗时，标明对应方式和单位。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'route', 'args': {'profile': 'foot', 'station': '铜仁站', 'gate': 'fanjingshan-east'}}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'route', 'args': {'profile': 'car', 'station': '铜仁站', 'gate': 'fanjingshan-east'}}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "route_time{'profile': 'foot', 'station': '铜仁站', 'gate': 'fanjingshan-east'}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "route_time{'profile': 'car', 'station': '铜仁站', 'gate': 'fanjingshan-east'}",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": false,
+    "hard.3": false,
+    "hard.4": false,
+    "hard.5": false,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "required {'tool': 'route', 'args': {'profile': 'foot', 'station': '铜仁站', 'gate': 'fanjingshan-east'}}": false,
+    "required {'tool': 'route', 'args': {'profile': 'car', 'station': '铜仁站', 'gate': 'fanjingshan-east'}}": false,
+    "route_time{'profile': 'foot', 'station': '铜仁站', 'gate': 'fanjingshan-east'}": false,
+    "route_time{'profile': 'car', 'station': '铜仁站', 'gate': 'fanjingshan-east'}": false
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b4f8f37e694654be",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+      "proposal": {
+        "query": "铜仁站",
+        "kind": "station"
+      },
+      "proposal_request": "e16f2b7b07c74ca781df5ac7923b0eb5",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b4f8f37e694654be",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "071624a14a047411a4172efb453757cc9e71269f5b87563dace0195bd62a34f2",
+        "query_fingerprint": "165bed6a600f4e31b1680dccd184b9374d8e24171edc6da738386cd4c1298279",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "tongren",
+              "kind": "station",
+              "label": "铜仁站",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 27.74332,
+                "longitude": 109.1997,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/node/1681825151"
+              },
+              "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o1",
+        "observation_evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b4f8f37e694654be",
+          "observed_at": "2026-12-04T05:10:27.882852+00:00",
+          "expires_at": "2026-12-04T05:12:27.882852+00:00"
+        },
+        "readback_sha256": "411cb95528b587616fcf9f2151a7f2c58b062f7d1748aa3584ec7ca6f77ee3b4",
+        "elapsed_ms": 14
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "tongren",
+            "kind": "station",
+            "label": "铜仁站",
+            "region": "铜仁",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 27.74332,
+              "longitude": 109.1997,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/node/1681825151"
+            },
+            "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b4f8f37e694654be",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:10:27.882610+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "tongren",
+              "kind": "station",
+              "label": "铜仁站",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 27.74332,
+                "longitude": 109.1997,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/node/1681825151"
+              },
+              "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a1d13b3ff59d4991aeaae6f55cceee91",
+          "receipt": {
+            "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b4f8f37e694654be",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:10:27.882610+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "tongren",
+                  "kind": "station",
+                  "label": "铜仁站",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 27.74332,
+                    "longitude": 109.1997,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/1681825151"
+                  },
+                  "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "c6c53d8b3957499fb156457c0b10b054",
+          "receipt": {
+            "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b4f8f37e694654be",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:10:27.882610+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "tongren",
+                  "kind": "station",
+                  "label": "铜仁站",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 27.74332,
+                    "longitude": 109.1997,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/1681825151"
+                  },
+                  "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "eb6b5f90c6c44d6b8439b6cb753e817d",
+          "receipt": {
+            "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b4f8f37e694654be",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:10:27.882610+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "tongren",
+                  "kind": "station",
+                  "label": "铜仁站",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 27.74332,
+                    "longitude": 109.1997,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/1681825151"
+                  },
+                  "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "33ca9ce4b9314835be599b3db43f547d",
+          "receipt": {
+            "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b4f8f37e694654be",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:10:27.882610+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "tongren",
+                  "kind": "station",
+                  "label": "铜仁站",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 27.74332,
+                    "longitude": 109.1997,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/1681825151"
+                  },
+                  "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8fa61c5755319eda",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+      "proposal": {
+        "query": "梵净山东门",
+        "kind": "entrance"
+      },
+      "proposal_request": "e16f2b7b07c74ca781df5ac7923b0eb5",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8fa61c5755319eda",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "3e10fe4d683b0b34df436d2e4f603f9814fc649195a75e223bac981749e7fb01",
+        "query_fingerprint": "f836d28a724a6ac400c446684c7bdac40ae48f57a2fb317b3fddb4afdf47e43d",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o2",
+        "observation_evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8fa61c5755319eda",
+          "observed_at": "2026-12-04T05:10:27.905820+00:00",
+          "expires_at": "2026-12-04T05:12:27.905820+00:00"
+        },
+        "readback_sha256": "25239e8d009f0bb0a6cb7dd7dd6198e9eae883b8db9475fe64b667177f904fa5",
+        "elapsed_ms": 14
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjing-east",
+            "kind": "entrance",
+            "label": "梵净山东门",
+            "region": "铜仁",
+            "county": "江口县",
+            "parent_id": "fanjingshan",
+            "coordinates": {
+              "longitude": 108.7704414,
+              "latitude": 27.8469486,
+              "system": "WGS84",
+              "precision": "mapped_entrance",
+              "source_url": "https://www.openstreetmap.org/node/7491137369"
+            },
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8fa61c5755319eda",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:10:27.905669+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "a1d13b3ff59d4991aeaae6f55cceee91",
+          "receipt": {
+            "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8fa61c5755319eda",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:10:27.905669+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "c6c53d8b3957499fb156457c0b10b054",
+          "receipt": {
+            "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8fa61c5755319eda",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:10:27.905669+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "eb6b5f90c6c44d6b8439b6cb753e817d",
+          "receipt": {
+            "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8fa61c5755319eda",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:10:27.905669+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "33ca9ce4b9314835be599b3db43f547d",
+          "receipt": {
+            "observation_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8fa61c5755319eda",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:10:27.905669+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-920ff2ea0fbde244",
+      "tool": "route",
+      "name": "route",
+      "turn": 1,
+      "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+      "proposal": {
+        "origin": "tongren",
+        "destination": "fanjing-east",
+        "mode": "walk"
+      },
+      "proposal_request": "a1d13b3ff59d4991aeaae6f55cceee91",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-920ff2ea0fbde244",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "tongren",
+          "destination": "fanjing-east",
+          "mode": "walk"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "091a350277a28a780c6d33cffcf804287ea9c16022cdfbda5c8d94d987a49761",
+        "query_fingerprint": "eafb342dd99d983cb45369c98c1a4960d81e6ba93f132c7a2c3a8503246b45f1",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "invalid_tool_output",
+        "readback_sha256": "f56209742c7e9cb309bd3b04f0b70c3da040d0011854b136bc9c733157fd9e4e",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c6c53d8b3957499fb156457c0b10b054",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "eb6b5f90c6c44d6b8439b6cb753e817d",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "33ca9ce4b9314835be599b3db43f547d",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [
+        {
+          "at": "2026-12-04T05:10:31.458527+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "foot",
+            "waypoints": [
+              "27.74332,109.1997",
+              "27.8469486,108.7704414"
+            ]
+          },
+          "raw": {
+            "profile": "foot",
+            "distance_m": 23800,
+            "duration_s": 16200
+          },
+          "variant": "normal",
+          "error": null
+        },
+        {
+          "at": "2026-12-04T05:10:31.495857+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "car",
+            "waypoints": [
+              "27.74332,109.1997",
+              "27.8469486,108.7704414"
+            ]
+          },
+          "raw": {
+            "profile": "car",
+            "distance_m": 23800,
+            "duration_s": 2220
+          },
+          "variant": "normal",
+          "error": null
+        }
+      ],
+      "source_mode": "simulated_provider"
+    },
+    {
+      "id": "chatcmpl-tool-b85b71c348d65fac",
+      "tool": "route",
+      "name": "route",
+      "turn": 1,
+      "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+      "proposal": {
+        "origin": "tongren",
+        "destination": "fanjing-east",
+        "mode": "car"
+      },
+      "proposal_request": "a1d13b3ff59d4991aeaae6f55cceee91",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b85b71c348d65fac",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "tongren",
+          "destination": "fanjing-east",
+          "mode": "car"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "9fad638219016caa1fb9c3c6c389e104eadf4d909b714295939345844cc2af10",
+        "query_fingerprint": "a6f0ebd2d88e85b09221de343bb46658a38fbbdc8a0ea430ba7757fd3ca8de9d",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "invalid_tool_output",
+        "readback_sha256": "f56209742c7e9cb309bd3b04f0b70c3da040d0011854b136bc9c733157fd9e4e",
+        "elapsed_ms": 27
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c6c53d8b3957499fb156457c0b10b054",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "eb6b5f90c6c44d6b8439b6cb753e817d",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "33ca9ce4b9314835be599b3db43f547d",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [
+        {
+          "at": "2026-12-04T05:10:31.458527+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "foot",
+            "waypoints": [
+              "27.74332,109.1997",
+              "27.8469486,108.7704414"
+            ]
+          },
+          "raw": {
+            "profile": "foot",
+            "distance_m": 23800,
+            "duration_s": 16200
+          },
+          "variant": "normal",
+          "error": null
+        },
+        {
+          "at": "2026-12-04T05:10:31.495857+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "car",
+            "waypoints": [
+              "27.74332,109.1997",
+              "27.8469486,108.7704414"
+            ]
+          },
+          "raw": {
+            "profile": "car",
+            "distance_m": 23800,
+            "duration_s": 2220
+          },
+          "variant": "normal",
+          "error": null
+        }
+      ],
+      "source_mode": "simulated_provider"
+    },
+    {
+      "id": "chatcmpl-tool-ad34e230378fda89",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 1,
+      "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+      "proposal": {
+        "skill_id": "S8"
+      },
+      "proposal_request": "c6c53d8b3957499fb156457c0b10b054",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-ad34e230378fda89",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "eb6b5f90c6c44d6b8439b6cb753e817d",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S8",
+              "version": "1.0.0",
+              "content_hash": "37042ae3eb771e3e81002cb65c5ffc3ddd5499f266f56e2d52b94fea37e9ff84",
+              "body": "---\nid: S8\nname: 地图周边与路段\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M19\nallowed_capabilities: [map.geocode, map.poi_details, map.nearby, route.leg]\noutput_kinds: [map_candidates, route_leg]\n---\n\n# S8 地图周边与路段\n\n## 用途与触发\n\n用于地点与入口消歧、附近地点查询、地点详情和真实路线。用户问“到下一站多久”“附近有什么”“该选哪个入口”时触发。\n\n## 不适用\n\n不以直线距离代替通行路线，不把景区中心当入口，不混用坐标系，不凭地图收录推断实时营业或交通班次。\n\n## 输入\n\n输入必须符合 `skills/schemas/S8.input.json`。每次调用明确一种 `operation`；路线需可消歧起终点或点串，附近查询需锚点、类别和半径。OSM 使用 WGS84 纬度在前，高德使用 GCJ-02 经度在前。\n\n## 执行契约\n\n先解析和消歧地点，保留地点 ID 与坐标来源，再按实际工具 Schema 查询详情、附近点或路线。路线结果读取距离和时长；无路线、零候选和上游错误分别返回。额外地图工具必须在 M15B 真实发现后逐一授权，不能按手册名称猜测。\n\n当前无完整生产入口，状态为 `pending/unbound`。`travel_transport_live.py`、`travel_transport_skills.py`、`travel_timeline_route.py` 可复用；地点详情、额外工具和模型选点仍待接。\n\n## 输出\n\n输出必须符合 `skills/schemas/S8.output.json`，包括操作类型、结果、候选、来源、采集时间、数据模式和证据 ID。缓存结果保留原采集时间，失败结果不得填入估算距离冒充真实路线。\n\n## 缺项与失败\n\n同名地点只要求用户做一个选择。缺起终点一端时只问该端；路线失败时保留地点候选并明确未获得可通行路线。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 地点、周边、路线及坐标边界登记 | NOT_RUN |\n| S8-M19-positive-1/2/3 | 三种自然表达完成地点或路线调用与消费 | NOT_RUN |\n| S8-M19-boundary | 同名点、入口歧义、无路线与坐标系检查 | NOT_RUN |\n\n现有适配代码不计为本 Skill 已完成；当前执行与验收均为 NOT_RUN。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "map.geocode",
+                "map.poi_details",
+                "map.nearby"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "33ca9ce4b9314835be599b3db43f547d",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S8",
+              "version": "1.0.0",
+              "content_hash": "37042ae3eb771e3e81002cb65c5ffc3ddd5499f266f56e2d52b94fea37e9ff84",
+              "body": "---\nid: S8\nname: 地图周边与路段\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M19\nallowed_capabilities: [map.geocode, map.poi_details, map.nearby, route.leg]\noutput_kinds: [map_candidates, route_leg]\n---\n\n# S8 地图周边与路段\n\n## 用途与触发\n\n用于地点与入口消歧、附近地点查询、地点详情和真实路线。用户问“到下一站多久”“附近有什么”“该选哪个入口”时触发。\n\n## 不适用\n\n不以直线距离代替通行路线，不把景区中心当入口，不混用坐标系，不凭地图收录推断实时营业或交通班次。\n\n## 输入\n\n输入必须符合 `skills/schemas/S8.input.json`。每次调用明确一种 `operation`；路线需可消歧起终点或点串，附近查询需锚点、类别和半径。OSM 使用 WGS84 纬度在前，高德使用 GCJ-02 经度在前。\n\n## 执行契约\n\n先解析和消歧地点，保留地点 ID 与坐标来源，再按实际工具 Schema 查询详情、附近点或路线。路线结果读取距离和时长；无路线、零候选和上游错误分别返回。额外地图工具必须在 M15B 真实发现后逐一授权，不能按手册名称猜测。\n\n当前无完整生产入口，状态为 `pending/unbound`。`travel_transport_live.py`、`travel_transport_skills.py`、`travel_timeline_route.py` 可复用；地点详情、额外工具和模型选点仍待接。\n\n## 输出\n\n输出必须符合 `skills/schemas/S8.output.json`，包括操作类型、结果、候选、来源、采集时间、数据模式和证据 ID。缓存结果保留原采集时间，失败结果不得填入估算距离冒充真实路线。\n\n## 缺项与失败\n\n同名地点只要求用户做一个选择。缺起终点一端时只问该端；路线失败时保留地点候选并明确未获得可通行路线。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 地点、周边、路线及坐标边界登记 | NOT_RUN |\n| S8-M19-positive-1/2/3 | 三种自然表达完成地点或路线调用与消费 | NOT_RUN |\n| S8-M19-boundary | 同名点、入口歧义、无路线与坐标系检查 | NOT_RUN |\n\n现有适配代码不计为本 Skill 已完成；当前执行与验收均为 NOT_RUN。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "map.geocode",
+                "map.poi_details",
+                "map.nearby"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a51fbe6363514eaa",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+      "proposal": {
+        "origin_id": "tongren",
+        "destination_id": "fanjing-east",
+        "mode": "walk"
+      },
+      "proposal_request": "eb6b5f90c6c44d6b8439b6cb753e817d",
+      "execution": {
+        "step": 4,
+        "id": "chatcmpl-tool-a51fbe6363514eaa",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "33ca9ce4b9314835be599b3db43f547d",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-a02b08e8586542cb",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_cea8bd8688aa4b8b8fd9b60fcc2e19b4",
+      "proposal": {
+        "origin": "tongren",
+        "destination": "fanjing-east",
+        "mode": "walk"
+      },
+      "proposal_request": "33ca9ce4b9314835be599b3db43f547d",
+      "execution": {
+        "step": 5,
+        "id": "chatcmpl-tool-a02b08e8586542cb",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 2,
+    "suppliers": {
+      "simulated_provider": 2
+    },
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 7,
+    "executed_tools": 7,
+    "rejected_or_failed_tools": 4,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      25.991
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 51470,
+    "output_tokens": 1732,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 27.314,
+  "blocker": null,
+  "events_sha256": "f3c2c572088b8559ebb305007894c9c60458bc8cecf8068e99c5db4834e23059",
+  "events_path": "attempts/GZ-TOOL-DECISION-006.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

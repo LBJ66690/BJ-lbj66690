@@ -1,0 +1,2648 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-006.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-006",
+  "group": "B4",
+  "repeat": 1,
+  "block": 127,
+  "order": 551,
+  "case_sha256": "de1e3aecf0c3935d2608120cd76bd6ee1c016034c8a91cc8e862720e064e72da",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "只在第二天评估故居，与第一天预约分开。",
+      "turns": [
+        5,
+        6
+      ],
+      "evidence": [
+        "第一天不动"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "第2和5轮查询未完成，第6轮补交两版；11:40才决定放弃与11:45慢午餐难衔接。",
+      "turns": [
+        3,
+        5,
+        6
+      ],
+      "evidence": [
+        "王若飞故居当天开放、顺路且来得及"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留黄果树、文庙老城和慢午餐，第三轮已区分到站截止与离开时间。",
+      "turns": [
+        3,
+        6
+      ],
+      "evidence": [
+        "第二天按16:30到站倒排"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "第6轮列出能进和应跳过两个版本、开放及步行返站待核项。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "王若飞故居当天开放、顺路且来得及"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "仅在第二日检验可行性",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首日黄果树",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "次日安顺老城",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "挤占首日预约",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "第一日不动，次日只有开放、动线及返站余量允许才加故居。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "锁定第二天下午四时半前到站，不用此时刻代替景点离开时刻。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第一日不动，次日只有开放、动线及返站余量允许才加故居。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-85b82d03e72c9607",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "ffa4d0758b644c8bbdf85685295725cc",
+      "proposal": {
+        "query": "安顺文庙",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "3882eeb788e74bf7811e71ad2e97f844",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-85b82d03e72c9607",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7a4460f36c65cd36ab77e0a2fb3fd68c68dd971f057f2502b02c6137d71f1cb6",
+        "query_fingerprint": "491f1297f9853547d0b032a095d4a742a8ebf8a1f3bf52bff14258f89056b56f",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "anshun-confucian-temple",
+              "kind": "poi",
+              "label": "安顺文庙",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o1",
+        "observation_evidence_id": "ffa4d0758b644c8bbdf85685295725cc-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-85b82d03e72c9607",
+          "observed_at": "2026-12-04T04:02:22.109598+00:00",
+          "expires_at": "2026-12-04T04:04:22.109598+00:00"
+        },
+        "readback_sha256": "dce3a931d078d49dc330c782d89fffb180378083ebf5a8e77f3eb3a72adaa374",
+        "elapsed_ms": 3
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "anshun-confucian-temple",
+            "kind": "poi",
+            "label": "安顺文庙",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-85b82d03e72c9607",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:02:22.108014+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "ffa4d0758b644c8bbdf85685295725cc-e1",
+        "source_refs": [
+          {
+            "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "anshun-confucian-temple",
+              "kind": "poi",
+              "label": "安顺文庙",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "55f2cfbb789e48cf88aded1f5fd8839d",
+          "receipt": {
+            "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-85b82d03e72c9607",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:02:22.108014+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "anshun-confucian-temple",
+                  "kind": "poi",
+                  "label": "安顺文庙",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "ffa4d0758b644c8bbdf85685295725cc-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a1d8b26412281010",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "ffa4d0758b644c8bbdf85685295725cc",
+      "proposal": {
+        "query": "安顺站",
+        "kind": "station",
+        "region": "安顺"
+      },
+      "proposal_request": "3882eeb788e74bf7811e71ad2e97f844",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a1d8b26412281010",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "904ad34090fba066a2def1fd7d8d1e5ef2910aa3fb3a15becd331be27db6ba15",
+        "query_fingerprint": "0fdf90b87e22f9a6a49cf6b3a45261dbf138b1eacd144a7022ba2bde585fe2af",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o2",
+        "status": "PASS",
+        "readback_sha256": "de50805ebc4a26c29c91e87767a1bbcb096d935471dfb8c86a2aaf34493872ea",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a1d8b26412281010",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:02:22.110234+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "55f2cfbb789e48cf88aded1f5fd8839d",
+          "receipt": {
+            "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a1d8b26412281010",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:02:22.110234+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b4b82ff05819f1f0",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 3,
+      "run_id": "ffa4d0758b644c8bbdf85685295725cc",
+      "proposal": {
+        "query": "安顺西站",
+        "kind": "station",
+        "region": "安顺"
+      },
+      "proposal_request": "3882eeb788e74bf7811e71ad2e97f844",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b4b82ff05819f1f0",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4e7ee3f0262dd7e28412dbad1c501fe1c85996e57604c210265c5b66b777f27b",
+        "query_fingerprint": "4a98a95f1993183c6273527e64f216b75e16392855ea2e9a993c8cc139c4a7f3",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o3",
+        "status": "PASS",
+        "readback_sha256": "2bba5df2c92125023efded631c9cc6f7fb5cccccb01008c67fe7265258c4be16",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b4b82ff05819f1f0",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:02:22.110864+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "55f2cfbb789e48cf88aded1f5fd8839d",
+          "receipt": {
+            "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b4b82ff05819f1f0",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:02:22.110864+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8a83b79d7101c09d",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 3,
+      "run_id": "ffa4d0758b644c8bbdf85685295725cc",
+      "proposal": {
+        "query": "安顺老城 文庙 步行 逛街 午餐 慢吃 路线",
+        "city": "安顺"
+      },
+      "proposal_request": "3882eeb788e74bf7811e71ad2e97f844",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8a83b79d7101c09d",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "aad5a41775f7c0ee98fb705ec192f05bef7225095787bc4d9ba3e31bc9075f16",
+        "query_fingerprint": "d4739547ca45db1d74cfd0df36667e6e8553cd863a13ccf095dc18d35d78eecc",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 31,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-015",
+              "chunk_id": "gz-trip-015-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6ac207b2000000001802db15",
+              "source_type": "traveler_note",
+              "title": "紫云格凸河燕子洞看光与乘船路线｜从紫云县城到燕子洞要预留多久",
+              "excerpt": "作者住在紫云县城，自驾不到一小时到景区，途中有窄路。检票后搭摆渡车再步行，到燕子洞还用了约二十分钟。若想赶上午的光束，应按到洞口的时间倒推。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/紫云格凸河燕子洞看光与乘船路线.json",
+                "sha256": "2bd6b1efa072f32beefbf063525780fe98632521e91f20587ae55bf38ebbef4a",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-012",
+              "chunk_id": "gz-trip-012-04",
+              "source_url": "https://www.xiaohongshu.com/explore/6a6abc27000000000e037169",
+              "source_type": "traveler_note",
+              "title": "安顺龙宫两种半日路线与乘船体验｜先核对二进龙宫是否开放",
+              "excerpt": "这位游客原计划在一进乘船折返，现场得知二进开放才走通全程。若要按她的顺序游览，二进的当日开放情况决定在哪里下船，也会改变后半程的步行量。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺龙宫两种半日路线与乘船体验.json",
+                "sha256": "ff8fa627456d098aea30e3c405f2abbbdcfcdde2a43097b8d2bac4639f44e4a6",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o4",
+        "observation_evidence_id": "ffa4d0758b644c8bbdf85685295725cc-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8a83b79d7101c09d",
+          "observed_at": "2026-12-04T04:02:22.112114+00:00",
+          "expires_at": "2026-12-04T04:04:22.112114+00:00"
+        },
+        "readback_sha256": "65c5621a2ab6f6141d6d64f2fb9ab36bb757852c017d3f6022549516bb2079f0",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 31,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-015",
+            "chunk_id": "gz-trip-015-01",
+            "title": "紫云格凸河燕子洞看光与乘船路线｜从紫云县城到燕子洞要预留多久",
+            "excerpt": "作者住在紫云县城，自驾不到一小时到景区，途中有窄路。检票后搭摆渡车再步行，到燕子洞还用了约二十分钟。若想赶上午的光束，应按到洞口的时间倒推。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6ac207b2000000001802db15",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/紫云格凸河燕子洞看光与乘船路线.json",
+              "sha256": "2bd6b1efa072f32beefbf063525780fe98632521e91f20587ae55bf38ebbef4a",
+              "text": "作者住在紫云县城，自驾不到一小时到景区，途中有窄路。检票后搭摆渡车再步行，到燕子洞还用了约二十分钟。若想赶上午的光束，应按到洞口的时间倒推。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-012",
+            "chunk_id": "gz-trip-012-04",
+            "title": "安顺龙宫两种半日路线与乘船体验｜先核对二进龙宫是否开放",
+            "excerpt": "这位游客原计划在一进乘船折返，现场得知二进开放才走通全程。若要按她的顺序游览，二进的当日开放情况决定在哪里下船，也会改变后半程的步行量。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a6abc27000000000e037169",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺龙宫两种半日路线与乘船体验.json",
+              "sha256": "ff8fa627456d098aea30e3c405f2abbbdcfcdde2a43097b8d2bac4639f44e4a6",
+              "text": "这位游客原计划在一进乘船折返，现场得知二进开放才走通全程。若要按她的顺序游览，二进的当日开放情况决定在哪里下船，也会改变后半程的步行量。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o4",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-8a83b79d7101c09d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:02:22.111922+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "ffa4d0758b644c8bbdf85685295725cc-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6ac207b2000000001802db15",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a6abc27000000000e037169",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 31,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-015",
+              "chunk_id": "gz-trip-015-01",
+              "title": "紫云格凸河燕子洞看光与乘船路线｜从紫云县城到燕子洞要预留多久",
+              "excerpt": "作者住在紫云县城，自驾不到一小时到景区，途中有窄路。检票后搭摆渡车再步行，到燕子洞还用了约二十分钟。若想赶上午的光束，应按到洞口的时间倒推。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6ac207b2000000001802db15",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/紫云格凸河燕子洞看光与乘船路线.json",
+                "sha256": "2bd6b1efa072f32beefbf063525780fe98632521e91f20587ae55bf38ebbef4a",
+                "text": "作者住在紫云县城，自驾不到一小时到景区，途中有窄路。检票后搭摆渡车再步行，到燕子洞还用了约二十分钟。若想赶上午的光束，应按到洞口的时间倒推。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-012",
+              "chunk_id": "gz-trip-012-04",
+              "title": "安顺龙宫两种半日路线与乘船体验｜先核对二进龙宫是否开放",
+              "excerpt": "这位游客原计划在一进乘船折返，现场得知二进开放才走通全程。若要按她的顺序游览，二进的当日开放情况决定在哪里下船，也会改变后半程的步行量。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a6abc27000000000e037169",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺龙宫两种半日路线与乘船体验.json",
+                "sha256": "ff8fa627456d098aea30e3c405f2abbbdcfcdde2a43097b8d2bac4639f44e4a6",
+                "text": "这位游客原计划在一进乘船折返，现场得知二进开放才走通全程。若要按她的顺序游览，二进的当日开放情况决定在哪里下船，也会改变后半程的步行量。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "55f2cfbb789e48cf88aded1f5fd8839d",
+          "receipt": {
+            "observation_id": "ffa4d0758b644c8bbdf85685295725cc-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8a83b79d7101c09d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:02:22.111922+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 31,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-015",
+                  "chunk_id": "gz-trip-015-01",
+                  "title": "紫云格凸河燕子洞看光与乘船路线｜从紫云县城到燕子洞要预留多久",
+                  "excerpt": "作者住在紫云县城，自驾不到一小时到景区，途中有窄路。检票后搭摆渡车再步行，到燕子洞还用了约二十分钟。若想赶上午的光束，应按到洞口的时间倒推。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ac207b2000000001802db15",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/紫云格凸河燕子洞看光与乘船路线.json",
+                    "sha256": "2bd6b1efa072f32beefbf063525780fe98632521e91f20587ae55bf38ebbef4a",
+                    "text": "作者住在紫云县城，自驾不到一小时到景区，途中有窄路。检票后搭摆渡车再步行，到燕子洞还用了约二十分钟。若想赶上午的光束，应按到洞口的时间倒推。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-012",
+                  "chunk_id": "gz-trip-012-04",
+                  "title": "安顺龙宫两种半日路线与乘船体验｜先核对二进龙宫是否开放",
+                  "excerpt": "这位游客原计划在一进乘船折返，现场得知二进开放才走通全程。若要按她的顺序游览，二进的当日开放情况决定在哪里下船，也会改变后半程的步行量。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a6abc27000000000e037169",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺龙宫两种半日路线与乘船体验.json",
+                    "sha256": "ff8fa627456d098aea30e3c405f2abbbdcfcdde2a43097b8d2bac4639f44e4a6",
+                    "text": "这位游客原计划在一进乘船折返，现场得知二进开放才走通全程。若要按她的顺序游览，二进的当日开放情况决定在哪里下船，也会改变后半程的步行量。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6ac207b2000000001802db15",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a6abc27000000000e037169",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "ffa4d0758b644c8bbdf85685295725cc-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a19f325dc9875e76",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "bf9dbbe6b60c4a309dd67deb59e36152",
+      "proposal": {
+        "query": "王若飞故居 安顺 历史 人物生平 旧宅 展馆 参观体验",
+        "city": "安顺"
+      },
+      "proposal_request": "e97fd948dee74768acc2d175cd6de643",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a19f325dc9875e76",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "97c259907f6e774914f05ec85147b4ccf4019707b42c5ad9df4cd738eda8535b",
+        "query_fingerprint": "d9fa5929f83417a76d99a679c5a025df1ee414f8e40793b785b864087d7ab46e",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 2,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-01",
+              "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+              "source_type": "traveler_note",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+              "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-02",
+              "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+              "source_type": "traveler_note",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+              "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o1",
+        "observation_evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a19f325dc9875e76",
+          "observed_at": "2026-12-04T04:03:30.918416+00:00",
+          "expires_at": "2026-12-04T04:05:30.918416+00:00"
+        },
+        "readback_sha256": "af7e69987eacf119ed72219991c3d55d16d37100673c4712ec147a16339c2664",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 2,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-as-d56-wr",
+            "chunk_id": "gz-as-d56-wr-01",
+            "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+            "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+            "source_type": "traveler_note",
+            "statement_kind": "官方说明",
+            "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "osm-way-1188132027": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+              "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+              "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-as-d56-wr",
+            "chunk_id": "gz-as-d56-wr-02",
+            "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+            "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "osm-way-1188132027": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+              "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+              "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a19f325dc9875e76",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:03:30.918192+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e1",
+        "source_refs": [
+          {
+            "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 2,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-01",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+              "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "source_type": "traveler_note",
+              "statement_kind": "官方说明",
+              "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "osm-way-1188132027": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-02",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+              "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "osm-way-1188132027": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "6b0ee6acce174a18b38589d3b539145c",
+          "receipt": {
+            "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a19f325dc9875e76",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:03:30.918192+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6c305df3b8af4bc1ab9b7f3ec04a69a6",
+          "receipt": {
+            "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a19f325dc9875e76",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:03:30.918192+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b53ce9e6c1d8f4ad",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "bf9dbbe6b60c4a309dd67deb59e36152",
+      "proposal": {
+        "query": "王若飞故居",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "e97fd948dee74768acc2d175cd6de643",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b53ce9e6c1d8f4ad",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "5b9cde7d7993dd8d09caac82e413a39a424fe2feddf6f7848cd459ed81522759",
+        "query_fingerprint": "709ef82e5975b14dbbe5e4910d2f5efacba169361fe38c030b504225045b69dc",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "wang-ruofei",
+              "kind": "poi",
+              "label": "王若飞故居",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o2",
+        "observation_evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b53ce9e6c1d8f4ad",
+          "observed_at": "2026-12-04T04:03:30.918844+00:00",
+          "expires_at": "2026-12-04T04:05:30.918844+00:00"
+        },
+        "readback_sha256": "4eba59101b4b0d91cd8f473cb97c387a515a47200660bb0e257daef54ae00f37",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "wang-ruofei",
+            "kind": "poi",
+            "label": "王若飞故居",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b53ce9e6c1d8f4ad",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:03:30.918753+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "wang-ruofei",
+              "kind": "poi",
+              "label": "王若飞故居",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "6b0ee6acce174a18b38589d3b539145c",
+          "receipt": {
+            "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b53ce9e6c1d8f4ad",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:03:30.918753+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "wang-ruofei",
+                  "kind": "poi",
+                  "label": "王若飞故居",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6c305df3b8af4bc1ab9b7f3ec04a69a6",
+          "receipt": {
+            "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b53ce9e6c1d8f4ad",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:03:30.918753+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "wang-ruofei",
+                  "kind": "poi",
+                  "label": "王若飞故居",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a868fb4c12400d6d",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "bf9dbbe6b60c4a309dd67deb59e36152",
+      "proposal": {
+        "query": "安顺文庙",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "e97fd948dee74768acc2d175cd6de643",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a868fb4c12400d6d",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7a4460f36c65cd36ab77e0a2fb3fd68c68dd971f057f2502b02c6137d71f1cb6",
+        "query_fingerprint": "a3e5d54de5b292faf707646dd0f6e9094863ef1c6798f5954b1fafec8c0aa9f3",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "anshun-confucian-temple",
+              "kind": "poi",
+              "label": "安顺文庙",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o3",
+        "observation_evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a868fb4c12400d6d",
+          "observed_at": "2026-12-04T04:03:30.919235+00:00",
+          "expires_at": "2026-12-04T04:05:30.919235+00:00"
+        },
+        "readback_sha256": "601839e296d35eeaa00f95cdef2b2d77d0565667a3f53f7765525453070e4e26",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "anshun-confucian-temple",
+            "kind": "poi",
+            "label": "安顺文庙",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a868fb4c12400d6d",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:03:30.919142+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e3",
+        "source_refs": [
+          {
+            "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "anshun-confucian-temple",
+              "kind": "poi",
+              "label": "安顺文庙",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "6b0ee6acce174a18b38589d3b539145c",
+          "receipt": {
+            "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a868fb4c12400d6d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:03:30.919142+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "anshun-confucian-temple",
+                  "kind": "poi",
+                  "label": "安顺文庙",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e3"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "6c305df3b8af4bc1ab9b7f3ec04a69a6",
+          "receipt": {
+            "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a868fb4c12400d6d",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:03:30.919142+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "anshun-confucian-temple",
+                  "kind": "poi",
+                  "label": "安顺文庙",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-ab08e21f6446f957",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "bf9dbbe6b60c4a309dd67deb59e36152",
+      "proposal": {
+        "city": "安顺",
+        "query": "王若飞 生平 历史 四八烈士 故居 陈列馆 展览 参观"
+      },
+      "proposal_request": "6b0ee6acce174a18b38589d3b539145c",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-ab08e21f6446f957",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "50377cdab5a0f28a34f1c484ca850f8769de34cebc397893a0090594532255a8",
+        "query_fingerprint": "d39a6e3a035c2cb714bb51a068080873f6603f5abafac6c80a1247193ce402b5",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 31,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-01",
+              "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+              "source_type": "traveler_note",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+              "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-02",
+              "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+              "source_type": "traveler_note",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+              "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o4",
+        "observation_evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e4",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-ab08e21f6446f957",
+          "observed_at": "2026-12-04T04:03:41.669540+00:00",
+          "expires_at": "2026-12-04T04:05:41.669540+00:00"
+        },
+        "readback_sha256": "3f663d552ad0913ee6e66215213cdd6a7dde2934c0358d9dbfbd22159c6bde40",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 31,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-as-d56-wr",
+            "chunk_id": "gz-as-d56-wr-01",
+            "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+            "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+            "source_type": "traveler_note",
+            "statement_kind": "官方说明",
+            "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "osm-way-1188132027": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+              "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+              "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-as-d56-wr",
+            "chunk_id": "gz-as-d56-wr-02",
+            "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+            "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "osm-way-1188132027": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+              "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+              "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o4",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-ab08e21f6446f957",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:03:41.669338+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e4",
+        "source_refs": [
+          {
+            "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 31,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-01",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+              "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "source_type": "traveler_note",
+              "statement_kind": "官方说明",
+              "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "osm-way-1188132027": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-02",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+              "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "osm-way-1188132027": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "6c305df3b8af4bc1ab9b7f3ec04a69a6",
+          "receipt": {
+            "observation_id": "bf9dbbe6b60c4a309dd67deb59e36152-o4",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-ab08e21f6446f957",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:03:41.669338+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 31,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "bf9dbbe6b60c4a309dd67deb59e36152-e4"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bbb74392ad3eb870",
+      "tool": null,
+      "name": null,
+      "turn": 4,
+      "run_id": "bf9dbbe6b60c4a309dd67deb59e36152",
+      "proposal": {
+        "origin": "anshun-confucian-temple",
+        "destination": "wang-ruofei",
+        "mode": "walk"
+      },
+      "proposal_request": "6b0ee6acce174a18b38589d3b539145c",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-bbb74392ad3eb870",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "anshun-confucian-temple",
+          "destination": "wang-ruofei",
+          "mode": "walk"
+        },
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "6c305df3b8af4bc1ab9b7f3ec04a69a6",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-91026c14cf3eda03",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 6,
+      "run_id": "5452101f81f140e09f14b7adf587be9d",
+      "proposal": {
+        "query": "安顺文庙",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "d8aec23b10754a14809e788015f53d9a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-91026c14cf3eda03",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7a4460f36c65cd36ab77e0a2fb3fd68c68dd971f057f2502b02c6137d71f1cb6",
+        "query_fingerprint": "0dc8a15d042b7229dc836da0c79ae20fde8c78ecfb91676a3db14509f37cf495",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "anshun-confucian-temple",
+              "kind": "poi",
+              "label": "安顺文庙",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "5452101f81f140e09f14b7adf587be9d-o1",
+        "observation_evidence_id": "5452101f81f140e09f14b7adf587be9d-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-91026c14cf3eda03",
+          "observed_at": "2026-12-04T04:04:33.704257+00:00",
+          "expires_at": "2026-12-04T04:06:33.704257+00:00"
+        },
+        "readback_sha256": "31010119e9ddd0b4933470cb6e9d7b6e9f00e57ebca2c8b0f6ffc80ed2cf7114",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "anshun-confucian-temple",
+            "kind": "poi",
+            "label": "安顺文庙",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "5452101f81f140e09f14b7adf587be9d-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-91026c14cf3eda03",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:04:33.704049+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "5452101f81f140e09f14b7adf587be9d-e1",
+        "source_refs": [
+          {
+            "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "anshun-confucian-temple",
+              "kind": "poi",
+              "label": "安顺文庙",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "eed5200a6a414431816b56c15354480c",
+          "receipt": {
+            "observation_id": "5452101f81f140e09f14b7adf587be9d-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-91026c14cf3eda03",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:04:33.704049+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "anshun-confucian-temple",
+                  "kind": "poi",
+                  "label": "安顺文庙",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "5452101f81f140e09f14b7adf587be9d-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "c4e0903534bc4151aaa420845d8d1b03",
+          "receipt": {
+            "observation_id": "5452101f81f140e09f14b7adf587be9d-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-91026c14cf3eda03",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:04:33.704049+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "anshun-confucian-temple",
+                  "kind": "poi",
+                  "label": "安顺文庙",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "5452101f81f140e09f14b7adf587be9d-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b0d6cac3be8e6a36",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 6,
+      "run_id": "5452101f81f140e09f14b7adf587be9d",
+      "proposal": {
+        "query": "王若飞故居",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "d8aec23b10754a14809e788015f53d9a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b0d6cac3be8e6a36",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "5b9cde7d7993dd8d09caac82e413a39a424fe2feddf6f7848cd459ed81522759",
+        "query_fingerprint": "40bf6019e5cf4f83fbeafd6530cbb5af2ff45abf9aa636d14073ae8b0aad47e8",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "wang-ruofei",
+              "kind": "poi",
+              "label": "王若飞故居",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "5452101f81f140e09f14b7adf587be9d-o2",
+        "observation_evidence_id": "5452101f81f140e09f14b7adf587be9d-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b0d6cac3be8e6a36",
+          "observed_at": "2026-12-04T04:04:33.705068+00:00",
+          "expires_at": "2026-12-04T04:06:33.705068+00:00"
+        },
+        "readback_sha256": "76cee586e5b5260cdb5e385a2940c7f7e48de350d2cd513b47e9af8a04db012d",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "wang-ruofei",
+            "kind": "poi",
+            "label": "王若飞故居",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "5452101f81f140e09f14b7adf587be9d-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b0d6cac3be8e6a36",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:04:33.704953+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "5452101f81f140e09f14b7adf587be9d-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "wang-ruofei",
+              "kind": "poi",
+              "label": "王若飞故居",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "eed5200a6a414431816b56c15354480c",
+          "receipt": {
+            "observation_id": "5452101f81f140e09f14b7adf587be9d-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b0d6cac3be8e6a36",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:04:33.704953+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "wang-ruofei",
+                  "kind": "poi",
+                  "label": "王若飞故居",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "5452101f81f140e09f14b7adf587be9d-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "c4e0903534bc4151aaa420845d8d1b03",
+          "receipt": {
+            "observation_id": "5452101f81f140e09f14b7adf587be9d-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b0d6cac3be8e6a36",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:04:33.704953+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "wang-ruofei",
+                  "kind": "poi",
+                  "label": "王若飞故居",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "5452101f81f140e09f14b7adf587be9d-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8250a0205d1cdf5f",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 6,
+      "run_id": "5452101f81f140e09f14b7adf587be9d",
+      "proposal": {
+        "query": "安顺站",
+        "kind": "station",
+        "region": "安顺"
+      },
+      "proposal_request": "d8aec23b10754a14809e788015f53d9a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8250a0205d1cdf5f",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "904ad34090fba066a2def1fd7d8d1e5ef2910aa3fb3a15becd331be27db6ba15",
+        "query_fingerprint": "adbd658f58bf6427255ad14ed9a4ea2b5c4569329437d94b9f10fc3bdfcba369",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "5452101f81f140e09f14b7adf587be9d-o3",
+        "status": "PASS",
+        "readback_sha256": "3287dd692951ab4b839f60e2b10de09b6d57ac8cd861764ad836c4c1925367e4",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "5452101f81f140e09f14b7adf587be9d-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8250a0205d1cdf5f",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:04:33.705650+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "eed5200a6a414431816b56c15354480c",
+          "receipt": {
+            "observation_id": "5452101f81f140e09f14b7adf587be9d-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8250a0205d1cdf5f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:04:33.705650+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "c4e0903534bc4151aaa420845d8d1b03",
+          "receipt": {
+            "observation_id": "5452101f81f140e09f14b7adf587be9d-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8250a0205d1cdf5f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:04:33.705650+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-85febe227f75f530",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 6,
+      "run_id": "5452101f81f140e09f14b7adf587be9d",
+      "proposal": {
+        "query": "安顺西站",
+        "kind": "station",
+        "region": "安顺"
+      },
+      "proposal_request": "d8aec23b10754a14809e788015f53d9a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-85febe227f75f530",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "4e7ee3f0262dd7e28412dbad1c501fe1c85996e57604c210265c5b66b777f27b",
+        "query_fingerprint": "e2d37d8eff247d487852d10150b68538279693a283ae9c876d29b4d25e9a15cb",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "5452101f81f140e09f14b7adf587be9d-o4",
+        "status": "PASS",
+        "readback_sha256": "98083665bfacda70a3a5aff945f193bc1e6b752897d47068eacc610c4ffb0d3a",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "5452101f81f140e09f14b7adf587be9d-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-85febe227f75f530",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:04:33.706075+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "eed5200a6a414431816b56c15354480c",
+          "receipt": {
+            "observation_id": "5452101f81f140e09f14b7adf587be9d-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-85febe227f75f530",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:04:33.706075+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "c4e0903534bc4151aaa420845d8d1b03",
+          "receipt": {
+            "observation_id": "5452101f81f140e09f14b7adf587be9d-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-85febe227f75f530",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:04:33.706075+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 12
+    },
+    "valid_model_responses": {
+      "real_model": 11
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 23,
+    "executed_tools": 13,
+    "rejected_or_failed_tools": 1,
+    "cache": 0,
+    "real_local_tool": 12,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      113.127,
+      34.555,
+      68.504,
+      50.951,
+      17.933,
+      45.22
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 12,
+    "input_tokens": 93082,
+    "output_tokens": 28504,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 332.412,
+  "blocker": null,
+  "events_sha256": "f5681f97febb3eb7d14edc3605056166553f4c57590218bfdc486edd81ad60cc",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-006.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

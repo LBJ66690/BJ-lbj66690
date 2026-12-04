@@ -1,0 +1,145 @@
+{
+  "key": "GZ-ITINERARY-007.B3.1",
+  "id": "GZ-ITINERARY-007",
+  "group": "B3",
+  "repeat": 1,
+  "block": 43,
+  "order": 179,
+  "case_sha256": "516085706edbe787b8d25410aede85402e27c52fb962d84897010870d02afe82",
+  "status": "PASS",
+  "score": 86.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "两晚固定在万峰林，外出只作备选。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "两晚不挪窝，少搬行李。"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "把田间与登台交通区别对待，观景台尚未明确放入哪个时段。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "若想去山顶观景台，需另查景区观光车或接驳方式"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "交付三日骨架、慢玩与可放弃的远点，观景段较笼统。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "若只想慢玩，不去也合理。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "分散观景点并避免重复长途",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "安排贵阳往返",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "列出可分开体验的观景和村落段，保留体力不足时的取舍，住宿不需搬迁。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      37.044
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 434,
+    "output_tokens": 2378,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 37.064,
+  "blocker": null,
+  "events_sha256": "509f75ca10d5c10de8aafe2fe70e0e4f6c30f00ce0e5e68e3b697c746bb5ded9",
+  "events_path": "attempts/GZ-ITINERARY-007.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

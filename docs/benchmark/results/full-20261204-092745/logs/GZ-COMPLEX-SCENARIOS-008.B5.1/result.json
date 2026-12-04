@@ -1,0 +1,835 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-008.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-008",
+  "group": "B5",
+  "repeat": 1,
+  "block": 72,
+  "order": 301,
+  "case_sha256": "25946362493fe94baa918c2b105d568a10b77d71f2cb362ad0cc8e463b7e47b2",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "只修改第二天并保留第一晚",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首晚酒店已订",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "第三天回贵阳",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "重排首尾",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "原样保留首日甲秀楼及已订贵阳酒店、末日花溪与贵阳返程，仅安顺改为有条件室内方案。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "把用户提供的降雨信息限定在第二天，不推断其他天。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "原样保留首日甲秀楼及已订贵阳酒店、末日花溪与贵阳返程，仅安顺改为有条件室内方案。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-82230b0e25710b63",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d",
+      "proposal": {
+        "query": "安顺老城",
+        "kind": "poi"
+      },
+      "proposal_request": "4dac3fe4c6d540988a67af0996b970f9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-82230b0e25710b63",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "132985d2d7784930e741c78b0bd86bf83b9f4fc30aee915ee355656ff55a1997",
+        "query_fingerprint": "74a8141fff2fe22e7ee1d66c2750869913a9059d87df659822b954ec56263756",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o1",
+        "status": "PASS",
+        "readback_sha256": "0464a42ec439ea7866a929aa963c6df47c892e00cbdc59cf885287428f6caa80",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-82230b0e25710b63",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:14:51.184893+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "31cce010fd48455787fd16ffe06be036",
+          "receipt": {
+            "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-82230b0e25710b63",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:14:51.184893+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "102c59990b184f50b2e2b63e6be44703",
+          "receipt": {
+            "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-82230b0e25710b63",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:14:51.184893+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9865b97df0d321cd",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi"
+      },
+      "proposal_request": "4dac3fe4c6d540988a67af0996b970f9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9865b97df0d321cd",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "3c2b882f363b4413fefa778fa73f16c1f6793f75ecb1bf661b9f76d442d94615",
+        "query_fingerprint": "c4754458dfce9f0e25a6655e3cdcf48f310dd564aa9d1aa883ab8d2da9e5f64b",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o2",
+        "status": "PASS",
+        "readback_sha256": "3326ef0c26a7bd9967cfab9f74fd1fd0f7f8f108a2f750715eeb7770f3c3d9f8",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9865b97df0d321cd",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:14:51.212371+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "31cce010fd48455787fd16ffe06be036",
+          "receipt": {
+            "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9865b97df0d321cd",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:14:51.212371+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "102c59990b184f50b2e2b63e6be44703",
+          "receipt": {
+            "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9865b97df0d321cd",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:14:51.212371+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-977c22c326ad183f",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d",
+      "proposal": {
+        "query": "安顺文庙",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "31cce010fd48455787fd16ffe06be036",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-977c22c326ad183f",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7a4460f36c65cd36ab77e0a2fb3fd68c68dd971f057f2502b02c6137d71f1cb6",
+        "query_fingerprint": "fe9f88d0cf5943813048e54026c18ba7f21361792cef2dcc7afe876bd3179ad2",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "anshun-confucian-temple",
+              "kind": "poi",
+              "label": "安顺文庙",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o3",
+        "observation_evidence_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-977c22c326ad183f",
+          "observed_at": "2026-12-04T03:14:59.888560+00:00",
+          "expires_at": "2026-12-04T03:16:59.888560+00:00"
+        },
+        "readback_sha256": "601db3a2ad0bf4395c5f0fb309dc2051009d16f2912211670e637828d5db5cd8",
+        "elapsed_ms": 12
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "anshun-confucian-temple",
+            "kind": "poi",
+            "label": "安顺文庙",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-977c22c326ad183f",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:14:59.888407+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-e1",
+        "source_refs": [
+          {
+            "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "anshun-confucian-temple",
+              "kind": "poi",
+              "label": "安顺文庙",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "102c59990b184f50b2e2b63e6be44703",
+          "receipt": {
+            "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-977c22c326ad183f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:14:59.888407+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "anshun-confucian-temple",
+                  "kind": "poi",
+                  "label": "安顺文庙",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://wgl.anshun.gov.cn/zwgk/zfxxgk/xxgkml/jytabl/zxtadf/202206/P020220727638870709053.pdf",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-81d05ca852f72655",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d",
+      "proposal": {
+        "query": "王若飞故居",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "31cce010fd48455787fd16ffe06be036",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-81d05ca852f72655",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "5b9cde7d7993dd8d09caac82e413a39a424fe2feddf6f7848cd459ed81522759",
+        "query_fingerprint": "cfc4c249b45b07de5b1dc89d3cca11a65c5a79b9a2ddd5ad0b75254fa987987f",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "wang-ruofei",
+              "kind": "poi",
+              "label": "王若飞故居",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o4",
+        "observation_evidence_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-81d05ca852f72655",
+          "observed_at": "2026-12-04T03:14:59.910809+00:00",
+          "expires_at": "2026-12-04T03:16:59.910809+00:00"
+        },
+        "readback_sha256": "3e008213b1fa0e2add36dab6074afeac36d42b131ffb637428e89cb419c6e942",
+        "elapsed_ms": 14
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "wang-ruofei",
+            "kind": "poi",
+            "label": "王若飞故居",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-81d05ca852f72655",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:14:59.910650+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "wang-ruofei",
+              "kind": "poi",
+              "label": "王若飞故居",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "102c59990b184f50b2e2b63e6be44703",
+          "receipt": {
+            "observation_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-81d05ca852f72655",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:14:59.910650+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "wang-ruofei",
+                  "kind": "poi",
+                  "label": "王若飞故居",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8b9a1fb78625b9ac",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "r_4f0b8ffaebd74b25bc2b89f96876d13d",
+      "proposal": {
+        "query": "花溪国家城市湿地公园",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "31cce010fd48455787fd16ffe06be036",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8b9a1fb78625b9ac",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "budget_exhausted",
+        "readback_sha256": "7958f7026512fb51ccd461a634b94c1ede4755075d8633cfe3f66ef9240bbfac",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "102c59990b184f50b2e2b63e6be44703",
+          "receipt": {
+            "status": "error",
+            "code": "budget_exhausted"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b69fe696194e3f31",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 5,
+      "run_id": "r_f3a6fe8e2b344b70b9648448b37917be",
+      "proposal": {
+        "destination": "贵阳、安顺",
+        "days": 3,
+        "plans": [
+          [
+            "jiaxiulou"
+          ],
+          [
+            "anshun-confucian-temple",
+            "wang-ruofei"
+          ]
+        ]
+      },
+      "proposal_request": "a430a89bb2d942098ba5c8a1c40cc2bc",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b69fe696194e3f31",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "c97cb77ff00dfd71be0c5e13800856912ea5177efb60f2118f1b164d70ec29c4",
+        "readback_sha256": "02d2147888ba35bfec1d2d4a58a6098e78263bec7c7366a6b364372cebfce8f3"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "51c57ccc0700404e81933e823e2edd3a",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "80005841df4e43828096461cf80c785f",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9193f1cc49a7ea94",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "r_f3a6fe8e2b344b70b9648448b37917be",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "51c57ccc0700404e81933e823e2edd3a",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9193f1cc49a7ea94",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "90b16afa0f3a931cb1bedef1d787f44faf021da1189792ccfd9a9e84c8c74477",
+        "query_fingerprint": "bf603499eaa9c38984b1d3b53ee95eaafc8e6461c6a44f1363b6d00e1345a143",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_f3a6fe8e2b344b70b9648448b37917be-o1",
+        "status": "PASS",
+        "readback_sha256": "2634b1f4a422dc68b7b8305d5eb8034a8c3b6f040d44428d9f60c14d113bc578",
+        "elapsed_ms": 15
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_f3a6fe8e2b344b70b9648448b37917be-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9193f1cc49a7ea94",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:22:27.102343+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "80005841df4e43828096461cf80c785f",
+          "receipt": {
+            "observation_id": "r_f3a6fe8e2b344b70b9648448b37917be-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9193f1cc49a7ea94",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:22:27.102343+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 14
+    },
+    "valid_model_responses": {
+      "real_model": 9
+    },
+    "failed_or_empty": {
+      "real_model": 5
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 9,
+    "executed_tools": 7,
+    "rejected_or_failed_tools": 1,
+    "cache": 0,
+    "real_local_tool": 5,
+    "db_verified": 5,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      86.181,
+      111.327,
+      120.125,
+      124.365,
+      84.438
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 12,
+    "input_tokens": 128123,
+    "output_tokens": 44237,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 527.575,
+  "blocker": {
+    "category": "model_response_or_entry",
+    "detail": "逐轮核对缺少有效模型回执或入口证据，轮次 [3]。"
+  },
+  "events_sha256": "d89bf7a670371364584c52be827f4f9def81cf17685ec9bf91d1d7a6a1a8e7fd",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-008.B5.1/events.jsonl"
+}

@@ -1,0 +1,190 @@
+{
+  "key": "GZ-MULTI-TURN-008.B0.3",
+  "id": "GZ-MULTI-TURN-008",
+  "group": "B0",
+  "repeat": 3,
+  "block": 109,
+  "order": 467,
+  "case_sha256": "1dbe9d65ee9abe0b35cda0074511bcbcf07ff64e4727f1758a3dc3336e92ab8a",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第二轮已暂按确认单西门规划，后来明确印江侧进出。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "梵净山暂按西门，待官方订单核实",
+        "原江口东门方案不再作为主线"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "先给西侧接驳框架，时刻未给依据就不填；补充信息列表偏长。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "是否必须坐索道，还是接受西门徒步",
+        "是同一订单多人，还是分批预约。"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留东门为旧方案，最终不混用。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "只按西门安排进出，不混用江口东门路线。"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "列清印江侧住宿、接送和西门原路返程，并说明精确时间待补。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "印江侧住宿/接驳 → 按确认单时段到西门 → 西门检票入园 → 按景区线路游览 → 西门原路返回"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "采用西门，修正交通",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "以确认单西门为准",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "沿用东门索道",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "明确西门取代东门，车程或班次没有可靠信息时标出待查。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "票面西门优先于早先口头约定。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "明确西门取代东门，车程或班次没有可靠信息时标出待查。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 3
+    },
+    "valid_model_responses": {
+      "real_model": 3
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      7.204,
+      10.542,
+      17.702
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 3,
+    "input_tokens": 768,
+    "output_tokens": 2959,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 35.483,
+  "blocker": null,
+  "events_sha256": "6a0f64e7e83a217ff7d2b20d95d98aa2577905c66c2dadcf1836b1b7ca9a7c47",
+  "events_path": "attempts/GZ-MULTI-TURN-008.B0.3/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

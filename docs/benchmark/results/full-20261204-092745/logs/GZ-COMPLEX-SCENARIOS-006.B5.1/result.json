@@ -1,0 +1,1783 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-006.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-006",
+  "group": "B5",
+  "repeat": 1,
+  "block": 127,
+  "order": 550,
+  "case_sha256": "de1e3aecf0c3935d2608120cd76bd6ee1c016034c8a91cc8e862720e064e72da",
+  "status": "FAIL",
+  "score": 27.69,
+  "ratings": {
+    "understanding": {
+      "score": 2,
+      "reason": "前两轮理解黄果树与老城，但第5轮未落实仅第二天有条件加点。",
+      "turns": [
+        1,
+        2,
+        5
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "第4轮提供了旧宅与相邻展馆资料，没有将开放、到站与次日取舍衔接。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "旧宅位于哪条街"
+      ]
+    },
+    "memory": {
+      "score": 2,
+      "reason": "前两轮记得两日主线，第3轮未锁定16:30，到第6轮仍未体现。",
+      "turns": [
+        2,
+        3,
+        6
+      ],
+      "evidence": [
+        "文庙—老城步行—王若飞故居"
+      ]
+    },
+    "completion": {
+      "score": 0,
+      "reason": "最终只有查询未完成，未交付任一版本。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "仅在第二日检验可行性",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首日黄果树",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "次日安顺老城",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "挤占首日预约",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "第一日不动，次日只有开放、动线及返站余量允许才加故居。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "锁定第二天下午四时半前到站，不用此时刻代替景点离开时刻。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第一日不动，次日只有开放、动线及返站余量允许才加故居。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": false,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-94ea086b2a958f50",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "r_3413c2f040144a6889cdcb53dfe125ef",
+      "proposal": {
+        "query": "王若飞故居 历史 生平 参观 安顺老城",
+        "city": "安顺",
+        "poi_ids": [
+          "wang-ruofei"
+        ]
+      },
+      "proposal_request": "87d8b99263df40728982463ae9352a72",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-94ea086b2a958f50",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "13f2b639e2392bfd8676bd759f6853891024f64783b073499995a2253c1d8543",
+        "query_fingerprint": "458bb11f9d87e9ba8ec406f4fa3ff0ff3ab50f16e57f27131cef4a12cd86902c",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 2,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-02",
+              "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+              "source_type": "traveler_note",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+              "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-01",
+              "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+              "source_type": "traveler_note",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+              "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o1",
+        "observation_evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-94ea086b2a958f50",
+          "observed_at": "2026-12-04T04:00:31.653590+00:00",
+          "expires_at": "2026-12-04T04:02:31.653590+00:00"
+        },
+        "readback_sha256": "84728af7c7c77a950174a27475e420b33bc839996dcee817c78ce39fea9e791e",
+        "elapsed_ms": 39
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 2,
+        "elapsed_ms": 20,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-as-d56-wr",
+            "chunk_id": "gz-as-d56-wr-02",
+            "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+            "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "osm-way-1188132027": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+              "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+              "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-as-d56-wr",
+            "chunk_id": "gz-as-d56-wr-01",
+            "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+            "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+            "source_type": "traveler_note",
+            "statement_kind": "官方说明",
+            "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "osm-way-1188132027": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+              "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+              "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-94ea086b2a958f50",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:00:31.653197+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 2,
+          "elapsed_ms": 20,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-02",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+              "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "osm-way-1188132027": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-01",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+              "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "source_type": "traveler_note",
+              "statement_kind": "官方说明",
+              "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "osm-way-1188132027": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "44b206fb00eb4c3a8d03551b9915fbee",
+          "receipt": {
+            "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-94ea086b2a958f50",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:00:31.653197+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "caf22102faa74ba4869e776f9ef3462d",
+          "receipt": {
+            "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-94ea086b2a958f50",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:00:31.653197+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "2eb4ee1cde844922999d3606ddd1280d",
+          "receipt": {
+            "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-94ea086b2a958f50",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:00:31.653197+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "7296967086ff4702be06a34188439323",
+          "receipt": {
+            "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-94ea086b2a958f50",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:00:31.653197+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8fffca70e4ab684e",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "r_3413c2f040144a6889cdcb53dfe125ef",
+      "proposal": {
+        "query": "王若飞 生平 事迹 四八烈士 革命历史 展馆陈列",
+        "city": "安顺",
+        "poi_ids": [
+          "wang-ruofei"
+        ]
+      },
+      "proposal_request": "44b206fb00eb4c3a8d03551b9915fbee",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8fffca70e4ab684e",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "7cbc8a99a71c07ffd71698da8ee36c14309f3f2c1bc7accb2232f68034343550",
+        "query_fingerprint": "2518319b92817c520feba6cfb7bd847615c28b12b094488f43d9ad01002c05f2",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 2,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-01",
+              "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+              "source_type": "traveler_note",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+              "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-02",
+              "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+              "source_type": "traveler_note",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+              "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o2",
+        "observation_evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8fffca70e4ab684e",
+          "observed_at": "2026-12-04T04:00:41.615196+00:00",
+          "expires_at": "2026-12-04T04:02:41.615196+00:00"
+        },
+        "readback_sha256": "8b9ecf47a981b13995c29bae57bcf43780a293f89c9c9c3a4b6322dd819ef117",
+        "elapsed_ms": 26
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 2,
+        "elapsed_ms": 5,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-as-d56-wr",
+            "chunk_id": "gz-as-d56-wr-01",
+            "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+            "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+            "source_type": "traveler_note",
+            "statement_kind": "官方说明",
+            "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "osm-way-1188132027": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+              "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+              "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-as-d56-wr",
+            "chunk_id": "gz-as-d56-wr-02",
+            "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+            "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "osm-way-1188132027": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+              "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+              "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-8fffca70e4ab684e",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:00:41.614793+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e2",
+        "source_refs": [
+          {
+            "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 2,
+          "elapsed_ms": 5,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-01",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+              "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+              "source_type": "traveler_note",
+              "statement_kind": "官方说明",
+              "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "osm-way-1188132027": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-as-d56-wr",
+              "chunk_id": "gz-as-d56-wr-02",
+              "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+              "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "osm-way-1188132027": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "caf22102faa74ba4869e776f9ef3462d",
+          "receipt": {
+            "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8fffca70e4ab684e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:00:41.614793+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "2eb4ee1cde844922999d3606ddd1280d",
+          "receipt": {
+            "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8fffca70e4ab684e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:00:41.614793+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "7296967086ff4702be06a34188439323",
+          "receipt": {
+            "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-8fffca70e4ab684e",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:00:41.614793+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 2,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-01",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜旧宅位于哪条街",
+                  "excerpt": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "官方说明",
+                  "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "管理处给出的王若飞故居地址是安顺市中华北路22号。按这一门牌寻找的是旧宅，想看人物生平展还需辨认相邻陈列馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-as-d56-wr",
+                  "chunk_id": "gz-as-d56-wr-02",
+                  "title": "王若飞故居-怎么区分旧宅院落和相邻展馆｜看清代院落和人物生平各去哪",
+                  "excerpt": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "osm-way-1188132027": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/王若飞故居-怎么区分旧宅院落和相邻展馆.json",
+                    "sha256": "2208a5bdb86e2c4d010cafd8c35d9b1fc602254820592604f8421586c4d22d27",
+                    "text": "安顺市广播电视台介绍，旧宅为带朝门、正房、厢房和对厅房的木结构四合院，看民居格局应留意故居。图片和实物串联王若飞生平的专题陈列设在紧邻旧宅的展馆。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://ticket.wangruofei.cn/Index/ticket.html?id=1",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.gzastv.cn/ac/b/content_200948.shtml",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b5968b704b860a39",
+      "tool": "route",
+      "name": "route",
+      "turn": 4,
+      "run_id": "r_3413c2f040144a6889cdcb53dfe125ef",
+      "proposal": {
+        "origin": "anshun-confucian-temple",
+        "destination": "wang-ruofei",
+        "mode": "walk"
+      },
+      "proposal_request": "caf22102faa74ba4869e776f9ef3462d",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-b5968b704b860a39",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "anshun-confucian-temple",
+          "destination": "wang-ruofei",
+          "mode": "walk"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "26e0fd1e203db0c71a04da172f2a7395e252914c1ffdb7f9ec73e54600bcb243",
+        "query_fingerprint": "d1e004b07b4b3ca4fc211c0f503071fdc04ec271e2d3c5a4575de75c1ccf7c19",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              },
+              "mode": {}
+            },
+            "required": [
+              "origin",
+              "destination",
+              "mode"
+            ]
+          },
+          "field": "arguments",
+          "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "058c92137263ef5a91070cd6af25352464597d9b9079efe6825010405dfd2eab",
+        "elapsed_ms": 18
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "2eb4ee1cde844922999d3606ddd1280d",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "7296967086ff4702be06a34188439323",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b78f72fba74407e9",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "r_3413c2f040144a6889cdcb53dfe125ef",
+      "proposal": {
+        "query": "王若飞故居",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "2eb4ee1cde844922999d3606ddd1280d",
+      "execution": {
+        "step": 4,
+        "id": "chatcmpl-tool-b78f72fba74407e9",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "5b9cde7d7993dd8d09caac82e413a39a424fe2feddf6f7848cd459ed81522759",
+        "query_fingerprint": "95f25ba96ec1d31ca7394991a5fde0e0eb4518666d3c47c80b2ff0d7ea4e9dd4",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "wang-ruofei",
+              "kind": "poi",
+              "label": "王若飞故居",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o3",
+        "observation_evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b78f72fba74407e9",
+          "observed_at": "2026-12-04T04:01:56.123238+00:00",
+          "expires_at": "2026-12-04T04:03:56.123238+00:00"
+        },
+        "readback_sha256": "f5385d189148340bf46546e84f774aa83a1345eac4f371981760e2a5e078197f",
+        "elapsed_ms": 23
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "wang-ruofei",
+            "kind": "poi",
+            "label": "王若飞故居",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b78f72fba74407e9",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T04:01:56.122881+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e3",
+        "source_refs": [
+          {
+            "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "wang-ruofei",
+              "kind": "poi",
+              "label": "王若飞故居",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "7296967086ff4702be06a34188439323",
+          "receipt": {
+            "observation_id": "r_3413c2f040144a6889cdcb53dfe125ef-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b78f72fba74407e9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T04:01:56.122881+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "wang-ruofei",
+                  "kind": "poi",
+                  "label": "王若飞故居",
+                  "region": "安顺",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.gzxw.gov.cn/hsgsh/38822",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_3413c2f040144a6889cdcb53dfe125ef-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8dbe698e8d7b5fe3",
+      "tool": null,
+      "name": null,
+      "turn": 4,
+      "run_id": "r_3413c2f040144a6889cdcb53dfe125ef",
+      "proposal": {
+        "query": "安顺文庙",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "2eb4ee1cde844922999d3606ddd1280d",
+      "execution": {
+        "step": 4,
+        "id": "chatcmpl-tool-8dbe698e8d7b5fe3",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "budget_exhausted",
+        "readback_sha256": "7958f7026512fb51ccd461a634b94c1ede4755075d8633cfe3f66ef9240bbfac",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "7296967086ff4702be06a34188439323",
+          "receipt": {
+            "status": "error",
+            "code": "budget_exhausted"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b36a950456870ab8",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 5,
+      "run_id": "r_4f3d0295d8e9480c86bd6b43188eb2c1",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "notice.verify",
+            "depends_on": [],
+            "deliverable": "核实王若飞故居的开放规则与适用条件"
+          },
+          {
+            "capability_id": "place.resolve",
+            "depends_on": [],
+            "deliverable": "核对安顺可用的车站及王若飞故居地点"
+          },
+          {
+            "capability_id": "map.route",
+            "depends_on": [
+              "place.resolve"
+            ],
+            "deliverable": "估算文庙至王若飞故居及到车站的步行/接驳时间"
+          }
+        ]
+      },
+      "proposal_request": "a0b6b8da72d94a4aa95be8059d713bab",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b36a950456870ab8",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "notice.verify",
+            "depends_on": [],
+            "deliverable": "核实王若飞故居的开放规则与适用条件"
+          },
+          {
+            "capability_id": "place.resolve",
+            "depends_on": [],
+            "deliverable": "核对安顺可用的车站及王若飞故居地点"
+          },
+          {
+            "capability_id": "map.route",
+            "depends_on": [
+              "place.resolve"
+            ],
+            "deliverable": "估算文庙至王若飞故居及到车站的步行/接驳时间"
+          }
+        ],
+        "arguments_sha256": "a2815b269f40749fb8748a7bdb36413713d6ae72e1210701feafa28d116055c1",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "50484fabde5841888847fffc8f6e0aa0",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "notice.verify": "3256a62f8c5042c1ab14a249da9a357b",
+                "place.resolve": "6b878f67a1774b3d91880168e6439a88",
+                "map.route": "f5f939f49965426881176270f7f321ec"
+              }
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 11
+    },
+    "valid_model_responses": {
+      "real_model": 11
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 22,
+    "executed_tools": 6,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 3,
+    "db_verified": 6,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      14.414,
+      9.759,
+      22.824,
+      111.474,
+      24.845,
+      40.413
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 11,
+    "input_tokens": 136844,
+    "output_tokens": 19641,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 225.045,
+  "blocker": null,
+  "events_sha256": "ce480f663306e188bce257b675c30b53afd18f004402fff67ababd814823b565",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-006.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

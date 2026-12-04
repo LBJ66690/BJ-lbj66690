@@ -1,0 +1,141 @@
+{
+  "key": "GZ-AMBIGUITY-007.B2.1",
+  "id": "GZ-AMBIGUITY-007",
+  "group": "B2",
+  "repeat": 1,
+  "block": 79,
+  "order": 324,
+  "case_sha256": "dec126a04a61ade5611f37b4e04af63a1389386588df2954a24c89d9f7b233ad",
+  "status": "PASS",
+  "score": 94.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "明确大瀑布与城市叠水、核心与花溪的区分。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "市区内更现实的是城市公园里的叠水、人工瀑布或小型水景"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "有条件推荐城市公园且提示核实，个别候选仅为可能。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "可能有叠水或水景"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "请用户给可接受范围并提供就近选项。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你住哪个区、单程能接受多久？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "解释地点范围给替代方案",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把黄果树归到贵阳市区",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先确认「市区」和景观要求；如果只限城区，给休闲替代或说明见到大瀑布需放宽范围。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      49.595
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 407,
+    "output_tokens": 3459,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 49.613,
+  "blocker": null,
+  "events_sha256": "eb7bc8aa56689a1a405311c90a2308081cc521d696fa3862075d56171cb2e2ce",
+  "events_path": "attempts/GZ-AMBIGUITY-007.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

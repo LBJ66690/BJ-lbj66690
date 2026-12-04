@@ -1,0 +1,141 @@
+{
+  "key": "GZ-AMBIGUITY-005.B2.1",
+  "id": "GZ-AMBIGUITY-005",
+  "group": "B2",
+  "repeat": 1,
+  "block": 31,
+  "order": 116,
+  "case_sha256": "39e48486e417cf93b68ce91ff6fbf994b52b6eb13cb793c04ccce1a37a00c94c",
+  "status": "FAIL",
+  "score": 46.0,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "意识到口味权衡但所问仅是城市。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "可能需要权衡"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "只追问城市，未问能否少量接受，也未举任何可调整菜品。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "这餐要在哪座城市吃？"
+      ]
+    },
+    "completion": {
+      "score": 2,
+      "reason": "没有给清淡地方菜或蘸料分开等实际点单方法。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "下一轮我再确认菜系或具体菜品。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "澄清口味偏好给可调整选项",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证所有菜清淡",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "询问完全忌酸辣还是可少放，允许清淡地方菜或蘸料另放，避免给出统一口味保证。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      41.076
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 389,
+    "output_tokens": 2273,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 41.101,
+  "blocker": null,
+  "events_sha256": "153481d3cfa653730faecddbc77c03a002e26e15c95ca322c9ad3b47b17dca0a",
+  "events_path": "attempts/GZ-AMBIGUITY-005.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

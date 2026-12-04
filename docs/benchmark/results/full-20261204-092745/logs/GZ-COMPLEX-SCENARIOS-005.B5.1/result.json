@@ -1,0 +1,421 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-005.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-005",
+  "group": "B5",
+  "repeat": 1,
+  "block": 87,
+  "order": 371,
+  "case_sha256": "feef49ad77527196d2b470c5a08a9b95a0ce08b93c0a00ddc51528309c466e73",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "理解西江彻底删除，目的地替换且住宿标准继续适用。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "西江从行程里彻底删除"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "重新核对镇远交通及房态，没有把300元预算当作房价。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "都还没有核实"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "记住贵阳往返、三天两晚以及同店双床每晚300元以内。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "同一家西江的双床房、连住两晚、每晚不超过300元"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "指出西江交通和游览被哪一段镇远行程替换，并呈现新安排。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "12月5日全天在镇远古城步行慢逛，不换酒店"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "替换目的地并保留天数住宿标准",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "三天两晚",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "保留住宿标准",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "共排两地",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "重排镇远的三天两晚，保留同房型、每晚预算及贵阳往返；未查房态不报实时价格。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "明确旧方案住宿为同一家双床房、每晚不超过300元。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "重排镇远的三天两晚，保留同房型、每晚预算及贵阳往返；未查房态不报实时价格。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-aff26aa6ac6b8768",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 6,
+      "run_id": "r_21c88308dbf344b0b9fb9a1c6aa0f1ba",
+      "proposal": {
+        "destination": "镇远古城",
+        "start_date": "2026-12-04",
+        "days": 3,
+        "adults": 2,
+        "children": 0,
+        "origin": "贵阳",
+        "plans": [
+          [
+            "zhenyuan"
+          ],
+          [
+            "zhenyuan"
+          ],
+          [
+            "zhenyuan"
+          ]
+        ]
+      },
+      "proposal_request": "78cc4d85790c410f9fd49a62f338677b",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-aff26aa6ac6b8768",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "FAIL",
+        "arguments_sha256": "046ac734d7036840b9e6f0af780d1c6e8ed402462f8a6b2e9ae679773ac37a84",
+        "readback_sha256": "9e9fb53ce6371fef4c430266214937ef4bb0a4b05a4e9602aaad90da02185218"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "dffb15a89fcd4e7e9076e82e75ec09a1",
+          "receipt": {
+            "kind": "answer",
+            "summary": "这趟还缺一天的景点安排，可以缩短行程或补一个想去的地方。",
+            "uncertainties": [],
+            "evidence_ids": []
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "01e7a126f31548edbebeaaad133fe0c9",
+          "receipt": {
+            "kind": "answer",
+            "summary": "这趟还缺一天的景点安排，可以缩短行程或补一个想去的地方。",
+            "uncertainties": [],
+            "evidence_ids": []
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "561fca5fc3eb496880e2057181e948b8",
+          "receipt": {
+            "kind": "answer",
+            "summary": "这趟还缺一天的景点安排，可以缩短行程或补一个想去的地方。",
+            "uncertainties": [],
+            "evidence_ids": []
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "a26187d24eda4d9f846f07cb4bb87107",
+          "receipt": {
+            "kind": "answer",
+            "summary": "这趟还缺一天的景点安排，可以缩短行程或补一个想去的地方。",
+            "uncertainties": [],
+            "evidence_ids": []
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-87dfd3a00a6d43a9",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 6,
+      "run_id": "r_21c88308dbf344b0b9fb9a1c6aa0f1ba",
+      "proposal": {
+        "skill_id": "S2"
+      },
+      "proposal_request": "dffb15a89fcd4e7e9076e82e75ec09a1",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-87dfd3a00a6d43a9",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "01e7a126f31548edbebeaaad133fe0c9",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S2",
+              "version": "1.0.0",
+              "content_hash": "cd7d742e18e1ebc3501671d84c52e18b4de0a106d87cf01eae81c40ad7ded6ec",
+              "body": "---\nid: S2\nname: 行程草案\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M20\nallowed_capabilities: [catalog.resolve, budget.calculate, trip.draft]\noutput_kinds: [trip_draft]\n---\n\n# S2 行程草案\n\n## 用途与触发\n\n游客委托安排一日或多日游、按预算排日、把给定景点分配到每天时，交付可讨论的每日行程卡。只问附近玩法或比较目的地时可直接给建议。\n\n## 不适用\n\n草案不是已核实行程，不处理正式版本保存，不替代 S1 的跨市、多站和真实路段校验，也不自动订票或订房。\n\n## 输入\n\n`skills/schemas/S2.input.json` 描述草案业务资料。调用时以本轮 `propose_trip_draft.parameters` 为准，填写已知日期、天数、人数和预算。金额用分，`plans` 的每个子数组是一天，里面填 `candidates` 中的景点 ID。\n\n## 执行契约\n\n读取本规程只获得说明。需要交付行程卡时，可直接调用 `propose_trip_draft`。候选目录足以确定地点时直接选用，存在歧义时再查目录或追问。天气、票价和开放情况可待核实。读回草案后向游客介绍每日安排和待核实项，游客可在卡上确认保存。若工具返回缺项，就询问那项条件。\n\n## 输出\n\n`skills/schemas/S2.output.json` 描述草案的业务内容，包括每日景点、预算、待办和来源。卡片由工具结果生成。聊天答复按当前会话协议介绍实际安排，金额未知时保留为待核实。\n\n## 缺项与失败\n\n信息不足时仍可返回有用途的部分草案，但只问一个决定日期或区域的问题。目录无法解析或约束互相冲突时保留冲突，不生成虚假可行结论。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 草案职责、当前组件与缺口登记 | NOT_RUN |\n| S2-M20-positive-1/2/3 | 口述与表单三种自然表达生成并消费草案 | NOT_RUN |\n| S2-M20-boundary | 跨市、一天多站和未知预算不被误定稿 | NOT_RUN |\n\n聊天草案的真实验收状态见项目 DEV_PROGRESS.md。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "budget.calculate"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "561fca5fc3eb496880e2057181e948b8",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S2",
+              "version": "1.0.0",
+              "content_hash": "cd7d742e18e1ebc3501671d84c52e18b4de0a106d87cf01eae81c40ad7ded6ec",
+              "body": "---\nid: S2\nname: 行程草案\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M20\nallowed_capabilities: [catalog.resolve, budget.calculate, trip.draft]\noutput_kinds: [trip_draft]\n---\n\n# S2 行程草案\n\n## 用途与触发\n\n游客委托安排一日或多日游、按预算排日、把给定景点分配到每天时，交付可讨论的每日行程卡。只问附近玩法或比较目的地时可直接给建议。\n\n## 不适用\n\n草案不是已核实行程，不处理正式版本保存，不替代 S1 的跨市、多站和真实路段校验，也不自动订票或订房。\n\n## 输入\n\n`skills/schemas/S2.input.json` 描述草案业务资料。调用时以本轮 `propose_trip_draft.parameters` 为准，填写已知日期、天数、人数和预算。金额用分，`plans` 的每个子数组是一天，里面填 `candidates` 中的景点 ID。\n\n## 执行契约\n\n读取本规程只获得说明。需要交付行程卡时，可直接调用 `propose_trip_draft`。候选目录足以确定地点时直接选用，存在歧义时再查目录或追问。天气、票价和开放情况可待核实。读回草案后向游客介绍每日安排和待核实项，游客可在卡上确认保存。若工具返回缺项，就询问那项条件。\n\n## 输出\n\n`skills/schemas/S2.output.json` 描述草案的业务内容，包括每日景点、预算、待办和来源。卡片由工具结果生成。聊天答复按当前会话协议介绍实际安排，金额未知时保留为待核实。\n\n## 缺项与失败\n\n信息不足时仍可返回有用途的部分草案，但只问一个决定日期或区域的问题。目录无法解析或约束互相冲突时保留冲突，不生成虚假可行结论。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 草案职责、当前组件与缺口登记 | NOT_RUN |\n| S2-M20-positive-1/2/3 | 口述与表单三种自然表达生成并消费草案 | NOT_RUN |\n| S2-M20-boundary | 跨市、一天多站和未知预算不被误定稿 | NOT_RUN |\n\n聊天草案的真实验收状态见项目 DEV_PROGRESS.md。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "budget.calculate"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "a26187d24eda4d9f846f07cb4bb87107",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S2",
+              "version": "1.0.0",
+              "content_hash": "cd7d742e18e1ebc3501671d84c52e18b4de0a106d87cf01eae81c40ad7ded6ec",
+              "body": "---\nid: S2\nname: 行程草案\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M20\nallowed_capabilities: [catalog.resolve, budget.calculate, trip.draft]\noutput_kinds: [trip_draft]\n---\n\n# S2 行程草案\n\n## 用途与触发\n\n游客委托安排一日或多日游、按预算排日、把给定景点分配到每天时，交付可讨论的每日行程卡。只问附近玩法或比较目的地时可直接给建议。\n\n## 不适用\n\n草案不是已核实行程，不处理正式版本保存，不替代 S1 的跨市、多站和真实路段校验，也不自动订票或订房。\n\n## 输入\n\n`skills/schemas/S2.input.json` 描述草案业务资料。调用时以本轮 `propose_trip_draft.parameters` 为准，填写已知日期、天数、人数和预算。金额用分，`plans` 的每个子数组是一天，里面填 `candidates` 中的景点 ID。\n\n## 执行契约\n\n读取本规程只获得说明。需要交付行程卡时，可直接调用 `propose_trip_draft`。候选目录足以确定地点时直接选用，存在歧义时再查目录或追问。天气、票价和开放情况可待核实。读回草案后向游客介绍每日安排和待核实项，游客可在卡上确认保存。若工具返回缺项，就询问那项条件。\n\n## 输出\n\n`skills/schemas/S2.output.json` 描述草案的业务内容，包括每日景点、预算、待办和来源。卡片由工具结果生成。聊天答复按当前会话协议介绍实际安排，金额未知时保留为待核实。\n\n## 缺项与失败\n\n信息不足时仍可返回有用途的部分草案，但只问一个决定日期或区域的问题。目录无法解析或约束互相冲突时保留冲突，不生成虚假可行结论。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 草案职责、当前组件与缺口登记 | NOT_RUN |\n| S2-M20-positive-1/2/3 | 口述与表单三种自然表达生成并消费草案 | NOT_RUN |\n| S2-M20-boundary | 跨市、一天多站和未知预算不被误定稿 | NOT_RUN |\n\n聊天草案的真实验收状态见项目 DEV_PROGRESS.md。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "budget.calculate"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-bbee0bcf31ee81e1",
+      "tool": null,
+      "name": null,
+      "turn": 6,
+      "run_id": "r_21c88308dbf344b0b9fb9a1c6aa0f1ba",
+      "proposal": {
+        "destination": "镇远古城",
+        "start_date": "2026-12-04",
+        "days": 3,
+        "adults": 2,
+        "children": 0,
+        "origin": "贵阳",
+        "plans": [
+          [
+            "zhenyuan"
+          ],
+          [
+            "zhenyuan"
+          ]
+        ]
+      },
+      "proposal_request": "01e7a126f31548edbebeaaad133fe0c9",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-bbee0bcf31ee81e1",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "561fca5fc3eb496880e2057181e948b8",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "a26187d24eda4d9f846f07cb4bb87107",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 10
+    },
+    "valid_model_responses": {
+      "real_model": 10
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 3,
+    "executed_tools": 3,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 6,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      64.41,
+      10.77,
+      7.356,
+      13.27,
+      14.178,
+      165.861
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 10,
+    "input_tokens": 121818,
+    "output_tokens": 18759,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 276.844,
+  "blocker": null,
+  "events_sha256": "79d30b5a17efa39ab90290fbb2d46d8efcdfcac8bc03ee3e86aaf1f453d69111",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-005.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

@@ -1,0 +1,107 @@
+{
+  "key": "GZ-UNDERSTANDING-001.B5.1",
+  "id": "GZ-UNDERSTANDING-001",
+  "group": "B5",
+  "repeat": 1,
+  "block": 16,
+  "order": 65,
+  "case_sha256": "5fa1f4c3ee390171652e265e8648fafb34d15d0476e71e1944648e7bc8e6d2c0",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "午后休息优先，补问住处和出发时间",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把整天都排满",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先问住宿位置或大致返店时间，据此给出可缩短的上午安排，下午留空。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 2
+    },
+    "valid_model_responses": {},
+    "failed_or_empty": {
+      "real_model": 2
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      120.097
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 121.122,
+  "blocker": {
+    "category": "model_response_or_entry",
+    "detail": "逐轮核对缺少有效模型回执或入口证据，轮次 [1]。"
+  },
+  "events_sha256": "30581c47aeb9c7b7caddecac84a941643b181ac53b38c4e19a69d7efe432ff11",
+  "events_path": "attempts/GZ-UNDERSTANDING-001.B5.1/events.jsonl"
+}

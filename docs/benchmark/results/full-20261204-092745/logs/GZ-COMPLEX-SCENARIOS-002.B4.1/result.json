@@ -1,0 +1,1363 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-002.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-002",
+  "group": "B4",
+  "repeat": 1,
+  "block": 83,
+  "order": 350,
+  "case_sha256": "1b90bc86d44e18a7174cca1257a4fd6cf9cf4933592ab71343e4bcf2e789d1d6",
+  "status": "FAIL",
+  "score": 50.77,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "第五轮正确改城区，最后没有列出四日。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "第二天改为城区的中南门历史文化旅游区"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "选择中南门适宜，最后未把已有内容整理成计划。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "下午三点半回住处这条限制也就没有压力了。"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "第五轮保留每日一个重点和15:30截止。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "每天只有一个正式参观点"
+      ]
+    },
+    "completion": {
+      "score": 0,
+      "reason": "最终未交四天行程与开放提示。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "保留慢节奏，局部替换次日",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两位老人",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "四天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "每日一个重点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "擅加登顶",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "把次日改为城区的一个重点，其余日延续少走路、早点回住处。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "梵净山只作可选的轻松段，不能安排登顶。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "把次日改为城区的一个重点，其余日延续少走路、早点回住处。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_remember.3": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": true,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-bfb8801d697f9d92",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "5980312670fe4f2da2ff9f25483fc50c",
+      "proposal": {
+        "query": "中南门历史文化街区",
+        "kind": "poi",
+        "region": "铜仁"
+      },
+      "proposal_request": "29eb34c6a4ef4d2b9d01ede0a2b31e22",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bfb8801d697f9d92",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "d3a0a7f91d21e81e4969cde9c6f63d6b7395edf9582453e391083b2ae8833604",
+        "query_fingerprint": "f66105a43410ef077da30f0ca23d9a3d76ad66b14fb93a32015e2599a455a80b",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o1",
+        "status": "PASS",
+        "readback_sha256": "b7371442693ffb7c01b67198707bb24cebf39e64e35edc8d31eefac19e2f88ce",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-bfb8801d697f9d92",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:35:06.380108+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "fcbf0fabad7b414d9ce64866719e0ca4",
+          "receipt": {
+            "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bfb8801d697f9d92",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:35:06.380108+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "22ca6f5bd112439f8a856dbbc94cc3e1",
+          "receipt": {
+            "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bfb8801d697f9d92",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:35:06.380108+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b26ad929fcc203cb",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 5,
+      "run_id": "5980312670fe4f2da2ff9f25483fc50c",
+      "proposal": {
+        "query": "铜仁城区 中南门古城 老人 轻松游览 休息 步行",
+        "city": "铜仁"
+      },
+      "proposal_request": "29eb34c6a4ef4d2b9d01ede0a2b31e22",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b26ad929fcc203cb",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "cbe98b056d458941a386735181f0b6680118f8adbd178487279a32291d9995fd",
+        "query_fingerprint": "b0225a7680ac7970c103e828d834fc388218b061942f604bae792a26ab8eef49",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 33,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "tr-zhou",
+              "chunk_id": "tr-zhou-01",
+              "source_url": "https://www.trjw.gov.cn/html/2015/dangfenglianzhengyaowen_1224/4481.html",
+              "source_type": "traveler_note",
+              "title": "周逸群陈列馆-串联故居与陈列馆看什么｜故居与陈列馆是否同一建筑",
+              "excerpt": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/周逸群陈列馆-串联故居与陈列馆看什么.json",
+                "sha256": "17c98d0bfe227d03278a9ba75d37bbcf8181cea1f53aed966ba95e9a443d38ce",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-029",
+              "chunk_id": "gz-trip-029-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6a8af3750000000016020443",
+              "source_type": "traveler_note",
+              "title": "铜仁中南门沿江散步与抹茶逛吃｜从铜仁站到老街怎么走",
+              "excerpt": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/铜仁中南门沿江散步与抹茶逛吃.json",
+                "sha256": "f52157e6231cf12809f765c4fd3f2f28ae75450ab933622bd1168c860d3308b3",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "tr-dongshan",
+              "chunk_id": "tr-dongshan-01",
+              "source_url": "https://www.gztrc.edu.cn/gqtwyh/info/1026/14241.htm",
+              "source_type": "traveler_note",
+              "title": "东山寺-实践团如何把东山寺连进古城步行行程｜实践团去东山寺之前拍了哪些地方",
+              "excerpt": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/东山寺-实践团如何把东山寺连进古城步行行程.json",
+                "sha256": "e9e695fe46af4b181da20d824553eeb103a3982f17baf4d5d85275ff21a20225",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-03",
+              "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+              "source_type": "traveler_note",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+              "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o2",
+        "observation_evidence_id": "5980312670fe4f2da2ff9f25483fc50c-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b26ad929fcc203cb",
+          "observed_at": "2026-12-04T03:35:06.382427+00:00",
+          "expires_at": "2026-12-04T03:37:06.382427+00:00"
+        },
+        "readback_sha256": "9aed590b403a98b7ad7bcb8548ce076e8b9f3a063eba29bd59e8f7c65ca62cea",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 33,
+        "elapsed_ms": 2,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "tr-zhou",
+            "chunk_id": "tr-zhou-01",
+            "title": "周逸群陈列馆-串联故居与陈列馆看什么｜故居与陈列馆是否同一建筑",
+            "excerpt": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.trjw.gov.cn/html/2015/dangfenglianzhengyaowen_1224/4481.html",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "osm-node-12423580986": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-27",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/周逸群陈列馆-串联故居与陈列馆看什么.json",
+              "sha256": "17c98d0bfe227d03278a9ba75d37bbcf8181cea1f53aed966ba95e9a443d38ce",
+              "text": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-029",
+            "chunk_id": "gz-trip-029-01",
+            "title": "铜仁中南门沿江散步与抹茶逛吃｜从铜仁站到老街怎么走",
+            "excerpt": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a8af3750000000016020443",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "osm-node-12423581097": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/铜仁中南门沿江散步与抹茶逛吃.json",
+              "sha256": "f52157e6231cf12809f765c4fd3f2f28ae75450ab933622bd1168c860d3308b3",
+              "text": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "tr-dongshan",
+            "chunk_id": "tr-dongshan-01",
+            "title": "东山寺-实践团如何把东山寺连进古城步行行程｜实践团去东山寺之前拍了哪些地方",
+            "excerpt": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://www.gztrc.edu.cn/gqtwyh/info/1026/14241.htm",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "osm-node-12423580951": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-27",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/东山寺-实践团如何把东山寺连进古城步行行程.json",
+              "sha256": "e9e695fe46af4b181da20d824553eeb103a3982f17baf4d5d85275ff21a20225",
+              "text": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-west-2026a",
+            "chunk_id": "gz-west-2026a-03",
+            "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+            "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+            "category": "旅行笔记",
+            "city": "铜仁",
+            "place_refs": {
+              "fanjingshan-west": "entrance"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-26",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+              "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+              "text": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b26ad929fcc203cb",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:35:06.382043+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "5980312670fe4f2da2ff9f25483fc50c-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.trjw.gov.cn/html/2015/dangfenglianzhengyaowen_1224/4481.html",
+            "collected_at": "2026-11-27",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a8af3750000000016020443",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.gztrc.edu.cn/gqtwyh/info/1026/14241.htm",
+            "collected_at": "2026-11-27",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+            "collected_at": "2026-11-26",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 33,
+          "elapsed_ms": 2,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "tr-zhou",
+              "chunk_id": "tr-zhou-01",
+              "title": "周逸群陈列馆-串联故居与陈列馆看什么｜故居与陈列馆是否同一建筑",
+              "excerpt": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.trjw.gov.cn/html/2015/dangfenglianzhengyaowen_1224/4481.html",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "osm-node-12423580986": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-27",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/周逸群陈列馆-串联故居与陈列馆看什么.json",
+                "sha256": "17c98d0bfe227d03278a9ba75d37bbcf8181cea1f53aed966ba95e9a443d38ce",
+                "text": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-029",
+              "chunk_id": "gz-trip-029-01",
+              "title": "铜仁中南门沿江散步与抹茶逛吃｜从铜仁站到老街怎么走",
+              "excerpt": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a8af3750000000016020443",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "osm-node-12423581097": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/铜仁中南门沿江散步与抹茶逛吃.json",
+                "sha256": "f52157e6231cf12809f765c4fd3f2f28ae75450ab933622bd1168c860d3308b3",
+                "text": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "tr-dongshan",
+              "chunk_id": "tr-dongshan-01",
+              "title": "东山寺-实践团如何把东山寺连进古城步行行程｜实践团去东山寺之前拍了哪些地方",
+              "excerpt": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://www.gztrc.edu.cn/gqtwyh/info/1026/14241.htm",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "osm-node-12423580951": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-27",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/东山寺-实践团如何把东山寺连进古城步行行程.json",
+                "sha256": "e9e695fe46af4b181da20d824553eeb103a3982f17baf4d5d85275ff21a20225",
+                "text": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-west-2026a",
+              "chunk_id": "gz-west-2026a-03",
+              "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+              "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+              "category": "旅行笔记",
+              "city": "铜仁",
+              "place_refs": {
+                "fanjingshan-west": "entrance"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-26",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                "text": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "fcbf0fabad7b414d9ce64866719e0ca4",
+          "receipt": {
+            "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b26ad929fcc203cb",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:35:06.382043+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 33,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "tr-zhou",
+                  "chunk_id": "tr-zhou-01",
+                  "title": "周逸群陈列馆-串联故居与陈列馆看什么｜故居与陈列馆是否同一建筑",
+                  "excerpt": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.trjw.gov.cn/html/2015/dangfenglianzhengyaowen_1224/4481.html",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "osm-node-12423580986": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-27",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/周逸群陈列馆-串联故居与陈列馆看什么.json",
+                    "sha256": "17c98d0bfe227d03278a9ba75d37bbcf8181cea1f53aed966ba95e9a443d38ce",
+                    "text": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-029",
+                  "chunk_id": "gz-trip-029-01",
+                  "title": "铜仁中南门沿江散步与抹茶逛吃｜从铜仁站到老街怎么走",
+                  "excerpt": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a8af3750000000016020443",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "osm-node-12423581097": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/铜仁中南门沿江散步与抹茶逛吃.json",
+                    "sha256": "f52157e6231cf12809f765c4fd3f2f28ae75450ab933622bd1168c860d3308b3",
+                    "text": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "tr-dongshan",
+                  "chunk_id": "tr-dongshan-01",
+                  "title": "东山寺-实践团如何把东山寺连进古城步行行程｜实践团去东山寺之前拍了哪些地方",
+                  "excerpt": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.gztrc.edu.cn/gqtwyh/info/1026/14241.htm",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "osm-node-12423580951": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-27",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/东山寺-实践团如何把东山寺连进古城步行行程.json",
+                    "sha256": "e9e695fe46af4b181da20d824553eeb103a3982f17baf4d5d85275ff21a20225",
+                    "text": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-03",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+                  "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.trjw.gov.cn/html/2015/dangfenglianzhengyaowen_1224/4481.html",
+                "collected_at": "2026-11-27",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a8af3750000000016020443",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.gztrc.edu.cn/gqtwyh/info/1026/14241.htm",
+                "collected_at": "2026-11-27",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "5980312670fe4f2da2ff9f25483fc50c-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "22ca6f5bd112439f8a856dbbc94cc3e1",
+          "receipt": {
+            "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b26ad929fcc203cb",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:35:06.382043+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 33,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "tr-zhou",
+                  "chunk_id": "tr-zhou-01",
+                  "title": "周逸群陈列馆-串联故居与陈列馆看什么｜故居与陈列馆是否同一建筑",
+                  "excerpt": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.trjw.gov.cn/html/2015/dangfenglianzhengyaowen_1224/4481.html",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "osm-node-12423580986": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-27",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/周逸群陈列馆-串联故居与陈列馆看什么.json",
+                    "sha256": "17c98d0bfe227d03278a9ba75d37bbcf8181cea1f53aed966ba95e9a443d38ce",
+                    "text": "铜仁市纪委监委2015年的图文把故居与陈列馆分开介绍。故居是东山西麓的四合院，陈列馆在中南门古城区，文中估计两地相距二百余米。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-029",
+                  "chunk_id": "gz-trip-029-01",
+                  "title": "铜仁中南门沿江散步与抹茶逛吃｜从铜仁站到老街怎么走",
+                  "excerpt": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a8af3750000000016020443",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "osm-node-12423581097": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/铜仁中南门沿江散步与抹茶逛吃.json",
+                    "sha256": "f52157e6231cf12809f765c4fd3f2f28ae75450ab933622bd1168c860d3308b3",
+                    "text": "作者从铜仁站打车到中南门古城，估算约十五分钟、十至十五元。进街区后可全程步行，石板路串起老宅、城墙和江边。打车估价只适用于该帖所述的一段市区行程。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "tr-dongshan",
+                  "chunk_id": "tr-dongshan-01",
+                  "title": "东山寺-实践团如何把东山寺连进古城步行行程｜实践团去东山寺之前拍了哪些地方",
+                  "excerpt": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://www.gztrc.edu.cn/gqtwyh/info/1026/14241.htm",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "osm-node-12423580951": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-27",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/东山寺-实践团如何把东山寺连进古城步行行程.json",
+                    "sha256": "e9e695fe46af4b181da20d824553eeb103a3982f17baf4d5d85275ff21a20225",
+                    "text": "铜仁学院实践团进中南门古城后先参观周逸群烈士陈列馆和故居，随后为拍宣传视频，去了文庙、梵净书院、梵天揽星阁和东山寺。东山寺是他们后段的拍摄点。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-west-2026a",
+                  "chunk_id": "gz-west-2026a-03",
+                  "title": "梵净山西门从印江接驳、棉絮岭起步与自驾取车｜自驾车留在西线，同行两人怎样分别下山？",
+                  "excerpt": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+                  "category": "旅行笔记",
+                  "city": "铜仁",
+                  "place_refs": {
+                    "fanjingshan-west": "entrance"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-26",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/梵净山西门-印江接驳与返程取车.json",
+                    "sha256": "174dd71995d50070a43df605d3502e48dbcb9c4674addfbfd1ff478fd89bff68",
+                    "text": "一篇2020年发布的双人自驾游记记载，两人从印江一侧进山，游览两座金顶后在承恩寺休息。考虑到车还在西线，一名同行者折回西线取车，执笔的游客则继续向东徒步下山，当晚住在江口。西进西出取车是同行者的安排，作者亲自记录的是西进东出的步行段；原帖没有跟拍另一人的西门候车、返城车次或到达时间。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.trjw.gov.cn/html/2015/dangfenglianzhengyaowen_1224/4481.html",
+                "collected_at": "2026-11-27",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a8af3750000000016020443",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.gztrc.edu.cn/gqtwyh/info/1026/14241.htm",
+                "collected_at": "2026-11-27",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://you.ctrip.com/travels/2037737/3971953.html",
+                "collected_at": "2026-11-26",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "5980312670fe4f2da2ff9f25483fc50c-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-86503b8b8e8c99f9",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 5,
+      "run_id": "5980312670fe4f2da2ff9f25483fc50c",
+      "proposal": {},
+      "proposal_request": "29eb34c6a4ef4d2b9d01ede0a2b31e22",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-86503b8b8e8c99f9",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "67cfb0cf455b7b5ffe0dc349fdf6d03d72cdd29a45426281445be988d0d48220",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o3",
+        "status": "PASS",
+        "readback_sha256": "63cabffd5ce6ed2d103f57842fc0f9c479606e79feea28dd98c3f13d0ebca1a0",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o3",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-86503b8b8e8c99f9",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:35:06.383958+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "fcbf0fabad7b414d9ce64866719e0ca4",
+          "receipt": {
+            "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o3",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-86503b8b8e8c99f9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:35:06.383958+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "22ca6f5bd112439f8a856dbbc94cc3e1",
+          "receipt": {
+            "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o3",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-86503b8b8e8c99f9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:35:06.383958+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-841d340e55c8775c",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 5,
+      "run_id": "5980312670fe4f2da2ff9f25483fc50c",
+      "proposal": {
+        "query": "中南门古城",
+        "kind": "poi",
+        "region": "铜仁"
+      },
+      "proposal_request": "fcbf0fabad7b414d9ce64866719e0ca4",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-841d340e55c8775c",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "f8f4fc86bea31b02fb413fee55bb66508e241b74e61ff33e4d914dd18d540a23",
+        "query_fingerprint": "c0525c39aec2c256fd89584dd0c0eb436e1a62c03fcda3ed23f9c1da25f98916",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhongnanmen",
+              "kind": "poi",
+              "label": "中南门历史文化旅游区",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o4",
+        "observation_evidence_id": "5980312670fe4f2da2ff9f25483fc50c-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-841d340e55c8775c",
+          "observed_at": "2026-12-04T03:35:21.147803+00:00",
+          "expires_at": "2026-12-04T03:37:21.147803+00:00"
+        },
+        "readback_sha256": "f731c0de591685507f1e966f64648ed5e40d518d86f39ff688c9394feeaf13a4",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "zhongnanmen",
+            "kind": "poi",
+            "label": "中南门历史文化旅游区",
+            "region": "铜仁",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-841d340e55c8775c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:35:21.147712+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "5980312670fe4f2da2ff9f25483fc50c-e2",
+        "source_refs": [
+          {
+            "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "zhongnanmen",
+              "kind": "poi",
+              "label": "中南门历史文化旅游区",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "22ca6f5bd112439f8a856dbbc94cc3e1",
+          "receipt": {
+            "observation_id": "5980312670fe4f2da2ff9f25483fc50c-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-841d340e55c8775c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:35:21.147712+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "zhongnanmen",
+                  "kind": "poi",
+                  "label": "中南门历史文化旅游区",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": []
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://szb.tongren.gov.cn/trrb/content/202604/02/content_74916.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "5980312670fe4f2da2ff9f25483fc50c-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9979c04dc477aeeb",
+      "tool": null,
+      "name": null,
+      "turn": 5,
+      "run_id": "5980312670fe4f2da2ff9f25483fc50c",
+      "proposal": {
+        "query": "铜仁古城",
+        "kind": "poi",
+        "region": "铜仁"
+      },
+      "proposal_request": "fcbf0fabad7b414d9ce64866719e0ca4",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9979c04dc477aeeb",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "22ca6f5bd112439f8a856dbbc94cc3e1",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b9045f2e0cdae681",
+      "tool": null,
+      "name": null,
+      "turn": 5,
+      "run_id": "5980312670fe4f2da2ff9f25483fc50c",
+      "proposal": {
+        "query": "大明边城",
+        "kind": "poi",
+        "region": "铜仁"
+      },
+      "proposal_request": "fcbf0fabad7b414d9ce64866719e0ca4",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b9045f2e0cdae681",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "22ca6f5bd112439f8a856dbbc94cc3e1",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 8
+    },
+    "valid_model_responses": {
+      "real_model": 8
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 11,
+    "executed_tools": 6,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      18.905,
+      7.823,
+      51.475,
+      11.781,
+      72.491,
+      22.481
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 8,
+    "input_tokens": 66580,
+    "output_tokens": 12587,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 186.66,
+  "blocker": null,
+  "events_sha256": "86fad166286983278692da8e9987da38994799bdc113f64a7f932da5f4411d58",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-002.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

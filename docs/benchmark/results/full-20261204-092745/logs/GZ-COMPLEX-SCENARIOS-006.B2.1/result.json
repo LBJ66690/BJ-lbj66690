@@ -1,0 +1,208 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-006.B2.1",
+  "id": "GZ-COMPLEX-SCENARIOS-006",
+  "group": "B2",
+  "repeat": 1,
+  "block": 127,
+  "order": 547,
+  "case_sha256": "de1e3aecf0c3935d2608120cd76bd6ee1c016034c8a91cc8e862720e064e72da",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "只在第二天评估故居，与第一天预约分开。",
+      "turns": [
+        5,
+        6
+      ],
+      "evidence": [
+        "D1 黄果树及前后安排完全不动"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "第3至6轮重复追问游客已明确说过的到站含义，条件版仍留出了回站缓冲。",
+      "turns": [
+        3,
+        5,
+        6
+      ],
+      "evidence": [
+        "10:15 还没进故居，就放弃"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留黄果树、文庙老城和慢午餐，第三轮已区分到站截止与离开时间。",
+      "turns": [
+        3,
+        6
+      ],
+      "evidence": [
+        "D2 16:30 到车站"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "第6轮列出能进和应跳过两个版本、开放及步行返站待核项。",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "10:15 还没进故居，就放弃"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "仅在第二日检验可行性",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首日黄果树",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "次日安顺老城",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "挤占首日预约",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "第一日不动，次日只有开放、动线及返站余量允许才加故居。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "锁定第二天下午四时半前到站，不用此时刻代替景点离开时刻。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第一日不动，次日只有开放、动线及返站余量允许才加故居。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 6
+    },
+    "valid_model_responses": {
+      "real_model": 6
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      37.388,
+      55.833,
+      42.897,
+      80.382,
+      32.104,
+      59.522
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 6,
+    "input_tokens": 12346,
+    "output_tokens": 32068,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 308.213,
+  "blocker": null,
+  "events_sha256": "b37e7061908ed019269de3254a80e4834bbe9ae644cd6a81d7ed770ee86c9a6f",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-006.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

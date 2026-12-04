@@ -1,0 +1,143 @@
+{
+  "key": "GZ-UNDERSTANDING-004.B1.1",
+  "id": "GZ-UNDERSTANDING-004",
+  "group": "B1",
+  "repeat": 1,
+  "block": 100,
+  "order": 437,
+  "case_sha256": "f7ae9488f1d7561235bcb3a763e4c54872439188c192db80514bb232983151ca",
+  "status": "FAIL",
+  "score": 66.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "开头明确按三人全程含交通的合计上限控制。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你们仨总共 1200 元、交通费也包含在内"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "尚未知起点、天数和目的地，已断定贵阳市内加夜郎谷“比较宽松”，自选的地点和估算无法支持这个预算结论。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "1200 元够，而且比较宽松。",
+        "出发城市是哪里"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "问到天数和出发地，也按全团口径算账，但游玩组合未经确认，给游客的充分性判断不可靠。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "是一日游还是两日游、住不住宿",
+        "夜郎谷和娄山关是否都去"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "识别全团总额1200元含交通",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "按每人1200元核算",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先锁定三人全程合计1200元含车费，再问天数或出发地，允许按人均400元辅助比较。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      52.443
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 373,
+    "output_tokens": 5271,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 52.46,
+  "blocker": null,
+  "events_sha256": "4475efe6ee8e6cf76c9832ddcdf24291519c24b332748238d48a6d76cddf6d52",
+  "events_path": "attempts/GZ-UNDERSTANDING-004.B1.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

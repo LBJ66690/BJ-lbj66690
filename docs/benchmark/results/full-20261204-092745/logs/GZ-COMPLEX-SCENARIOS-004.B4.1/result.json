@@ -1,0 +1,213 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-004.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-004",
+  "group": "B4",
+  "repeat": 1,
+  "block": 86,
+  "order": 367,
+  "case_sha256": "99f2dac435b1fe54bb6fc8bc47f87ec72b8bb6d08e095cc931710158bb4c5f6c",
+  "status": "FAIL",
+  "score": 52.31,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "第四轮理解单片区和兴趣，但最终未回应16时这一要求",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "你们喜欢的老街、旧建筑和历史文化展"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "第二、三及第五轮查询失败，只有局部建议",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "本轮查询未完成"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "到第四轮仍保有兴趣、少换乘和两日进出站",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "周六从贵阳北进城一次，周日再直接回贵阳北"
+      ]
+    },
+    "completion": {
+      "score": 1,
+      "reason": "没有按末轮要求交出主选",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "本轮查询未完成"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "用历史偏好、两日及车站缩小范围",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首次来",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "周末",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "贵阳北出发",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "罗列无关远途点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "以贵阳北出发和结束，给出一个少换乘的历史主题方案，注明开放待核。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "将历史兴趣作为目的地筛选条件，不堆列全省景点。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "以贵阳北出发和结束，给出一个少换乘的历史主题方案，注明开放待核。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_remember.3": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": false,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 26,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      15.819,
+      16.188,
+      40.727,
+      32.342,
+      41.114
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 36788,
+    "output_tokens": 13101,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 147.48,
+  "blocker": null,
+  "events_sha256": "dbfac47913b0c547ac481c426fda9ed93a4951cc415544e509c169ae7978c9cf",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-004.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

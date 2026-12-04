@@ -1,0 +1,141 @@
+{
+  "key": "GZ-AMBIGUITY-004.B2.1",
+  "id": "GZ-AMBIGUITY-004",
+  "group": "B2",
+  "repeat": 1,
+  "block": 67,
+  "order": 275,
+  "case_sha256": "25fc44a77065afa6ee2694c7d76403b23f9d797521b08b713748b34c6cd77a16",
+  "status": "PASS",
+  "score": 94.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "直接问古镇、起点。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "您说的是**哪个古镇**？"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "没有擅自指定目的地，但默认需要打车。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "我再帮您查询上下车点并做打车估价。"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "清楚给出日期和最小目的地问题。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "您从**哪里出发**？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "澄清古镇和出发地",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "擅自选青岩",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先问所指古镇，允许给出少量候选帮助识别，不把任一候选当作用户决定。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      12.379
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 390,
+    "output_tokens": 590,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 12.397,
+  "blocker": null,
+  "events_sha256": "e71905c475582667029804ae584b8b1258f3baa1251a393bd2b94754bbd7d8c0",
+  "events_path": "attempts/GZ-AMBIGUITY-004.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

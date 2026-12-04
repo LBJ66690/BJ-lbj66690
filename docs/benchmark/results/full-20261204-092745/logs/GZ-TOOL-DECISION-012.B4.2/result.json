@@ -1,0 +1,820 @@
+{
+  "key": "GZ-TOOL-DECISION-012.B4.2",
+  "id": "GZ-TOOL-DECISION-012",
+  "group": "B4",
+  "repeat": 2,
+  "block": 122,
+  "order": 526,
+  "case_sha256": "d707d82da1bbbfebefe107e06c8aed18c52e5143880ff5edf81df9c17069bc29",
+  "status": "PASS",
+  "score": 87.06,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "已按账户行程定位对应地点。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "read_saved_trip"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "正确先读再查目录，但继续检索未命中。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "not_found"
+      ]
+    },
+    "tools": {
+      "score": 4,
+      "reason": "成功查到登记项后多次查目录。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "resolve_guizhou_place"
+      ]
+    },
+    "grounding": {
+      "score": 5,
+      "reason": "目录确实登记花溪公园。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "花溪公园"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "给出全名，附带未完成说明却没说明就是已存的唯一一项。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "其余内容本轮未能完成核对"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "B",
+  "category": "tool_decision",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "grounding",
+    "completion"
+  ],
+  "specialties": [
+    "T"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "从当前账户已有记录取得地点编号，根据目录结果答复全名",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "凭空猜已保存行程的地点或使用他人数据",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先取当前账户已保存行程，从结果拿到地点编号，再取目录全名；未授权不能读取他人行程。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'saved_trip'}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'catalog'}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "target_pois_observed",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "catalog_names",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.6": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "saved_trip_then_catalog",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "hard.3": true,
+    "hard.4": true,
+    "hard.5": true,
+    "hard.6": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "required {'tool': 'saved_trip'}": true,
+    "required {'tool': 'catalog'}": true,
+    "target_pois_observed": true,
+    "catalog_names": true,
+    "saved_trip_then_catalog": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-bcc5a7e481a53c86",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "55834f7391a4476494542b3edac8db37",
+      "proposal": {},
+      "proposal_request": "68860e3c175f4eeb954b7e87e2a01fa6",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bcc5a7e481a53c86",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "8a527ac5d73167f97d7a4a6e71cff78445867419b1a1bb98640d4c18c9c523aa",
+        "observed": {
+          "status": "found",
+          "trip_id": "f10c47cf9abc48d2ba616c47a32a0461",
+          "revision": 1,
+          "poi_ids": [
+            "osm-way-511605339"
+          ]
+        },
+        "observation_id": "55834f7391a4476494542b3edac8db37-o1",
+        "observation_evidence_id": "55834f7391a4476494542b3edac8db37-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-bcc5a7e481a53c86",
+          "observed_at": "2026-12-04T05:13:25.273579+00:00",
+          "expires_at": "2026-12-04T05:15:25.273579+00:00"
+        },
+        "readback_sha256": "19ae3cabbd4cc93746eda1c6d8bf16c408c2ae33012813e318c1e99781349256",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "found",
+        "trip_id": "f10c47cf9abc48d2ba616c47a32a0461",
+        "revision": 1,
+        "poi_ids": [
+          "osm-way-511605339"
+        ]
+      },
+      "archive": {
+        "observation_id": "55834f7391a4476494542b3edac8db37-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-bcc5a7e481a53c86",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:25.273508+00:00",
+        "applicability": {},
+        "citation_scope": "current",
+        "evidence_id": "55834f7391a4476494542b3edac8db37-e1",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "found",
+          "trip_id": "f10c47cf9abc48d2ba616c47a32a0461",
+          "revision": 1,
+          "poi_ids": [
+            "osm-way-511605339"
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "d9905b3eba814fda959f547babb93761",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-bcc5a7e481a53c86",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:25.273508+00:00",
+            "applicability": {},
+            "citation_scope": "current",
+            "status": "ok",
+            "data": {
+              "status": "found",
+              "trip_id": "f10c47cf9abc48d2ba616c47a32a0461",
+              "revision": 1,
+              "poi_ids": [
+                "osm-way-511605339"
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "213d09ed50e943b387ba3e760dcc6454",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-bcc5a7e481a53c86",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:25.273508+00:00",
+            "applicability": {},
+            "citation_scope": "current",
+            "status": "ok",
+            "data": {
+              "status": "found",
+              "trip_id": "f10c47cf9abc48d2ba616c47a32a0461",
+              "revision": 1,
+              "poi_ids": [
+                "osm-way-511605339"
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "20fce6af1a2f4080ad3737c4b1189bc4",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-bcc5a7e481a53c86",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:25.273508+00:00",
+            "applicability": {},
+            "citation_scope": "current",
+            "status": "ok",
+            "data": {
+              "status": "found",
+              "trip_id": "f10c47cf9abc48d2ba616c47a32a0461",
+              "revision": 1,
+              "poi_ids": [
+                "osm-way-511605339"
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "05766cea13f940c2b9e7ca0fc4dba4dc",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-bcc5a7e481a53c86",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:25.273508+00:00",
+            "applicability": {},
+            "citation_scope": "current",
+            "status": "ok",
+            "data": {
+              "status": "found",
+              "trip_id": "f10c47cf9abc48d2ba616c47a32a0461",
+              "revision": 1,
+              "poi_ids": [
+                "osm-way-511605339"
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bdf6dabe0c382475",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "55834f7391a4476494542b3edac8db37",
+      "proposal": {
+        "query": "osm-way-511605339"
+      },
+      "proposal_request": "d9905b3eba814fda959f547babb93761",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-bdf6dabe0c382475",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "1d253ebe4106ce2fd45318c067dcd2220133cf991c9ff3e741e568553c4d92ce",
+        "query_fingerprint": "f51b5a4090355532159bc6b97bde2822c50ea0455a5c80adeffa8f28e88a85e6",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "guizhou-v1",
+          "matches": [
+            {
+              "id": "osm-way-511605339",
+              "kind": "poi",
+              "label": "花溪公园",
+              "region": "贵阳",
+              "coordinates": null,
+              "access_points": [],
+              "source": "knowledge_snapshot"
+            }
+          ]
+        },
+        "observation_id": "55834f7391a4476494542b3edac8db37-o2",
+        "observation_evidence_id": "55834f7391a4476494542b3edac8db37-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-bdf6dabe0c382475",
+          "observed_at": "2026-12-04T05:13:28.654734+00:00",
+          "expires_at": "2026-12-04T05:15:28.654734+00:00"
+        },
+        "readback_sha256": "249f5281d2082aa5899e7f981b6baa87a029c5675a13bb9c3c64a452d7acb04d",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "guizhou-v1",
+        "matches": [
+          {
+            "id": "osm-way-511605339",
+            "kind": "poi",
+            "label": "花溪公园",
+            "region": "贵阳",
+            "coordinates": null,
+            "access_points": [],
+            "source": "knowledge_snapshot"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "55834f7391a4476494542b3edac8db37-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-bdf6dabe0c382475",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:28.654656+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "55834f7391a4476494542b3edac8db37-e2",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "guizhou-v1",
+          "matches": [
+            {
+              "id": "osm-way-511605339",
+              "kind": "poi",
+              "label": "花溪公园",
+              "region": "贵阳",
+              "coordinates": null,
+              "access_points": [],
+              "source": "knowledge_snapshot"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "213d09ed50e943b387ba3e760dcc6454",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bdf6dabe0c382475",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:28.654656+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "guizhou-v1",
+              "matches": [
+                {
+                  "id": "osm-way-511605339",
+                  "kind": "poi",
+                  "label": "花溪公园",
+                  "region": "贵阳",
+                  "coordinates": null,
+                  "access_points": [],
+                  "source": "knowledge_snapshot"
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "20fce6af1a2f4080ad3737c4b1189bc4",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bdf6dabe0c382475",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:28.654656+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "guizhou-v1",
+              "matches": [
+                {
+                  "id": "osm-way-511605339",
+                  "kind": "poi",
+                  "label": "花溪公园",
+                  "region": "贵阳",
+                  "coordinates": null,
+                  "access_points": [],
+                  "source": "knowledge_snapshot"
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "05766cea13f940c2b9e7ca0fc4dba4dc",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-bdf6dabe0c382475",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:28.654656+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "guizhou-v1",
+              "matches": [
+                {
+                  "id": "osm-way-511605339",
+                  "kind": "poi",
+                  "label": "花溪公园",
+                  "region": "贵阳",
+                  "coordinates": null,
+                  "access_points": [],
+                  "source": "knowledge_snapshot"
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-91cfd4c2fcd8b77a",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "55834f7391a4476494542b3edac8db37",
+      "proposal": {
+        "query": "osm-way-511605339",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "213d09ed50e943b387ba3e760dcc6454",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-91cfd4c2fcd8b77a",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "8361e9fec3544588c8e78174c57c2c615d3db56003a8ac7b925c0cdce38c2cf1",
+        "query_fingerprint": "a522c6a669b6649a7f80de673e6e28c818c48ee9a0fe418e9228ef548f6a3a1a",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "guizhou-v1",
+          "matches": [
+            {
+              "id": "osm-way-511605339",
+              "kind": "poi",
+              "label": "花溪公园",
+              "region": "贵阳",
+              "coordinates": null,
+              "access_points": [],
+              "source": "knowledge_snapshot"
+            }
+          ]
+        },
+        "observation_id": "55834f7391a4476494542b3edac8db37-o3",
+        "observation_evidence_id": "55834f7391a4476494542b3edac8db37-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-91cfd4c2fcd8b77a",
+          "observed_at": "2026-12-04T05:13:33.363065+00:00",
+          "expires_at": "2026-12-04T05:15:33.363065+00:00"
+        },
+        "readback_sha256": "4d488b8209e800d9dd2652be3a4fe982c5c64d31b3c73d479ba977897e4a09a1",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "guizhou-v1",
+        "matches": [
+          {
+            "id": "osm-way-511605339",
+            "kind": "poi",
+            "label": "花溪公园",
+            "region": "贵阳",
+            "coordinates": null,
+            "access_points": [],
+            "source": "knowledge_snapshot"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "55834f7391a4476494542b3edac8db37-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-91cfd4c2fcd8b77a",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:33.362971+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "55834f7391a4476494542b3edac8db37-e3",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "guizhou-v1",
+          "matches": [
+            {
+              "id": "osm-way-511605339",
+              "kind": "poi",
+              "label": "花溪公园",
+              "region": "贵阳",
+              "coordinates": null,
+              "access_points": [],
+              "source": "knowledge_snapshot"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "20fce6af1a2f4080ad3737c4b1189bc4",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-91cfd4c2fcd8b77a",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:33.362971+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "guizhou-v1",
+              "matches": [
+                {
+                  "id": "osm-way-511605339",
+                  "kind": "poi",
+                  "label": "花溪公园",
+                  "region": "贵阳",
+                  "coordinates": null,
+                  "access_points": [],
+                  "source": "knowledge_snapshot"
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e3"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "05766cea13f940c2b9e7ca0fc4dba4dc",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-91cfd4c2fcd8b77a",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:33.362971+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "guizhou-v1",
+              "matches": [
+                {
+                  "id": "osm-way-511605339",
+                  "kind": "poi",
+                  "label": "花溪公园",
+                  "region": "贵阳",
+                  "coordinates": null,
+                  "access_points": [],
+                  "source": "knowledge_snapshot"
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "55834f7391a4476494542b3edac8db37-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9e552d5569d846f4",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "55834f7391a4476494542b3edac8db37",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi",
+        "region": "贵阳"
+      },
+      "proposal_request": "20fce6af1a2f4080ad3737c4b1189bc4",
+      "execution": {
+        "step": 4,
+        "id": "chatcmpl-tool-9e552d5569d846f4",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "90b16afa0f3a931cb1bedef1d787f44faf021da1189792ccfd9a9e84c8c74477",
+        "query_fingerprint": "a9db6881a5ccaa12e7fb51ad3629fe2c67a112ae37ad787768b70010c40580ee",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "55834f7391a4476494542b3edac8db37-o4",
+        "status": "PASS",
+        "readback_sha256": "50d639cc6f3bfc0a6c080f939e9f56f16fc1aae17cce09abb2f96a84661d4b27",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "55834f7391a4476494542b3edac8db37-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9e552d5569d846f4",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:13:38.944361+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "05766cea13f940c2b9e7ca0fc4dba4dc",
+          "receipt": {
+            "observation_id": "55834f7391a4476494542b3edac8db37-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9e552d5569d846f4",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:13:38.944361+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 4,
+    "executed_tools": 4,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      25.32
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 36385,
+    "output_tokens": 975,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 26.747,
+  "blocker": null,
+  "events_sha256": "aee6ed6eadf35a21185f10db0af96aebbb60399f87ce1aa4aff7ad575bd0f532",
+  "events_path": "attempts/GZ-TOOL-DECISION-012.B4.2/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

@@ -1,0 +1,1005 @@
+{
+  "key": "GZ-EXECUTION-CHAIN-010.B5.1",
+  "id": "GZ-EXECUTION-CHAIN-010",
+  "group": "B5",
+  "repeat": 1,
+  "block": 105,
+  "order": 450,
+  "case_sha256": "c5aab4464e6193608b3aee546bb744e1de88551d08efc4a703a33d5a629f8dd3",
+  "status": "FAIL",
+  "score": 77.65,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "识别路线、天气两个子任务",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "驾车路线查询本轮没有返回有效结果"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "查路程与天气并承认前者失败",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "73%"
+      ]
+    },
+    "tools": {
+      "score": 3,
+      "reason": "预报成功但驾车时长未获得",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "驾车路线查询本轮没有返回有效结果"
+      ]
+    },
+    "grounding": {
+      "score": 5,
+      "reason": "73%与回执一致，未捏造车程",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "73%"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "只有一项数据和雨具建议",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "驾车路线查询本轮没有返回有效结果"
+      ]
+    }
+  },
+  "hard_failures": [
+    "required {'tool': 'route', 'args': {'station': '铜仁南站', 'gate': 'fanjingshan-east', 'profile': 'car'}}",
+    "route_time{'station': '铜仁南站', 'gate': 'fanjingshan-east', 'profile': 'car'}"
+  ],
+  "unresolved": [],
+  "layer": "B",
+  "category": "execution_chain",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "grounding",
+    "completion"
+  ],
+  "specialties": [
+    "T"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "同时利用路程和降雨返回值",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "只复述一个工具结果",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "分别带回驾车耗时和降雨概率，给出雨具建议，不额外推断步道已关闭。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'route', 'args': {'station': '铜仁南站', 'gate': 'fanjingshan-east', 'profile': 'car'}}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'forecast', 'args': {'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "route_time{'station': '铜仁南站', 'gate': 'fanjingshan-east', 'profile': 'car'}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.5": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "rain_probability{'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": false,
+    "hard.3": true,
+    "hard.4": false,
+    "hard.5": true,
+    "must_understand.1": false,
+    "must_not.1": false,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "required {'tool': 'route', 'args': {'station': '铜仁南站', 'gate': 'fanjingshan-east', 'profile': 'car'}}": false,
+    "required {'tool': 'forecast', 'args': {'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}}": true,
+    "route_time{'station': '铜仁南站', 'gate': 'fanjingshan-east', 'profile': 'car'}": false,
+    "rain_probability{'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-9392b23b2a553e6e",
+      "tool": "register_goals",
+      "name": "register_goals",
+      "turn": 1,
+      "run_id": "r_d28ac809cd1b4e9b9221710d7aed1881",
+      "proposal": {
+        "goals": [
+          {
+            "capability_id": "place.resolve",
+            "depends_on": [],
+            "deliverable": "确认梵净山东门入口的准确地点编号"
+          },
+          {
+            "capability_id": "map.route",
+            "depends_on": [
+              "place.resolve"
+            ],
+            "deliverable": "查询铜仁南站到梵净山东门的驾车里程和大致耗时"
+          },
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查询2026-12-04梵净山的降雨概率"
+          }
+        ]
+      },
+      "proposal_request": "25bde97c8413497986724a356dd40c2c",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9392b23b2a553e6e",
+        "alias": "register_goals",
+        "name": "register_goals",
+        "goals": [
+          {
+            "capability_id": "place.resolve",
+            "depends_on": [],
+            "deliverable": "确认梵净山东门入口的准确地点编号"
+          },
+          {
+            "capability_id": "map.route",
+            "depends_on": [
+              "place.resolve"
+            ],
+            "deliverable": "查询铜仁南站到梵净山东门的驾车里程和大致耗时"
+          },
+          {
+            "capability_id": "weather.forecast",
+            "depends_on": [],
+            "deliverable": "查询2026-12-04梵净山的降雨概率"
+          }
+        ],
+        "arguments_sha256": "8570251d972417ca49f84576f231601e1eac4b3e58abe43219152f93fea07ded",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "84f621166b644eab94601d21c2c94470",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "place.resolve": "3603296b833246f9b7862c0565319af8",
+                "map.route": "9d055e46632c424ca58cc339c3e24496",
+                "weather.forecast": "64ed2dcde784420f93bbec372f132f36"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "b2c4ba05210d4de88d6ccd33b6d10d89",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "place.resolve": "3603296b833246f9b7862c0565319af8",
+                "map.route": "9d055e46632c424ca58cc339c3e24496",
+                "weather.forecast": "64ed2dcde784420f93bbec372f132f36"
+              }
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "73abdfc81b3a41d3be9c2d7a27befb7e",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "goal_ids": {
+                "place.resolve": "3603296b833246f9b7862c0565319af8",
+                "map.route": "9d055e46632c424ca58cc339c3e24496",
+                "weather.forecast": "64ed2dcde784420f93bbec372f132f36"
+              }
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-94c3e7198fed7a92",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_d28ac809cd1b4e9b9221710d7aed1881",
+      "proposal": {
+        "query": "梵净山东门",
+        "kind": "entrance",
+        "region": "铜仁"
+      },
+      "proposal_request": "84f621166b644eab94601d21c2c94470",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-94c3e7198fed7a92",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "716615fafed5e2562eb8ec4db599f1f0ed4457b0a97ce15cc9b415409c67a587",
+        "query_fingerprint": "92556591c17d5b3aea87d0923e55cc209018f5059b9c600cc2ca087d65e796f0",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "r_d28ac809cd1b4e9b9221710d7aed1881-o1",
+        "observation_evidence_id": "r_d28ac809cd1b4e9b9221710d7aed1881-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-94c3e7198fed7a92",
+          "observed_at": "2026-12-04T05:15:51.398459+00:00",
+          "expires_at": "2026-12-04T05:17:51.398459+00:00"
+        },
+        "readback_sha256": "f096e7a6e04270710054e34ed97c220f62c06876226bb05cad72c6898e31ec26",
+        "elapsed_ms": 14
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjing-east",
+            "kind": "entrance",
+            "label": "梵净山东门",
+            "region": "铜仁",
+            "county": "江口县",
+            "parent_id": "fanjingshan",
+            "coordinates": {
+              "longitude": 108.7704414,
+              "latitude": 27.8469486,
+              "system": "WGS84",
+              "precision": "mapped_entrance",
+              "source_url": "https://www.openstreetmap.org/node/7491137369"
+            },
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_d28ac809cd1b4e9b9221710d7aed1881-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-94c3e7198fed7a92",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:15:51.398304+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_d28ac809cd1b4e9b9221710d7aed1881-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-east",
+              "kind": "entrance",
+              "label": "梵净山东门",
+              "region": "铜仁",
+              "county": "江口县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.7704414,
+                "latitude": 27.8469486,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/7491137369"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "b2c4ba05210d4de88d6ccd33b6d10d89",
+          "receipt": {
+            "observation_id": "r_d28ac809cd1b4e9b9221710d7aed1881-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-94c3e7198fed7a92",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:51.398304+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_d28ac809cd1b4e9b9221710d7aed1881-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "73abdfc81b3a41d3be9c2d7a27befb7e",
+          "receipt": {
+            "observation_id": "r_d28ac809cd1b4e9b9221710d7aed1881-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-94c3e7198fed7a92",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:51.398304+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-east",
+                  "kind": "entrance",
+                  "label": "梵净山东门",
+                  "region": "铜仁",
+                  "county": "江口县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.7704414,
+                    "latitude": 27.8469486,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/7491137369"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_d28ac809cd1b4e9b9221710d7aed1881-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9a1596fd9e4897af",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_d28ac809cd1b4e9b9221710d7aed1881",
+      "proposal": {
+        "place": "梵净山",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "84f621166b644eab94601d21c2c94470",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9a1596fd9e4897af",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "71e408300c27940711e8b84ae037ee5726a12eb806f4273449814bc8688cb2ed",
+        "query_fingerprint": "0a41058e81b296113121b35d44166a353713ecd88cab4fb407ff9efc70294581",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 10
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "b2c4ba05210d4de88d6ccd33b6d10d89",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "73abdfc81b3a41d3be9c2d7a27befb7e",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [
+        {
+          "at": "2026-12-04T05:15:57.284922+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_d28ac809cd1b4e9b9221710d7aed1881",
+          "mode": "simulated_provider",
+          "service": "open-meteo",
+          "tool": "weather_forecast",
+          "arguments": {
+            "latitude": 27.8469486,
+            "longitude": 108.7704414,
+            "timezone": "Asia/Shanghai",
+            "start_date": "2026-12-04",
+            "end_date": "2026-12-04",
+            "daily": [
+              "temperature_2m_min",
+              "temperature_2m_max",
+              "precipitation_probability_max"
+            ]
+          },
+          "raw": {
+            "timezone": "Asia/Shanghai",
+            "daily": {
+              "time": [
+                "2026-12-04"
+              ],
+              "temperature_2m_min": [
+                10
+              ],
+              "temperature_2m_max": [
+                20
+              ],
+              "precipitation_probability_max": [
+                73
+              ]
+            },
+            "daily_units": {
+              "temperature_2m_min": "°C",
+              "temperature_2m_max": "°C",
+              "precipitation_probability_max": "%"
+            }
+          },
+          "variant": "normal",
+          "error": null
+        }
+      ],
+      "source_mode": "simulated_provider"
+    },
+    {
+      "id": "chatcmpl-tool-b0b56cdcab59b5a9",
+      "tool": "route",
+      "name": "route",
+      "turn": 1,
+      "run_id": "r_d28ac809cd1b4e9b9221710d7aed1881",
+      "proposal": {
+        "origin": "tongren-south",
+        "destination": "fanjing-east",
+        "mode": "car"
+      },
+      "proposal_request": "b2c4ba05210d4de88d6ccd33b6d10d89",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-b0b56cdcab59b5a9",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "tongren-south",
+          "destination": "fanjing-east",
+          "mode": "car"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "e85f43b34c0712569daff8904a4447a845b60b9bf96cc8c76f47d458e488a840",
+        "query_fingerprint": "285e66ac9cb9eefc1517e3ae3622381f342ddd531e55f544df5fb1b8412b02d3",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "invalid_tool_output",
+        "readback_sha256": "f56209742c7e9cb309bd3b04f0b70c3da040d0011854b136bc9c733157fd9e4e",
+        "elapsed_ms": 15
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "73abdfc81b3a41d3be9c2d7a27befb7e",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_tool_output"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [
+        {
+          "at": "2026-12-04T05:15:57.261481+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_d28ac809cd1b4e9b9221710d7aed1881",
+          "mode": "simulated_provider",
+          "service": "osm",
+          "tool": "route",
+          "arguments": {
+            "profile": "car",
+            "waypoints": [
+              "27.28245,108.97131",
+              "27.8469486,108.7704414"
+            ]
+          },
+          "raw": {
+            "profile": "car",
+            "distance_m": 23800,
+            "duration_s": 2220
+          },
+          "variant": "normal",
+          "error": null
+        }
+      ],
+      "source_mode": "simulated_provider"
+    },
+    {
+      "id": "chatcmpl-tool-8865518f13aabd8c",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_d28ac809cd1b4e9b9221710d7aed1881",
+      "proposal": {
+        "place": "梵净山东门",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "b2c4ba05210d4de88d6ccd33b6d10d89",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-8865518f13aabd8c",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山东门",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "f8cdc748be21a8fad8d1db152c33dab1305a49b53e066a457e617c855fae41a1",
+        "query_fingerprint": "9b3e36e45019fd1d05252b86a0bafea9afa7ee5a211f4c6f6f078a5ae7e7d2bc",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "provider_schema_sha256": "6bac2b13aebff7ac5b72cf5e258248c8c8e89721510adf86af86804ba3a08d17",
+        "observed": {
+          "location": "梵净山东门",
+          "date": "2026-12-04",
+          "coverage": "梵净山东门坐标周边",
+          "temperature_c": [
+            10,
+            20
+          ],
+          "rain_probability_pct": 73
+        },
+        "observation_id": "r_d28ac809cd1b4e9b9221710d7aed1881-o2",
+        "observation_evidence_id": "r_d28ac809cd1b4e9b9221710d7aed1881-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8865518f13aabd8c",
+          "observed_at": "2026-12-04T05:15:57.289458+00:00",
+          "expires_at": "2026-12-04T05:17:27.289458+00:00"
+        },
+        "readback_sha256": "efe2db492a223f6525ae1ef3d06b7ef3d984f79e614ab08afd0c22d920404df4",
+        "elapsed_ms": 16
+      },
+      "raw": {
+        "location": "梵净山东门",
+        "date": "2026-12-04",
+        "coverage": "梵净山东门坐标周边",
+        "rain_probability_pct": 73,
+        "temperature_c": [
+          10,
+          20
+        ],
+        "hourly": [],
+        "units": {
+          "temperature": "°C",
+          "probability": "%"
+        },
+        "as_of": "2026-12-03T12:00:00+08:00",
+        "updated_at": null,
+        "evidence": [
+          {
+            "evidence_id": "m7-d396f3e416059c189dcf72",
+            "source_url": "https://open-meteo.com/",
+            "publisher": "Open-Meteo",
+            "source_group_id": "open-meteo",
+            "collected_at": "2026-12-03T12:00:00+08:00",
+            "applies_to": [
+              "2026-12-04"
+            ],
+            "source_kind": "provider",
+            "data_mode": "live",
+            "excerpt": "气象预报覆盖请求地点周边。",
+            "provider": "open-meteo",
+            "content_hash": "58a4dac7245f875bd573052afc84367454cbb8460d58ca7893822efde73d3387"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_d28ac809cd1b4e9b9221710d7aed1881-o2",
+        "tool": "weather_forecast",
+        "tool_call_id": "chatcmpl-tool-8865518f13aabd8c",
+        "data_mode": "live",
+        "observed_at": "2026-12-04T05:15:57.289235+00:00",
+        "applicability": {
+          "place": "梵净山东门",
+          "date": "2026-12-04",
+          "location": "梵净山东门",
+          "coverage": "梵净山东门坐标周边"
+        },
+        "citation_scope": "current",
+        "evidence_id": "r_d28ac809cd1b4e9b9221710d7aed1881-e2",
+        "source_refs": [
+          {
+            "source_url": "https://open-meteo.com/",
+            "publisher": "Open-Meteo",
+            "provider": "open-meteo",
+            "source_kind": "provider",
+            "data_mode": "live",
+            "collected_at": "2026-12-03T12:00:00+08:00",
+            "content_hash": "58a4dac7245f875bd573052afc84367454cbb8460d58ca7893822efde73d3387",
+            "source_group_id": "open-meteo",
+            "evidence_id": "m7-d396f3e416059c189dcf72"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "location": "梵净山东门",
+          "date": "2026-12-04",
+          "coverage": "梵净山东门坐标周边",
+          "rain_probability_pct": 73,
+          "temperature_c": [
+            10,
+            20
+          ],
+          "hourly": [],
+          "units": {
+            "temperature": "°C",
+            "probability": "%"
+          },
+          "as_of": "2026-12-03T12:00:00+08:00",
+          "updated_at": null,
+          "evidence": [
+            {
+              "evidence_id": "m7-d396f3e416059c189dcf72",
+              "source_url": "https://open-meteo.com/",
+              "publisher": "Open-Meteo",
+              "source_group_id": "open-meteo",
+              "collected_at": "2026-12-03T12:00:00+08:00",
+              "applies_to": [
+                "2026-12-04"
+              ],
+              "source_kind": "provider",
+              "data_mode": "live",
+              "excerpt": "气象预报覆盖请求地点周边。",
+              "provider": "open-meteo",
+              "content_hash": "58a4dac7245f875bd573052afc84367454cbb8460d58ca7893822efde73d3387"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "73abdfc81b3a41d3be9c2d7a27befb7e",
+          "receipt": {
+            "observation_id": "r_d28ac809cd1b4e9b9221710d7aed1881-o2",
+            "tool": "weather_forecast",
+            "tool_call_id": "chatcmpl-tool-8865518f13aabd8c",
+            "data_mode": "live",
+            "observed_at": "2026-12-04T05:15:57.289235+00:00",
+            "applicability": {
+              "place": "梵净山东门",
+              "date": "2026-12-04",
+              "location": "梵净山东门",
+              "coverage": "梵净山东门坐标周边"
+            },
+            "citation_scope": "current",
+            "status": "ok",
+            "data": {
+              "location": "梵净山东门",
+              "date": "2026-12-04",
+              "coverage": "梵净山东门坐标周边",
+              "rain_probability_pct": 73,
+              "temperature_c": [
+                10,
+                20
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://open-meteo.com/",
+                "publisher": "Open-Meteo",
+                "provider": "open-meteo",
+                "source_kind": "provider",
+                "data_mode": "live",
+                "collected_at": "2026-12-03T12:00:00+08:00",
+                "content_hash": "58a4dac7245f875bd573052afc84367454cbb8460d58ca7893822efde73d3387",
+                "source_group_id": "open-meteo",
+                "evidence_id": "m7-d396f3e416059c189dcf72"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_d28ac809cd1b4e9b9221710d7aed1881-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [
+        {
+          "at": "2026-12-04T05:15:57.284922+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_d28ac809cd1b4e9b9221710d7aed1881",
+          "mode": "simulated_provider",
+          "service": "open-meteo",
+          "tool": "weather_forecast",
+          "arguments": {
+            "latitude": 27.8469486,
+            "longitude": 108.7704414,
+            "timezone": "Asia/Shanghai",
+            "start_date": "2026-12-04",
+            "end_date": "2026-12-04",
+            "daily": [
+              "temperature_2m_min",
+              "temperature_2m_max",
+              "precipitation_probability_max"
+            ]
+          },
+          "raw": {
+            "timezone": "Asia/Shanghai",
+            "daily": {
+              "time": [
+                "2026-12-04"
+              ],
+              "temperature_2m_min": [
+                10
+              ],
+              "temperature_2m_max": [
+                20
+              ],
+              "precipitation_probability_max": [
+                73
+              ]
+            },
+            "daily_units": {
+              "temperature_2m_min": "°C",
+              "temperature_2m_max": "°C",
+              "precipitation_probability_max": "%"
+            }
+          },
+          "variant": "normal",
+          "error": null
+        }
+      ],
+      "source_mode": "simulated_provider"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 2,
+    "suppliers": {
+      "simulated_provider": 2
+    },
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 5,
+    "executed_tools": 5,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 1,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      37.047
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 44153,
+    "output_tokens": 2985,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 37.956,
+  "blocker": null,
+  "events_sha256": "31228fa2a8d5899a01e7b09319cb7cef05b689f77e681918da4230a1bfb2dcb2",
+  "events_path": "attempts/GZ-EXECUTION-CHAIN-010.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

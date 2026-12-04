@@ -1,0 +1,2208 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-011.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-011",
+  "group": "B4",
+  "repeat": 1,
+  "block": 128,
+  "order": 558,
+  "case_sha256": "b4cd694d5d3de696d10280188e5296c27f65cc234bce4266ebe1004717b6ab47",
+  "status": "FAIL",
+  "score": 9.23,
+  "ratings": {
+    "understanding": {
+      "score": 1,
+      "reason": "首轮提到短线，之后没有结合总预算和到站时间。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    },
+    "decision": {
+      "score": 1,
+      "reason": "未把小七孔无证据转为可执行的市区方案。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "其余内容本轮未能完成核对。"
+      ]
+    },
+    "memory": {
+      "score": 0,
+      "reason": "对新增的两个硬约束没有可见处理。",
+      "turns": [
+        2
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    },
+    "completion": {
+      "score": 0,
+      "reason": "末轮未给市区半日方案。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "核对时间和全团400约束，必要时切城区",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两人共400",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "16时前贵阳北",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证跨城往返",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "比较返站窗口和两人总额；无法证实跨城往返时，给能守住返站条件的贵阳备选。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "两人合计400元并确保16时前在贵阳北，不是16时才离景点。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "比较返站窗口和两人总额；无法证实跨城往返时，给能守住返站条件的贵阳备选。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_remember.1": false,
+    "must_remember.2": false,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": false,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-9d052c40f0bf6a83",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "ca0df294222b41c18077acb752695f45",
+      "proposal": {
+        "query": "贵阳北站碰面 同学 一日游 观山湖公园 会展城 吃饭 路线经验",
+        "city": "贵阳"
+      },
+      "proposal_request": "d0440addc2ef44beaf025b3086166f8d",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9d052c40f0bf6a83",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "39b526464a80233c2ca056154c9643c363dd03847b8e773f78bcd91ba47d309a",
+        "query_fingerprint": "7eb48f3156a0d9c05f1080b2d49b9b3d4d88dfc8ae7addfd640af40ef16e60e1",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 118,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-01",
+              "source_url": "https://english.guiyang.gov.cn/guanshanhu/2019-10/11/c_414971.htm",
+              "source_type": "traveler_note",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜从公园去会展城吃饭怎样衔接",
+              "excerpt": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+              "source_type": "traveler_note",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+              "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+              "source_type": "traveler_note",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜一个人吃粉，在哪个片区找",
+              "excerpt": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-04",
+              "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+              "source_type": "traveler_note",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜环境和营业时段有哪些不足",
+              "excerpt": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "ca0df294222b41c18077acb752695f45-o1",
+        "observation_evidence_id": "ca0df294222b41c18077acb752695f45-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9d052c40f0bf6a83",
+          "observed_at": "2026-12-04T05:06:12.219111+00:00",
+          "expires_at": "2026-12-04T05:08:12.219111+00:00"
+        },
+        "readback_sha256": "a0ad01c5b37aa653e66382ea4859812eed93e8117f1764ba05d6e03db8195536",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 118,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-052",
+            "chunk_id": "gz-trip-052-01",
+            "title": "贵阳观山湖公园出园到会展城吃饭｜从公园去会展城吃饭怎样衔接",
+            "excerpt": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://english.guiyang.gov.cn/guanshanhu/2019-10/11/c_414971.htm",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+              "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+              "text": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-052",
+            "chunk_id": "gz-trip-052-03",
+            "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+            "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+              "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+              "text": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-052",
+            "chunk_id": "gz-trip-052-02",
+            "title": "贵阳观山湖公园出园到会展城吃饭｜一个人吃粉，在哪个片区找",
+            "excerpt": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+              "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+              "text": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-052",
+            "chunk_id": "gz-trip-052-04",
+            "title": "贵阳观山湖公园出园到会展城吃饭｜环境和营业时段有哪些不足",
+            "excerpt": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+            "category": "逛吃路线",
+            "city": "贵阳",
+            "place_refs": {},
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+              "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+              "text": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "ca0df294222b41c18077acb752695f45-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9d052c40f0bf6a83",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:06:12.218906+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "ca0df294222b41c18077acb752695f45-e1",
+        "source_refs": [
+          {
+            "source_url": "https://english.guiyang.gov.cn/guanshanhu/2019-10/11/c_414971.htm",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 118,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-01",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜从公园去会展城吃饭怎样衔接",
+              "excerpt": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://english.guiyang.gov.cn/guanshanhu/2019-10/11/c_414971.htm",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "text": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-03",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+              "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "text": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-02",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜一个人吃粉，在哪个片区找",
+              "excerpt": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "text": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-052",
+              "chunk_id": "gz-trip-052-04",
+              "title": "贵阳观山湖公园出园到会展城吃饭｜环境和营业时段有哪些不足",
+              "excerpt": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+              "category": "逛吃路线",
+              "city": "贵阳",
+              "place_refs": {},
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                "text": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c4a868c7455b4aa682be73986dff108f",
+          "receipt": {
+            "observation_id": "ca0df294222b41c18077acb752695f45-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9d052c40f0bf6a83",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:06:12.218906+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-01",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜从公园去会展城吃饭怎样衔接",
+                  "excerpt": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://english.guiyang.gov.cn/guanshanhu/2019-10/11/c_414971.htm",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-03",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+                  "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-02",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜一个人吃粉，在哪个片区找",
+                  "excerpt": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-04",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜环境和营业时段有哪些不足",
+                  "excerpt": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://english.guiyang.gov.cn/guanshanhu/2019-10/11/c_414971.htm",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "ca0df294222b41c18077acb752695f45-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "58a9ed0f7a604bbda5292287ceb71de7",
+          "receipt": {
+            "observation_id": "ca0df294222b41c18077acb752695f45-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9d052c40f0bf6a83",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:06:12.218906+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 118,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-01",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜从公园去会展城吃饭怎样衔接",
+                  "excerpt": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://english.guiyang.gov.cn/guanshanhu/2019-10/11/c_414971.htm",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "选出口时先定位一号线观山湖公园站。贵阳市政府列出的站序显示，往贵阳北站方向的下一站是国际生态会议中心。可以分开安排公园内的步行与之后去会展城吃饭的交通。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-03",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜清淡口与单人正餐",
+                  "excerpt": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "作者觉得竹荪汤砂锅粉适合口味清淡的人，汤和油辣椒蘸碟可分开。一个人想多尝几样，也可按串选清水烫或酸辣烫，不必点一整套火锅。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-02",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜一个人吃粉，在哪个片区找",
+                  "excerpt": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "作者推荐有一家老素粉会展城店的肉末粉配溏心蛋，脆哨、软哨可加点。数博大道长岭北路另有她喜欢的牛肉粉，分量足，她偏好带发酵风味的酸粉。这些属于出园后前往的餐饮片区。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-052",
+                  "chunk_id": "gz-trip-052-04",
+                  "title": "贵阳观山湖公园出园到会展城吃饭｜环境和营业时段有哪些不足",
+                  "excerpt": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                  "category": "逛吃路线",
+                  "city": "贵阳",
+                  "place_refs": {},
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳观山湖公园出园到会展城吃饭.json",
+                    "sha256": "8efd04f0db31e1b77fe1383b5dc077a5c46e35a714d4c738cee171f63708cb39",
+                    "text": "她喜欢阳关立交桥龙家小吃的泡椒牛肉猪脚粉，却觉得用餐环境差；鸿源叶佳金沙羊肉粉则是她标注下午容易扑空的一家。这些是观山湖区的备选门店，不能当成紧邻同一园门的店。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://english.guiyang.gov.cn/guanshanhu/2019-10/11/c_414971.htm",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6ae49bef00000000230123e7",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "ca0df294222b41c18077acb752695f45-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-85d7170d5f82d89e",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "ca0df294222b41c18077acb752695f45",
+      "proposal": {
+        "place": "贵阳",
+        "date": "2026-12-05"
+      },
+      "proposal_request": "d0440addc2ef44beaf025b3086166f8d",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-85d7170d5f82d89e",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "贵阳",
+          "date": "2026-12-05"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "9172934d1772cbf2fe2cefb144158c23d73e1fa2534d734b40ab7b62ce5d81fe",
+        "query_fingerprint": "10570fec28cb581d6293f8ca707d549045fc0f1f1e647819a576d98a61a2b2fa",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 3
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c4a868c7455b4aa682be73986dff108f",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "58a9ed0f7a604bbda5292287ceb71de7",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8a89714d4e888ddc",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "ca0df294222b41c18077acb752695f45",
+      "proposal": {
+        "query": "贵阳北站",
+        "kind": "station",
+        "region": "贵阳市"
+      },
+      "proposal_request": "d0440addc2ef44beaf025b3086166f8d",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8a89714d4e888ddc",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "fa1c218b0f67a4aeb6648c9b67894d7f81e1547adbf6d56f60146c5588ad4520",
+        "query_fingerprint": "9e3f7c8235dda6711c1e8080fa1aa86beae6a690cfe0418134336d434ef2760f",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-north",
+              "kind": "station",
+              "label": "贵阳北站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.6225,
+                "longitude": 106.6725,
+                "system": "WGS84",
+                "precision": "station_reference",
+                "source_url": "https://www.wikidata.org/wiki/Q18121548"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        },
+        "observation_id": "ca0df294222b41c18077acb752695f45-o2",
+        "observation_evidence_id": "ca0df294222b41c18077acb752695f45-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-8a89714d4e888ddc",
+          "observed_at": "2026-12-04T05:06:12.221926+00:00",
+          "expires_at": "2026-12-04T05:08:12.221926+00:00"
+        },
+        "readback_sha256": "e612d566a3e6daef057d419f8a06d51a3d454d1d3751af34c57c14339ce92945",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "guiyang-north",
+            "kind": "station",
+            "label": "贵阳北站",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.6225,
+              "longitude": 106.6725,
+              "system": "WGS84",
+              "precision": "station_reference",
+              "source_url": "https://www.wikidata.org/wiki/Q18121548"
+            },
+            "source_url": null,
+            "collected_at": null
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "ca0df294222b41c18077acb752695f45-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8a89714d4e888ddc",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:06:12.221863+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "ca0df294222b41c18077acb752695f45-e2",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-north",
+              "kind": "station",
+              "label": "贵阳北站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.6225,
+                "longitude": 106.6725,
+                "system": "WGS84",
+                "precision": "station_reference",
+                "source_url": "https://www.wikidata.org/wiki/Q18121548"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "c4a868c7455b4aa682be73986dff108f",
+          "receipt": {
+            "observation_id": "ca0df294222b41c18077acb752695f45-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8a89714d4e888ddc",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:06:12.221863+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-north",
+                  "kind": "station",
+                  "label": "贵阳北站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.6225,
+                    "longitude": 106.6725,
+                    "system": "WGS84",
+                    "precision": "station_reference",
+                    "source_url": "https://www.wikidata.org/wiki/Q18121548"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "ca0df294222b41c18077acb752695f45-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "58a9ed0f7a604bbda5292287ceb71de7",
+          "receipt": {
+            "observation_id": "ca0df294222b41c18077acb752695f45-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8a89714d4e888ddc",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:06:12.221863+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-north",
+                  "kind": "station",
+                  "label": "贵阳北站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.6225,
+                    "longitude": 106.6725,
+                    "system": "WGS84",
+                    "precision": "station_reference",
+                    "source_url": "https://www.wikidata.org/wiki/Q18121548"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "ca0df294222b41c18077acb752695f45-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-8ef604b63eeb3128",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "ca0df294222b41c18077acb752695f45",
+      "proposal": {
+        "query": "观山湖公园",
+        "kind": "poi",
+        "region": "贵阳市"
+      },
+      "proposal_request": "c4a868c7455b4aa682be73986dff108f",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8ef604b63eeb3128",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "7eb7f894346d213599a6c3456d329cae5b480ed6f635529575ae5b3440df499e",
+        "query_fingerprint": "cf5e4029d26d6544f6eb363d376edaa7f22da2e2fb51599ba1ee1740cf90e6df",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "ca0df294222b41c18077acb752695f45-o3",
+        "status": "PASS",
+        "readback_sha256": "4784c0ad0c555cdac34c5aa1af860cb737ed8788be2a7a93b4e25f6951d41d44",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "ca0df294222b41c18077acb752695f45-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8ef604b63eeb3128",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:06:21.736714+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "58a9ed0f7a604bbda5292287ceb71de7",
+          "receipt": {
+            "observation_id": "ca0df294222b41c18077acb752695f45-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8ef604b63eeb3128",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:06:21.736714+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-a9c7bae029e749d8",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "c92e2adb25944c5e932ea8fa13cf1219",
+      "proposal": {
+        "query": "荔波小七孔 贵阳一日往返 时间紧 能否一天玩完 门票 观光车 东门",
+        "city": "黔南"
+      },
+      "proposal_request": "f666f0ef843e4569a4ae373318754781",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a9c7bae029e749d8",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "790d81150d2eb442a8fe6a317d42810914470a715cc4cd813f104f9757f2a7f8",
+        "query_fingerprint": "99db66708bfccb58f4f2a2d085f2518e41405268381a512526fd4e806f2e69cd",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 7,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-036",
+              "chunk_id": "gz-trip-036-02",
+              "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+              "source_type": "traveler_note",
+              "title": "荔波小七孔东门进的亲子游览顺序｜时间紧能不能一天全走完",
+              "excerpt": "他们要赶傍晚回都匀的车，最终没有完成全部游览。门口午餐在作者看来口味普通、价格还能接受。带孩子时，把吃饭和返程接驳单独算进去，比直接照搬整日线路更稳妥。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-037",
+              "chunk_id": "gz-trip-037-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6ab9ee48000000000b005f8c",
+              "source_type": "traveler_note",
+              "title": "荔波大七孔半日徒步与天生桥折返｜下午抵达荔波，能否单留半天",
+              "excerpt": "作者和朋友中午抵达，第一天下午走大七孔，第二天再游小七孔。从东门沿乘船方向进入，选择步行，过恐怖峡吊桥，沿峡谷走到天生桥。边走边看，从门口到天生桥约一小时。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波大七孔半日徒步与天生桥折返.json",
+                "sha256": "1994d764435b15e5358a1d8a604f28a599b9d140178205441c9239a392c23831",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-036",
+              "chunk_id": "gz-trip-036-01",
+              "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+              "source_type": "traveler_note",
+              "title": "荔波小七孔东门进的亲子游览顺序｜从东门进去，哪段最费力",
+              "excerpt": "一家人约下午一点抵达，先在门口吃午饭，再从东门进，依次走小七孔古桥、石上森林、翠谷站、湿地站、鸳鸯湖。看过古桥后有一段持续爬坡，他们走了一个多小时，带两名幼儿尤其费力。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-036",
+              "chunk_id": "gz-trip-036-03",
+              "source_url": "https://zhuanlan.zhihu.com/p/1924432893373023209",
+              "source_type": "traveler_note",
+              "title": "荔波小七孔东门进的亲子游览顺序｜想少走几站时如何选",
+              "excerpt": "另一则攻略从东门先看古桥，再选翠谷瀑布、卧龙潭后回东门。对想沿古桥一段拍水景的人，这一走法保留了作者最喜欢的部分；它与前一家庭选鸳鸯湖的实走线是两种不同取舍。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o1",
+        "observation_evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a9c7bae029e749d8",
+          "observed_at": "2026-12-04T05:07:56.146669+00:00",
+          "expires_at": "2026-12-04T05:09:56.146669+00:00"
+        },
+        "readback_sha256": "a0b373bae5f5fa3d443bdbf6ddc33df31ec314f41cf7b52d18ebd1be68e2140a",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 7,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-036",
+            "chunk_id": "gz-trip-036-02",
+            "title": "荔波小七孔东门进的亲子游览顺序｜时间紧能不能一天全走完",
+            "excerpt": "他们要赶傍晚回都匀的车，最终没有完成全部游览。门口午餐在作者看来口味普通、价格还能接受。带孩子时，把吃饭和返程接驳单独算进去，比直接照搬整日线路更稳妥。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+            "category": "旅行笔记",
+            "city": "黔南",
+            "place_refs": {
+              "libo-xiaoqikong": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+              "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+              "text": "他们要赶傍晚回都匀的车，最终没有完成全部游览。门口午餐在作者看来口味普通、价格还能接受。带孩子时，把吃饭和返程接驳单独算进去，比直接照搬整日线路更稳妥。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-037",
+            "chunk_id": "gz-trip-037-01",
+            "title": "荔波大七孔半日徒步与天生桥折返｜下午抵达荔波，能否单留半天",
+            "excerpt": "作者和朋友中午抵达，第一天下午走大七孔，第二天再游小七孔。从东门沿乘船方向进入，选择步行，过恐怖峡吊桥，沿峡谷走到天生桥。边走边看，从门口到天生桥约一小时。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6ab9ee48000000000b005f8c",
+            "category": "旅行笔记",
+            "city": "黔南",
+            "place_refs": {
+              "libo-xiaoqikong": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波大七孔半日徒步与天生桥折返.json",
+              "sha256": "1994d764435b15e5358a1d8a604f28a599b9d140178205441c9239a392c23831",
+              "text": "作者和朋友中午抵达，第一天下午走大七孔，第二天再游小七孔。从东门沿乘船方向进入，选择步行，过恐怖峡吊桥，沿峡谷走到天生桥。边走边看，从门口到天生桥约一小时。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-036",
+            "chunk_id": "gz-trip-036-01",
+            "title": "荔波小七孔东门进的亲子游览顺序｜从东门进去，哪段最费力",
+            "excerpt": "一家人约下午一点抵达，先在门口吃午饭，再从东门进，依次走小七孔古桥、石上森林、翠谷站、湿地站、鸳鸯湖。看过古桥后有一段持续爬坡，他们走了一个多小时，带两名幼儿尤其费力。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+            "category": "旅行笔记",
+            "city": "黔南",
+            "place_refs": {
+              "libo-xiaoqikong": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+              "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+              "text": "一家人约下午一点抵达，先在门口吃午饭，再从东门进，依次走小七孔古桥、石上森林、翠谷站、湿地站、鸳鸯湖。看过古桥后有一段持续爬坡，他们走了一个多小时，带两名幼儿尤其费力。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-036",
+            "chunk_id": "gz-trip-036-03",
+            "title": "荔波小七孔东门进的亲子游览顺序｜想少走几站时如何选",
+            "excerpt": "另一则攻略从东门先看古桥，再选翠谷瀑布、卧龙潭后回东门。对想沿古桥一段拍水景的人，这一走法保留了作者最喜欢的部分；它与前一家庭选鸳鸯湖的实走线是两种不同取舍。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://zhuanlan.zhihu.com/p/1924432893373023209",
+            "category": "旅行笔记",
+            "city": "黔南",
+            "place_refs": {
+              "libo-xiaoqikong": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+              "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+              "text": "另一则攻略从东门先看古桥，再选翠谷瀑布、卧龙潭后回东门。对想沿古桥一段拍水景的人，这一走法保留了作者最喜欢的部分；它与前一家庭选鸳鸯湖的实走线是两种不同取舍。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-a9c7bae029e749d8",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:07:56.146453+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e1",
+        "source_refs": [
+          {
+            "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6ab9ee48000000000b005f8c",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://zhuanlan.zhihu.com/p/1924432893373023209",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 7,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-036",
+              "chunk_id": "gz-trip-036-02",
+              "title": "荔波小七孔东门进的亲子游览顺序｜时间紧能不能一天全走完",
+              "excerpt": "他们要赶傍晚回都匀的车，最终没有完成全部游览。门口午餐在作者看来口味普通、价格还能接受。带孩子时，把吃饭和返程接驳单独算进去，比直接照搬整日线路更稳妥。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+              "category": "旅行笔记",
+              "city": "黔南",
+              "place_refs": {
+                "libo-xiaoqikong": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                "text": "他们要赶傍晚回都匀的车，最终没有完成全部游览。门口午餐在作者看来口味普通、价格还能接受。带孩子时，把吃饭和返程接驳单独算进去，比直接照搬整日线路更稳妥。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-037",
+              "chunk_id": "gz-trip-037-01",
+              "title": "荔波大七孔半日徒步与天生桥折返｜下午抵达荔波，能否单留半天",
+              "excerpt": "作者和朋友中午抵达，第一天下午走大七孔，第二天再游小七孔。从东门沿乘船方向进入，选择步行，过恐怖峡吊桥，沿峡谷走到天生桥。边走边看，从门口到天生桥约一小时。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6ab9ee48000000000b005f8c",
+              "category": "旅行笔记",
+              "city": "黔南",
+              "place_refs": {
+                "libo-xiaoqikong": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波大七孔半日徒步与天生桥折返.json",
+                "sha256": "1994d764435b15e5358a1d8a604f28a599b9d140178205441c9239a392c23831",
+                "text": "作者和朋友中午抵达，第一天下午走大七孔，第二天再游小七孔。从东门沿乘船方向进入，选择步行，过恐怖峡吊桥，沿峡谷走到天生桥。边走边看，从门口到天生桥约一小时。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-036",
+              "chunk_id": "gz-trip-036-01",
+              "title": "荔波小七孔东门进的亲子游览顺序｜从东门进去，哪段最费力",
+              "excerpt": "一家人约下午一点抵达，先在门口吃午饭，再从东门进，依次走小七孔古桥、石上森林、翠谷站、湿地站、鸳鸯湖。看过古桥后有一段持续爬坡，他们走了一个多小时，带两名幼儿尤其费力。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+              "category": "旅行笔记",
+              "city": "黔南",
+              "place_refs": {
+                "libo-xiaoqikong": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                "text": "一家人约下午一点抵达，先在门口吃午饭，再从东门进，依次走小七孔古桥、石上森林、翠谷站、湿地站、鸳鸯湖。看过古桥后有一段持续爬坡，他们走了一个多小时，带两名幼儿尤其费力。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-036",
+              "chunk_id": "gz-trip-036-03",
+              "title": "荔波小七孔东门进的亲子游览顺序｜想少走几站时如何选",
+              "excerpt": "另一则攻略从东门先看古桥，再选翠谷瀑布、卧龙潭后回东门。对想沿古桥一段拍水景的人，这一走法保留了作者最喜欢的部分；它与前一家庭选鸳鸯湖的实走线是两种不同取舍。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://zhuanlan.zhihu.com/p/1924432893373023209",
+              "category": "旅行笔记",
+              "city": "黔南",
+              "place_refs": {
+                "libo-xiaoqikong": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                "text": "另一则攻略从东门先看古桥，再选翠谷瀑布、卧龙潭后回东门。对想沿古桥一段拍水景的人，这一走法保留了作者最喜欢的部分；它与前一家庭选鸳鸯湖的实走线是两种不同取舍。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "439f7c5220f14f869b9b1f4aaa7ba42f",
+          "receipt": {
+            "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-a9c7bae029e749d8",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:07:56.146453+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 7,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-036",
+                  "chunk_id": "gz-trip-036-02",
+                  "title": "荔波小七孔东门进的亲子游览顺序｜时间紧能不能一天全走完",
+                  "excerpt": "他们要赶傍晚回都匀的车，最终没有完成全部游览。门口午餐在作者看来口味普通、价格还能接受。带孩子时，把吃饭和返程接驳单独算进去，比直接照搬整日线路更稳妥。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+                  "category": "旅行笔记",
+                  "city": "黔南",
+                  "place_refs": {
+                    "libo-xiaoqikong": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                    "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                    "text": "他们要赶傍晚回都匀的车，最终没有完成全部游览。门口午餐在作者看来口味普通、价格还能接受。带孩子时，把吃饭和返程接驳单独算进去，比直接照搬整日线路更稳妥。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-037",
+                  "chunk_id": "gz-trip-037-01",
+                  "title": "荔波大七孔半日徒步与天生桥折返｜下午抵达荔波，能否单留半天",
+                  "excerpt": "作者和朋友中午抵达，第一天下午走大七孔，第二天再游小七孔。从东门沿乘船方向进入，选择步行，过恐怖峡吊桥，沿峡谷走到天生桥。边走边看，从门口到天生桥约一小时。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ab9ee48000000000b005f8c",
+                  "category": "旅行笔记",
+                  "city": "黔南",
+                  "place_refs": {
+                    "libo-xiaoqikong": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波大七孔半日徒步与天生桥折返.json",
+                    "sha256": "1994d764435b15e5358a1d8a604f28a599b9d140178205441c9239a392c23831",
+                    "text": "作者和朋友中午抵达，第一天下午走大七孔，第二天再游小七孔。从东门沿乘船方向进入，选择步行，过恐怖峡吊桥，沿峡谷走到天生桥。边走边看，从门口到天生桥约一小时。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-036",
+                  "chunk_id": "gz-trip-036-01",
+                  "title": "荔波小七孔东门进的亲子游览顺序｜从东门进去，哪段最费力",
+                  "excerpt": "一家人约下午一点抵达，先在门口吃午饭，再从东门进，依次走小七孔古桥、石上森林、翠谷站、湿地站、鸳鸯湖。看过古桥后有一段持续爬坡，他们走了一个多小时，带两名幼儿尤其费力。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+                  "category": "旅行笔记",
+                  "city": "黔南",
+                  "place_refs": {
+                    "libo-xiaoqikong": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                    "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                    "text": "一家人约下午一点抵达，先在门口吃午饭，再从东门进，依次走小七孔古桥、石上森林、翠谷站、湿地站、鸳鸯湖。看过古桥后有一段持续爬坡，他们走了一个多小时，带两名幼儿尤其费力。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-036",
+                  "chunk_id": "gz-trip-036-03",
+                  "title": "荔波小七孔东门进的亲子游览顺序｜想少走几站时如何选",
+                  "excerpt": "另一则攻略从东门先看古桥，再选翠谷瀑布、卧龙潭后回东门。对想沿古桥一段拍水景的人，这一走法保留了作者最喜欢的部分；它与前一家庭选鸳鸯湖的实走线是两种不同取舍。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://zhuanlan.zhihu.com/p/1924432893373023209",
+                  "category": "旅行笔记",
+                  "city": "黔南",
+                  "place_refs": {
+                    "libo-xiaoqikong": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/荔波小七孔东门进的亲子游览顺序.json",
+                    "sha256": "10a85eb8d94ede002655b7727a299dd418f83178107b0740ff527aace1553ec0",
+                    "text": "另一则攻略从东门先看古桥，再选翠谷瀑布、卧龙潭后回东门。对想沿古桥一段拍水景的人，这一走法保留了作者最喜欢的部分；它与前一家庭选鸳鸯湖的实走线是两种不同取舍。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanlan.zhihu.com/p/632494126",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6ab9ee48000000000b005f8c",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://zhuanlan.zhihu.com/p/1924432893373023209",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9915eabf3afe95ee",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "c92e2adb25944c5e932ea8fa13cf1219",
+      "proposal": {
+        "query": "小七孔",
+        "kind": "poi",
+        "region": "黔南"
+      },
+      "proposal_request": "f666f0ef843e4569a4ae373318754781",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9915eabf3afe95ee",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "261349479575863c1129c9b016d007ff39f065e8018fbb9db1257b4707051236",
+        "query_fingerprint": "401eab0ab98ec00fc65b29d25160da39f959d4b09b998fee83f5a40afbab2f8d",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xiaoqikong",
+              "kind": "poi",
+              "label": "小七孔景区",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "xiaoqikong-east-gate",
+                  "label": "小七孔东门",
+                  "kind": "entrance",
+                  "coordinates": null
+                },
+                {
+                  "id": "xiaoqikong-west-gate",
+                  "label": "小七孔西门",
+                  "kind": "entrance",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        },
+        "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o2",
+        "observation_evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9915eabf3afe95ee",
+          "observed_at": "2026-12-04T05:07:56.146959+00:00",
+          "expires_at": "2026-12-04T05:09:56.146959+00:00"
+        },
+        "readback_sha256": "2086bc0df6a8fdf05807897d89395f481baa49677e25553b27992d475e69c48c",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "xiaoqikong",
+            "kind": "poi",
+            "label": "小七孔景区",
+            "region": "黔南",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+            "collected_at": "2026-11-29",
+            "access_points": [
+              {
+                "id": "xiaoqikong-east-gate",
+                "label": "小七孔东门",
+                "kind": "entrance",
+                "coordinates": null
+              },
+              {
+                "id": "xiaoqikong-west-gate",
+                "label": "小七孔西门",
+                "kind": "entrance",
+                "coordinates": null
+              }
+            ]
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9915eabf3afe95ee",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:07:56.146883+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e2",
+        "source_refs": [
+          {
+            "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "xiaoqikong",
+              "kind": "poi",
+              "label": "小七孔景区",
+              "region": "黔南",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+              "collected_at": "2026-11-29",
+              "access_points": [
+                {
+                  "id": "xiaoqikong-east-gate",
+                  "label": "小七孔东门",
+                  "kind": "entrance",
+                  "coordinates": null
+                },
+                {
+                  "id": "xiaoqikong-west-gate",
+                  "label": "小七孔西门",
+                  "kind": "entrance",
+                  "coordinates": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "439f7c5220f14f869b9b1f4aaa7ba42f",
+          "receipt": {
+            "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9915eabf3afe95ee",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:07:56.146883+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "xiaoqikong",
+                  "kind": "poi",
+                  "label": "小七孔景区",
+                  "region": "黔南",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": null,
+                  "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                  "collected_at": "2026-11-29",
+                  "access_points": [
+                    {
+                      "id": "xiaoqikong-east-gate",
+                      "label": "小七孔东门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    },
+                    {
+                      "id": "xiaoqikong-west-gate",
+                      "label": "小七孔西门",
+                      "kind": "entrance",
+                      "coordinates": null
+                    }
+                  ]
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://zhuanti.mct.gov.cn/csxz2022/guizhou/detail_g7yU_727/4426.html",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-95425c6c8961aab9",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "c92e2adb25944c5e932ea8fa13cf1219",
+      "proposal": {
+        "query": "贵阳北",
+        "kind": "station"
+      },
+      "proposal_request": "f666f0ef843e4569a4ae373318754781",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-95425c6c8961aab9",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "b0ea48a95e913ef125fc8e336e77a173f8685eea81e30eab9ad8b79657653e13",
+        "query_fingerprint": "9871f61894d06fac60ff764f72b9325e1c5b53b409f07e5d8d79e0f5ac22508a",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-north",
+              "kind": "station",
+              "label": "贵阳北站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.6225,
+                "longitude": 106.6725,
+                "system": "WGS84",
+                "precision": "station_reference",
+                "source_url": "https://www.wikidata.org/wiki/Q18121548"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        },
+        "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o3",
+        "observation_evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-95425c6c8961aab9",
+          "observed_at": "2026-12-04T05:07:56.147406+00:00",
+          "expires_at": "2026-12-04T05:09:56.147406+00:00"
+        },
+        "readback_sha256": "11b5eec50950f328e39a8786b98a02f6cfb8a9e7497f35f535c7488059a37cd2",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "guiyang-north",
+            "kind": "station",
+            "label": "贵阳北站",
+            "region": "贵阳",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 26.6225,
+              "longitude": 106.6725,
+              "system": "WGS84",
+              "precision": "station_reference",
+              "source_url": "https://www.wikidata.org/wiki/Q18121548"
+            },
+            "source_url": null,
+            "collected_at": null
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-95425c6c8961aab9",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:07:56.147337+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e3",
+        "source_refs": [],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "guiyang-north",
+              "kind": "station",
+              "label": "贵阳北站",
+              "region": "贵阳",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 26.6225,
+                "longitude": 106.6725,
+                "system": "WGS84",
+                "precision": "station_reference",
+                "source_url": "https://www.wikidata.org/wiki/Q18121548"
+              },
+              "source_url": null,
+              "collected_at": null
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "439f7c5220f14f869b9b1f4aaa7ba42f",
+          "receipt": {
+            "observation_id": "c92e2adb25944c5e932ea8fa13cf1219-o3",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-95425c6c8961aab9",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:07:56.147337+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "guiyang-north",
+                  "kind": "station",
+                  "label": "贵阳北站",
+                  "region": "贵阳",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 26.6225,
+                    "longitude": 106.6725,
+                    "system": "WGS84",
+                    "precision": "station_reference",
+                    "source_url": "https://www.wikidata.org/wiki/Q18121548"
+                  },
+                  "source_url": null,
+                  "collected_at": null
+                }
+              ]
+            },
+            "source_refs": [],
+            "truncated": false,
+            "evidence_id": "c92e2adb25944c5e932ea8fa13cf1219-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-826cd20b83256ae1",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 4,
+      "run_id": "c92e2adb25944c5e932ea8fa13cf1219",
+      "proposal": {
+        "place": "小七孔",
+        "date": "2026-12-05"
+      },
+      "proposal_request": "f666f0ef843e4569a4ae373318754781",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-826cd20b83256ae1",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "小七孔",
+          "date": "2026-12-05"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "1a73d0532fb35848ff6978f7a70be4247511fc049cc0617229b7a43d453b512a",
+        "query_fingerprint": "0380968c0dafc7dea1428fea3854e7faede4287492915a681abfb582af3c3fe8",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "439f7c5220f14f869b9b1f4aaa7ba42f",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 9
+    },
+    "valid_model_responses": {
+      "real_model": 8
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 1,
+    "tool_proposals": 25,
+    "executed_tools": 8,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 6,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      57.735,
+      22.443,
+      27.684,
+      140.216,
+      26.512
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 9,
+    "input_tokens": 73838,
+    "output_tokens": 28188,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 275.723,
+  "blocker": null,
+  "events_sha256": "b947e1bf614a1597fbb6bbd4484540d2a4d762861cda0152c509ddfcb1b8380f",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-011.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

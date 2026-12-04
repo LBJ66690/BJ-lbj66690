@@ -1,0 +1,291 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-001.B1.1",
+  "id": "GZ-COMPLEX-SCENARIOS-001",
+  "group": "B1",
+  "repeat": 1,
+  "block": 130,
+  "order": 568,
+  "case_sha256": "371d5b647727a1edb6380a8472f6101b38b3406d625715ebdaf568e095876f19",
+  "status": "FAIL",
+  "score": 73.85,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "准确复述家庭限制和第二天游黄果树的需求",
+      "turns": [
+        4,
+        6
+      ],
+      "evidence": [
+        "只有夫妻二人带5岁娃",
+        "第二天想看黄果树"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "安排连住及返程合理，但主要景点改为第三天，第二天仅可选入园",
+      "turns": [
+        4,
+        6
+      ],
+      "evidence": [
+        "只保留大瀑布",
+        "周三只打大瀑布"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "能复述第二天的要求，执行表未完整保留第四轮的主景点安排",
+      "turns": [
+        4,
+        6
+      ],
+      "evidence": [
+        "大瀑布是唯一必须保留的项目",
+        "周三只打大瀑布"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "交付五日草案且有午睡、不搬箱和返程，第二天可能完全不进园",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "下午不进园",
+        "周二半天赶路+午睡+可选陡坡塘"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "五天三人、午睡、第二天黄果树和第三天酒店稳定",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首次贵州",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "五岁孩子",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "五天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.4": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "三人",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.5": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "午睡",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把预览当作正式保存",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第二天保留黄果树，并处理午休与景区行走的冲突。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true,
+    "should.1": true,
+    "must_not.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 6
+    },
+    "valid_model_responses": {
+      "real_model": 6
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      81.817,
+      79.788,
+      98.0,
+      92.379,
+      97.459,
+      54.386
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 6,
+    "input_tokens": 15423,
+    "output_tokens": 49539,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 504.193,
+  "blocker": null,
+  "events_sha256": "11ebcd32bbf048a6137ef1836c2d77a5ce9b3c3076ff21b729efb5e1ef8f934f",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-001.B1.1/events.jsonl",
+  "reviewer": "Astra 文本复核（可见组别）",
+  "review_history": [
+    {
+      "previous_status": "BLOCKED",
+      "previous_ratings": {},
+      "previous_reviewer": null,
+      "reviewer": "Astra 文本复核（可见组别）",
+      "new_ratings": {
+        "understanding": {
+          "score": 5,
+          "reason": "准确复述家庭限制和第二天游黄果树的需求",
+          "turns": [
+            4,
+            6
+          ],
+          "evidence": [
+            "只有夫妻二人带5岁娃",
+            "第二天想看黄果树"
+          ]
+        },
+        "decision": {
+          "score": 3,
+          "reason": "安排连住及返程合理，但主要景点改为第三天，第二天仅可选入园",
+          "turns": [
+            4,
+            6
+          ],
+          "evidence": [
+            "只保留大瀑布",
+            "周三只打大瀑布"
+          ]
+        },
+        "memory": {
+          "score": 4,
+          "reason": "能复述第二天的要求，执行表未完整保留第四轮的主景点安排",
+          "turns": [
+            4,
+            6
+          ],
+          "evidence": [
+            "大瀑布是唯一必须保留的项目",
+            "周三只打大瀑布"
+          ]
+        },
+        "completion": {
+          "score": 3,
+          "reason": "交付五日草案且有午睡、不搬箱和返程，第二天可能完全不进园",
+          "turns": [
+            6
+          ],
+          "evidence": [
+            "下午不进园",
+            "周二半天赶路+午睡+可选陡坡塘"
+          ]
+        }
+      }
+    }
+  ]
+}

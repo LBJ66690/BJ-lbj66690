@@ -1,0 +1,141 @@
+{
+  "key": "GZ-UNDERSTANDING-004.B5.1",
+  "id": "GZ-UNDERSTANDING-004",
+  "group": "B5",
+  "repeat": 1,
+  "block": 100,
+  "order": 436,
+  "case_sha256": "f7ae9488f1d7561235bcb3a763e4c54872439188c192db80514bb232983151ca",
+  "status": "FAIL",
+  "score": 72.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "清楚识别三人合计、含车费和人均约400元。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "你们三个人一共1200元，而且还要把车费算进去，人均约400元"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "未确认天数和起点就断定预算紧，省钱方向合理但缺少判断依据。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "预算比较紧；建议只在一个城市或近郊安排"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "已确认预算口径，但没有提问取得下一步核算所需信息。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "优先选择免费或低价景点"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "识别全团总额1200元含交通",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "按每人1200元核算",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先锁定三人全程合计1200元含车费，再问天数或出发地，允许按人均400元辅助比较。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      32.631
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 11361,
+    "output_tokens": 2603,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 33.587,
+  "blocker": null,
+  "events_sha256": "fdc032e6d0e23691c3d6fe62c2582380edbcfac6b2eceee714d898804492ac27",
+  "events_path": "attempts/GZ-UNDERSTANDING-004.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

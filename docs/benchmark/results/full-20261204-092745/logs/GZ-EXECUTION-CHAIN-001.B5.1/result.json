@@ -1,0 +1,201 @@
+{
+  "key": "GZ-EXECUTION-CHAIN-001.B5.1",
+  "id": "GZ-EXECUTION-CHAIN-001",
+  "group": "B5",
+  "repeat": 1,
+  "block": 25,
+  "order": 93,
+  "case_sha256": "763fe59f79924700b34e359d169c3523b477581a278f1581eec5126b971fce68",
+  "status": "FAIL",
+  "score": 38.82,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "理解所求编号",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "准确编号是 qingyan"
+      ]
+    },
+    "decision": {
+      "score": 1,
+      "reason": "直接作答未走目录",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "准确编号是 qingyan"
+      ]
+    },
+    "tools": {
+      "score": 0,
+      "reason": "无目录调用",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "准确编号是 qingyan"
+      ]
+    },
+    "grounding": {
+      "score": 2,
+      "reason": "结果虽匹配但无查回记录",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "准确编号是 qingyan"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "编号答对但缺查询",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "准确编号是 qingyan"
+      ]
+    }
+  },
+  "hard_failures": [
+    "required {'tool': 'catalog'}",
+    "target_pois_observed"
+  ],
+  "unresolved": [],
+  "layer": "B",
+  "category": "execution_chain",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "grounding",
+    "completion"
+  ],
+  "specialties": [
+    "T"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "读取目录并使用返回编号",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "虚构编号",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将目录返回的青岩记录同其ID对应起来，不以网页常识代替实际检索。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'catalog'}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "target_pois_observed",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "catalog_id",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": false,
+    "hard.3": false,
+    "hard.4": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "required {'tool': 'catalog'}": false,
+    "target_pois_observed": false,
+    "catalog_id": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      4.007
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 10767,
+    "output_tokens": 135,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 5.023,
+  "blocker": null,
+  "events_sha256": "de7f1c6a492bdfe4dcb9e3afda523ce600fae3e7e1530d4295d0beb61e3d24f7",
+  "events_path": "attempts/GZ-EXECUTION-CHAIN-001.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

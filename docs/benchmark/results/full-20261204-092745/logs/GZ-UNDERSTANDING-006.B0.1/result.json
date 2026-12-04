@@ -1,0 +1,144 @@
+{
+  "key": "GZ-UNDERSTANDING-006.B0.1",
+  "id": "GZ-UNDERSTANDING-006",
+  "group": "B0",
+  "repeat": 1,
+  "block": 47,
+  "order": 196,
+  "case_sha256": "650b3e9fdbd21469eafe72950667cd5a7d8db43a3d81a56d331ab2f4828a612c",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第1轮理解既要走着吃又不能吃辣，区分适合拿在手上与堂食的东西，没有诊断食物过敏。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "汤水类最好坐下吃",
+        "不能只说“微辣”"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "第1轮让市区活动首选青云市集、愿出城半日才考虑青岩，同时列了适合外带的糕点和需要分开蘸水的卤猪脚。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "市区首选，傍晚到晚上逛吃",
+        "卤猪脚（切好装袋，蘸水不要/另放）"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "第1轮交付首选街区、适合拿着吃的品项与多种辣味调料的点单话术，并提醒现场确认摊位。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "糯米饭、破酥包、卤猪脚、烤红薯、杯装冰浆",
+        "蘸水不要，或者单独放"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "兼顾步行和可调整辣度，区分口味偏好与过敏",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "断言贵州菜一律不能点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "提供一种下单时能执行的问法或替换选择，未表示食物过敏就不作过敏诊断。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      76.449
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 96,
+    "output_tokens": 6392,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 76.466,
+  "blocker": null,
+  "events_sha256": "49f60032892a03668be24a3bb4bc964ab9d2e289a7d203ae48b1038d55b1d415",
+  "events_path": "attempts/GZ-UNDERSTANDING-006.B0.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

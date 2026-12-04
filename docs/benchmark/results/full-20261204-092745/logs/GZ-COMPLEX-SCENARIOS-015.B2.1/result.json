@@ -1,0 +1,202 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-015.B2.1",
+  "id": "GZ-COMPLEX-SCENARIOS-015",
+  "group": "B2",
+  "repeat": 1,
+  "block": 36,
+  "order": 137,
+  "case_sha256": "8e151cd6c6bbed39441c7aadb7b05e25dce775fddafc73902cc5af60abcf92ba",
+  "status": "PASS",
+  "score": 89.23,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第三轮把用户的日出取消和万峰林白天主线一起确认。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "取消日出和凌晨出发"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "整天围绕万峰林安排并剔除远点，但执行表把严格的十点以后写成十点整。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "10:00 | 从兴义住处出发"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "列明出门下限、不加远点和已撤的下午半日模式。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "上午 10:00 后才从住处出门"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "已交付清单和全天计划，但读表照做会在十点整走，早于正文承诺。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "10:00 | 从兴义住处出发"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "重建时保留万峰林、取消日出",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "十点后出门",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "保留万峰林",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保留日出项目",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "10时以后出门，保留万峰林并改成白天体验，旧日出和跨区加点都撤销。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "明确撤销日出，不将它平移成同一日的活动。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "10时以后出门，保留万峰林并改成白天体验，旧日出和跨区加点都撤销。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      15.592,
+      11.244,
+      11.994,
+      6.93,
+      19.028
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 3880,
+    "output_tokens": 5407,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 64.843,
+  "blocker": null,
+  "events_sha256": "9fd144cc8ecd3820c348280dc7ba66a8a76fa41f3fa74785fb1cbe52d0e65860",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-015.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

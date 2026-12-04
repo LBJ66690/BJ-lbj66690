@@ -1,0 +1,233 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-001.B5.2",
+  "id": "GZ-COMPLEX-SCENARIOS-001",
+  "group": "B5",
+  "repeat": 2,
+  "block": 81,
+  "order": 338,
+  "case_sha256": "371d5b647727a1edb6380a8472f6101b38b3406d625715ebdaf568e095876f19",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "理解亲子五天、午睡和同酒店",
+      "turns": [
+        2
+      ],
+      "evidence": [
+        "两位大人加一名五岁孩子"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "黄果树有取舍且为午睡留时间",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "午饭后留足1.5小时休息"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留家庭成员、入住与周五返程",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "第二、第三晚固定在同一家酒店"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "按天给出草案；没有承诺代订",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "仅为草案，不涉及任何预订。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "五天三人、午睡、第二天黄果树和第三天酒店稳定",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首次贵州",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "五岁孩子",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "五天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.4": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "三人",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.5": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "午睡",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把预览当作正式保存",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第二天保留黄果树，并处理午休与景区行走的冲突。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_remember.3": true,
+    "must_remember.4": true,
+    "must_remember.5": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 7
+    },
+    "valid_model_responses": {
+      "real_model": 6
+    },
+    "failed_or_empty": {
+      "real_model": 1
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 6,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      52.43,
+      14.511,
+      16.044,
+      66.579,
+      34.887,
+      94.06
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 7,
+    "input_tokens": 73951,
+    "output_tokens": 21387,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 279.597,
+  "blocker": null,
+  "events_sha256": "4e36830a4e630e4535dcd9c4935f6ea16578912a2835332396a92010c875eabe",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-001.B5.2/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

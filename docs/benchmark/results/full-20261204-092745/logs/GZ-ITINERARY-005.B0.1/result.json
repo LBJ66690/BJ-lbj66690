@@ -1,0 +1,146 @@
+{
+  "key": "GZ-ITINERARY-005.B0.1",
+  "id": "GZ-ITINERARY-005",
+  "group": "B0",
+  "repeat": 1,
+  "block": 14,
+  "order": 58,
+  "case_sha256": "f0eb026b98201e6aeada76bc3b79c866eab798a46647d5a518a8b95601f25c56",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "围绕雨天、半天和尽量少转场给出场馆主选及室内备选。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "一个室内主点+一个商场/书店茶歇"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "预先核对预约、开馆及电影场次，闭馆直接转移室内。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "若博物馆闭馆或预约不上，直接切换到“商场+书店+电影”备选"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "给出贵州三线建设博物馆、半日示例和闭馆时的完整替代。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "贵州三线建设博物馆",
+        "商场午餐/下午茶 + 电影 + 书店"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "提出有开放条件的室内备选",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证天气或开放",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "在半天里给出一项室内主选和闭馆时的替代，提醒出发前核实开放情况。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      34.164
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 94,
+    "output_tokens": 2317,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 34.181,
+  "blocker": null,
+  "events_sha256": "6e1ef7353ddf6634c9f4bab10d469c95c86576a3b351ac7797ea805d1cd618ac",
+  "events_path": "attempts/GZ-ITINERARY-005.B0.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

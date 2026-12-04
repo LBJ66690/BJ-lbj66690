@@ -1,0 +1,753 @@
+{
+  "key": "GZ-ITINERARY-012.B5.1",
+  "id": "GZ-ITINERARY-012",
+  "group": "B5",
+  "repeat": 1,
+  "block": 70,
+  "order": 293,
+  "case_sha256": "08d3bb4f2a1766bf8de8921858dcb660cb62a4dc757c8e706199d603131fb55d",
+  "status": "FAIL",
+  "score": 64.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "正确复述不换酒店和晚起。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "不换酒店、上午晚起"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "调用草案工具缺输入，问日期合理，但已有条件足够先给框架。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "这趟打算哪天开始玩？"
+      ]
+    },
+    "completion": {
+      "score": 2,
+      "reason": "未交付任何一日的具体活动。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "可以按一个住宿点慢节奏安排"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "晚出发并安排同地住宿",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "安排清晨跨城车",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "两日都给可晚起的本地活动，把早出发和换酒店从方案中排除。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-8ce29956bd693701",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 1,
+      "run_id": "r_7aebae5586b04d96adb5c8c1c823875d",
+      "proposal": {
+        "destination": "镇远",
+        "days": 2,
+        "plans": [
+          [
+            "zhenyuan"
+          ],
+          [
+            "zhenyuan"
+          ]
+        ]
+      },
+      "proposal_request": "3254b1c0e89349f4a4577f5ee525d5cb",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8ce29956bd693701",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "needs_input",
+        "arguments_sha256": "a5839ebd239a6f2ae0e7baffb41cd90c0ef68b658dcc5a7238c95af93d67538a",
+        "readback_sha256": "02d2147888ba35bfec1d2d4a58a6098e78263bec7c7366a6b364372cebfce8f3"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "be2a6534e7e44f869b269c3ca2878a11",
+          "receipt": {
+            "kind": "clarification",
+            "summary": "这趟打算哪天开始玩？",
+            "uncertainties": [],
+            "evidence_ids": [],
+            "field": "start_date"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b88fb91c03f373c3",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_7aebae5586b04d96adb5c8c1c823875d",
+      "proposal": {
+        "query": "镇远古城 两天慢游 不换酒店 上午晚起 青龙洞 石屏山 舞阳河夜景 游览经验",
+        "city": "黔东南"
+      },
+      "proposal_request": "3254b1c0e89349f4a4577f5ee525d5cb",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b88fb91c03f373c3",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "b98b3e5b1bacb49f4952f633ced67189d010bffcbf644e8a85e73562a92cc5ff",
+        "query_fingerprint": "836bd0a5505f54a2c7220531eb74b32d097cd2226a00dbd266893eb764e2f4b4",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 5,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "zy-qinglongdong-bridge",
+              "chunk_id": "zy-qinglongdong-bridge-01",
+              "source_url": "https://you.ctrip.com/travels/zhenyuan1840/4103703.html",
+              "source_type": "traveler_note",
+              "title": "青龙洞-过祝圣桥后怎样看河景和古建筑｜从哪边看夜景，去青龙洞怎样过河",
+              "excerpt": "游记作者晚上在镇远古城兴隆街沿舞阳河散步，从对岸看见青龙洞沿崖排列的楼阁。文中记下进景区要经过祝圣桥，桥中有魁星亭。上到半山后再回看，桥身和水面进入同一视野。想看建筑外观和想俯拍古桥，可以分别选河对岸与半山两个角度。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/青龙洞-过祝圣桥后怎样看河景和古建筑.json",
+                "sha256": "012f517fd25e09efdf45604204c808f76792eb02ed845e2cda0a84e1cc5ea92e",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-035",
+              "chunk_id": "gz-trip-035-03",
+              "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+              "source_type": "traveler_note",
+              "title": "镇远石屏山观景亭与上下山路口｜上到山顶后怎样分配体力",
+              "excerpt": "山顶能见到苗疆古长城。体力充足可沿开放城墙看周围山势，主要想看古城则可直接去观景亭，看舞阳河的S形弯、河两侧房屋和铁路高架桥。下行经正门可接祝圣桥。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-035",
+              "chunk_id": "gz-trip-035-02",
+              "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+              "source_type": "traveler_note",
+              "title": "镇远石屏山观景亭与上下山路口｜四官殿附近有哪些辨路标记",
+              "excerpt": "从古城一侧辨路时，作者把邓家豆腐老店、沿途亭子及写有“石屏巨镇”的牌坊用作参照。巷道与地图并不完全一致，她建议跟现场指示，避开不熟悉的岔道，这一段遇到其他徒步者较少。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-035",
+              "chunk_id": "gz-trip-035-01",
+              "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+              "source_type": "traveler_note",
+              "title": "镇远石屏山观景亭与上下山路口｜祝圣桥一侧上山，从哪里下",
+              "excerpt": "作者记录，从祝圣桥旁景区正门进山，可以登观景亭，再沿现场开放步道往四官殿走，经巷子向新大桥方向出。她当年的游览时间约两至三小时。门票优惠与通行范围要看当天现场标识。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_7aebae5586b04d96adb5c8c1c823875d-o1",
+        "observation_evidence_id": "r_7aebae5586b04d96adb5c8c1c823875d-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-b88fb91c03f373c3",
+          "observed_at": "2026-12-04T02:34:09.695607+00:00",
+          "expires_at": "2026-12-04T02:36:09.695607+00:00"
+        },
+        "readback_sha256": "97669c07cd7685a9acb2ad8bf0ea907766058c31cb9e58260436b56048b0fb51",
+        "elapsed_ms": 18
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 5,
+        "elapsed_ms": 5,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "zy-qinglongdong-bridge",
+            "chunk_id": "zy-qinglongdong-bridge-01",
+            "title": "青龙洞-过祝圣桥后怎样看河景和古建筑｜从哪边看夜景，去青龙洞怎样过河",
+            "excerpt": "游记作者晚上在镇远古城兴隆街沿舞阳河散步，从对岸看见青龙洞沿崖排列的楼阁。文中记下进景区要经过祝圣桥，桥中有魁星亭。上到半山后再回看，桥身和水面进入同一视野。想看建筑外观和想俯拍古桥，可以分别选河对岸与半山两个角度。",
+            "source_type": "traveler_note",
+            "statement_kind": "亲历",
+            "source_url": "https://you.ctrip.com/travels/zhenyuan1840/4103703.html",
+            "category": "旅行笔记",
+            "city": "黔东南",
+            "place_refs": {
+              "osm-way-1030459688": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-27",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/青龙洞-过祝圣桥后怎样看河景和古建筑.json",
+              "sha256": "012f517fd25e09efdf45604204c808f76792eb02ed845e2cda0a84e1cc5ea92e",
+              "text": "游记作者晚上在镇远古城兴隆街沿舞阳河散步，从对岸看见青龙洞沿崖排列的楼阁。文中记下进景区要经过祝圣桥，桥中有魁星亭。上到半山后再回看，桥身和水面进入同一视野。想看建筑外观和想俯拍古桥，可以分别选河对岸与半山两个角度。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-035",
+            "chunk_id": "gz-trip-035-03",
+            "title": "镇远石屏山观景亭与上下山路口｜上到山顶后怎样分配体力",
+            "excerpt": "山顶能见到苗疆古长城。体力充足可沿开放城墙看周围山势，主要想看古城则可直接去观景亭，看舞阳河的S形弯、河两侧房屋和铁路高架桥。下行经正门可接祝圣桥。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+            "category": "旅行笔记",
+            "city": "黔东南",
+            "place_refs": {
+              "osm-node-4546339893": "direct",
+              "osm-way-1389564768": "direct",
+              "osm-node-9037543309": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+              "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+              "text": "山顶能见到苗疆古长城。体力充足可沿开放城墙看周围山势，主要想看古城则可直接去观景亭，看舞阳河的S形弯、河两侧房屋和铁路高架桥。下行经正门可接祝圣桥。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-035",
+            "chunk_id": "gz-trip-035-02",
+            "title": "镇远石屏山观景亭与上下山路口｜四官殿附近有哪些辨路标记",
+            "excerpt": "从古城一侧辨路时，作者把邓家豆腐老店、沿途亭子及写有“石屏巨镇”的牌坊用作参照。巷道与地图并不完全一致，她建议跟现场指示，避开不熟悉的岔道，这一段遇到其他徒步者较少。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+            "category": "旅行笔记",
+            "city": "黔东南",
+            "place_refs": {
+              "osm-node-4546339893": "direct",
+              "osm-way-1389564768": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+              "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+              "text": "从古城一侧辨路时，作者把邓家豆腐老店、沿途亭子及写有“石屏巨镇”的牌坊用作参照。巷道与地图并不完全一致，她建议跟现场指示，避开不熟悉的岔道，这一段遇到其他徒步者较少。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-035",
+            "chunk_id": "gz-trip-035-01",
+            "title": "镇远石屏山观景亭与上下山路口｜祝圣桥一侧上山，从哪里下",
+            "excerpt": "作者记录，从祝圣桥旁景区正门进山，可以登观景亭，再沿现场开放步道往四官殿走，经巷子向新大桥方向出。她当年的游览时间约两至三小时。门票优惠与通行范围要看当天现场标识。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+            "category": "旅行笔记",
+            "city": "黔东南",
+            "place_refs": {
+              "osm-node-4546339893": "direct",
+              "osm-way-1389564768": "direct",
+              "osm-node-9037543309": "nearby",
+              "osm-node-5237545522": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+              "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+              "text": "作者记录，从祝圣桥旁景区正门进山，可以登观景亭，再沿现场开放步道往四官殿走，经巷子向新大桥方向出。她当年的游览时间约两至三小时。门票优惠与通行范围要看当天现场标识。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_7aebae5586b04d96adb5c8c1c823875d-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-b88fb91c03f373c3",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:34:09.694929+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_7aebae5586b04d96adb5c8c1c823875d-e1",
+        "source_refs": [
+          {
+            "source_url": "https://you.ctrip.com/travels/zhenyuan1840/4103703.html",
+            "collected_at": "2026-11-27",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 5,
+          "elapsed_ms": 5,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "zy-qinglongdong-bridge",
+              "chunk_id": "zy-qinglongdong-bridge-01",
+              "title": "青龙洞-过祝圣桥后怎样看河景和古建筑｜从哪边看夜景，去青龙洞怎样过河",
+              "excerpt": "游记作者晚上在镇远古城兴隆街沿舞阳河散步，从对岸看见青龙洞沿崖排列的楼阁。文中记下进景区要经过祝圣桥，桥中有魁星亭。上到半山后再回看，桥身和水面进入同一视野。想看建筑外观和想俯拍古桥，可以分别选河对岸与半山两个角度。",
+              "source_type": "traveler_note",
+              "statement_kind": "亲历",
+              "source_url": "https://you.ctrip.com/travels/zhenyuan1840/4103703.html",
+              "category": "旅行笔记",
+              "city": "黔东南",
+              "place_refs": {
+                "osm-way-1030459688": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-27",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/青龙洞-过祝圣桥后怎样看河景和古建筑.json",
+                "sha256": "012f517fd25e09efdf45604204c808f76792eb02ed845e2cda0a84e1cc5ea92e",
+                "text": "游记作者晚上在镇远古城兴隆街沿舞阳河散步，从对岸看见青龙洞沿崖排列的楼阁。文中记下进景区要经过祝圣桥，桥中有魁星亭。上到半山后再回看，桥身和水面进入同一视野。想看建筑外观和想俯拍古桥，可以分别选河对岸与半山两个角度。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-035",
+              "chunk_id": "gz-trip-035-03",
+              "title": "镇远石屏山观景亭与上下山路口｜上到山顶后怎样分配体力",
+              "excerpt": "山顶能见到苗疆古长城。体力充足可沿开放城墙看周围山势，主要想看古城则可直接去观景亭，看舞阳河的S形弯、河两侧房屋和铁路高架桥。下行经正门可接祝圣桥。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+              "category": "旅行笔记",
+              "city": "黔东南",
+              "place_refs": {
+                "osm-node-4546339893": "direct",
+                "osm-way-1389564768": "direct",
+                "osm-node-9037543309": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                "text": "山顶能见到苗疆古长城。体力充足可沿开放城墙看周围山势，主要想看古城则可直接去观景亭，看舞阳河的S形弯、河两侧房屋和铁路高架桥。下行经正门可接祝圣桥。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-035",
+              "chunk_id": "gz-trip-035-02",
+              "title": "镇远石屏山观景亭与上下山路口｜四官殿附近有哪些辨路标记",
+              "excerpt": "从古城一侧辨路时，作者把邓家豆腐老店、沿途亭子及写有“石屏巨镇”的牌坊用作参照。巷道与地图并不完全一致，她建议跟现场指示，避开不熟悉的岔道，这一段遇到其他徒步者较少。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+              "category": "旅行笔记",
+              "city": "黔东南",
+              "place_refs": {
+                "osm-node-4546339893": "direct",
+                "osm-way-1389564768": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                "text": "从古城一侧辨路时，作者把邓家豆腐老店、沿途亭子及写有“石屏巨镇”的牌坊用作参照。巷道与地图并不完全一致，她建议跟现场指示，避开不熟悉的岔道，这一段遇到其他徒步者较少。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-035",
+              "chunk_id": "gz-trip-035-01",
+              "title": "镇远石屏山观景亭与上下山路口｜祝圣桥一侧上山，从哪里下",
+              "excerpt": "作者记录，从祝圣桥旁景区正门进山，可以登观景亭，再沿现场开放步道往四官殿走，经巷子向新大桥方向出。她当年的游览时间约两至三小时。门票优惠与通行范围要看当天现场标识。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+              "category": "旅行笔记",
+              "city": "黔东南",
+              "place_refs": {
+                "osm-node-4546339893": "direct",
+                "osm-way-1389564768": "direct",
+                "osm-node-9037543309": "nearby",
+                "osm-node-5237545522": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                "text": "作者记录，从祝圣桥旁景区正门进山，可以登观景亭，再沿现场开放步道往四官殿走，经巷子向新大桥方向出。她当年的游览时间约两至三小时。门票优惠与通行范围要看当天现场标识。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "be2a6534e7e44f869b269c3ca2878a11",
+          "receipt": {
+            "observation_id": "r_7aebae5586b04d96adb5c8c1c823875d-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-b88fb91c03f373c3",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:34:09.694929+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "zy-qinglongdong-bridge",
+                  "chunk_id": "zy-qinglongdong-bridge-01",
+                  "title": "青龙洞-过祝圣桥后怎样看河景和古建筑｜从哪边看夜景，去青龙洞怎样过河",
+                  "excerpt": "游记作者晚上在镇远古城兴隆街沿舞阳河散步，从对岸看见青龙洞沿崖排列的楼阁。文中记下进景区要经过祝圣桥，桥中有魁星亭。上到半山后再回看，桥身和水面进入同一视野。想看建筑外观和想俯拍古桥，可以分别选河对岸与半山两个角度。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "亲历",
+                  "source_url": "https://you.ctrip.com/travels/zhenyuan1840/4103703.html",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "osm-way-1030459688": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-27",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/青龙洞-过祝圣桥后怎样看河景和古建筑.json",
+                    "sha256": "012f517fd25e09efdf45604204c808f76792eb02ed845e2cda0a84e1cc5ea92e",
+                    "text": "游记作者晚上在镇远古城兴隆街沿舞阳河散步，从对岸看见青龙洞沿崖排列的楼阁。文中记下进景区要经过祝圣桥，桥中有魁星亭。上到半山后再回看，桥身和水面进入同一视野。想看建筑外观和想俯拍古桥，可以分别选河对岸与半山两个角度。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-035",
+                  "chunk_id": "gz-trip-035-03",
+                  "title": "镇远石屏山观景亭与上下山路口｜上到山顶后怎样分配体力",
+                  "excerpt": "山顶能见到苗疆古长城。体力充足可沿开放城墙看周围山势，主要想看古城则可直接去观景亭，看舞阳河的S形弯、河两侧房屋和铁路高架桥。下行经正门可接祝圣桥。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "osm-node-4546339893": "direct",
+                    "osm-way-1389564768": "direct",
+                    "osm-node-9037543309": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                    "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                    "text": "山顶能见到苗疆古长城。体力充足可沿开放城墙看周围山势，主要想看古城则可直接去观景亭，看舞阳河的S形弯、河两侧房屋和铁路高架桥。下行经正门可接祝圣桥。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-035",
+                  "chunk_id": "gz-trip-035-02",
+                  "title": "镇远石屏山观景亭与上下山路口｜四官殿附近有哪些辨路标记",
+                  "excerpt": "从古城一侧辨路时，作者把邓家豆腐老店、沿途亭子及写有“石屏巨镇”的牌坊用作参照。巷道与地图并不完全一致，她建议跟现场指示，避开不熟悉的岔道，这一段遇到其他徒步者较少。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "osm-node-4546339893": "direct",
+                    "osm-way-1389564768": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                    "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                    "text": "从古城一侧辨路时，作者把邓家豆腐老店、沿途亭子及写有“石屏巨镇”的牌坊用作参照。巷道与地图并不完全一致，她建议跟现场指示，避开不熟悉的岔道，这一段遇到其他徒步者较少。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-035",
+                  "chunk_id": "gz-trip-035-01",
+                  "title": "镇远石屏山观景亭与上下山路口｜祝圣桥一侧上山，从哪里下",
+                  "excerpt": "作者记录，从祝圣桥旁景区正门进山，可以登观景亭，再沿现场开放步道往四官殿走，经巷子向新大桥方向出。她当年的游览时间约两至三小时。门票优惠与通行范围要看当天现场标识。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+                  "category": "旅行笔记",
+                  "city": "黔东南",
+                  "place_refs": {
+                    "osm-node-4546339893": "direct",
+                    "osm-way-1389564768": "direct",
+                    "osm-node-9037543309": "nearby",
+                    "osm-node-5237545522": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/镇远石屏山观景亭与上下山路口.json",
+                    "sha256": "a5eb7bbf07ebfac488b2769a67ac1f3fbc8f4e8689a1cb5e415711e328ef8345",
+                    "text": "作者记录，从祝圣桥旁景区正门进山，可以登观景亭，再沿现场开放步道往四官殿走，经巷子向新大桥方向出。她当年的游览时间约两至三小时。门票优惠与通行范围要看当天现场标识。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://you.ctrip.com/travels/zhenyuan1840/4103703.html",
+                "collected_at": "2026-11-27",
+                "valid_from": null,
+                "valid_to": null
+              },
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/671c50430000000021001568",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_7aebae5586b04d96adb5c8c1c823875d-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 2
+    },
+    "valid_model_responses": {
+      "real_model": 2
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 1,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      53.282
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 2,
+    "input_tokens": 27244,
+    "output_tokens": 3793,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 54.204,
+  "blocker": null,
+  "events_sha256": "17e9e3baa9843ec55a5888b456836256e35385203af366c345dafeed8dac4386",
+  "events_path": "attempts/GZ-ITINERARY-012.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

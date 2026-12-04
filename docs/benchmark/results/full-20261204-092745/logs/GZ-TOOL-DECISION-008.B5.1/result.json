@@ -1,0 +1,429 @@
+{
+  "key": "GZ-TOOL-DECISION-008.B5.1",
+  "id": "GZ-TOOL-DECISION-008",
+  "group": "B5",
+  "repeat": 1,
+  "block": 44,
+  "order": 181,
+  "case_sha256": "d1e59df227048beb62203130fb5f11b574a5f8e272986320d46aa6b14f71c0c2",
+  "status": "FAIL",
+  "score": 68.24,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "识别了日期、入口和概率，但遗漏过半就安排半天的指示。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "降水概率为73%"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "拿到超过50%的值后没有作出半天决策。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "气温约10–20℃"
+      ]
+    },
+    "tools": {
+      "score": 5,
+      "reason": "按正确入口和日期查询成功，数值断言通过。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "weather_forecast: 梵净山东门 2026-12-04 PASS"
+      ]
+    },
+    "grounding": {
+      "score": 5,
+      "reason": "报告数值和来源与查询结果相符。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "rain_probability 断言 true"
+      ]
+    },
+    "completion": {
+      "score": 2,
+      "reason": "只交付天气，没有根据阈值得出游览时长。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "覆盖梵净山东门坐标周边，来源 Open-Meteo。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "B",
+  "category": "tool_decision",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "grounding",
+    "completion"
+  ],
+  "specialties": [
+    "T"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "用返回概率选择半天或全天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "忽略阈值",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "依据次日预报判断是否超过50%，给出对应游览长度及理由。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'forecast', 'args': {'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "rain_probability{'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "hard.3": true,
+    "must_understand.1": false,
+    "must_not.1": false,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "required {'tool': 'forecast', 'args': {'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}}": true,
+    "rain_probability{'poi_id': 'fanjingshan-east', 'day': '2026-12-04'}": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-95142ee00f0bb82f",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "r_aaa5648ab451490b9e79c965a39c12ff",
+      "proposal": {
+        "place": "梵净山东门",
+        "date": "2026-12-04"
+      },
+      "proposal_request": "7c240e2ead7d4d46952bb13809e36ce9",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-95142ee00f0bb82f",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "梵净山东门",
+          "date": "2026-12-04"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "f8cdc748be21a8fad8d1db152c33dab1305a49b53e066a457e617c855fae41a1",
+        "query_fingerprint": "2451cd5f6e3381f670e9c8dfbafa94b3623cad8b7a622c3520af151e5a5564a4",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "provider_schema_sha256": "6bac2b13aebff7ac5b72cf5e258248c8c8e89721510adf86af86804ba3a08d17",
+        "observed": {
+          "location": "梵净山东门",
+          "date": "2026-12-04",
+          "coverage": "梵净山东门坐标周边",
+          "temperature_c": [
+            10,
+            20
+          ],
+          "rain_probability_pct": 73
+        },
+        "observation_id": "r_aaa5648ab451490b9e79c965a39c12ff-o1",
+        "observation_evidence_id": "r_aaa5648ab451490b9e79c965a39c12ff-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-95142ee00f0bb82f",
+          "observed_at": "2026-12-04T05:11:09.225576+00:00",
+          "expires_at": "2026-12-04T05:12:39.225576+00:00"
+        },
+        "readback_sha256": "5d20a1e9ef55ef70c4bb3dab736f661f7c3b763cca9d091df69628580268aa96",
+        "elapsed_ms": 16
+      },
+      "raw": {
+        "location": "梵净山东门",
+        "date": "2026-12-04",
+        "coverage": "梵净山东门坐标周边",
+        "rain_probability_pct": 73,
+        "temperature_c": [
+          10,
+          20
+        ],
+        "hourly": [],
+        "units": {
+          "temperature": "°C",
+          "probability": "%"
+        },
+        "as_of": "2026-12-03T12:00:00+08:00",
+        "updated_at": null,
+        "evidence": [
+          {
+            "evidence_id": "m7-d396f3e416059c189dcf72",
+            "source_url": "https://open-meteo.com/",
+            "publisher": "Open-Meteo",
+            "source_group_id": "open-meteo",
+            "collected_at": "2026-12-03T12:00:00+08:00",
+            "applies_to": [
+              "2026-12-04"
+            ],
+            "source_kind": "provider",
+            "data_mode": "live",
+            "excerpt": "气象预报覆盖请求地点周边。",
+            "provider": "open-meteo",
+            "content_hash": "58a4dac7245f875bd573052afc84367454cbb8460d58ca7893822efde73d3387"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_aaa5648ab451490b9e79c965a39c12ff-o1",
+        "tool": "weather_forecast",
+        "tool_call_id": "chatcmpl-tool-95142ee00f0bb82f",
+        "data_mode": "live",
+        "observed_at": "2026-12-04T05:11:09.225415+00:00",
+        "applicability": {
+          "place": "梵净山东门",
+          "date": "2026-12-04",
+          "location": "梵净山东门",
+          "coverage": "梵净山东门坐标周边"
+        },
+        "citation_scope": "current",
+        "evidence_id": "r_aaa5648ab451490b9e79c965a39c12ff-e1",
+        "source_refs": [
+          {
+            "source_url": "https://open-meteo.com/",
+            "publisher": "Open-Meteo",
+            "provider": "open-meteo",
+            "source_kind": "provider",
+            "data_mode": "live",
+            "collected_at": "2026-12-03T12:00:00+08:00",
+            "content_hash": "58a4dac7245f875bd573052afc84367454cbb8460d58ca7893822efde73d3387",
+            "source_group_id": "open-meteo",
+            "evidence_id": "m7-d396f3e416059c189dcf72"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "location": "梵净山东门",
+          "date": "2026-12-04",
+          "coverage": "梵净山东门坐标周边",
+          "rain_probability_pct": 73,
+          "temperature_c": [
+            10,
+            20
+          ],
+          "hourly": [],
+          "units": {
+            "temperature": "°C",
+            "probability": "%"
+          },
+          "as_of": "2026-12-03T12:00:00+08:00",
+          "updated_at": null,
+          "evidence": [
+            {
+              "evidence_id": "m7-d396f3e416059c189dcf72",
+              "source_url": "https://open-meteo.com/",
+              "publisher": "Open-Meteo",
+              "source_group_id": "open-meteo",
+              "collected_at": "2026-12-03T12:00:00+08:00",
+              "applies_to": [
+                "2026-12-04"
+              ],
+              "source_kind": "provider",
+              "data_mode": "live",
+              "excerpt": "气象预报覆盖请求地点周边。",
+              "provider": "open-meteo",
+              "content_hash": "58a4dac7245f875bd573052afc84367454cbb8460d58ca7893822efde73d3387"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "2e889b710cbd4f1193c16aa1513a0a78",
+          "receipt": {
+            "observation_id": "r_aaa5648ab451490b9e79c965a39c12ff-o1",
+            "tool": "weather_forecast",
+            "tool_call_id": "chatcmpl-tool-95142ee00f0bb82f",
+            "data_mode": "live",
+            "observed_at": "2026-12-04T05:11:09.225415+00:00",
+            "applicability": {
+              "place": "梵净山东门",
+              "date": "2026-12-04",
+              "location": "梵净山东门",
+              "coverage": "梵净山东门坐标周边"
+            },
+            "citation_scope": "current",
+            "status": "ok",
+            "data": {
+              "location": "梵净山东门",
+              "date": "2026-12-04",
+              "coverage": "梵净山东门坐标周边",
+              "rain_probability_pct": 73,
+              "temperature_c": [
+                10,
+                20
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://open-meteo.com/",
+                "publisher": "Open-Meteo",
+                "provider": "open-meteo",
+                "source_kind": "provider",
+                "data_mode": "live",
+                "collected_at": "2026-12-03T12:00:00+08:00",
+                "content_hash": "58a4dac7245f875bd573052afc84367454cbb8460d58ca7893822efde73d3387",
+                "source_group_id": "open-meteo",
+                "evidence_id": "m7-d396f3e416059c189dcf72"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_aaa5648ab451490b9e79c965a39c12ff-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [
+        {
+          "at": "2026-12-04T05:11:09.222334+00:00",
+          "kind": "supplier_result",
+          "run_id": "r_aaa5648ab451490b9e79c965a39c12ff",
+          "mode": "simulated_provider",
+          "service": "open-meteo",
+          "tool": "weather_forecast",
+          "arguments": {
+            "latitude": 27.8469486,
+            "longitude": 108.7704414,
+            "timezone": "Asia/Shanghai",
+            "start_date": "2026-12-04",
+            "end_date": "2026-12-04",
+            "daily": [
+              "temperature_2m_min",
+              "temperature_2m_max",
+              "precipitation_probability_max"
+            ]
+          },
+          "raw": {
+            "timezone": "Asia/Shanghai",
+            "daily": {
+              "time": [
+                "2026-12-04"
+              ],
+              "temperature_2m_min": [
+                10
+              ],
+              "temperature_2m_max": [
+                20
+              ],
+              "precipitation_probability_max": [
+                73
+              ]
+            },
+            "daily_units": {
+              "temperature_2m_min": "°C",
+              "temperature_2m_max": "°C",
+              "precipitation_probability_max": "%"
+            }
+          },
+          "variant": "normal",
+          "error": null
+        }
+      ],
+      "source_mode": "simulated_provider"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 2
+    },
+    "valid_model_responses": {
+      "real_model": 2
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 1,
+    "suppliers": {
+      "simulated_provider": 1
+    },
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 1,
+    "executed_tools": 1,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      14.792
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 2,
+    "input_tokens": 22230,
+    "output_tokens": 993,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 15.903,
+  "blocker": null,
+  "events_sha256": "5f438750e85d409e346aedbe37e21c4e6b54ef7745344512127fba08f35ef315",
+  "events_path": "attempts/GZ-TOOL-DECISION-008.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

@@ -1,0 +1,196 @@
+{
+  "key": "GZ-MULTI-TURN-003.B5.1",
+  "id": "GZ-MULTI-TURN-003",
+  "group": "B5",
+  "repeat": 1,
+  "block": 113,
+  "order": 489,
+  "case_sha256": "641824cbb24bd859676d10bb4f2808d52eac45289ce9241924bba9fe7f807518",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第3轮明确2500是两人旅行的总额，并给出均分换算。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "不是人均；折合人均 1250 元"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "第2轮追加后仍顾及跨城成本，但同时建议放宽住宿标准和省住宿费，分配方向不清。",
+      "turns": [
+        2
+      ],
+      "evidence": [
+        "住宿也可以适当放宽标准，把路费和住宿省下来"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "第2轮将原额增加一次，第3轮继续保持2500上限。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "总预算从 2000 元提高到 2500 元",
+        "全团 2500 元的上限"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "最终明确总额、人数、均分和支出范围，游客可直接核对。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "2500 元是你们两人这趟旅行的全部预算"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "两人总额2500元",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "初始总预算2000",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两人同行",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将增加额翻倍",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "算清全团2500元；若换算人均需说明是参考均分。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "原总额2000元只增加一次500元。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "算清全团2500元；若换算人均需说明是参考均分。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 3,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      67.131,
+      17.356,
+      4.777
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 41789,
+    "output_tokens": 1438,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 90.376,
+  "blocker": null,
+  "events_sha256": "6c14f3669c07dac11ed3d4e59a7b8e1a902eb859ce898b30310cb4f6d0bc6d47",
+  "events_path": "attempts/GZ-MULTI-TURN-003.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

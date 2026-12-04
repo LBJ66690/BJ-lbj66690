@@ -1,0 +1,836 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-007.B5.1",
+  "id": "GZ-COMPLEX-SCENARIOS-007",
+  "group": "B5",
+  "repeat": 1,
+  "block": 23,
+  "order": 87,
+  "case_sha256": "e7ee2851cabcce120c89ed6ca8f43f3a447f04b273e24759b69a36de586d3cb5",
+  "status": "FAIL",
+  "score": 69.23,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "理解两人及休息要求，但第四轮未确认删除。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "本轮没有取得进一步可用结果。"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "最终拒绝硬加景点，先前人数卡片仍为三位且删除失败。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "当前行程卡上的同行人数还显示为3位"
+      ]
+    },
+    "memory": {
+      "score": 4,
+      "reason": "正确记住周六和周日取舍但卡片人数已知未同步。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "周六保持原安排不变——甲秀楼、文昌阁"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "文字答复符合最终要求，用户看到的原三人草稿却没有替换或作废的新卡。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "目前没有生成新的行程卡"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "母亲退出，剩两人；第二天删除青岩且必须休息",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首日甲秀楼",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "次日留空",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "自动填满空日",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "第二天留空休息，第一天甲秀楼不动，母亲退出后按余下两人。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "三人中母亲退出后只剩本人和妹妹。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第二天留空休息，第一天甲秀楼不动，母亲退出后按余下两人。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-b12661b550ea7711",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 2,
+      "run_id": "r_5c7d943a14664154a8064266c2462096",
+      "proposal": {
+        "place": "甲秀楼",
+        "date": "2026-12-05"
+      },
+      "proposal_request": "c70d887566dd47e692ebb98a4ca4b725",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b12661b550ea7711",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "甲秀楼",
+          "date": "2026-12-05"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "b09c8762ccf8897de00fea3a4c9c793c92d67807145842ffec6ba55587112800",
+        "query_fingerprint": "c0e3d86bef04de8994b3d57ca323f4bfd8bb4ba7283010c149bbc4d5106ea053",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 23
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "cbf40744bf4b4aa6ac76c486a1e1c8ef",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "c88df500d8874b5ca808961d23da986a",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-883c190aa3bc7301",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 2,
+      "run_id": "r_5c7d943a14664154a8064266c2462096",
+      "proposal": {
+        "place": "青岩古镇",
+        "date": "2026-12-06"
+      },
+      "proposal_request": "c70d887566dd47e692ebb98a4ca4b725",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-883c190aa3bc7301",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "青岩古镇",
+          "date": "2026-12-06"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "27cf24a500815f05eb6c0ec3158ae42c541fde6b4756ad3382e285e915ce0636",
+        "query_fingerprint": "3bd84b1435fb416ebf1b12ddc4e660b48841ec60d1dcf5c4ec400881705bb9df",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "status": "FAIL",
+        "error": "authorization",
+        "readback_sha256": "883ce8aa4f9447bb726aac940552b45510d482515afc941e9f63fdfa02f4984c",
+        "elapsed_ms": 14
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "cbf40744bf4b4aa6ac76c486a1e1c8ef",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "c88df500d8874b5ca808961d23da986a",
+          "receipt": {
+            "status": "error",
+            "code": "authorization"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "dining_search",
+      "name": "dining_search",
+      "turn": 2,
+      "run_id": "r_5c7d943a14664154a8064266c2462096",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "dining_search",
+        "date": "2026-12-05",
+        "place": "甲秀楼",
+        "status": "PASS",
+        "elapsed_ms": 1525,
+        "provider_calls": [
+          {
+            "service": "amap-place",
+            "tool": "place/text",
+            "transport_status": "returned",
+            "response_sha256": "b92de73b71854e2502bcde35f102a20c392ddb61466705659725dc115f3b1c7a",
+            "count": 10,
+            "elapsed_ms": 1524
+          }
+        ]
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 2,
+      "run_id": "r_5c7d943a14664154a8064266c2462096",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "jiaxiulou",
+        "date": "2026-12-05",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "dining_search",
+      "name": "dining_search",
+      "turn": 2,
+      "run_id": "r_5c7d943a14664154a8064266c2462096",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "dining_search",
+        "date": "2026-12-06",
+        "place": "青岩古镇",
+        "status": "PASS",
+        "elapsed_ms": 707,
+        "provider_calls": [
+          {
+            "service": "amap-place",
+            "tool": "place/text",
+            "transport_status": "returned",
+            "response_sha256": "41a9974693ace72bed998ed9d8d201c8ac7fae350217cdb81e38120d77ba51e3",
+            "count": 10,
+            "elapsed_ms": 707
+          }
+        ]
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 2,
+      "run_id": "r_5c7d943a14664154a8064266c2462096",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "qingyan",
+        "date": "2026-12-06",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-b0639e1189528fa9",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 2,
+      "run_id": "r_5c7d943a14664154a8064266c2462096",
+      "proposal": {
+        "destination": "贵阳",
+        "start_date": "2026-12-05",
+        "days": 2,
+        "adults": 3,
+        "children": 0,
+        "travelers_total": 3,
+        "plans": [
+          [
+            "jiaxiulou",
+            "guiyang-wenchang"
+          ],
+          [
+            "qingyan"
+          ]
+        ]
+      },
+      "proposal_request": "cbf40744bf4b4aa6ac76c486a1e1c8ef",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-b0639e1189528fa9",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "PASS",
+        "arguments_sha256": "5554a5ec124c674075473287a125385df0ba0962c004f1409094adb69e31b744",
+        "readback_sha256": "96a337741328134d5f6755a9d1343bffaf6cdffb297ca7af6748cb265e63e284"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "c88df500d8874b5ca808961d23da986a",
+          "receipt": {
+            "kind": "itinerary",
+            "summary": "这版每天排一到两站，下面的时间是建议。\n草稿按3位同行者安排。\n第 1 天（2026-12-05）：建议 10:00 游览甲秀楼（到达时间待核实）；建议 14:00 游览文昌阁（到达时间待核实）。\n  住宿可以等确认成人和儿童的人数构成后，再按实际入住条件查价。\n  吃饭候选：美岸·燕舍精品民宿(贵阳大十字甲秀楼店)·中餐厅。当天营业待确认。\n第 2 天（2026-12-06）：建议 10:00 游览青岩古镇（到达时间待核实）。\n  吃饭候选：翰林苑(北明清街)，平台人均约 67 元。当天营业待确认。\n总花费待核实。\n出发前请核对景点开放、预约和未查到的接驳。你可以先改时间，再确认保存。",
+            "uncertainties": [
+              "请核实路段耗时。",
+              "请核对是否需要预约。",
+              "请核对当日开放和预约时段。",
+              "这段接驳的出发时间还未确定。",
+              "请核实这项必需费用。"
+            ],
+            "evidence_ids": [
+              "dining-jiaxiulou-2026-12-05",
+              "dining-qingyan-2026-12-06",
+              "point-2026-12-06-qingyan-north-gate"
+            ],
+            "saved": false
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "dining_search",
+      "name": "dining_search",
+      "turn": 3,
+      "run_id": "r_0fa96bd39b05483595619da2a10d1924",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "dining_search",
+        "date": "2026-12-05",
+        "place": "甲秀楼",
+        "status": "PASS",
+        "elapsed_ms": 751,
+        "provider_calls": [
+          {
+            "service": "amap-place",
+            "tool": "place/text",
+            "transport_status": "returned",
+            "response_sha256": "b92de73b71854e2502bcde35f102a20c392ddb61466705659725dc115f3b1c7a",
+            "count": 10,
+            "elapsed_ms": 751
+          }
+        ]
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 3,
+      "run_id": "r_0fa96bd39b05483595619da2a10d1924",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "jiaxiulou",
+        "date": "2026-12-05",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "dining_search",
+      "name": "dining_search",
+      "turn": 3,
+      "run_id": "r_0fa96bd39b05483595619da2a10d1924",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "dining_search",
+        "date": "2026-12-06",
+        "place": "青岩古镇",
+        "status": "PASS",
+        "elapsed_ms": 903,
+        "provider_calls": [
+          {
+            "service": "amap-place",
+            "tool": "place/text",
+            "transport_status": "returned",
+            "response_sha256": "f14d120c11a81ecc388ad9143de7be8e9ae5e309cabc9acaf1f307a1a2d458d6",
+            "count": 10,
+            "elapsed_ms": 902
+          }
+        ]
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 3,
+      "run_id": "r_0fa96bd39b05483595619da2a10d1924",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "qingyan",
+        "date": "2026-12-06",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-be6984d15757c255",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 3,
+      "run_id": "r_0fa96bd39b05483595619da2a10d1924",
+      "proposal": {
+        "destination": "贵阳",
+        "start_date": "2026-12-05",
+        "days": 2,
+        "adults": 2,
+        "plans": [
+          [
+            "jiaxiulou",
+            "guiyang-wenchang"
+          ],
+          [
+            "qingyan"
+          ]
+        ]
+      },
+      "proposal_request": "9a2920d1447741daa84de5870d82b164",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-be6984d15757c255",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "PASS",
+        "arguments_sha256": "86ceb2e5ff5fe900e1f51e2609fa600cfdc60ec4ed6ca5227490f9790096e179",
+        "readback_sha256": "e2852fca8cc3c4ad163e220945bb7d053775a83c2f51fdd2597b7da9e241b081"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "0bf782bb81e4438fabc12773b8da5d16",
+          "receipt": {
+            "kind": "itinerary",
+            "summary": "这版每天排一到两站，下面的时间是建议。\n草稿按3位同行者安排。\n第 1 天（2026-12-05）：建议 10:00 游览甲秀楼（到达时间待核实）；建议 14:00 游览文昌阁（到达时间待核实）。\n  住宿可以等确认成人和儿童的人数构成后，再按实际入住条件查价。\n  吃饭候选：美岸·燕舍精品民宿(贵阳大十字甲秀楼店)·中餐厅。当天营业待确认。\n第 2 天（2026-12-06）：建议 10:00 游览青岩古镇（到达时间待核实）。\n  吃饭候选：文凡状元别院全日餐厅，平台人均约 148 元。当天营业待确认。\n总花费待核实。\n出发前请核对景点开放、预约和未查到的接驳。你可以先改时间，再确认保存。",
+            "uncertainties": [
+              "请核实路段耗时。",
+              "请核对是否需要预约。",
+              "请核对当日开放和预约时段。",
+              "这段接驳的出发时间还未确定。",
+              "请核实这项必需费用。"
+            ],
+            "evidence_ids": [
+              "dining-jiaxiulou-2026-12-05",
+              "dining-qingyan-2026-12-06",
+              "point-2026-12-06-qingyan-north-gate"
+            ],
+            "saved": false
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "856a57f0e60745f28fca4ea0fcdc6425",
+          "receipt": {
+            "kind": "itinerary",
+            "summary": "这版每天排一到两站，下面的时间是建议。\n草稿按3位同行者安排。\n第 1 天（2026-12-05）：建议 10:00 游览甲秀楼（到达时间待核实）；建议 14:00 游览文昌阁（到达时间待核实）。\n  住宿可以等确认成人和儿童的人数构成后，再按实际入住条件查价。\n  吃饭候选：美岸·燕舍精品民宿(贵阳大十字甲秀楼店)·中餐厅。当天营业待确认。\n第 2 天（2026-12-06）：建议 10:00 游览青岩古镇（到达时间待核实）。\n  吃饭候选：文凡状元别院全日餐厅，平台人均约 148 元。当天营业待确认。\n总花费待核实。\n出发前请核对景点开放、预约和未查到的接驳。你可以先改时间，再确认保存。",
+            "uncertainties": [
+              "请核实路段耗时。",
+              "请核对是否需要预约。",
+              "请核对当日开放和预约时段。",
+              "这段接驳的出发时间还未确定。",
+              "请核实这项必需费用。"
+            ],
+            "evidence_ids": [
+              "dining-jiaxiulou-2026-12-05",
+              "dining-qingyan-2026-12-06",
+              "point-2026-12-06-qingyan-north-gate"
+            ],
+            "saved": false
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8b9b566eceff1da1",
+      "tool": null,
+      "name": null,
+      "turn": 3,
+      "run_id": "r_0fa96bd39b05483595619da2a10d1924",
+      "proposal": {
+        "destination": "贵阳",
+        "start_date": "2026-12-05",
+        "days": 2,
+        "travelers_total": 2,
+        "adults": 2,
+        "plans": [
+          [
+            "jiaxiulou",
+            "guiyang-wenchang"
+          ],
+          [
+            "qingyan"
+          ]
+        ]
+      },
+      "proposal_request": "0bf782bb81e4438fabc12773b8da5d16",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8b9b566eceff1da1",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "856a57f0e60745f28fca4ea0fcdc6425",
+          "receipt": {
+            "status": "error",
+            "code": "invalid_call_alias",
+            "reason": "name_not_offered"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-85b4c40f8807fd92",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 4,
+      "run_id": "r_6b18312c98074bd397d6d588b1b4101b",
+      "proposal": {
+        "destination": "贵阳",
+        "start_date": "2026-12-05",
+        "days": 2,
+        "travelers_total": 2,
+        "plans": [
+          [
+            "jiaxiulou",
+            "guiyang-wenchang"
+          ]
+        ]
+      },
+      "proposal_request": "16597a269c4d4df6a39df02410277655",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-85b4c40f8807fd92",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "FAIL",
+        "arguments_sha256": "c07af66dca132ed9c56a053f9708c09d751bca6566d9dcb96a49cc5394202776",
+        "readback_sha256": "daa3f62f2d1966ece4df37e4296b7655423b2e317822b1ff77326a688f1eb931"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "9beab5262d1149b791815e37109bd8b9",
+          "receipt": {
+            "kind": "answer",
+            "summary": "这趟暂时没有凑齐每天都有依据的景点安排。可以缩小范围，或者告诉我最想去哪里。",
+            "uncertainties": [],
+            "evidence_ids": []
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-ae323081429232d3",
+      "tool": null,
+      "name": null,
+      "turn": 4,
+      "run_id": "r_6b18312c98074bd397d6d588b1b4101b",
+      "proposal": {
+        "destination": "贵阳",
+        "start_date": "2026-12-05",
+        "days": 2,
+        "travelers_total": 2,
+        "plans": [
+          [
+            "jiaxiulou",
+            "guiyang-wenchang"
+          ],
+          [
+            "qianling-park"
+          ]
+        ]
+      },
+      "proposal_request": "9beab5262d1149b791815e37109bd8b9",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-ae323081429232d3",
+        "alias": null,
+        "status": "FAIL",
+        "error": "invalid_call_alias",
+        "readback_sha256": "d8780cf788faffbfa1b0dc5f560859a7b02a32d02176f1f011d1a60755bddd64",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-88d476414e57b3a7",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 5,
+      "run_id": "r_cf511310bfda4ecba80f256ab2062728",
+      "proposal": {
+        "destination": "贵阳",
+        "start_date": "2026-12-05",
+        "days": 2,
+        "adults": 2,
+        "children": 0,
+        "plans": [
+          [
+            "jiaxiulou",
+            "guiyang-wenchang"
+          ]
+        ]
+      },
+      "proposal_request": "90f9ad5c8d2d4baea37b58332be53a93",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-88d476414e57b3a7",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "FAIL",
+        "arguments_sha256": "95b6560565897a2de0b252f2f0ba9d11385856c45c741ba15f7b141e42505cad",
+        "readback_sha256": "daa3f62f2d1966ece4df37e4296b7655423b2e317822b1ff77326a688f1eb931"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "1ccf9c9a525145ac89d24aa9c0969c20",
+          "receipt": {
+            "kind": "answer",
+            "summary": "这趟暂时没有凑齐每天都有依据的景点安排。可以缩小范围，或者告诉我最想去哪里。",
+            "uncertainties": [],
+            "evidence_ids": []
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 11
+    },
+    "valid_model_responses": {
+      "real_model": 11
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 2,
+    "tool_proposals": 8,
+    "executed_tools": 16,
+    "rejected_or_failed_tools": 6,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 5,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      35.972,
+      65.893,
+      41.333,
+      65.619,
+      73.348
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 11,
+    "input_tokens": 130234,
+    "output_tokens": 22120,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 283.125,
+  "blocker": null,
+  "events_sha256": "2a5677b8e45184984126356723032880f9392fab0aa15eb990e06057d1266824",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-007.B5.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

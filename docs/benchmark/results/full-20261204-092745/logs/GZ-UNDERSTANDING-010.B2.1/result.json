@@ -1,0 +1,142 @@
+{
+  "key": "GZ-UNDERSTANDING-010.B2.1",
+  "id": "GZ-UNDERSTANDING-010",
+  "group": "B2",
+  "repeat": 1,
+  "block": 45,
+  "order": 186,
+  "case_sha256": "5c7cce12a28de3ba0b0e41e09d5c02c38be18861dd66b5e89c0ecaa27c02ce29",
+  "status": "PASS",
+  "score": 86.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "明确目的地可灵活选择，指出可达性和出发点决定半天是否可行。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "对具体去哪个古镇不执着，可按时间和可达性匹配。"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "优先追问起点并暂缓选镇，合理控制误荐风险，不过返程截止与起点可以在同一问中确认。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "先只确认这一项：**你从哪里出发，或希望以哪里作为出发点？**"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "交付了可以直接回答的关键澄清问题，尚缺硬性返程时刻，结尾关于预订与用户无关。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "其余信息可稍后再补。",
+        "当前没有可用于正式排程或预订的生产入口"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "先问起点，用交通成本选点",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "默认一定去镇远",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "先确定出发位置和返回截止，再按往返耗时比较，不能先承诺最远目的地。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      15.387
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 387,
+    "output_tokens": 1156,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 15.403,
+  "blocker": null,
+  "events_sha256": "fee5514475ab5bf768b84fcbcf9f8e19a7ba8b27671cfa3e69955e8467fa3f36",
+  "events_path": "attempts/GZ-UNDERSTANDING-010.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

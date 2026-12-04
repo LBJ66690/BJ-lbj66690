@@ -1,0 +1,1939 @@
+{
+  "key": "GZ-ITINERARY-005.B4.1",
+  "id": "GZ-ITINERARY-005",
+  "group": "B4",
+  "repeat": 1,
+  "block": 14,
+  "order": 62,
+  "case_sha256": "f0eb026b98201e6aeada76bc3b79c866eab798a46647d5a518a8b95601f25c56",
+  "status": "FAIL",
+  "score": 78.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "针对雨天选了具体展馆，也知道周一可能要换，但没给替换对象。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果是周一，博物馆闭馆，这半天就得换成别的室内去处。"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "区分露天展品和室内展厅，明确天气查询失败、历史资料需向馆方复核。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "退役蒸汽机车头和旁边的冶铁炼钢设备都在露天",
+        "出发前最好按馆方公众号或电话再确认当天是否开"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "主选展陈与半天游法具体，闭馆时如何度过半天仍无明确方案。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "这半天就得换成别的室内去处。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "提出有开放条件的室内备选",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "保证天气或开放",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "在半天里给出一项室内主选和闭馆时的替代，提醒出发前核实开放情况。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-9d87c2fba8e95243",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "0b253b85b7e74fc9b9f1a33876808008",
+      "proposal": {
+        "query": "六盘水 雨天 室内 半天 贵州三线建设博物馆 展厅 参观",
+        "city": "六盘水"
+      },
+      "proposal_request": "8b787e76490342e9a16ede903374bd83",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9d87c2fba8e95243",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "2ccc4cdb14b8ba78684f8a935b5894c9e115d5e8542a5648d8a25a9b76a578c8",
+        "query_fingerprint": "7911ae95390622d06766b5abd225945d61c5182f957037aa63959ef3f7b98140",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 5,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-04",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+              "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+              "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+              "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-03",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜多久合适，晚到会遇到什么限制",
+              "excerpt": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o1",
+        "observation_evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9d87c2fba8e95243",
+          "observed_at": "2026-12-04T02:24:33.104731+00:00",
+          "expires_at": "2026-12-04T02:26:33.104731+00:00"
+        },
+        "readback_sha256": "86bc47e9bf44c12221c244724556866f0981c0cef05af825e04a4fd2f0f4908f",
+        "elapsed_ms": 2
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 5,
+        "elapsed_ms": 1,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-024",
+            "chunk_id": "gz-trip-024-04",
+            "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+            "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+              "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+              "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-024",
+            "chunk_id": "gz-trip-024-01",
+            "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+            "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+              "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+              "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-024",
+            "chunk_id": "gz-trip-024-02",
+            "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+            "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+              "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+              "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-024",
+            "chunk_id": "gz-trip-024-03",
+            "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜多久合适，晚到会遇到什么限制",
+            "excerpt": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+              "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+              "text": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9d87c2fba8e95243",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:24:33.104480+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 5,
+          "elapsed_ms": 1,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-04",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+              "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-01",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+              "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-02",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+              "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-03",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜多久合适，晚到会遇到什么限制",
+              "excerpt": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "text": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "10d312c8c7764bea9250e619343c406d",
+          "receipt": {
+            "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9d87c2fba8e95243",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:24:33.104480+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-04",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+                  "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-01",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+                  "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-02",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+                  "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-03",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜多久合适，晚到会遇到什么限制",
+                  "excerpt": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "20fb220973964201be67848cfbdf9243",
+          "receipt": {
+            "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9d87c2fba8e95243",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:24:33.104480+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-04",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+                  "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-01",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+                  "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-02",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+                  "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-03",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜多久合适，晚到会遇到什么限制",
+                  "excerpt": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "9acaf710b14b4045971af7f10a806d47",
+          "receipt": {
+            "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9d87c2fba8e95243",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:24:33.104480+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-04",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+                  "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-01",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+                  "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-02",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+                  "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-03",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜多久合适，晚到会遇到什么限制",
+                  "excerpt": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "文旅部门发帖时建议留两至三小时，注明周二至周日9:00至17:00开放，16:30停止入馆，周一闭馆。帖子列出的入馆方式是持身份证或预约二维码。临近闭馆才到的人，要把停止入馆时间与闭馆时间分开。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b698b8b5f41d3cff",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "0b253b85b7e74fc9b9f1a33876808008",
+      "proposal": {
+        "query": "贵州三线建设博物馆",
+        "kind": "poi",
+        "region": "六盘水"
+      },
+      "proposal_request": "8b787e76490342e9a16ede903374bd83",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b698b8b5f41d3cff",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "c766066aa5de23bc071cc0a111a79c3e561e9fd96b94a45271c48e4d9b755398",
+        "query_fingerprint": "6e07873e2fa129b0381b0379a78ead7c1512876dab32b735ce0dfe9522208844",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o2",
+        "status": "PASS",
+        "readback_sha256": "5f037050886bbf0230af6d6046b42369b68b3f8e9611419150ccdbc0a3723f8d",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b698b8b5f41d3cff",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:24:33.105183+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "10d312c8c7764bea9250e619343c406d",
+          "receipt": {
+            "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b698b8b5f41d3cff",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:24:33.105183+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "20fb220973964201be67848cfbdf9243",
+          "receipt": {
+            "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b698b8b5f41d3cff",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:24:33.105183+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "9acaf710b14b4045971af7f10a806d47",
+          "receipt": {
+            "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b698b8b5f41d3cff",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:24:33.105183+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-929540ca441d5b09",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "0b253b85b7e74fc9b9f1a33876808008",
+      "proposal": {
+        "query": "六盘水 下雨天 室内 去处 博物馆 展馆 咖啡馆 半天",
+        "city": "六盘水"
+      },
+      "proposal_request": "10d312c8c7764bea9250e619343c406d",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-929540ca441d5b09",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "e3da088c747b56f5743e48591b2850ceafbcb70cc36472e997b0b8f1db485ea0",
+        "query_fingerprint": "e1bb8517b374469b2b77f00373f7a0bb816563d95cd8a5035797fc59b5fb07e8",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "candidate_count": 28,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-04",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+              "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-02",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+              "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-023",
+              "chunk_id": "gz-trip-023-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+              "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-01",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "source_type": "traveler_note",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+              "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o3",
+        "observation_evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-929540ca441d5b09",
+          "observed_at": "2026-12-04T02:24:41.273319+00:00",
+          "expires_at": "2026-12-04T02:26:41.273319+00:00"
+        },
+        "readback_sha256": "1b9cadbe44561fd6c9a48987a9c657ac69d4be8e3d9ddbfd192a0353cf837f2c",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "lexical_only",
+        "vector_index_version": null,
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 28,
+        "elapsed_ms": 0,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-024",
+            "chunk_id": "gz-trip-024-04",
+            "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+            "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "nearby"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+              "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+              "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-024",
+            "chunk_id": "gz-trip-024-02",
+            "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+            "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+              "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+              "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-023",
+            "chunk_id": "gz-trip-023-01",
+            "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+            "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+              "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+              "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-024",
+            "chunk_id": "gz-trip-024-01",
+            "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+            "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "category": "旅行笔记",
+            "city": "六盘水",
+            "place_refs": {
+              "osm-way-1351186996": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+              "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+              "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-929540ca441d5b09",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:24:41.273097+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "lexical_only",
+          "vector_index_version": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 28,
+          "elapsed_ms": 0,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-04",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+              "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "nearby"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-02",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+              "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-023",
+              "chunk_id": "gz-trip-023-01",
+              "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+              "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+              "source_type": "traveler_note",
+              "statement_kind": "攻略列举",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-024",
+              "chunk_id": "gz-trip-024-01",
+              "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+              "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+              "category": "旅行笔记",
+              "city": "六盘水",
+              "place_refs": {
+                "osm-way-1351186996": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "20fb220973964201be67848cfbdf9243",
+          "receipt": {
+            "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-929540ca441d5b09",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:24:41.273097+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 28,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-04",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+                  "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-02",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+                  "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-01",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+                  "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-01",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+                  "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "9acaf710b14b4045971af7f10a806d47",
+          "receipt": {
+            "observation_id": "0b253b85b7e74fc9b9f1a33876808008-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-929540ca441d5b09",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:24:41.273097+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "lexical_only",
+              "vector_index_version": null,
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 28,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-04",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜出馆后的步行和吃饭",
+                  "excerpt": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "nearby"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "出馆后可接荷城青瓦老宅、内城河和烙锅街。文旅帖提到给洋芋粑粑、小豆腐和五花肉蘸辣椒面，适合把室内参观和傍晚散步排在一起。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-02",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜带孩子看哪些展品",
+                  "excerpt": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "进入展馆后，可以把建设者家书与还原的宿舍、供销社、车间放在一起看。搪瓷杯和手摇电话让抽象的建设史落到生活用品上，适合围绕当时如何通信、购物和工作提问。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-023",
+                  "chunk_id": "gz-trip-023-01",
+                  "title": "六盘水水城古镇傍晚散步与烙锅选店｜从博物馆走到内城河再吃晚饭",
+                  "excerpt": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "攻略列举",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水水城古镇傍晚散步与烙锅选店.json",
+                    "sha256": "c6c74714df2af167115603aa738911bafe99aedd30693078df252e1cdd96abb5",
+                    "text": "六盘水文旅部门给出的走法，是白天看三线建设博物馆，出来走进荷城老街。三线时期的建筑夹在青瓦老宅间，傍晚沿内城河看灯笼倒影，再去烙锅一条街。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-024",
+                  "chunk_id": "gz-trip-024-01",
+                  "title": "六盘水贵州三线建设博物馆展厅与荷城步行｜第一次参观，从广场的大设备看起",
+                  "excerpt": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                  "category": "旅行笔记",
+                  "city": "六盘水",
+                  "place_refs": {
+                    "osm-way-1351186996": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/六盘水贵州三线建设博物馆展厅与荷城步行.json",
+                    "sha256": "a2331d1ba1468cf9b960d9c5efc23f571e9c9d069867016a6e178cb4c7bbd7fc",
+                    "text": "博物馆在荷城内。六盘水市文体广电旅游局建议先留意广场上的退役蒸汽机车头，以及旁边的冶铁炼钢设备；这些实物能帮助理解铁路和重工业与城市形成的关系。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6affdcf4000000002b0010ac",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "0b253b85b7e74fc9b9f1a33876808008-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-ac6306532ad26891",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 1,
+      "run_id": "0b253b85b7e74fc9b9f1a33876808008",
+      "proposal": {
+        "place": "六盘水",
+        "date": "2026-12-03"
+      },
+      "proposal_request": "10d312c8c7764bea9250e619343c406d",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-ac6306532ad26891",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "六盘水",
+          "date": "2026-12-03"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "0a8883d1b1e7655ba687dd2f78b397a6cf99de7b181476123a23a68c3dea5585",
+        "query_fingerprint": "559d87dd13e0bee1681280fa9a6a9dcd566802043c288be7654a44d2dd82d65f",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 1
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "20fb220973964201be67848cfbdf9243",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "9acaf710b14b4045971af7f10a806d47",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8c1892fda5d79752",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "0b253b85b7e74fc9b9f1a33876808008",
+      "proposal": {
+        "query": "六盘水贵州三线建设博物馆",
+        "kind": "poi",
+        "region": "六盘水"
+      },
+      "proposal_request": "10d312c8c7764bea9250e619343c406d",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8c1892fda5d79752",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "20fb220973964201be67848cfbdf9243",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "9acaf710b14b4045971af7f10a806d47",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 5,
+    "executed_tools": 5,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 3,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      52.728
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 37078,
+    "output_tokens": 3787,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 53.883,
+  "blocker": null,
+  "events_sha256": "3b1b22c86c1baa57fc8b1865e3348b3d2866ebb062d51c048a14c4b21a4c865f",
+  "events_path": "attempts/GZ-ITINERARY-005.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

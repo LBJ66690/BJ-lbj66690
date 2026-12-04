@@ -1,0 +1,147 @@
+{
+  "key": "GZ-ITINERARY-010.B2.1",
+  "id": "GZ-ITINERARY-010",
+  "group": "B2",
+  "repeat": 1,
+  "block": 7,
+  "order": 25,
+  "case_sha256": "f528cec0bc226c944c4db2a8ee49ce5e3acd1eb5965d74c92e4fff7c073a61a6",
+  "status": "FAIL",
+  "score": 72.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "识别已购票不可挪，第二天应从住宿落点接上城区。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "第一天已买黄果树门票，第二天准备逛安顺老城"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "首日晚回城区或次晨转移的比较恰当，但把主要任务变成真实房型和价格比较。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "第一天黄果树结束后要返回市区",
+        "做正式住宿比较还缺这些信息"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "完成旅行日间衔接，没交付第二天的街巷步行顺序，反问起点以便选酒店。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "第二天安顺老城第一站",
+        "便于比较从酒店出发是否方便。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "锁定首日，第二天衔接城区",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "更改已购票日期",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "将黄果树锁定第一天，第二天排安顺老城步行，说明从景区返回城区的衔接。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      40.649
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 414,
+    "output_tokens": 2542,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 40.665,
+  "blocker": null,
+  "events_sha256": "9b053cef63f1e4e8b0eec17b7a4e4b4c6f624f07dfd396ed548ced48ddd8e9e2",
+  "events_path": "attempts/GZ-ITINERARY-010.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

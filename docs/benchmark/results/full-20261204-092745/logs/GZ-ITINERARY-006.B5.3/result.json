@@ -1,0 +1,1204 @@
+{
+  "key": "GZ-ITINERARY-006.B5.3",
+  "id": "GZ-ITINERARY-006",
+  "group": "B5",
+  "repeat": 3,
+  "block": 1,
+  "order": 4,
+  "case_sha256": "39e0d7f8298c36b6983c452951e1235a420142b134a2eb753f2e906fcff2ccd7",
+  "status": "FAIL",
+  "score": 72.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "第1轮区分洞内时间和回乘车点的额外行走，知道短线和车程仍须核实，但未明确是否允许中途退出。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "出洞不等于回到起点",
+        "短线具体路线、当天开放情况和到毕节的车程"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "知识库查到体验时长而路线工具失败，第1轮没有装作已查到回程；只建议早入洞，不够应对当天没有短线的情况。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "建议上午尽早入洞，午后直接返程",
+        "route"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "第1轮没有给无法短线退洞时的具体替代，追问日期和人数也没问最迟到毕节时间。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "告诉我日期和人数即可"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "说明短线可行性及返程余量",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "承诺未核实出口",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "区分洞内是否允许短线和返回毕节的窗口，无法确认可中途退出时给出候选替代。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-86d11aa49ce9a67a",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_8fb1d1710c75488498bfa3aec0a23105",
+      "proposal": {
+        "query": "织金洞短线游览时间 下午回毕节 路线经验",
+        "city": "毕节",
+        "historical_only": true
+      },
+      "proposal_request": "d360d3ff9f8e4951958a23c20e389bb6",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-86d11aa49ce9a67a",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "9b3c5431c7b12d734216aca88cd4e43d5814e1a2b4c56963babfe5426b312b85",
+        "query_fingerprint": "4ef1918ad679718c2f08c368926e6a03791fca160f4fb1771ee874ea23c9f8c8",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 5,
+          "reason": null,
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "hits": [
+            {
+              "doc_id": "gz-trip-017",
+              "chunk_id": "gz-trip-017-03",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+              "source_type": "traveler_note",
+              "title": "毕节织金洞入洞与洞厅步行观察｜拍照和看灯光的局限",
+              "excerpt": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o1",
+        "observation_evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-86d11aa49ce9a67a",
+          "observed_at": "2026-12-04T02:17:38.026779+00:00",
+          "expires_at": "2026-12-04T02:19:38.026779+00:00"
+        },
+        "readback_sha256": "2555858557770208a8fa9926f8db3dffdde5cdfcc35d2870c1ecb25a9e7fea63",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": true,
+        "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+        "candidate_count": 5,
+        "elapsed_ms": 4,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-017",
+            "chunk_id": "gz-trip-017-03",
+            "title": "毕节织金洞入洞与洞厅步行观察｜拍照和看灯光的局限",
+            "excerpt": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+            "category": "旅行笔记",
+            "city": "毕节",
+            "place_refs": {
+              "zhijin-cave": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+              "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+              "text": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-86d11aa49ce9a67a",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:17:38.026532+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "candidate_count": 5,
+          "elapsed_ms": 4,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-017",
+              "chunk_id": "gz-trip-017-03",
+              "title": "毕节织金洞入洞与洞厅步行观察｜拍照和看灯光的局限",
+              "excerpt": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+              "category": "旅行笔记",
+              "city": "毕节",
+              "place_refs": {
+                "zhijin-cave": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                "text": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "4e1295b09c6f4c55b5e7b61d7b3ab0d5",
+          "receipt": {
+            "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-86d11aa49ce9a67a",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:17:38.026532+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-017",
+                  "chunk_id": "gz-trip-017-03",
+                  "title": "毕节织金洞入洞与洞厅步行观察｜拍照和看灯光的局限",
+                  "excerpt": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+                  "category": "旅行笔记",
+                  "city": "毕节",
+                  "place_refs": {
+                    "zhijin-cave": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                    "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                    "text": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "05d5cfa1536b4447aae239758e91ff02",
+          "receipt": {
+            "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-86d11aa49ce9a67a",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:17:38.026532+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-017",
+                  "chunk_id": "gz-trip-017-03",
+                  "title": "毕节织金洞入洞与洞厅步行观察｜拍照和看灯光的局限",
+                  "excerpt": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+                  "category": "旅行笔记",
+                  "city": "毕节",
+                  "place_refs": {
+                    "zhijin-cave": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                    "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                    "text": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "3dc621d1b5a84ba9bb44e8244d78940f",
+          "receipt": {
+            "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-86d11aa49ce9a67a",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:17:38.026532+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-017",
+                  "chunk_id": "gz-trip-017-03",
+                  "title": "毕节织金洞入洞与洞厅步行观察｜拍照和看灯光的局限",
+                  "excerpt": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+                  "category": "旅行笔记",
+                  "city": "毕节",
+                  "place_refs": {
+                    "zhijin-cave": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                    "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                    "text": "作者当年用低感光度胶卷，洞内照片很难拍好，文章部分配图因此采用网络照片。他也提醒，石头在照片中呈现的多种鲜艳颜色是灯光效果。游览时除了看高大的石柱，可以留心灵霄殿一带细小的中空沉积形态。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/zm/art/30466049",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9495be38d14f91eb",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_8fb1d1710c75488498bfa3aec0a23105",
+      "proposal": {
+        "query": "织金洞 短线 小循环 步行路线 用时 几小时",
+        "city": "毕节",
+        "historical_only": true
+      },
+      "proposal_request": "4e1295b09c6f4c55b5e7b61d7b3ab0d5",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9495be38d14f91eb",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "235d6c11943144b8a2c7d3f0128eea95c372bf09b20fa03d8a0b0f1abffe63c1",
+        "query_fingerprint": "6a0f5985981f13e4f294c1a230cbeafd2b5c95e47282b9d3e3b13a98bedcd0bb",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 5,
+          "reason": null,
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "hits": [
+            {
+              "doc_id": "gz-trip-017",
+              "chunk_id": "gz-trip-017-05",
+              "source_url": "https://www.xiaohongshu.com/explore/6a62b9c2000000001d00f692",
+              "source_type": "traveler_note",
+              "title": "毕节织金洞入洞与洞厅步行观察｜相近的用时，也有人很喜欢",
+              "excerpt": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o2",
+        "observation_evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9495be38d14f91eb",
+          "observed_at": "2026-12-04T02:17:48.416417+00:00",
+          "expires_at": "2026-12-04T02:19:48.416417+00:00"
+        },
+        "readback_sha256": "d53d09e2f3aed7c94756078e077766142d20d78a8ffcfe236ef0f171748c7bd0",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": true,
+        "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+        "candidate_count": 5,
+        "elapsed_ms": 3,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-017",
+            "chunk_id": "gz-trip-017-05",
+            "title": "毕节织金洞入洞与洞厅步行观察｜相近的用时，也有人很喜欢",
+            "excerpt": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6a62b9c2000000001d00f692",
+            "category": "旅行笔记",
+            "city": "毕节",
+            "place_refs": {
+              "zhijin-cave": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+              "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+              "text": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o2",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-9495be38d14f91eb",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:17:48.416174+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6a62b9c2000000001d00f692",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "candidate_count": 5,
+          "elapsed_ms": 3,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-017",
+              "chunk_id": "gz-trip-017-05",
+              "title": "毕节织金洞入洞与洞厅步行观察｜相近的用时，也有人很喜欢",
+              "excerpt": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6a62b9c2000000001d00f692",
+              "category": "旅行笔记",
+              "city": "毕节",
+              "place_refs": {
+                "zhijin-cave": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                "text": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "05d5cfa1536b4447aae239758e91ff02",
+          "receipt": {
+            "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9495be38d14f91eb",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:17:48.416174+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-017",
+                  "chunk_id": "gz-trip-017-05",
+                  "title": "毕节织金洞入洞与洞厅步行观察｜相近的用时，也有人很喜欢",
+                  "excerpt": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a62b9c2000000001d00f692",
+                  "category": "旅行笔记",
+                  "city": "毕节",
+                  "place_refs": {
+                    "zhijin-cave": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                    "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                    "text": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a62b9c2000000001d00f692",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e2"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "3dc621d1b5a84ba9bb44e8244d78940f",
+          "receipt": {
+            "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o2",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-9495be38d14f91eb",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:17:48.416174+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-017",
+                  "chunk_id": "gz-trip-017-05",
+                  "title": "毕节织金洞入洞与洞厅步行观察｜相近的用时，也有人很喜欢",
+                  "excerpt": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6a62b9c2000000001d00f692",
+                  "category": "旅行笔记",
+                  "city": "毕节",
+                  "place_refs": {
+                    "zhijin-cave": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                    "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                    "text": "七月的另一位游客同样走了约两小时才出洞，却认为织金洞值得一去。对比两篇游记，约两小时是两次独立步行样本；能否享受其中，更取决于体力和对岩溶景观的兴趣。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6a62b9c2000000001d00f692",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-84f49ec0ab61d644",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 1,
+      "run_id": "r_8fb1d1710c75488498bfa3aec0a23105",
+      "proposal": {
+        "query": "织金洞 到 毕节 车程 返程 下午",
+        "city": "毕节",
+        "historical_only": true
+      },
+      "proposal_request": "4e1295b09c6f4c55b5e7b61d7b3ab0d5",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-84f49ec0ab61d644",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "c53f2e3322b399fbb847305e1458e06258ff3c66ed0fc6fdee872e72748d0440",
+        "query_fingerprint": "39843f24efedbc8c7f1f62634f70f19e2e29324a81cac2f12c7daf08b5b6260d",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 5,
+          "reason": null,
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "hits": [
+            {
+              "doc_id": "gz-trip-017",
+              "chunk_id": "gz-trip-017-04",
+              "source_url": "https://www.xiaohongshu.com/explore/6ab25347000000003502565c",
+              "source_type": "traveler_note",
+              "title": "毕节织金洞入洞与洞厅步行观察｜加入拍照和休息，实际走洞多久",
+              "excerpt": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o3",
+        "observation_evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-84f49ec0ab61d644",
+          "observed_at": "2026-12-04T02:17:48.440904+00:00",
+          "expires_at": "2026-12-04T02:19:48.440904+00:00"
+        },
+        "readback_sha256": "084045413cc016a29b593d6186b1c39ec1fc01f91202169004b8d226724ed5d5",
+        "elapsed_ms": 14
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": true,
+        "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+        "candidate_count": 5,
+        "elapsed_ms": 2,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-017",
+            "chunk_id": "gz-trip-017-04",
+            "title": "毕节织金洞入洞与洞厅步行观察｜加入拍照和休息，实际走洞多久",
+            "excerpt": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.xiaohongshu.com/explore/6ab25347000000003502565c",
+            "category": "旅行笔记",
+            "city": "毕节",
+            "place_refs": {
+              "zhijin-cave": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+              "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+              "text": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o3",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-84f49ec0ab61d644",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:17:48.440673+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e3",
+        "source_refs": [
+          {
+            "source_url": "https://www.xiaohongshu.com/explore/6ab25347000000003502565c",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": true,
+          "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+          "candidate_count": 5,
+          "elapsed_ms": 2,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-017",
+              "chunk_id": "gz-trip-017-04",
+              "title": "毕节织金洞入洞与洞厅步行观察｜加入拍照和休息，实际走洞多久",
+              "excerpt": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.xiaohongshu.com/explore/6ab25347000000003502565c",
+              "category": "旅行笔记",
+              "city": "毕节",
+              "place_refs": {
+                "zhijin-cave": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                "text": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "05d5cfa1536b4447aae239758e91ff02",
+          "receipt": {
+            "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-84f49ec0ab61d644",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:17:48.440673+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-017",
+                  "chunk_id": "gz-trip-017-04",
+                  "title": "毕节织金洞入洞与洞厅步行观察｜加入拍照和休息，实际走洞多久",
+                  "excerpt": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ab25347000000003502565c",
+                  "category": "旅行笔记",
+                  "city": "毕节",
+                  "place_refs": {
+                    "zhijin-cave": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                    "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                    "text": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6ab25347000000003502565c",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e3"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "3dc621d1b5a84ba9bb44e8244d78940f",
+          "receipt": {
+            "observation_id": "r_8fb1d1710c75488498bfa3aec0a23105-o3",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-84f49ec0ab61d644",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:17:48.440673+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": true,
+              "freshness_notice": "团队资料没有适用当天的实时或官方证据，请另行核实。",
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-017",
+                  "chunk_id": "gz-trip-017-04",
+                  "title": "毕节织金洞入洞与洞厅步行观察｜加入拍照和休息，实际走洞多久",
+                  "excerpt": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.xiaohongshu.com/explore/6ab25347000000003502565c",
+                  "category": "旅行笔记",
+                  "city": "毕节",
+                  "place_refs": {
+                    "zhijin-cave": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/毕节织金洞入洞与洞厅步行观察.json",
+                    "sha256": "5151b4246e73ad0c5ef9880550baf894c0092f2621bf019a59c63d7895a52e85",
+                    "text": "这位游客拍照、休息加步行约两小时。洞内反复上下楼梯，她起初新奇，半小时后觉得景色重复，同行多人也累。她还提醒出洞并不等于回到起点，估算返程时要给出洞后的路段留量。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.xiaohongshu.com/explore/6ab25347000000003502565c",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_8fb1d1710c75488498bfa3aec0a23105-e3"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-bbeb1d854bde4e70",
+      "tool": "route",
+      "name": "route",
+      "turn": 1,
+      "run_id": "r_8fb1d1710c75488498bfa3aec0a23105",
+      "proposal": {
+        "origin": "织金洞",
+        "destination": "毕节",
+        "mode": "car"
+      },
+      "proposal_request": "05d5cfa1536b4447aae239758e91ff02",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-bbeb1d854bde4e70",
+        "alias": "osm__route_856ca66a65b965559800910a",
+        "parameters": {
+          "origin": "织金洞",
+          "destination": "毕节",
+          "mode": "car"
+        },
+        "name": "route",
+        "schema_sha256": "1541ea71b91ee19a38d33874832b183f37ec022b69f602c3426bb2a21a4dbec6",
+        "arguments_sha256": "f50384d512f208c6e782fbeda166fee0ebd336c7f78d9a0342128e806c2f9af8",
+        "query_fingerprint": "c0b9024ba4481248d35e94efac192c0f851a335fe9f8f075c48d3e5e8b29a54b",
+        "capability_id": "map.route",
+        "goal_capability_id": "map.route",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              },
+              "mode": {}
+            },
+            "required": [
+              "origin",
+              "destination",
+              "mode"
+            ]
+          },
+          "field": "arguments",
+          "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "058c92137263ef5a91070cd6af25352464597d9b9079efe6825010405dfd2eab",
+        "elapsed_ms": 11
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "3dc621d1b5a84ba9bb44e8244d78940f",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "mode": {}
+                },
+                "required": [
+                  "origin",
+                  "destination",
+                  "mode"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "地点目录中能唯一解析且有路线坐标的地点或入口 ID"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 4,
+    "executed_tools": 4,
+    "rejected_or_failed_tools": 1,
+    "cache": 0,
+    "real_local_tool": 3,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      71.012
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 52477,
+    "output_tokens": 5187,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 72.171,
+  "blocker": null,
+  "events_sha256": "e40871e702b356fc9e546de592b9212f0624b15d8a520c315ccd0027612261a4",
+  "events_path": "attempts/GZ-ITINERARY-006.B5.3/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

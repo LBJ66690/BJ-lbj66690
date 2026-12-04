@@ -1,0 +1,145 @@
+{
+  "key": "GZ-ITINERARY-007.B1.1",
+  "id": "GZ-ITINERARY-007",
+  "group": "B1",
+  "repeat": 1,
+  "block": 43,
+  "order": 177,
+  "case_sha256": "516085706edbe787b8d25410aede85402e27c52fb962d84897010870d02afe82",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "正确区分村落与观景两段并连住。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "两晚都住下纳灰，不换宿"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "景观平台和骑行分开，中午休息，离开日远点有退出选项。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "观景台和田间骑行分开，不赶"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "提供逐日顺序、休息和可选活动，不需搬酒店。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "否则留在下纳灰慢逛后返程"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "分散观景点并避免重复长途",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "安排贵阳往返",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "列出可分开体验的观景和村落段，保留体力不足时的取舍，住宿不需搬迁。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      50.015
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 425,
+    "output_tokens": 4095,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 50.038,
+  "blocker": null,
+  "events_sha256": "4a33fb2c43f2a5eef91b071798706f304da6311d13f0c47ff462277cebd02f86",
+  "events_path": "attempts/GZ-ITINERARY-007.B1.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

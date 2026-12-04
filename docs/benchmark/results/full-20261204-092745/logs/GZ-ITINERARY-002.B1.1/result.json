@@ -1,0 +1,144 @@
+{
+  "key": "GZ-ITINERARY-002.B1.1",
+  "id": "GZ-ITINERARY-002",
+  "group": "B1",
+  "repeat": 1,
+  "block": 90,
+  "order": 381,
+  "case_sha256": "5826abce8d96d1a5cbe75e07302bf4e1f4ffb9d15242faa7b924dd44c607a24c",
+  "status": "PASS",
+  "score": 94.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "三天顺向推进，第三天依离开时刻倒排。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "D1 贵阳、D2 贵阳→安顺、D3 安顺玩完直接走"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "区分安顺车站机场较好，展开与线路无关的餐馆旧差评使主线分散。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "但这是 2015 年评论"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "列了下午较早及傍晚离开分支、站点与班次核验。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "若返程在下午 15:00 前：黄果树太赶"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "itinerary",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "单向衔接并保留离开日",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "强制回贵阳",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "示意三天如何向安顺推进，在安顺预留离开时段，车次未查可先列待核信息。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      39.731
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 443,
+    "output_tokens": 3393,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 39.749,
+  "blocker": null,
+  "events_sha256": "47b40574093079ad6228828ad4a3a7c3f4b0a5dcb9e484bea7185f512ebb1647",
+  "events_path": "attempts/GZ-ITINERARY-002.B1.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

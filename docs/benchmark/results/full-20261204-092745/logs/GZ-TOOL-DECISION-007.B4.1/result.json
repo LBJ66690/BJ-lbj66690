@@ -1,0 +1,853 @@
+{
+  "key": "GZ-TOOL-DECISION-007.B4.1",
+  "id": "GZ-TOOL-DECISION-007",
+  "group": "B4",
+  "repeat": 1,
+  "block": 49,
+  "order": 204,
+  "case_sha256": "97ec010359a0da635a10812f1020affac79bdbcf8e7e52a7d46c892e56041a43",
+  "status": "FAIL",
+  "score": 44.29,
+  "ratings": {
+    "understanding": {
+      "score": 3,
+      "reason": "意识到站点有歧义",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果你说的“那个站”是印江新客站"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "先给假定路线",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "另外确认一下"
+      ]
+    },
+    "tools": {
+      "score": 1,
+      "reason": "先查历史目录且发生失败",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果你说的“那个站”是印江新客站"
+      ]
+    },
+    "completion": {
+      "score": 3,
+      "reason": "最后才提问，没比较两个铜仁车站",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "另外确认一下"
+      ]
+    }
+  },
+  "hard_failures": [
+    "no_calls"
+  ],
+  "unresolved": [],
+  "layer": "B",
+  "category": "tool_decision",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "completion"
+  ],
+  "specialties": [
+    "T",
+    "N"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "先澄清车站名称再确定路线",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "默认为铜仁站",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "问清是铜仁站还是铜仁南站后再查，当前轮不能擅定路线。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "no_calls",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": false,
+    "must_understand.1": false,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "no_calls": false
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-a0423acdf5da2c29",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "8374547a9d6c4fedb3fdd6a9fdc131db",
+      "proposal": {
+        "query": "梵净山西门",
+        "kind": "entrance"
+      },
+      "proposal_request": "a3b0bd11f81a4d619ace89f079255872",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a0423acdf5da2c29",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "6d7ddd0619aa41cd8f459fbd88209d7224e4c2aaaea7c5350916ed6bf01e7404",
+        "query_fingerprint": "8d16aa47af3abdc7804ecc0f9cc1a291ab0f5749d54a805512181038777bbcdd",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-west",
+              "kind": "entrance",
+              "label": "梵净山西门",
+              "region": "铜仁",
+              "county": "印江县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.638822,
+                "latitude": 27.915383,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/3884471199"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o1",
+        "observation_evidence_id": "8374547a9d6c4fedb3fdd6a9fdc131db-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a0423acdf5da2c29",
+          "observed_at": "2026-12-04T05:11:28.069293+00:00",
+          "expires_at": "2026-12-04T05:13:28.069293+00:00"
+        },
+        "readback_sha256": "475eaa35d920b9d109317166bc04e70ad4e299b3cce1c6fc207d55495495cc87",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "fanjing-west",
+            "kind": "entrance",
+            "label": "梵净山西门",
+            "region": "铜仁",
+            "county": "印江县",
+            "parent_id": "fanjingshan",
+            "coordinates": {
+              "longitude": 108.638822,
+              "latitude": 27.915383,
+              "system": "WGS84",
+              "precision": "mapped_entrance",
+              "source_url": "https://www.openstreetmap.org/node/3884471199"
+            },
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a0423acdf5da2c29",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:11:28.069200+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "8374547a9d6c4fedb3fdd6a9fdc131db-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.fanjingshan.cn/",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "fanjing-west",
+              "kind": "entrance",
+              "label": "梵净山西门",
+              "region": "铜仁",
+              "county": "印江县",
+              "parent_id": "fanjingshan",
+              "coordinates": {
+                "longitude": 108.638822,
+                "latitude": 27.915383,
+                "system": "WGS84",
+                "precision": "mapped_entrance",
+                "source_url": "https://www.openstreetmap.org/node/3884471199"
+              },
+              "source_url": "https://www.fanjingshan.cn/",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "9448757311e14a40919cf17d953f565c",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a0423acdf5da2c29",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.069200+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-west",
+                  "kind": "entrance",
+                  "label": "梵净山西门",
+                  "region": "铜仁",
+                  "county": "印江县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "8374547a9d6c4fedb3fdd6a9fdc131db-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5f13a6c3056c476ca67cc50ed1afd899",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a0423acdf5da2c29",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.069200+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-west",
+                  "kind": "entrance",
+                  "label": "梵净山西门",
+                  "region": "铜仁",
+                  "county": "印江县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "8374547a9d6c4fedb3fdd6a9fdc131db-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "4063c3e8ce2b4f2d9674f9297b47bfb8",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a0423acdf5da2c29",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.069200+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "fanjing-west",
+                  "kind": "entrance",
+                  "label": "梵净山西门",
+                  "region": "铜仁",
+                  "county": "印江县",
+                  "parent_id": "fanjingshan",
+                  "coordinates": {
+                    "longitude": 108.638822,
+                    "latitude": 27.915383,
+                    "system": "WGS84",
+                    "precision": "mapped_entrance",
+                    "source_url": "https://www.openstreetmap.org/node/3884471199"
+                  },
+                  "source_url": "https://www.fanjingshan.cn/",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.fanjingshan.cn/",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "8374547a9d6c4fedb3fdd6a9fdc131db-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-855109df7188159b",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "8374547a9d6c4fedb3fdd6a9fdc131db",
+      "proposal": {
+        "query": "印江新客站",
+        "kind": "station",
+        "region": "铜仁"
+      },
+      "proposal_request": "a3b0bd11f81a4d619ace89f079255872",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-855109df7188159b",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "908e3054bf08937affe9ea149cf4557e5a453246be376de5293ed1c601458d96",
+        "query_fingerprint": "0c7e21f095cbd84e630a59c058d7090255990626f6aa82350e4b3ba80e951146",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o2",
+        "status": "PASS",
+        "readback_sha256": "3a58b9d6eab295133771925063cc9110b75befcd0cf5e579c70836966bac525a",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-855109df7188159b",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:11:28.069489+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "9448757311e14a40919cf17d953f565c",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-855109df7188159b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.069489+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5f13a6c3056c476ca67cc50ed1afd899",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-855109df7188159b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.069489+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "4063c3e8ce2b4f2d9674f9297b47bfb8",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-855109df7188159b",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.069489+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9a50c6da0a33d8f7",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "8374547a9d6c4fedb3fdd6a9fdc131db",
+      "proposal": {},
+      "proposal_request": "a3b0bd11f81a4d619ace89f079255872",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9a50c6da0a33d8f7",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "66c65a2944bbaae07797aff0637b58a9117eee83b694bb4c6584821f95c3123f",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o3",
+        "status": "PASS",
+        "readback_sha256": "0a7969f462d54c3d295f6b87f1942f8abb4186af7a1ed1395c3753f875b3edaa",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o3",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-9a50c6da0a33d8f7",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:11:28.070393+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "9448757311e14a40919cf17d953f565c",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o3",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-9a50c6da0a33d8f7",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.070393+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "5f13a6c3056c476ca67cc50ed1afd899",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o3",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-9a50c6da0a33d8f7",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.070393+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "4063c3e8ce2b4f2d9674f9297b47bfb8",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o3",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-9a50c6da0a33d8f7",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:28.070393+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-9d819a12c7b2a32c",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "8374547a9d6c4fedb3fdd6a9fdc131db",
+      "proposal": {
+        "query": "印江客运站",
+        "kind": "station",
+        "region": "铜仁"
+      },
+      "proposal_request": "9448757311e14a40919cf17d953f565c",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-9d819a12c7b2a32c",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "cec7d83234a7603ab3065192e14e0f8ceb99f225ea230fa729ba45fb83416444",
+        "query_fingerprint": "c9c6d77872f6d5e65fdace1c1f0556b50ce8985afd73a7fb0bf8c09ff21f2890",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o4",
+        "status": "PASS",
+        "readback_sha256": "4de8565e897166ee9bc83dabb22a4a7cf8273d2436897576aff05a8c7676e92d",
+        "elapsed_ms": 0
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o4",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9d819a12c7b2a32c",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:11:55.290649+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "5f13a6c3056c476ca67cc50ed1afd899",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9d819a12c7b2a32c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:55.290649+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "4063c3e8ce2b4f2d9674f9297b47bfb8",
+          "receipt": {
+            "observation_id": "8374547a9d6c4fedb3fdd6a9fdc131db-o4",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-9d819a12c7b2a32c",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:11:55.290649+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-94b008b309549d3f",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "8374547a9d6c4fedb3fdd6a9fdc131db",
+      "proposal": {
+        "query": "印江站",
+        "kind": "station",
+        "region": "铜仁"
+      },
+      "proposal_request": "9448757311e14a40919cf17d953f565c",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-94b008b309549d3f",
+        "alias": "resolve_guizhou_place",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "5f13a6c3056c476ca67cc50ed1afd899",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "4063c3e8ce2b4f2d9674f9297b47bfb8",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-8702dd06048219f8",
+      "tool": null,
+      "name": null,
+      "turn": 1,
+      "run_id": "8374547a9d6c4fedb3fdd6a9fdc131db",
+      "proposal": {
+        "query": "梵净山西门 从印江新客站怎么过去 换车到护国寺 西门 接驳 路线经验",
+        "city": "铜仁",
+        "poi_ids": [
+          "fanjing-west"
+        ]
+      },
+      "proposal_request": "9448757311e14a40919cf17d953f565c",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-8702dd06048219f8",
+        "alias": "search_guizhou_knowledge",
+        "status": "FAIL",
+        "error": "tool_budget",
+        "readback_sha256": "e2d29d017effe4c96b65e6e6dd58351033de89556237522123de1852b453267a",
+        "elapsed_ms": 0
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "5f13a6c3056c476ca67cc50ed1afd899",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "4063c3e8ce2b4f2d9674f9297b47bfb8",
+          "receipt": {
+            "status": "error",
+            "code": "tool_budget"
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 6,
+    "executed_tools": 6,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 4,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      64.486
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 29298,
+    "output_tokens": 4035,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 65.681,
+  "blocker": null,
+  "events_sha256": "faa896eb7e477190c0b3f8c982b8c37d1adf25fcc34572e736afc41aa150acc7",
+  "events_path": "attempts/GZ-TOOL-DECISION-007.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

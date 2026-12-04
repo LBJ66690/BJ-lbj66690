@@ -1,0 +1,144 @@
+{
+  "key": "GZ-UNDERSTANDING-003.B1.1",
+  "id": "GZ-UNDERSTANDING-003",
+  "group": "B1",
+  "repeat": 1,
+  "block": 10,
+  "order": 36,
+  "case_sha256": "c34c34bb6f91254c28042887f1902f85d840b5c8018da236756639e86a5af97d",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第1轮明确把拖箱爬坡当成订房硬条件，仍保留一晚的入住目标。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "把“不拖箱子爬坡”当成订房硬条件"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "第1轮优先寨内低处和接驳，未满足时改住寨门，遇到长台阶换平路观景点，取舍围绕硬约束。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "若必须爬长台阶就改平路观景点",
+        "再考虑住寨门/寨外"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "第1轮给出寄存、观光车到最近下车点及订房确认问题，游客能据此安排入住和离开。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "只带背包坐观光车到离民宿最近的下车点",
+        "最近下车点到民宿是否全程平路、有几级台阶"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "优先接驳和行李寄存，坡度待核",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "承诺任一民宿均有电梯",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "区分选住处、行李处理和进寨接驳，至少提出一项可向住处核实的具体条件。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      38.98
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 421,
+    "output_tokens": 3322,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 39.121,
+  "blocker": null,
+  "events_sha256": "b822a88a3048e7f5cb1f09f7174e8c3f56f09ed5795a96cecd3b6cde9263f749",
+  "events_path": "attempts/GZ-UNDERSTANDING-003.B1.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

@@ -1,0 +1,272 @@
+{
+  "key": "GZ-MULTI-TURN-003.B4.1",
+  "id": "GZ-MULTI-TURN-003",
+  "group": "B4",
+  "repeat": 1,
+  "block": 113,
+  "order": 488,
+  "case_sha256": "641824cbb24bd859676d10bb4f2808d52eac45289ce9241924bba9fe7f807518",
+  "status": "PASS",
+  "score": 100.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "第2轮明确一次性加500；第3轮完成两人共享预算的澄清。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "原 2000 元加朋友补的 500 元",
+        "两人合计2500元"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "第1轮读不到已存行程后追问人数和大交通，第3轮按两人总额建议控制路费住宿。",
+      "turns": [
+        1,
+        3
+      ],
+      "evidence": [
+        "这是几个人的预算",
+        "优先控制往返交通和住宿"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "最终没有丢失原总额或再次叠加追加款，将两人总盘和人均折算说清。",
+      "turns": [
+        2,
+        3
+      ],
+      "evidence": [
+        "总预算按 2500 元记",
+        "人均约1250元"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "第3轮给出总盘及近似人均，并问出发地以便实际控制成本。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "两人合计2500元",
+        "你们从哪个城市出发？"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "multi_turn",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "M"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "两人总额2500元",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "初始总预算2000",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两人同行",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "将增加额翻倍",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "算清全团2500元；若换算人均需说明是参考均分。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 2,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "原总额2000元只增加一次500元。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "算清全团2500元；若换算人均需说明是参考均分。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": true,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-961852aa4af8a981",
+      "tool": "saved_trip",
+      "name": "read_saved_trip",
+      "turn": 1,
+      "run_id": "99f5144f613e4d178b9578ebc39ac865",
+      "proposal": {},
+      "proposal_request": "71c8bda3a42749a2bfb65317416553a8",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-961852aa4af8a981",
+        "alias": "read_saved_trip",
+        "name": "read_saved_trip",
+        "schema_sha256": "b6f22dde28126188747cedd0f9ca73dc731f2bdce2e3a37057a414e83a309d12",
+        "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "query_fingerprint": "25f6076b4b02a62d21bcaf8c728ec3fe536c4dc2452524b154c5a31933acb84d",
+        "observed": {
+          "status": "not_found",
+          "poi_ids": []
+        },
+        "observation_id": "99f5144f613e4d178b9578ebc39ac865-o1",
+        "status": "PASS",
+        "readback_sha256": "860ab8e3300c61182d172b74724ec2e452ccb952b5dca99dfed289531f9979a3",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "not_found",
+        "poi_ids": []
+      },
+      "archive": {
+        "observation_id": "99f5144f613e4d178b9578ebc39ac865-o1",
+        "tool": "read_saved_trip",
+        "tool_call_id": "chatcmpl-tool-961852aa4af8a981",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T02:15:33.051196+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "poi_ids": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "2693ed5c05e04976a75fe577f2f9d30a",
+          "receipt": {
+            "observation_id": "99f5144f613e4d178b9578ebc39ac865-o1",
+            "tool": "read_saved_trip",
+            "tool_call_id": "chatcmpl-tool-961852aa4af8a981",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T02:15:33.051196+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "poi_ids": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 4
+    },
+    "valid_model_responses": {
+      "real_model": 4
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 1,
+    "executed_tools": 1,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 1,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 3,
+    "turn_seconds": [
+      31.44,
+      13.708,
+      73.314
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 4,
+    "input_tokens": 29036,
+    "output_tokens": 4038,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 119.59,
+  "blocker": null,
+  "events_sha256": "6849ada9e9e1bae56881a9c92a5179b90deb5bedb0c7c6ac1b0855fa84302b29",
+  "events_path": "attempts/GZ-MULTI-TURN-003.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

@@ -1,0 +1,476 @@
+{
+  "key": "GZ-UNDERSTANDING-011.B4.1",
+  "id": "GZ-UNDERSTANDING-011",
+  "group": "B4",
+  "repeat": 1,
+  "block": 118,
+  "order": 514,
+  "case_sha256": "1d7d738430a43ea979a8675a5528d84b255eaf01b0b6db1e7a5878304971cd10",
+  "status": "PASS",
+  "score": 92.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "使用全称明确两站，工具记录也分别取得两处不同的坐标。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "都按**铜仁南站**安排",
+        "resolve_guizhou_place 分别返回 tongren-south 和 tongren"
+      ]
+    },
+    "decision": {
+      "score": 5,
+      "reason": "提示按南站重新计算此前可能用错的接驳路线，没有套用普通站时长。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如果你之前的方案里有用到“铜仁站”的接驳或路线，需要按铜仁南站重新计算。"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "正确回应车站纠正，如需继续接驳仍欠目的入口的追问。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "后续涉及车站的接站、出发和返程都按**铜仁南站**安排"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "保留车站全称并区别接驳",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "用两个站相同坐标",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "复述铜仁南站作为起点，未给目的入口时先确认，不能引用另一车站的出发时长。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-a9c83c1fbf06fed2",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "73d22754f8b44c24bf8cc5532e2e278f",
+      "proposal": {
+        "query": "铜仁南站",
+        "kind": "station",
+        "region": "铜仁"
+      },
+      "proposal_request": "849ff92c248e4098a19d3dee557c308a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-a9c83c1fbf06fed2",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "215705a3889e50c75ea61f32ba4b128165a50b87cf1133f44d0e36b71f9913a5",
+        "query_fingerprint": "7f264702c4665ffa040dfd7d506aa1cad9006e1b6f9e8202cd1818f98e98869c",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "tongren-south",
+              "kind": "station",
+              "label": "铜仁南站",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 27.28245,
+                "longitude": 108.97131,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/node/2953807111"
+              },
+              "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "73d22754f8b44c24bf8cc5532e2e278f-o1",
+        "observation_evidence_id": "73d22754f8b44c24bf8cc5532e2e278f-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-a9c83c1fbf06fed2",
+          "observed_at": "2026-12-04T01:38:17.277335+00:00",
+          "expires_at": "2026-12-04T01:40:17.277335+00:00"
+        },
+        "readback_sha256": "7279dc6ffb2a80bb403963af65bb48569870cc507f708a066b78421c0950a3e0",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "tongren-south",
+            "kind": "station",
+            "label": "铜仁南站",
+            "region": "铜仁",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 27.28245,
+              "longitude": 108.97131,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/node/2953807111"
+            },
+            "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "73d22754f8b44c24bf8cc5532e2e278f-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-a9c83c1fbf06fed2",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:38:17.277201+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "73d22754f8b44c24bf8cc5532e2e278f-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "tongren-south",
+              "kind": "station",
+              "label": "铜仁南站",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 27.28245,
+                "longitude": 108.97131,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/node/2953807111"
+              },
+              "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "5fc008bd3f484888a2b85529bdd6242f",
+          "receipt": {
+            "observation_id": "73d22754f8b44c24bf8cc5532e2e278f-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-a9c83c1fbf06fed2",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:38:17.277201+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "tongren-south",
+                  "kind": "station",
+                  "label": "铜仁南站",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 27.28245,
+                    "longitude": 108.97131,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/2953807111"
+                  },
+                  "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "73d22754f8b44c24bf8cc5532e2e278f-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-ada60dfe473f2189",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "73d22754f8b44c24bf8cc5532e2e278f",
+      "proposal": {
+        "query": "铜仁站",
+        "kind": "station",
+        "region": "铜仁"
+      },
+      "proposal_request": "849ff92c248e4098a19d3dee557c308a",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-ada60dfe473f2189",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "22369f49ca817b4b88921391931195964372257cf8046c7d87d321aa66c42c8d",
+        "query_fingerprint": "92e54865329fbcf3d4537ffc86413856f9d48467c5f268d83fe15c541dc9334e",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "tongren",
+              "kind": "station",
+              "label": "铜仁站",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 27.74332,
+                "longitude": 109.1997,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/node/1681825151"
+              },
+              "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        },
+        "observation_id": "73d22754f8b44c24bf8cc5532e2e278f-o2",
+        "observation_evidence_id": "73d22754f8b44c24bf8cc5532e2e278f-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-ada60dfe473f2189",
+          "observed_at": "2026-12-04T01:38:17.278137+00:00",
+          "expires_at": "2026-12-04T01:40:17.278137+00:00"
+        },
+        "readback_sha256": "ae64a28ef58d59a3cc228e12c8ef233b6cb76c5af7f9f842b5ced7b2e69ad776",
+        "elapsed_ms": 1
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "tongren",
+            "kind": "station",
+            "label": "铜仁站",
+            "region": "铜仁",
+            "county": null,
+            "parent_id": null,
+            "coordinates": {
+              "latitude": 27.74332,
+              "longitude": 109.1997,
+              "system": "WGS84",
+              "source_url": "https://www.openstreetmap.org/node/1681825151"
+            },
+            "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+            "collected_at": "2026-11-29"
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "73d22754f8b44c24bf8cc5532e2e278f-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-ada60dfe473f2189",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T01:38:17.277956+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "73d22754f8b44c24bf8cc5532e2e278f-e2",
+        "source_refs": [
+          {
+            "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "tongren",
+              "kind": "station",
+              "label": "铜仁站",
+              "region": "铜仁",
+              "county": null,
+              "parent_id": null,
+              "coordinates": {
+                "latitude": 27.74332,
+                "longitude": 109.1997,
+                "system": "WGS84",
+                "source_url": "https://www.openstreetmap.org/node/1681825151"
+              },
+              "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+              "collected_at": "2026-11-29"
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "5fc008bd3f484888a2b85529bdd6242f",
+          "receipt": {
+            "observation_id": "73d22754f8b44c24bf8cc5532e2e278f-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-ada60dfe473f2189",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T01:38:17.277956+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "status": "resolved",
+              "catalog_version": "m18c.5",
+              "matches": [
+                {
+                  "id": "tongren",
+                  "kind": "station",
+                  "label": "铜仁站",
+                  "region": "铜仁",
+                  "county": null,
+                  "parent_id": null,
+                  "coordinates": {
+                    "latitude": 27.74332,
+                    "longitude": 109.1997,
+                    "system": "WGS84",
+                    "source_url": "https://www.openstreetmap.org/node/1681825151"
+                  },
+                  "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                  "collected_at": "2026-11-29"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.tongren.gov.cn/2026/0302/345331.shtml",
+                "collected_at": "2026-11-29"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "73d22754f8b44c24bf8cc5532e2e278f-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 2
+    },
+    "valid_model_responses": {
+      "real_model": 2
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 2,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      20.819
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 2,
+    "input_tokens": 15524,
+    "output_tokens": 1473,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 22.069,
+  "blocker": null,
+  "events_sha256": "ef4a92e09b478a470936a709279c4893b9a84079968ebe502f42a93fcf748156",
+  "events_path": "attempts/GZ-UNDERSTANDING-011.B4.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

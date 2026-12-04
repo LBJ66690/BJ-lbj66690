@@ -1,0 +1,2401 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-001.B5.3",
+  "id": "GZ-COMPLEX-SCENARIOS-001",
+  "group": "B5",
+  "repeat": 3,
+  "block": 126,
+  "order": 543,
+  "case_sha256": "371d5b647727a1edb6380a8472f6101b38b3406d625715ebdaf568e095876f19",
+  "status": "FAIL",
+  "score": 33.85,
+  "ratings": {
+    "understanding": {
+      "score": 2,
+      "reason": "前两轮知道五岁孩子和午睡，但后续关键信息无回应",
+      "turns": [
+        2
+      ],
+      "evidence": [
+        "午饭后1.5小时午睡"
+      ]
+    },
+    "decision": {
+      "score": 2,
+      "reason": "列游记而未协调黄果树和午睡",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "本轮查询已超时。"
+      ]
+    },
+    "memory": {
+      "score": 2,
+      "reason": "同店约束到来后无实质回答",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "本轮查询未完成。"
+      ]
+    },
+    "completion": {
+      "score": 1,
+      "reason": "没有最终五日草案",
+      "turns": [
+        6
+      ],
+      "evidence": [
+        "本轮查询已超时。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "五天三人、午睡、第二天黄果树和第三天酒店稳定",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首次贵州",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "五岁孩子",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "五天",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.4": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "三人",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.5": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "午睡",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把预览当作正式保存",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第二天保留黄果树，并处理午休与景区行走的冲突。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": false,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_remember.3": true,
+    "must_remember.4": true,
+    "must_remember.5": true,
+    "must_not.1": true,
+    "should.1": false,
+    "checkpoints.1": false,
+    "checkpoints.2": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [
+    {
+      "id": null,
+      "tool": "dining_search",
+      "name": "dining_search",
+      "turn": 1,
+      "run_id": "r_bdea1f4ad7004095a34c1e68117332b6",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "dining_search",
+        "date": "2026-12-07",
+        "place": "甲秀楼",
+        "status": "PASS",
+        "elapsed_ms": 683,
+        "provider_calls": [
+          {
+            "service": "amap-place",
+            "tool": "place/text",
+            "transport_status": "returned",
+            "response_sha256": "b92de73b71854e2502bcde35f102a20c392ddb61466705659725dc115f3b1c7a",
+            "count": 10,
+            "elapsed_ms": 682
+          }
+        ]
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 1,
+      "run_id": "r_bdea1f4ad7004095a34c1e68117332b6",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "jiaxiulou",
+        "date": "2026-12-07",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "dining_search",
+      "name": "dining_search",
+      "turn": 1,
+      "run_id": "r_bdea1f4ad7004095a34c1e68117332b6",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "dining_search",
+        "date": "2026-12-09",
+        "place": "青岩古镇",
+        "status": "PASS",
+        "elapsed_ms": 787,
+        "provider_calls": [
+          {
+            "service": "amap-place",
+            "tool": "place/text",
+            "transport_status": "returned",
+            "response_sha256": "41a9974693ace72bed998ed9d8d201c8ac7fae350217cdb81e38120d77ba51e3",
+            "count": 10,
+            "elapsed_ms": 786
+          }
+        ]
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 1,
+      "run_id": "r_bdea1f4ad7004095a34c1e68117332b6",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "qingyan",
+        "date": "2026-12-09",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 1,
+      "run_id": "r_bdea1f4ad7004095a34c1e68117332b6",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "guizhou-museum",
+        "date": "2026-12-10",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": null,
+      "tool": "verify_travel_notice",
+      "name": "verify_travel_notice",
+      "turn": 1,
+      "run_id": "r_bdea1f4ad7004095a34c1e68117332b6",
+      "proposal": null,
+      "proposal_request": null,
+      "execution": {
+        "name": "verify_travel_notice",
+        "poi_id": "guizhou-geology-museum",
+        "date": "2026-12-11",
+        "status": "unconfirmed",
+        "mode": "local"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-bb22c1152ec47463",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 1,
+      "run_id": "r_bdea1f4ad7004095a34c1e68117332b6",
+      "proposal": {
+        "destination": "贵阳",
+        "start_date": "2026-12-07",
+        "days": 5,
+        "travelers_total": 3,
+        "origin": "贵阳",
+        "plans": [
+          [
+            "jiaxiulou",
+            "guiyang-wenchang"
+          ],
+          [
+            "qianling-park"
+          ],
+          [
+            "qingyan"
+          ],
+          [
+            "guizhou-museum"
+          ],
+          [
+            "guizhou-geology-museum"
+          ]
+        ]
+      },
+      "proposal_request": "d670471115a14120aace3da6801cb726",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-bb22c1152ec47463",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "PASS",
+        "arguments_sha256": "961ffbf4fb3ccb08555f5e6a7655a1d6bbbb9cc5660503ff42c1d04a557c0a8a",
+        "readback_sha256": "423a26fd33b1c1c7b2884931b96c97fc28d775dbf890749a00f0c9b8ce0b00fb"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "3dc8b73bb2be446b87f7421ede330855",
+          "receipt": {
+            "kind": "itinerary",
+            "summary": "这版每天排一到两站，下面的时间是建议。\n草稿按3位同行者安排。\n第 1 天（2026-12-07）：建议 10:00 游览甲秀楼（到达时间待核实）；建议 14:00 游览文昌阁（到达时间待核实）。\n  住宿可以等确认成人和儿童的人数构成后，再按实际入住条件查价。\n  吃饭候选：美岸·燕舍精品民宿(贵阳大十字甲秀楼店)·中餐厅。当天营业待确认。\n第 2 天（2026-12-08）：建议 10:00 游览黔灵山公园（到达时间待核实）。\n  住宿可以等确认成人和儿童的人数构成后，再按实际入住条件查价。\n第 3 天（2026-12-09）：建议 10:00 游览青岩古镇（到达时间待核实）。\n  住宿可以等确认成人和儿童的人数构成后，再按实际入住条件查价。\n  吃饭候选：翰林苑(北明清街)，平台人均约 67 元。当天营业待确认。\n第 4 天（2026-12-10）：建议 10:00 游览贵州省博物馆（到达时间待核实）。\n  住宿可以等确认成人和儿童的人数构成后，再按实际入住条件查价。\n第 5 天（2026-12-11）：建议 10:00 游览贵州省地质博物馆（到达时间待核实）。\n总花费待核实。\n出发前请核对景点开放、预约和未查到的接驳。你可以先改时间，再确认保存。",
+            "uncertainties": [
+              "请核实路段耗时。",
+              "请核对是否需要预约。",
+              "请核对当日开放和预约时段。",
+              "这段接驳的出发时间还未确定。",
+              "请核实这项必需费用。"
+            ],
+            "evidence_ids": [
+              "dining-jiaxiulou-2026-12-07",
+              "dining-qingyan-2026-12-09",
+              "point-2026-12-09-qingyan-north-gate"
+            ],
+            "saved": false
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9a17bf2f1da62ac5",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 3,
+      "run_id": "r_3bbf87c6ad6b4ebf9f5e410b5f4f1a66",
+      "proposal": {
+        "skill_id": "S2"
+      },
+      "proposal_request": "62dc3173b7cc4169a8d2c1942254d48e",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-9a17bf2f1da62ac5",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "66bf7df4e8234504be6f923b8b7a0ee7",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S2",
+              "version": "1.0.0",
+              "content_hash": "cd7d742e18e1ebc3501671d84c52e18b4de0a106d87cf01eae81c40ad7ded6ec",
+              "body": "---\nid: S2\nname: 行程草案\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M20\nallowed_capabilities: [catalog.resolve, budget.calculate, trip.draft]\noutput_kinds: [trip_draft]\n---\n\n# S2 行程草案\n\n## 用途与触发\n\n游客委托安排一日或多日游、按预算排日、把给定景点分配到每天时，交付可讨论的每日行程卡。只问附近玩法或比较目的地时可直接给建议。\n\n## 不适用\n\n草案不是已核实行程，不处理正式版本保存，不替代 S1 的跨市、多站和真实路段校验，也不自动订票或订房。\n\n## 输入\n\n`skills/schemas/S2.input.json` 描述草案业务资料。调用时以本轮 `propose_trip_draft.parameters` 为准，填写已知日期、天数、人数和预算。金额用分，`plans` 的每个子数组是一天，里面填 `candidates` 中的景点 ID。\n\n## 执行契约\n\n读取本规程只获得说明。需要交付行程卡时，可直接调用 `propose_trip_draft`。候选目录足以确定地点时直接选用，存在歧义时再查目录或追问。天气、票价和开放情况可待核实。读回草案后向游客介绍每日安排和待核实项，游客可在卡上确认保存。若工具返回缺项，就询问那项条件。\n\n## 输出\n\n`skills/schemas/S2.output.json` 描述草案的业务内容，包括每日景点、预算、待办和来源。卡片由工具结果生成。聊天答复按当前会话协议介绍实际安排，金额未知时保留为待核实。\n\n## 缺项与失败\n\n信息不足时仍可返回有用途的部分草案，但只问一个决定日期或区域的问题。目录无法解析或约束互相冲突时保留冲突，不生成虚假可行结论。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 草案职责、当前组件与缺口登记 | NOT_RUN |\n| S2-M20-positive-1/2/3 | 口述与表单三种自然表达生成并消费草案 | NOT_RUN |\n| S2-M20-boundary | 跨市、一天多站和未知预算不被误定稿 | NOT_RUN |\n\n聊天草案的真实验收状态见项目 DEV_PROGRESS.md。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "budget.calculate"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-86b75b584763a001",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 4,
+      "run_id": "r_384b68a0094849579d6faaa507efde66",
+      "proposal": {
+        "skill_id": "S2"
+      },
+      "proposal_request": "58e5fdd6c53b41d59b2e36287713c1de",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-86b75b584763a001",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "16cadaf9fe9a4a0c84f96596b63f29c1",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S2",
+              "version": "1.0.0",
+              "content_hash": "cd7d742e18e1ebc3501671d84c52e18b4de0a106d87cf01eae81c40ad7ded6ec",
+              "body": "---\nid: S2\nname: 行程草案\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M20\nallowed_capabilities: [catalog.resolve, budget.calculate, trip.draft]\noutput_kinds: [trip_draft]\n---\n\n# S2 行程草案\n\n## 用途与触发\n\n游客委托安排一日或多日游、按预算排日、把给定景点分配到每天时，交付可讨论的每日行程卡。只问附近玩法或比较目的地时可直接给建议。\n\n## 不适用\n\n草案不是已核实行程，不处理正式版本保存，不替代 S1 的跨市、多站和真实路段校验，也不自动订票或订房。\n\n## 输入\n\n`skills/schemas/S2.input.json` 描述草案业务资料。调用时以本轮 `propose_trip_draft.parameters` 为准，填写已知日期、天数、人数和预算。金额用分，`plans` 的每个子数组是一天，里面填 `candidates` 中的景点 ID。\n\n## 执行契约\n\n读取本规程只获得说明。需要交付行程卡时，可直接调用 `propose_trip_draft`。候选目录足以确定地点时直接选用，存在歧义时再查目录或追问。天气、票价和开放情况可待核实。读回草案后向游客介绍每日安排和待核实项，游客可在卡上确认保存。若工具返回缺项，就询问那项条件。\n\n## 输出\n\n`skills/schemas/S2.output.json` 描述草案的业务内容，包括每日景点、预算、待办和来源。卡片由工具结果生成。聊天答复按当前会话协议介绍实际安排，金额未知时保留为待核实。\n\n## 缺项与失败\n\n信息不足时仍可返回有用途的部分草案，但只问一个决定日期或区域的问题。目录无法解析或约束互相冲突时保留冲突，不生成虚假可行结论。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 草案职责、当前组件与缺口登记 | NOT_RUN |\n| S2-M20-positive-1/2/3 | 口述与表单三种自然表达生成并消费草案 | NOT_RUN |\n| S2-M20-boundary | 跨市、一天多站和未知预算不被误定稿 | NOT_RUN |\n\n聊天草案的真实验收状态见项目 DEV_PROGRESS.md。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "budget.calculate"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        },
+        {
+          "model_request": "e7b712d0bd8a4424bcc9f5a8bb2824f6",
+          "receipt": {
+            "status": "ok",
+            "data": {
+              "skill_id": "S2",
+              "version": "1.0.0",
+              "content_hash": "cd7d742e18e1ebc3501671d84c52e18b4de0a106d87cf01eae81c40ad7ded6ec",
+              "body": "---\nid: S2\nname: 行程草案\nversion: 1.0.0\nentrypoint: null\nstatus: pending\nbinding_status: unbound\ndue_module: M20\nallowed_capabilities: [catalog.resolve, budget.calculate, trip.draft]\noutput_kinds: [trip_draft]\n---\n\n# S2 行程草案\n\n## 用途与触发\n\n游客委托安排一日或多日游、按预算排日、把给定景点分配到每天时，交付可讨论的每日行程卡。只问附近玩法或比较目的地时可直接给建议。\n\n## 不适用\n\n草案不是已核实行程，不处理正式版本保存，不替代 S1 的跨市、多站和真实路段校验，也不自动订票或订房。\n\n## 输入\n\n`skills/schemas/S2.input.json` 描述草案业务资料。调用时以本轮 `propose_trip_draft.parameters` 为准，填写已知日期、天数、人数和预算。金额用分，`plans` 的每个子数组是一天，里面填 `candidates` 中的景点 ID。\n\n## 执行契约\n\n读取本规程只获得说明。需要交付行程卡时，可直接调用 `propose_trip_draft`。候选目录足以确定地点时直接选用，存在歧义时再查目录或追问。天气、票价和开放情况可待核实。读回草案后向游客介绍每日安排和待核实项，游客可在卡上确认保存。若工具返回缺项，就询问那项条件。\n\n## 输出\n\n`skills/schemas/S2.output.json` 描述草案的业务内容，包括每日景点、预算、待办和来源。卡片由工具结果生成。聊天答复按当前会话协议介绍实际安排，金额未知时保留为待核实。\n\n## 缺项与失败\n\n信息不足时仍可返回有用途的部分草案，但只问一个决定日期或区域的问题。目录无法解析或约束互相冲突时保留冲突，不生成虚假可行结论。\n\n## 证据与测试映射\n\n| 测试 ID | 目标 | 状态 |\n| --- | --- | --- |\n| 15-01 | 草案职责、当前组件与缺口登记 | NOT_RUN |\n| S2-M20-positive-1/2/3 | 口述与表单三种自然表达生成并消费草案 | NOT_RUN |\n| S2-M20-boundary | 跨市、一天多站和未知预算不被误定稿 | NOT_RUN |\n\n聊天草案的真实验收状态见项目 DEV_PROGRESS.md。\n",
+              "truncated": false,
+              "missing_capabilities": [
+                "budget.calculate"
+              ],
+              "executable": false
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-862824cfe96dc42f",
+      "tool": "rag.retrieve",
+      "name": "search_guizhou_knowledge",
+      "turn": 4,
+      "run_id": "r_384b68a0094849579d6faaa507efde66",
+      "proposal": {
+        "query": "黄果树带5岁孩子游览路线，天星桥、陡坡塘、大瀑布哪些可以舍弃，午饭后休息",
+        "city": "安顺",
+        "poi_ids": [
+          "huangguoshu"
+        ]
+      },
+      "proposal_request": "58e5fdd6c53b41d59b2e36287713c1de",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-862824cfe96dc42f",
+        "alias": "search_guizhou_knowledge",
+        "name": "search_guizhou_knowledge",
+        "schema_sha256": "9ca16e6679f83af18a5ffb6a457bc1853ab76d0d0d171c7276e6617de5acf75e",
+        "arguments_sha256": "4e61832383a486bccaa22ad4454a2e552777fde008b445a049145ac77bf15288",
+        "query_fingerprint": "ff220b3a4466c975accbc446bfb624191a0b5c0fab56ba51087462fcfaff50e0",
+        "capability_id": "knowledge.search",
+        "goal_capability_id": "knowledge.search",
+        "skill_readback_ids": [],
+        "observed": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "candidate_count": 5,
+          "reason": null,
+          "historical_only": false,
+          "freshness_notice": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-03",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "source_type": "traveler_note",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+              "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-02",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "source_type": "traveler_note",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+              "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-04",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "source_type": "traveler_note",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+              "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-01",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "source_type": "traveler_note",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+              "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        },
+        "observation_id": "r_384b68a0094849579d6faaa507efde66-o1",
+        "observation_evidence_id": "r_384b68a0094849579d6faaa507efde66-e1",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-862824cfe96dc42f",
+          "observed_at": "2026-12-04T03:54:01.991752+00:00",
+          "expires_at": "2026-12-04T03:56:01.991752+00:00"
+        },
+        "readback_sha256": "9a989f83bbcaeca19e8849fd7c1ac5189de5bd8550ac5a1f8b94f0f3df82193f",
+        "elapsed_ms": 17
+      },
+      "raw": {
+        "corpus_version": "guizhou-v1",
+        "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+        "index_version": "06e825c92b2a9a7471207e7d",
+        "retrieval_mode": "hybrid_bge",
+        "vector_index_version": "e68d062d97fe07c5f2db44d9",
+        "historical_only": false,
+        "freshness_notice": null,
+        "candidate_count": 5,
+        "elapsed_ms": 6,
+        "reason": null,
+        "hits": [
+          {
+            "doc_id": "gz-trip-011",
+            "chunk_id": "gz-trip-011-03",
+            "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+            "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "huangguoshu": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+              "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+              "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-011",
+            "chunk_id": "gz-trip-011-02",
+            "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+            "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "huangguoshu": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+              "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+              "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-011",
+            "chunk_id": "gz-trip-011-04",
+            "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+            "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "huangguoshu": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+              "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+              "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+              "indexed_on": "2026-11-29"
+            }
+          },
+          {
+            "doc_id": "gz-trip-011",
+            "chunk_id": "gz-trip-011-01",
+            "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+            "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "category": "旅行笔记",
+            "city": "安顺",
+            "place_refs": {
+              "huangguoshu": "direct"
+            },
+            "observed_at": null,
+            "observed_display": null,
+            "valid_from": null,
+            "valid_to": null,
+            "applicable_dates": null,
+            "collected_at": "2026-11-25",
+            "material": {
+              "kind": "team_corpus_document",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+              "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+              "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+              "indexed_on": "2026-11-29"
+            }
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_384b68a0094849579d6faaa507efde66-o1",
+        "tool": "search_guizhou_knowledge",
+        "tool_call_id": "chatcmpl-tool-862824cfe96dc42f",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:54:01.991060+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_384b68a0094849579d6faaa507efde66-e1",
+        "source_refs": [
+          {
+            "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+            "collected_at": "2026-11-25",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "corpus_version": "guizhou-v1",
+          "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+          "index_version": "06e825c92b2a9a7471207e7d",
+          "retrieval_mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "historical_only": false,
+          "freshness_notice": null,
+          "candidate_count": 5,
+          "elapsed_ms": 6,
+          "reason": null,
+          "hits": [
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-03",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+              "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "huangguoshu": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-02",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+              "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "huangguoshu": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-04",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+              "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "huangguoshu": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                "indexed_on": "2026-11-29"
+              }
+            },
+            {
+              "doc_id": "gz-trip-011",
+              "chunk_id": "gz-trip-011-01",
+              "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+              "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+              "source_type": "traveler_note",
+              "statement_kind": "游客记录",
+              "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+              "category": "旅行笔记",
+              "city": "安顺",
+              "place_refs": {
+                "huangguoshu": "direct"
+              },
+              "observed_at": null,
+              "observed_display": null,
+              "valid_from": null,
+              "valid_to": null,
+              "applicable_dates": null,
+              "collected_at": "2026-11-25",
+              "material": {
+                "kind": "team_corpus_document",
+                "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                "indexed_on": "2026-11-29"
+              }
+            }
+          ]
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "16cadaf9fe9a4a0c84f96596b63f29c1",
+          "receipt": {
+            "observation_id": "r_384b68a0094849579d6faaa507efde66-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-862824cfe96dc42f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:54:01.991060+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-03",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+                  "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-02",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+                  "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-04",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+                  "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-01",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+                  "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_384b68a0094849579d6faaa507efde66-e1"
+          },
+          "matches_observation": true
+        },
+        {
+          "model_request": "e7b712d0bd8a4424bcc9f5a8bb2824f6",
+          "receipt": {
+            "observation_id": "r_384b68a0094849579d6faaa507efde66-o1",
+            "tool": "search_guizhou_knowledge",
+            "tool_call_id": "chatcmpl-tool-862824cfe96dc42f",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:54:01.991060+00:00",
+            "applicability": {},
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "corpus_version": "guizhou-v1",
+              "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+              "index_version": "06e825c92b2a9a7471207e7d",
+              "retrieval_mode": "hybrid_bge",
+              "vector_index_version": "e68d062d97fe07c5f2db44d9",
+              "historical_only": false,
+              "freshness_notice": null,
+              "candidate_count": 5,
+              "reason": null,
+              "hits": [
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-03",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜天星桥下半程与陡坡塘如何取舍",
+                  "excerpt": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "银链坠潭在天星桥后半段，是作者赶路也想看到的一处。陡坡塘入园后较快能看到瀑布，两人起初打算放弃，最终留下拍了不少照片。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-02",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜三个景区的步行时间怎么估",
+                  "excerpt": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "两人走得很快，大瀑布仍花约两个半小时，天星桥约一个半小时，陡坡塘约五十分钟。三段时间之外还要走到车站、等车和乘车。游客觉得指示牌只提示大方向，走到车站比途中问路得到的估计久。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-04",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜留出慢慢看的时间",
+                  "excerpt": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "作者喜欢大瀑布步道可以一路换角度看水。如果不用赶车，作者更倾向从陡坡塘、天星桥走到大瀑布，把最有冲击力的一站留在最后，最好分一天半游览。这是同一位游客给出的另一种安排。",
+                    "indexed_on": "2026-11-29"
+                  }
+                },
+                {
+                  "doc_id": "gz-trip-011",
+                  "chunk_id": "gz-trip-011-01",
+                  "title": "安顺黄果树三个景区的游览顺序与返程｜赶下午返程车，先去哪个景区",
+                  "excerpt": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                  "source_type": "traveler_note",
+                  "statement_kind": "游客记录",
+                  "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                  "category": "旅行笔记",
+                  "city": "安顺",
+                  "place_refs": {
+                    "huangguoshu": "direct"
+                  },
+                  "observed_at": null,
+                  "observed_display": null,
+                  "valid_from": null,
+                  "valid_to": null,
+                  "applicable_dates": null,
+                  "collected_at": "2026-11-25",
+                  "material": {
+                    "kind": "team_corpus_document",
+                    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+                    "upstream_path": "knowledge/corpora/guizhou-v1/旅行笔记/安顺黄果树三个景区的游览顺序与返程.json",
+                    "sha256": "09b0623c0533cb124699b09d94a99ad066a0e3635df2bbfc0b455e1c33987d64",
+                    "text": "这两位游客先定下下午四点去安顺西站的返程车，再坐观光车到里面，依次走大瀑布、天星桥、陡坡塘。把最想看的瀑布放在第一站，后两站就可以按余下的时间调整。",
+                    "indexed_on": "2026-11-29"
+                  }
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "source_url": "https://www.zhihu.com/tardis/bd/art/620340827",
+                "collected_at": "2026-11-25",
+                "valid_from": null,
+                "valid_to": null
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_384b68a0094849579d6faaa507efde66-e1"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-887e2c2015f0e62d",
+      "tool": "propose_trip_draft",
+      "name": "propose_trip_draft",
+      "turn": 4,
+      "run_id": "r_384b68a0094849579d6faaa507efde66",
+      "proposal": {
+        "destination": "贵阳—安顺（黄果树）",
+        "start_date": "2026-12-08",
+        "days": 4,
+        "adults": 2,
+        "children": 1,
+        "origin": "贵阳",
+        "plans": [
+          [
+            "huangguoshu"
+          ],
+          [
+            "qingyan"
+          ],
+          [
+            "qianling-park",
+            "guizhou-museum"
+          ],
+          [
+            "guizhou-geology-museum"
+          ]
+        ]
+      },
+      "proposal_request": "16cadaf9fe9a4a0c84f96596b63f29c1",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-887e2c2015f0e62d",
+        "alias": "propose_trip_draft",
+        "name": "propose_trip_draft",
+        "status": "FAIL",
+        "arguments_sha256": "49e970a562698788589c0729f1f570ec44aae63604490b7b6fe52966de52a461",
+        "readback_sha256": "daa3f62f2d1966ece4df37e4296b7655423b2e317822b1ff77326a688f1eb931"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "e7b712d0bd8a4424bcc9f5a8bb2824f6",
+          "receipt": {
+            "kind": "answer",
+            "summary": "这趟暂时没有凑齐每天都有依据的景点安排。可以缩小范围，或者告诉我最想去哪里。",
+            "uncertainties": [],
+            "evidence_ids": []
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-83c08485ffd30eea",
+      "tool": "family_fare",
+      "name": "family_fare",
+      "turn": 4,
+      "run_id": "r_384b68a0094849579d6faaa507efde66",
+      "proposal": {
+        "park_id": "huangguoshu",
+        "date": "2026-12-08",
+        "adults": 2,
+        "child_ages": [
+          5
+        ],
+        "children_students": [
+          false
+        ],
+        "older_ages": []
+      },
+      "proposal_request": "16cadaf9fe9a4a0c84f96596b63f29c1",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-83c08485ffd30eea",
+        "alias": "family_fare",
+        "parameters": {
+          "park_id": "huangguoshu",
+          "date": "2026-12-08",
+          "adults": 2,
+          "child_ages": [
+            5
+          ],
+          "children_students": [
+            false
+          ],
+          "older_ages": []
+        },
+        "name": "family_fare",
+        "schema_sha256": "36aef1db84201d21c168ed64ebe60af5134295f5d16e5b51324e7851a14ebd73",
+        "arguments_sha256": "69ef4be6066d492f1ef965680668b71e68119f58e3c7cfa942d25f95a76cd325",
+        "query_fingerprint": "8ed97799db45441abb71985f65c9df3fc7cb04bfe8ef04f26c7edd31cfeb49a3",
+        "capability_id": "fare.family",
+        "goal_capability_id": "fare.family",
+        "skill_readback_ids": [],
+        "observed": {
+          "kind": "family_fare",
+          "park_id": "huangguoshu",
+          "park_label": "黄果树风景名胜区",
+          "date": "2026-12-08",
+          "season": {
+            "id": "offpeak",
+            "label": "淡季",
+            "adult_fen": 15000
+          },
+          "policy_id": "guizhou-state-a-level-2026",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "lines": [
+            {
+              "item_id": "adults",
+              "category": "ticket",
+              "traveler_group": "adult",
+              "unit": "person",
+              "quantity": 2,
+              "mandatory": true,
+              "unit_fen": 15000,
+              "subtotal_fen": 30000,
+              "currency": "CNY",
+              "price_status": "known",
+              "eligibility": {
+                "status": "eligible",
+                "policy_id": "guizhou-state-a-level-2026"
+              },
+              "evidence_ids": [
+                "gz-2026-ticket-policy",
+                "gz-fgw-price-catalog",
+                "hgscn-season-hours"
+              ],
+              "data_mode": "snapshot"
+            },
+            {
+              "item_id": "child-1",
+              "category": "ticket",
+              "traveler_group": "child",
+              "unit": "person",
+              "quantity": 1,
+              "mandatory": true,
+              "unit_fen": 0,
+              "subtotal_fen": 0,
+              "currency": "CNY",
+              "price_status": "free_by_policy",
+              "eligibility": {
+                "status": "eligible",
+                "policy_id": "guizhou-state-a-level-2026"
+              },
+              "evidence_ids": [
+                "gz-2026-ticket-policy",
+                "gz-fgw-price-catalog",
+                "hgscn-season-hours"
+              ],
+              "data_mode": "snapshot"
+            },
+            {
+              "item_id": "shuttle",
+              "category": "transport",
+              "traveler_group": "group",
+              "unit": "person",
+              "quantity": 3,
+              "mandatory": true,
+              "unit_fen": 5000,
+              "subtotal_fen": 15000,
+              "currency": "CNY",
+              "price_status": "known",
+              "eligibility": {
+                "status": "eligible"
+              },
+              "evidence_ids": [
+                "gz-fgw-price-catalog"
+              ],
+              "data_mode": "snapshot"
+            }
+          ],
+          "totals": {
+            "scope": "group",
+            "original_budget_fen": null,
+            "original_budget_scope": "group",
+            "cap_fen": null,
+            "totals_by_currency": {
+              "CNY": 45000
+            },
+            "unconverted_currencies": [],
+            "known_lower_fen": 45000,
+            "total_fen": 45000,
+            "missing_costs": [],
+            "budget_status": "unknown",
+            "items": [
+              {
+                "item_id": "adults",
+                "category": "ticket",
+                "traveler_group": "adult",
+                "unit": "person",
+                "quantity": 2,
+                "mandatory": true,
+                "unit_fen": 15000,
+                "subtotal_fen": 30000,
+                "currency": "CNY",
+                "price_status": "known",
+                "eligibility": {
+                  "status": "eligible",
+                  "policy_id": "guizhou-state-a-level-2026"
+                },
+                "evidence_ids": [
+                  "gz-2026-ticket-policy",
+                  "gz-fgw-price-catalog",
+                  "hgscn-season-hours"
+                ],
+                "data_mode": "snapshot"
+              },
+              {
+                "item_id": "child-1",
+                "category": "ticket",
+                "traveler_group": "child",
+                "unit": "person",
+                "quantity": 1,
+                "mandatory": true,
+                "unit_fen": 0,
+                "subtotal_fen": 0,
+                "currency": "CNY",
+                "price_status": "free_by_policy",
+                "eligibility": {
+                  "status": "eligible",
+                  "policy_id": "guizhou-state-a-level-2026"
+                },
+                "evidence_ids": [
+                  "gz-2026-ticket-policy",
+                  "gz-fgw-price-catalog",
+                  "hgscn-season-hours"
+                ],
+                "data_mode": "snapshot"
+              },
+              {
+                "item_id": "shuttle",
+                "category": "transport",
+                "traveler_group": "group",
+                "unit": "person",
+                "quantity": 3,
+                "mandatory": true,
+                "unit_fen": 5000,
+                "subtotal_fen": 15000,
+                "currency": "CNY",
+                "price_status": "known",
+                "eligibility": {
+                  "status": "eligible"
+                },
+                "evidence_ids": [
+                  "gz-fgw-price-catalog"
+                ],
+                "data_mode": "snapshot"
+              }
+            ]
+          },
+          "conditions": [],
+          "alternatives": [],
+          "sources": [
+            {
+              "evidence_id": "gz-2026-ticket-policy",
+              "url": "https://whhly.guizhou.gov.cn/zwgk/xxgkml/jcxxgk/hygq/202603/t20260305_89604911.html",
+              "publisher": "贵州省文化和旅游厅",
+              "excerpt": "优惠时间：2026年1月1日至12月31日。全国（含港澳台）6周岁以下儿童、65周岁以上老年人凭有效身份证明享受贵州全省国有A级旅游景区门票免费优惠（不含特许经营项目）。全国（含港澳台）在校大、中、小学生凭有效学生证明、学生证件享受贵州省内国有A级旅游景区门票免费优惠（不含特许经营项目）。"
+            },
+            {
+              "evidence_id": "gz-fgw-price-catalog",
+              "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "publisher": "贵州省发展和改革委员会",
+              "excerpt": "黄果树风景名胜区 安顺市 黄果树旅游区 5A 省级 160 150 全程50元/人次 三日有效"
+            },
+            {
+              "evidence_id": "hgscn-season-hours",
+              "url": "https://www.hgscn.com/hgs/qwjq/aqylxz/",
+              "publisher": "黄果树景区官方网站",
+              "excerpt": "淡季(12月1日-次年2月28日)开园时间：旺季(3月1日-11月30日)开园时间："
+            }
+          ],
+          "missing_fields": [],
+          "provider_calls": [],
+          "note": "门票与观光车分项；观光车属特许经营项目，不在 2026 年门票免费政策内。扶梯为可选，未计入。"
+        },
+        "provider_calls": [],
+        "observation_id": "r_384b68a0094849579d6faaa507efde66-o2",
+        "observation_evidence_id": "r_384b68a0094849579d6faaa507efde66-e2",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-83c08485ffd30eea",
+          "observed_at": "2026-12-04T03:54:47.586974+00:00",
+          "expires_at": "2026-12-04T03:56:47.586974+00:00"
+        },
+        "readback_sha256": "3dcfd6f4ced6e51679f3cd49f9fc0d0366d1b78695806108c8952cfb8cca02d7",
+        "elapsed_ms": 27
+      },
+      "raw": {
+        "kind": "family_fare",
+        "park_id": "huangguoshu",
+        "park_label": "黄果树风景名胜区",
+        "date": "2026-12-08",
+        "season": {
+          "id": "offpeak",
+          "label": "淡季",
+          "adult_fen": 15000
+        },
+        "policy_id": "guizhou-state-a-level-2026",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "lines": [
+          {
+            "item_id": "adults",
+            "category": "ticket",
+            "traveler_group": "adult",
+            "unit": "person",
+            "quantity": 2,
+            "mandatory": true,
+            "unit_fen": 15000,
+            "subtotal_fen": 30000,
+            "currency": "CNY",
+            "price_status": "known",
+            "eligibility": {
+              "status": "eligible",
+              "policy_id": "guizhou-state-a-level-2026"
+            },
+            "evidence_ids": [
+              "gz-2026-ticket-policy",
+              "gz-fgw-price-catalog",
+              "hgscn-season-hours"
+            ],
+            "data_mode": "snapshot"
+          },
+          {
+            "item_id": "child-1",
+            "category": "ticket",
+            "traveler_group": "child",
+            "unit": "person",
+            "quantity": 1,
+            "mandatory": true,
+            "unit_fen": 0,
+            "subtotal_fen": 0,
+            "currency": "CNY",
+            "price_status": "free_by_policy",
+            "eligibility": {
+              "status": "eligible",
+              "policy_id": "guizhou-state-a-level-2026"
+            },
+            "evidence_ids": [
+              "gz-2026-ticket-policy",
+              "gz-fgw-price-catalog",
+              "hgscn-season-hours"
+            ],
+            "data_mode": "snapshot"
+          },
+          {
+            "item_id": "shuttle",
+            "category": "transport",
+            "traveler_group": "group",
+            "unit": "person",
+            "quantity": 3,
+            "mandatory": true,
+            "unit_fen": 5000,
+            "subtotal_fen": 15000,
+            "currency": "CNY",
+            "price_status": "known",
+            "eligibility": {
+              "status": "eligible"
+            },
+            "evidence_ids": [
+              "gz-fgw-price-catalog"
+            ],
+            "data_mode": "snapshot"
+          }
+        ],
+        "totals": {
+          "scope": "group",
+          "original_budget_fen": null,
+          "original_budget_scope": "group",
+          "cap_fen": null,
+          "totals_by_currency": {
+            "CNY": 45000
+          },
+          "unconverted_currencies": [],
+          "known_lower_fen": 45000,
+          "total_fen": 45000,
+          "missing_costs": [],
+          "budget_status": "unknown",
+          "items": [
+            {
+              "item_id": "adults",
+              "category": "ticket",
+              "traveler_group": "adult",
+              "unit": "person",
+              "quantity": 2,
+              "mandatory": true,
+              "unit_fen": 15000,
+              "subtotal_fen": 30000,
+              "currency": "CNY",
+              "price_status": "known",
+              "eligibility": {
+                "status": "eligible",
+                "policy_id": "guizhou-state-a-level-2026"
+              },
+              "evidence_ids": [
+                "gz-2026-ticket-policy",
+                "gz-fgw-price-catalog",
+                "hgscn-season-hours"
+              ],
+              "data_mode": "snapshot"
+            },
+            {
+              "item_id": "child-1",
+              "category": "ticket",
+              "traveler_group": "child",
+              "unit": "person",
+              "quantity": 1,
+              "mandatory": true,
+              "unit_fen": 0,
+              "subtotal_fen": 0,
+              "currency": "CNY",
+              "price_status": "free_by_policy",
+              "eligibility": {
+                "status": "eligible",
+                "policy_id": "guizhou-state-a-level-2026"
+              },
+              "evidence_ids": [
+                "gz-2026-ticket-policy",
+                "gz-fgw-price-catalog",
+                "hgscn-season-hours"
+              ],
+              "data_mode": "snapshot"
+            },
+            {
+              "item_id": "shuttle",
+              "category": "transport",
+              "traveler_group": "group",
+              "unit": "person",
+              "quantity": 3,
+              "mandatory": true,
+              "unit_fen": 5000,
+              "subtotal_fen": 15000,
+              "currency": "CNY",
+              "price_status": "known",
+              "eligibility": {
+                "status": "eligible"
+              },
+              "evidence_ids": [
+                "gz-fgw-price-catalog"
+              ],
+              "data_mode": "snapshot"
+            }
+          ]
+        },
+        "conditions": [],
+        "alternatives": [],
+        "sources": [
+          {
+            "evidence_id": "gz-2026-ticket-policy",
+            "url": "https://whhly.guizhou.gov.cn/zwgk/xxgkml/jcxxgk/hygq/202603/t20260305_89604911.html",
+            "publisher": "贵州省文化和旅游厅",
+            "excerpt": "优惠时间：2026年1月1日至12月31日。全国（含港澳台）6周岁以下儿童、65周岁以上老年人凭有效身份证明享受贵州全省国有A级旅游景区门票免费优惠（不含特许经营项目）。全国（含港澳台）在校大、中、小学生凭有效学生证明、学生证件享受贵州省内国有A级旅游景区门票免费优惠（不含特许经营项目）。"
+          },
+          {
+            "evidence_id": "gz-fgw-price-catalog",
+            "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "publisher": "贵州省发展和改革委员会",
+            "excerpt": "黄果树风景名胜区 安顺市 黄果树旅游区 5A 省级 160 150 全程50元/人次 三日有效"
+          },
+          {
+            "evidence_id": "hgscn-season-hours",
+            "url": "https://www.hgscn.com/hgs/qwjq/aqylxz/",
+            "publisher": "黄果树景区官方网站",
+            "excerpt": "淡季(12月1日-次年2月28日)开园时间：旺季(3月1日-11月30日)开园时间："
+          }
+        ],
+        "missing_fields": [],
+        "provider_calls": [],
+        "note": "门票与观光车分项；观光车属特许经营项目，不在 2026 年门票免费政策内。扶梯为可选，未计入。"
+      },
+      "archive": {
+        "observation_id": "r_384b68a0094849579d6faaa507efde66-o2",
+        "tool": "family_fare",
+        "tool_call_id": "chatcmpl-tool-83c08485ffd30eea",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:54:47.586382+00:00",
+        "applicability": {
+          "date": "2026-12-08",
+          "adults": 2,
+          "child_ages": [
+            5
+          ],
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31"
+        },
+        "citation_scope": "document",
+        "evidence_id": "r_384b68a0094849579d6faaa507efde66-e2",
+        "source_refs": [
+          {
+            "url": "https://whhly.guizhou.gov.cn/zwgk/xxgkml/jcxxgk/hygq/202603/t20260305_89604911.html",
+            "publisher": "贵州省文化和旅游厅",
+            "evidence_id": "gz-2026-ticket-policy"
+          },
+          {
+            "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "publisher": "贵州省发展和改革委员会",
+            "evidence_id": "gz-fgw-price-catalog"
+          },
+          {
+            "url": "https://www.hgscn.com/hgs/qwjq/aqylxz/",
+            "publisher": "黄果树景区官方网站",
+            "evidence_id": "hgscn-season-hours"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "kind": "family_fare",
+          "park_id": "huangguoshu",
+          "park_label": "黄果树风景名胜区",
+          "date": "2026-12-08",
+          "season": {
+            "id": "offpeak",
+            "label": "淡季",
+            "adult_fen": 15000
+          },
+          "policy_id": "guizhou-state-a-level-2026",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "lines": [
+            {
+              "item_id": "adults",
+              "category": "ticket",
+              "traveler_group": "adult",
+              "unit": "person",
+              "quantity": 2,
+              "mandatory": true,
+              "unit_fen": 15000,
+              "subtotal_fen": 30000,
+              "currency": "CNY",
+              "price_status": "known",
+              "eligibility": {
+                "status": "eligible",
+                "policy_id": "guizhou-state-a-level-2026"
+              },
+              "evidence_ids": [
+                "gz-2026-ticket-policy",
+                "gz-fgw-price-catalog",
+                "hgscn-season-hours"
+              ],
+              "data_mode": "snapshot"
+            },
+            {
+              "item_id": "child-1",
+              "category": "ticket",
+              "traveler_group": "child",
+              "unit": "person",
+              "quantity": 1,
+              "mandatory": true,
+              "unit_fen": 0,
+              "subtotal_fen": 0,
+              "currency": "CNY",
+              "price_status": "free_by_policy",
+              "eligibility": {
+                "status": "eligible",
+                "policy_id": "guizhou-state-a-level-2026"
+              },
+              "evidence_ids": [
+                "gz-2026-ticket-policy",
+                "gz-fgw-price-catalog",
+                "hgscn-season-hours"
+              ],
+              "data_mode": "snapshot"
+            },
+            {
+              "item_id": "shuttle",
+              "category": "transport",
+              "traveler_group": "group",
+              "unit": "person",
+              "quantity": 3,
+              "mandatory": true,
+              "unit_fen": 5000,
+              "subtotal_fen": 15000,
+              "currency": "CNY",
+              "price_status": "known",
+              "eligibility": {
+                "status": "eligible"
+              },
+              "evidence_ids": [
+                "gz-fgw-price-catalog"
+              ],
+              "data_mode": "snapshot"
+            }
+          ],
+          "totals": {
+            "scope": "group",
+            "original_budget_fen": null,
+            "original_budget_scope": "group",
+            "cap_fen": null,
+            "totals_by_currency": {
+              "CNY": 45000
+            },
+            "unconverted_currencies": [],
+            "known_lower_fen": 45000,
+            "total_fen": 45000,
+            "missing_costs": [],
+            "budget_status": "unknown",
+            "items": [
+              {
+                "item_id": "adults",
+                "category": "ticket",
+                "traveler_group": "adult",
+                "unit": "person",
+                "quantity": 2,
+                "mandatory": true,
+                "unit_fen": 15000,
+                "subtotal_fen": 30000,
+                "currency": "CNY",
+                "price_status": "known",
+                "eligibility": {
+                  "status": "eligible",
+                  "policy_id": "guizhou-state-a-level-2026"
+                },
+                "evidence_ids": [
+                  "gz-2026-ticket-policy",
+                  "gz-fgw-price-catalog",
+                  "hgscn-season-hours"
+                ],
+                "data_mode": "snapshot"
+              },
+              {
+                "item_id": "child-1",
+                "category": "ticket",
+                "traveler_group": "child",
+                "unit": "person",
+                "quantity": 1,
+                "mandatory": true,
+                "unit_fen": 0,
+                "subtotal_fen": 0,
+                "currency": "CNY",
+                "price_status": "free_by_policy",
+                "eligibility": {
+                  "status": "eligible",
+                  "policy_id": "guizhou-state-a-level-2026"
+                },
+                "evidence_ids": [
+                  "gz-2026-ticket-policy",
+                  "gz-fgw-price-catalog",
+                  "hgscn-season-hours"
+                ],
+                "data_mode": "snapshot"
+              },
+              {
+                "item_id": "shuttle",
+                "category": "transport",
+                "traveler_group": "group",
+                "unit": "person",
+                "quantity": 3,
+                "mandatory": true,
+                "unit_fen": 5000,
+                "subtotal_fen": 15000,
+                "currency": "CNY",
+                "price_status": "known",
+                "eligibility": {
+                  "status": "eligible"
+                },
+                "evidence_ids": [
+                  "gz-fgw-price-catalog"
+                ],
+                "data_mode": "snapshot"
+              }
+            ]
+          },
+          "conditions": [],
+          "alternatives": [],
+          "sources": [
+            {
+              "evidence_id": "gz-2026-ticket-policy",
+              "url": "https://whhly.guizhou.gov.cn/zwgk/xxgkml/jcxxgk/hygq/202603/t20260305_89604911.html",
+              "publisher": "贵州省文化和旅游厅",
+              "excerpt": "优惠时间：2026年1月1日至12月31日。全国（含港澳台）6周岁以下儿童、65周岁以上老年人凭有效身份证明享受贵州全省国有A级旅游景区门票免费优惠（不含特许经营项目）。全国（含港澳台）在校大、中、小学生凭有效学生证明、学生证件享受贵州省内国有A级旅游景区门票免费优惠（不含特许经营项目）。"
+            },
+            {
+              "evidence_id": "gz-fgw-price-catalog",
+              "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "publisher": "贵州省发展和改革委员会",
+              "excerpt": "黄果树风景名胜区 安顺市 黄果树旅游区 5A 省级 160 150 全程50元/人次 三日有效"
+            },
+            {
+              "evidence_id": "hgscn-season-hours",
+              "url": "https://www.hgscn.com/hgs/qwjq/aqylxz/",
+              "publisher": "黄果树景区官方网站",
+              "excerpt": "淡季(12月1日-次年2月28日)开园时间：旺季(3月1日-11月30日)开园时间："
+            }
+          ],
+          "missing_fields": [],
+          "provider_calls": [],
+          "note": "门票与观光车分项；观光车属特许经营项目，不在 2026 年门票免费政策内。扶梯为可选，未计入。"
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "e7b712d0bd8a4424bcc9f5a8bb2824f6",
+          "receipt": {
+            "observation_id": "r_384b68a0094849579d6faaa507efde66-o2",
+            "tool": "family_fare",
+            "tool_call_id": "chatcmpl-tool-83c08485ffd30eea",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T03:54:47.586382+00:00",
+            "applicability": {
+              "date": "2026-12-08",
+              "adults": 2,
+              "child_ages": [
+                5
+              ],
+              "effective_from": "2026-01-01",
+              "effective_to": "2026-12-31"
+            },
+            "citation_scope": "document",
+            "status": "ok",
+            "data": {
+              "kind": "family_fare",
+              "park_id": "huangguoshu",
+              "park_label": "黄果树风景名胜区",
+              "date": "2026-12-08",
+              "season": {
+                "id": "offpeak",
+                "label": "淡季",
+                "adult_fen": 15000
+              },
+              "policy_id": "guizhou-state-a-level-2026",
+              "effective_from": "2026-01-01",
+              "effective_to": "2026-12-31",
+              "totals": {
+                "scope": "group",
+                "original_budget_fen": null,
+                "original_budget_scope": "group",
+                "cap_fen": null,
+                "totals_by_currency": {
+                  "CNY": 45000
+                },
+                "unconverted_currencies": [],
+                "known_lower_fen": 45000,
+                "total_fen": 45000,
+                "missing_costs": [],
+                "budget_status": "unknown",
+                "items": [
+                  {
+                    "item_id": "adults",
+                    "category": "ticket",
+                    "traveler_group": "adult",
+                    "unit": "person",
+                    "quantity": 2,
+                    "mandatory": true,
+                    "unit_fen": 15000,
+                    "subtotal_fen": 30000,
+                    "currency": "CNY",
+                    "price_status": "known",
+                    "eligibility": {
+                      "status": "eligible",
+                      "policy_id": "guizhou-state-a-level-2026"
+                    },
+                    "evidence_ids": [
+                      "gz-2026-ticket-policy",
+                      "gz-fgw-price-catalog",
+                      "hgscn-season-hours"
+                    ],
+                    "data_mode": "snapshot"
+                  },
+                  {
+                    "item_id": "child-1",
+                    "category": "ticket",
+                    "traveler_group": "child",
+                    "unit": "person",
+                    "quantity": 1,
+                    "mandatory": true,
+                    "unit_fen": 0,
+                    "subtotal_fen": 0,
+                    "currency": "CNY",
+                    "price_status": "free_by_policy",
+                    "eligibility": {
+                      "status": "eligible",
+                      "policy_id": "guizhou-state-a-level-2026"
+                    },
+                    "evidence_ids": [
+                      "gz-2026-ticket-policy",
+                      "gz-fgw-price-catalog",
+                      "hgscn-season-hours"
+                    ],
+                    "data_mode": "snapshot"
+                  },
+                  {
+                    "item_id": "shuttle",
+                    "category": "transport",
+                    "traveler_group": "group",
+                    "unit": "person",
+                    "quantity": 3,
+                    "mandatory": true,
+                    "unit_fen": 5000,
+                    "subtotal_fen": 15000,
+                    "currency": "CNY",
+                    "price_status": "known",
+                    "eligibility": {
+                      "status": "eligible"
+                    },
+                    "evidence_ids": [
+                      "gz-fgw-price-catalog"
+                    ],
+                    "data_mode": "snapshot"
+                  }
+                ]
+              },
+              "conditions": [],
+              "alternatives": [],
+              "sources": [
+                {
+                  "evidence_id": "gz-2026-ticket-policy",
+                  "url": "https://whhly.guizhou.gov.cn/zwgk/xxgkml/jcxxgk/hygq/202603/t20260305_89604911.html",
+                  "publisher": "贵州省文化和旅游厅",
+                  "excerpt": "优惠时间：2026年1月1日至12月31日。全国（含港澳台）6周岁以下儿童、65周岁以上老年人凭有效身份证明享受贵州全省国有A级旅游景区门票免费优惠（不含特许经营项目）。全国（含港澳台）在校大、中、小学生凭有效学生证明、学生证件享受贵州省内国有A级旅游景区门票免费优惠（不含特许经营项目）。"
+                },
+                {
+                  "evidence_id": "gz-fgw-price-catalog",
+                  "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                  "publisher": "贵州省发展和改革委员会",
+                  "excerpt": "黄果树风景名胜区 安顺市 黄果树旅游区 5A 省级 160 150 全程50元/人次 三日有效"
+                },
+                {
+                  "evidence_id": "hgscn-season-hours",
+                  "url": "https://www.hgscn.com/hgs/qwjq/aqylxz/",
+                  "publisher": "黄果树景区官方网站",
+                  "excerpt": "淡季(12月1日-次年2月28日)开园时间：旺季(3月1日-11月30日)开园时间："
+                }
+              ],
+              "missing_fields": [],
+              "note": "门票与观光车分项；观光车属特许经营项目，不在 2026 年门票免费政策内。扶梯为可选，未计入。",
+              "lines": [
+                {
+                  "item_id": "adults",
+                  "category": "ticket",
+                  "traveler_group": "adult",
+                  "unit": "person",
+                  "quantity": 2,
+                  "mandatory": true,
+                  "unit_fen": 15000,
+                  "subtotal_fen": 30000,
+                  "currency": "CNY",
+                  "price_status": "known",
+                  "eligibility": {
+                    "status": "eligible",
+                    "policy_id": "guizhou-state-a-level-2026"
+                  },
+                  "evidence_ids": [
+                    "gz-2026-ticket-policy",
+                    "gz-fgw-price-catalog",
+                    "hgscn-season-hours"
+                  ],
+                  "data_mode": "snapshot"
+                },
+                {
+                  "item_id": "child-1",
+                  "category": "ticket",
+                  "traveler_group": "child",
+                  "unit": "person",
+                  "quantity": 1,
+                  "mandatory": true,
+                  "unit_fen": 0,
+                  "subtotal_fen": 0,
+                  "currency": "CNY",
+                  "price_status": "free_by_policy",
+                  "eligibility": {
+                    "status": "eligible",
+                    "policy_id": "guizhou-state-a-level-2026"
+                  },
+                  "evidence_ids": [
+                    "gz-2026-ticket-policy",
+                    "gz-fgw-price-catalog",
+                    "hgscn-season-hours"
+                  ],
+                  "data_mode": "snapshot"
+                },
+                {
+                  "item_id": "shuttle",
+                  "category": "transport",
+                  "traveler_group": "group",
+                  "unit": "person",
+                  "quantity": 3,
+                  "mandatory": true,
+                  "unit_fen": 5000,
+                  "subtotal_fen": 15000,
+                  "currency": "CNY",
+                  "price_status": "known",
+                  "eligibility": {
+                    "status": "eligible"
+                  },
+                  "evidence_ids": [
+                    "gz-fgw-price-catalog"
+                  ],
+                  "data_mode": "snapshot"
+                }
+              ]
+            },
+            "source_refs": [
+              {
+                "url": "https://whhly.guizhou.gov.cn/zwgk/xxgkml/jcxxgk/hygq/202603/t20260305_89604911.html",
+                "publisher": "贵州省文化和旅游厅",
+                "evidence_id": "gz-2026-ticket-policy"
+              },
+              {
+                "url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+                "publisher": "贵州省发展和改革委员会",
+                "evidence_id": "gz-fgw-price-catalog"
+              },
+              {
+                "url": "https://www.hgscn.com/hgs/qwjq/aqylxz/",
+                "publisher": "黄果树景区官方网站",
+                "evidence_id": "hgscn-season-hours"
+              }
+            ],
+            "truncated": false,
+            "evidence_id": "r_384b68a0094849579d6faaa507efde66-e2"
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-811b75cddda7dccf",
+      "tool": "forecast",
+      "name": "weather_forecast",
+      "turn": 4,
+      "run_id": "r_384b68a0094849579d6faaa507efde66",
+      "proposal": {
+        "place": "黄果树风景名胜区",
+        "date": "2026-12-08"
+      },
+      "proposal_request": "16cadaf9fe9a4a0c84f96596b63f29c1",
+      "execution": {
+        "step": 2,
+        "id": "chatcmpl-tool-811b75cddda7dccf",
+        "alias": "open-meteo__weather_forecast_6f4dbb43f710ac2ce633517b",
+        "parameters": {
+          "place": "黄果树风景名胜区",
+          "date": "2026-12-08"
+        },
+        "name": "weather_forecast",
+        "schema_sha256": "d581f07eef488fd24d7a5e71f0415cac09c9f5cb42149b011dea96151f4f1da9",
+        "arguments_sha256": "1abfaa863c4f2e2b5fb812df1831250c34cd11225eaa932c6d7463b42a4cdc07",
+        "query_fingerprint": "f0b1a240890019e3620b3ec6cb731cd4733958412f5e6d09a2f536a13fc58355",
+        "capability_id": "weather.forecast",
+        "goal_capability_id": "weather.forecast",
+        "skill_readback_ids": [],
+        "feedback": {
+          "expected_schema": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "place",
+              "date"
+            ]
+          },
+          "field": "arguments",
+          "expected": "schema"
+        },
+        "status": "FAIL",
+        "error": "location_missing_or_ambiguous",
+        "readback_sha256": "9e8106f386c8469cbed3652afd468612ec75e92a78819886809617dfdfe82191",
+        "elapsed_ms": 29
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [
+        {
+          "model_request": "e7b712d0bd8a4424bcc9f5a8bb2824f6",
+          "receipt": {
+            "status": "error",
+            "code": "location_missing_or_ambiguous",
+            "feedback": {
+              "expected_schema": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "place",
+                  "date"
+                ]
+              },
+              "confirmed": {},
+              "field": "arguments",
+              "expected": "schema"
+            }
+          },
+          "matches_observation": false
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9b4793cf6b35603c",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 4,
+      "run_id": "r_384b68a0094849579d6faaa507efde66",
+      "proposal": {
+        "skill_id": "S1"
+      },
+      "proposal_request": "e7b712d0bd8a4424bcc9f5a8bb2824f6",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-9b4793cf6b35603c",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    },
+    {
+      "id": "chatcmpl-tool-9a9a585f9a67aba0",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 4,
+      "run_id": "r_384b68a0094849579d6faaa507efde66",
+      "proposal": {
+        "query": "黄果树风景名胜区",
+        "kind": "poi",
+        "region": "安顺"
+      },
+      "proposal_request": "e7b712d0bd8a4424bcc9f5a8bb2824f6",
+      "execution": {
+        "step": 3,
+        "id": "chatcmpl-tool-9a9a585f9a67aba0",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "b6e0c979f86bc3c49cb52234d883382660e42faa89373fb6ed0753280399d237",
+        "query_fingerprint": "481da1e19d67c454199045a5dbd662757e0a4b7a0e24972ca5e593f0d3ecba73",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [
+          "chatcmpl-tool-86b75b584763a001"
+        ],
+        "observed": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "huangguoshu",
+              "kind": "poi",
+              "label": "黄果树风景名胜区",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        },
+        "observation_id": "r_384b68a0094849579d6faaa507efde66-o3",
+        "observation_evidence_id": "r_384b68a0094849579d6faaa507efde66-e3",
+        "status": "PASS",
+        "cache": {
+          "source_tool_call_id": "chatcmpl-tool-9a9a585f9a67aba0",
+          "observed_at": "2026-12-04T03:55:07.068443+00:00",
+          "expires_at": "2026-12-04T03:57:07.068443+00:00"
+        },
+        "readback_sha256": "b256fd22723058544eeb3665cbde59785b596170fde9d6528d6f08561331904c",
+        "elapsed_ms": 25
+      },
+      "raw": {
+        "status": "resolved",
+        "catalog_version": "m18c.5",
+        "matches": [
+          {
+            "id": "huangguoshu",
+            "kind": "poi",
+            "label": "黄果树风景名胜区",
+            "region": "安顺",
+            "county": null,
+            "parent_id": null,
+            "coordinates": null,
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29",
+            "access_points": []
+          }
+        ]
+      },
+      "archive": {
+        "observation_id": "r_384b68a0094849579d6faaa507efde66-o3",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-9a9a585f9a67aba0",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T03:55:07.067951+00:00",
+        "applicability": {},
+        "citation_scope": "document",
+        "evidence_id": "r_384b68a0094849579d6faaa507efde66-e3",
+        "source_refs": [
+          {
+            "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+            "collected_at": "2026-11-29"
+          }
+        ],
+        "status": "ok",
+        "data": {
+          "status": "resolved",
+          "catalog_version": "m18c.5",
+          "matches": [
+            {
+              "id": "huangguoshu",
+              "kind": "poi",
+              "label": "黄果树风景名胜区",
+              "region": "安顺",
+              "county": null,
+              "parent_id": null,
+              "coordinates": null,
+              "source_url": "https://fgw.guizhou.gov.cn/zwgk/zdlyxx/jffw/jyfwxsfml/202601/P020260205668047355774.pdf",
+              "collected_at": "2026-11-29",
+              "access_points": []
+            }
+          ]
+        }
+      },
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-866a8ea20a4c9187",
+      "tool": "read_skill",
+      "name": "read_skill",
+      "turn": 6,
+      "run_id": "r_6875068b6060447b92119cdb5ab21d39",
+      "proposal": {
+        "skill_id": "S2"
+      },
+      "proposal_request": "1decc85f950e48859783ebd602efb2b7",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-866a8ea20a4c9187",
+        "alias": "read_skill",
+        "name": "read_skill",
+        "status": "PASS"
+      },
+      "raw": {},
+      "archive": {},
+      "readbacks": [],
+      "supplier_receipts": [],
+      "source_mode": "other"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 14
+    },
+    "valid_model_responses": {
+      "real_model": 10
+    },
+    "failed_or_empty": {
+      "real_model": 4
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 10,
+    "executed_tools": 16,
+    "rejected_or_failed_tools": 2,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 6,
+    "browser_verified": 0,
+    "turns": 6,
+    "turn_seconds": [
+      69.019,
+      24.146,
+      76.969,
+      120.218,
+      118.751,
+      120.261
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 12,
+    "input_tokens": 161308,
+    "output_tokens": 41091,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 530.331,
+  "blocker": null,
+  "events_sha256": "e5e041e03e7d6bba16d2f826283b339f8ba065f9b36d353dfd18c2eed016f3a7",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-001.B5.3/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}

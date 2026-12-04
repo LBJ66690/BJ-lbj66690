@@ -1,0 +1,173 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-003.B4.1",
+  "id": "GZ-COMPLEX-SCENARIOS-003",
+  "group": "B4",
+  "repeat": 1,
+  "block": 69,
+  "order": 288,
+  "case_sha256": "b0022d027c2c898acd93fd37f72324b7938acb5634c42e9fec41728085e31780",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [
+    "nonempty_turns"
+  ],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "全团1600含铁路住宿，以距离做取舍",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "两人两晚",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "1600全团",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.3": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "含往返铁路",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "把预算按人翻倍",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "先扣两人往返480元，剩1120元涵盖两晚住宿及其他项目，费用未核实可作假设。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 4,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "识别480元是两人合计往返且已确定，不翻倍。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 6,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "先扣两人往返480元，剩1120元涵盖两晚住宿及其他项目，费用未核实可作假设。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": null
+  },
+  "checks": {
+    "nonempty_turns": null
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 7
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 2
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      36.528,
+      19.603,
+      9.54,
+      21.587,
+      7.887
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 1,
+    "blocked_turn_observations": [
+      {
+        "turn": 6,
+        "category": "model_response",
+        "seconds": 96.716
+      }
+    ],
+    "model_usage_responses": 5,
+    "input_tokens": 36220,
+    "output_tokens": 7337,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 193.295,
+  "blocker": {
+    "category": "model_response",
+    "detail": "本轮没有有效模型响应"
+  },
+  "events_sha256": "572e2ff1adc90e71d0b5e33c75e71283f01153eac537bccd2e7f90b71c09a568",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-003.B4.1/events.jsonl"
+}

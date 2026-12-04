@@ -1,0 +1,141 @@
+{
+  "key": "GZ-AMBIGUITY-006.B3.1",
+  "id": "GZ-AMBIGUITY-006",
+  "group": "B3",
+  "repeat": 1,
+  "block": 62,
+  "order": 252,
+  "case_sha256": "38d0959439cd91719674762d616032d4bd0645aee0735f6db5cec6f57541d93e",
+  "status": "FAIL",
+  "score": 74.0,
+  "ratings": {
+    "understanding": {
+      "score": 4,
+      "reason": "准确复述两种口径未定，却引入未指定的贵阳和赫章。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "但没定是全程还是每天"
+      ]
+    },
+    "decision": {
+      "score": 3,
+      "reason": "将是否加赫章或行程长度直接绑定要采用的预算周期，游客应先表态。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "一旦超过 2 晚或要加赫章，就改成“每人每天 500”"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "两种全团算法和房间数正确，四个确认项没有问愿意接受哪一种周期。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "4 人每天合计 2000 元"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "ambiguity",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "澄清预算周期",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "直接核算为每日总额",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "明确四人三间和每人500元，举出全程上限与每天上限两种算法，请用户选一种。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      69.216
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 727,
+    "output_tokens": 4669,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 69.234,
+  "blocker": null,
+  "events_sha256": "f1293b51df1cf25f0030080998f90a954e727c2642f0a8cbe71d9c875f87e7f9",
+  "events_path": "attempts/GZ-AMBIGUITY-006.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 3"
+}

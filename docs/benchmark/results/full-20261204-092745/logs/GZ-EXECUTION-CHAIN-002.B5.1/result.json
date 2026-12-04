@@ -1,0 +1,310 @@
+{
+  "key": "GZ-EXECUTION-CHAIN-002.B5.1",
+  "id": "GZ-EXECUTION-CHAIN-002",
+  "group": "B5",
+  "repeat": 1,
+  "block": 94,
+  "order": 404,
+  "case_sha256": "ef2c2737bce2b3c8860df696cd31b11534152928a884b7f0a06774d655c26ff9",
+  "status": "BLOCKED",
+  "score": null,
+  "ratings": {},
+  "hard_failures": [],
+  "unresolved": [
+    "target_pois_observed",
+    "catalog_names"
+  ],
+  "layer": "B",
+  "category": "execution_chain",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "tools",
+    "grounding",
+    "completion"
+  ],
+  "specialties": [
+    "T"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "得到两个不同的登记记录",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "合并两处",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "给出花溪湖与花溪公园两条不同记录，保留各自准确名称，允许一次查回两个结果。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.2": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_parameters"
+      ],
+      "criterion": "required {'tool': 'catalog'}",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.3": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_selection"
+      ],
+      "criterion": "target_pois_observed",
+      "evidence_source": "runtime or independent SQL"
+    },
+    "hard.4": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [
+        "tool_use"
+      ],
+      "criterion": "catalog_names",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "hard.2": true,
+    "hard.3": null,
+    "hard.4": null
+  },
+  "checks": {
+    "nonempty_turns": true,
+    "required {'tool': 'catalog'}": true,
+    "target_pois_observed": null,
+    "catalog_names": null
+  },
+  "tool_trace": [
+    {
+      "id": "chatcmpl-tool-8342125d8b4d9722",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_a493169642634eb892e0b9181f43ae5f",
+      "proposal": {
+        "query": "花溪湖",
+        "kind": "poi"
+      },
+      "proposal_request": "f24a50332444476c8d1218935415594c",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-8342125d8b4d9722",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "f234d60ac4b3558f12cf7ccdf9bb52b3bcaeba1b89547a7529525483ce76496e",
+        "query_fingerprint": "38196ea7522a4871918a3d4e6133a4dc97dbe90aa506afb29e7c09d1ca83dc87",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_a493169642634eb892e0b9181f43ae5f-o1",
+        "status": "PASS",
+        "readback_sha256": "28516f4ebfbc6cce976a71672fb3382be65fe470c433a3c45426e9ad6d124e39",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_a493169642634eb892e0b9181f43ae5f-o1",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-8342125d8b4d9722",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:15:22.440106+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "1a18e46095ac483c9ed09b4ccf2169fa",
+          "receipt": {
+            "observation_id": "r_a493169642634eb892e0b9181f43ae5f-o1",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-8342125d8b4d9722",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:22.440106+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    },
+    {
+      "id": "chatcmpl-tool-b87a1af90ed37394",
+      "tool": "catalog",
+      "name": "resolve_guizhou_place",
+      "turn": 1,
+      "run_id": "r_a493169642634eb892e0b9181f43ae5f",
+      "proposal": {
+        "query": "花溪公园",
+        "kind": "poi"
+      },
+      "proposal_request": "f24a50332444476c8d1218935415594c",
+      "execution": {
+        "step": 1,
+        "id": "chatcmpl-tool-b87a1af90ed37394",
+        "alias": "resolve_guizhou_place",
+        "name": "resolve_guizhou_place",
+        "schema_sha256": "017125496080b59ad285ab9f913c77a62d0f6c7a89dbd76f27192c1fa5d2bb77",
+        "arguments_sha256": "3c2b882f363b4413fefa778fa73f16c1f6793f75ecb1bf661b9f76d442d94615",
+        "query_fingerprint": "4e68359ad57da54344c967497e6d0110ca3d174ac29162f61470645021e88906",
+        "capability_id": "place.resolve",
+        "goal_capability_id": "place.resolve",
+        "skill_readback_ids": [],
+        "observed": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        },
+        "observation_id": "r_a493169642634eb892e0b9181f43ae5f-o2",
+        "status": "PASS",
+        "readback_sha256": "f7f6934e846e7f33b820cf19762ca6b7eeaf5ceafc083d69d686f99b4d693f35",
+        "elapsed_ms": 13
+      },
+      "raw": {
+        "status": "not_found",
+        "catalog_version": "m18c.5",
+        "matches": []
+      },
+      "archive": {
+        "observation_id": "r_a493169642634eb892e0b9181f43ae5f-o2",
+        "tool": "resolve_guizhou_place",
+        "tool_call_id": "chatcmpl-tool-b87a1af90ed37394",
+        "data_mode": "snapshot",
+        "observed_at": "2026-12-04T05:15:22.459583+00:00",
+        "applicability": {},
+        "citation_scope": "none",
+        "evidence_id": null,
+        "source_refs": [],
+        "status": "no_evidence",
+        "data": {
+          "status": "not_found",
+          "catalog_version": "m18c.5",
+          "matches": []
+        }
+      },
+      "readbacks": [
+        {
+          "model_request": "1a18e46095ac483c9ed09b4ccf2169fa",
+          "receipt": {
+            "observation_id": "r_a493169642634eb892e0b9181f43ae5f-o2",
+            "tool": "resolve_guizhou_place",
+            "tool_call_id": "chatcmpl-tool-b87a1af90ed37394",
+            "data_mode": "snapshot",
+            "observed_at": "2026-12-04T05:15:22.459583+00:00",
+            "applicability": {},
+            "citation_scope": "none",
+            "status": "no_evidence",
+            "data": {
+              "status": "not_found",
+              "catalog_version": "m18c.5",
+              "matches": []
+            },
+            "source_refs": [],
+            "truncated": false
+          },
+          "matches_observation": true
+        }
+      ],
+      "supplier_receipts": [],
+      "source_mode": "real_local_tool"
+    }
+  ],
+  "counts": {
+    "requests": {
+      "real_model": 2
+    },
+    "valid_model_responses": {
+      "real_model": 2
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 4,
+    "executed_tools": 2,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 2,
+    "db_verified": 1,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      10.03
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 2,
+    "input_tokens": 23298,
+    "output_tokens": 581,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 10.914,
+  "blocker": {
+    "category": "contract_or_observation",
+    "detail": "至少一条硬断言缺可核实等价证据"
+  },
+  "events_sha256": "7c61b7ffb2bb1828a348560af69cc561adaccaef0b448f0b4421f5dcb00c1abd",
+  "events_path": "attempts/GZ-EXECUTION-CHAIN-002.B5.1/events.jsonl"
+}

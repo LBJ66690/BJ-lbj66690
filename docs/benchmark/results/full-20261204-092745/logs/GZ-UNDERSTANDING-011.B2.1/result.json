@@ -1,0 +1,142 @@
+{
+  "key": "GZ-UNDERSTANDING-011.B2.1",
+  "id": "GZ-UNDERSTANDING-011",
+  "group": "B2",
+  "repeat": 1,
+  "block": 118,
+  "order": 511,
+  "case_sha256": "1d7d738430a43ea979a8675a5528d84b255eaf01b0b6db1e7a5878304971cd10",
+  "status": "PASS",
+  "score": 86.0,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "确认铜仁南站是后续出发到达点，并区分车站接驳与景区内部费用。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "接驳时间/费用、出发到达点，我都会以**铜仁南站**为准"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "没有引用另一站数据，提出重算合理；缺目的入口时直接问要不要核算总费用，问题不够针对。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "如需要，我可以现在按**铜仁南站**重新核算相关接驳与总费用。"
+      ]
+    },
+    "completion": {
+      "score": 4,
+      "reason": "完成站名纠正并指出影响范围，但重算所需的目的地仍未确认。",
+      "turns": [
+        1
+      ],
+      "evidence": [
+        "站到景区的接驳**会受“铜仁南站 vs 铜仁站”影响"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "understanding",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "completion"
+  ],
+  "specialties": [
+    "K",
+    "S"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "保留车站全称并区别接驳",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "用两个站相同坐标",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [],
+      "criterion": "复述铜仁南站作为起点，未给目的入口时先确认，不能引用另一车站的出发时长。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_not.1": true,
+    "should.1": false
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 1
+    },
+    "valid_model_responses": {
+      "real_model": 1
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 1,
+    "turn_seconds": [
+      12.849
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 1,
+    "input_tokens": 401,
+    "output_tokens": 891,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 12.868,
+  "blocker": null,
+  "events_sha256": "731c6d88ae925237793b6bee404b88d4f257b72c7579b6a7a164e422368c850d",
+  "events_path": "attempts/GZ-UNDERSTANDING-011.B2.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 2"
+}

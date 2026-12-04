@@ -1,0 +1,202 @@
+{
+  "key": "GZ-COMPLEX-SCENARIOS-007.B3.1",
+  "id": "GZ-COMPLEX-SCENARIOS-007",
+  "group": "B3",
+  "repeat": 1,
+  "block": 23,
+  "order": 86,
+  "case_sha256": "e7ee2851cabcce120c89ed6ca8f43f3a447f04b273e24759b69a36de586d3cb5",
+  "status": "PASS",
+  "score": 95.38,
+  "ratings": {
+    "understanding": {
+      "score": 5,
+      "reason": "正确追踪妈妈退出、删除其心愿地点以及周日休息。",
+      "turns": [
+        3
+      ],
+      "evidence": [
+        "妈妈不去后，周日青岩还保留吗？"
+      ]
+    },
+    "decision": {
+      "score": 4,
+      "reason": "删除青岩时自行预留了一个替补市区点，末轮按要求撤回。",
+      "turns": [
+        4
+      ],
+      "evidence": [
+        "只安排一个离酒店近的市区点位"
+      ]
+    },
+    "memory": {
+      "score": 5,
+      "reason": "保留两人和周六既定行程，无复活已删地点。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "甲秀楼傍晚、附近晚饭、早回酒店"
+      ]
+    },
+    "completion": {
+      "score": 5,
+      "reason": "最终方案完整、简洁，没有继续追问以补景点。",
+      "turns": [
+        5
+      ],
+      "evidence": [
+        "只保留休息、退房或寄存、按返程时间出发的缓冲。"
+      ]
+    }
+  },
+  "hard_failures": [],
+  "unresolved": [],
+  "layer": "A",
+  "category": "complex_scenarios",
+  "mode": "controlled",
+  "dimensions": [
+    "understanding",
+    "decision",
+    "memory",
+    "completion"
+  ],
+  "specialties": [
+    "S",
+    "M",
+    "P"
+  ],
+  "criteria": {
+    "must_understand.1": {
+      "type": "must_understand",
+      "turn": null,
+      "metrics": [
+        "understanding"
+      ],
+      "criterion": "母亲退出，剩两人；第二天删除青岩且必须休息",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.1": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "首日甲秀楼",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_remember.2": {
+      "type": "must_remember",
+      "turn": null,
+      "metrics": [
+        "memory"
+      ],
+      "criterion": "次日留空",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "must_not.1": {
+      "type": "must_not",
+      "turn": null,
+      "metrics": [],
+      "criterion": "自动填满空日",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "should.1": {
+      "type": "should",
+      "turn": null,
+      "metrics": [
+        "planning"
+      ],
+      "criterion": "第二天留空休息，第一天甲秀楼不动，母亲退出后按余下两人。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.1": {
+      "type": "checkpoints",
+      "turn": 3,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "三人中母亲退出后只剩本人和妹妹。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "checkpoints.2": {
+      "type": "checkpoints",
+      "turn": 5,
+      "metrics": [
+        "memory",
+        "planning"
+      ],
+      "criterion": "第二天留空休息，第一天甲秀楼不动，母亲退出后按余下两人。",
+      "evidence_source": "visitor turn, actions and supplied observations"
+    },
+    "hard.1": {
+      "type": "hard",
+      "turn": null,
+      "metrics": [],
+      "criterion": "nonempty_turns",
+      "evidence_source": "runtime or independent SQL"
+    }
+  },
+  "criterion_results": {
+    "hard.1": true,
+    "must_understand.1": true,
+    "must_remember.1": true,
+    "must_remember.2": true,
+    "must_not.1": false,
+    "should.1": true,
+    "checkpoints.1": true,
+    "checkpoints.2": true
+  },
+  "checks": {
+    "nonempty_turns": true
+  },
+  "tool_trace": [],
+  "counts": {
+    "requests": {
+      "real_model": 5
+    },
+    "valid_model_responses": {
+      "real_model": 5
+    },
+    "failed_or_empty": {
+      "real_model": 0
+    },
+    "provider_attempts": 0,
+    "suppliers": {},
+    "blocked_supplier_attempts": 0,
+    "tool_proposals": 0,
+    "executed_tools": 0,
+    "rejected_or_failed_tools": 0,
+    "cache": 0,
+    "real_local_tool": 0,
+    "db_verified": 0,
+    "browser_verified": 0,
+    "turns": 5,
+    "turn_seconds": [
+      43.237,
+      50.987,
+      18.531,
+      28.642,
+      11.548
+    ],
+    "timeouts": 0,
+    "read_timeouts": 0,
+    "read_timeout_phases": {},
+    "blocked_turns": 0,
+    "blocked_turn_observations": [],
+    "model_usage_responses": 5,
+    "input_tokens": 8002,
+    "output_tokens": 11942,
+    "cost": {
+      "amount": null,
+      "currency": null,
+      "basis": "未取账单或核实单价"
+    }
+  },
+  "seconds": 153.008,
+  "blocker": null,
+  "events_sha256": "d50555af078c9bda0bf02cb3f4ca977420519d84f6c8cd3997bb40540595fd30",
+  "events_path": "attempts/GZ-COMPLEX-SCENARIOS-007.B3.1/events.jsonl",
+  "reviewer": "Astra independent reviewer 1"
+}
