@@ -17,12 +17,41 @@ class Conversation(unittest.TestCase):
     session_state = fixtures.fixture.session_state
     model_packet = staticmethod(fixtures.fixture.model_packet)
 
+    # Script the main model's interpretation of the original API test inputs.
+    MEMORY_RESPONSES = {
+        "我们两个人准备去贵州玩五天。": [
+            ("travelers_total", 2, "两个人"), ("days", 5, "五天")],
+        "2026-12-10出发，总预算六千。": [
+            ("start_date", "2026-12-10", "2026-12-10出发"), ("budget_yuan", 6000, "总预算六千")],
+        "改成2026-12-12出发，这次三个人。": [
+            ("start_date", "2026-12-12", "改成2026-12-12出发"), ("travelers_total", 3, "这次三个人")],
+        "我们两个人想去贵州五天。": [
+            ("travelers_total", 2, "两个人"), ("days", 5, "五天")],
+        "不想每天换酒店。": [("住宿变动", "不想每天换酒店", "不想每天换酒店")],
+        "两位成人，总预算四千，不想太累，喜欢安静。": [
+            ("adults", 2, "两位成人"), ("budget_yuan", 4000, "总预算四千"),
+            ("pace", "慢节奏", "不想太累"), ("同行需求", "喜欢安静", "喜欢安静")],
+        "2026-12-04入住，一间房。": [
+            ("check_in", "2026-12-04", "2026-12-04入住"), ("rooms", 1, "一间房")],
+        "预算只有四千。": [("budget_yuan", 4000, "预算只有四千")],
+    }
+
     def answer(self, messages, **kwargs):
         self.messages = messages
         if self.next_call:
             return fixtures.fixture.answer(self, messages, **kwargs)
-        return self.model_packet(content=json.dumps({"kind":"answer", "text":"可以按这趟的条件来选。",
-                                                     "evidence_ids":[], "uncertainties":[]}))
+        packet = {"kind": "answer", "text": "可以按这趟的条件来选。", "evidence_ids": [], "uncertainties": []}
+        question = next(row["content"] for row in reversed(messages) if row["role"] == "user")
+        facts = self.MEMORY_RESPONSES.get(question)
+        marker = "下列范围由服务端绑定："
+        if facts and marker in messages[0]["content"]:
+            scope, _ = json.JSONDecoder().raw_decode(messages[0]["content"].split(marker, 1)[1])
+            status = "explicit_correction" if question.startswith("改成") else "explicit_statement"
+            packet["memory_patch"] = {"base_version": scope["base_version"], "operations": [
+                {"op": "set", "field": field, "value": value, "source_message_id": scope["source_message_id"],
+                 "quote": quote, "semantic_status": status} for field, value, quote in facts
+            ]}
+        return self.model_packet(content=json.dumps(packet, ensure_ascii=False))
 
     def test_trip_scope(self):
         for question in ("我和女朋友两个人准备去贵州玩五天。", "预算大概六千，我们不想太累，我比较喜欢自然风景。",
@@ -71,7 +100,9 @@ class Conversation(unittest.TestCase):
         self.ask("不想每天换酒店。")
         for _ in range(7):
             self.ask("你好！")
-        self.ask("两位成人明天在贵阳住一晚，请查一间房的酒店。")
+        # Force the old preference outside the token window regardless of message count.
+        with patch.dict("os.environ", {"TRAVEL_HISTORY_TARGET_TOKENS": "64"}):
+            self.ask("两位成人明天在贵阳住一晚，请查一间房的酒店。")
         self.assertIn("不想每天换酒店", self.messages[0]["content"])
         self.assertNotIn("不想每天换酒店", str(self.messages[1:]))
         self.assertEqual(planner_form(self.session_state())["trip_preferences"]["住宿变动"], "不想每天换酒店")
@@ -124,13 +155,35 @@ class Conversation(unittest.TestCase):
 
         with patch.object(agent_storage, "finish", replay):
             first = self.ask("你好！")
-        pick = self.ask("晚一点那班怎么样？")
-        self.assertEqual(pick["result"]["result"]["field"], "review_candidate")
-        self.assertNotIn("HO1209", pick["result"]["assistant_text"])
-        answer = self.ask("2")["result"]
+        turns = []
+
+        async def interpret(messages, **kwargs):
+            turns.append(messages)
+            prompt = messages[0]["content"]
+            self.assertIn(ref, prompt)
+            self.assertIn("MU5445", prompt)
+            question = [row["content"] for row in messages if row["role"] == "user"][-1]
+            if question == "晚一点那班怎么样？":
+                text = "1）9C8885，2）MU5445。你指的是哪班？"
+                kind = "clarification"
+            else:
+                self.assertIn("2）MU5445", str(messages[:-1]))
+                text = "你选的是上次查到的 MU5445。"
+                kind = "answer"
+            return self.model_packet(content=json.dumps(
+                {"kind": kind, "text": text, "uncertainties": [], "evidence_ids": [ref]},
+                ensure_ascii=False))
+
+        with patch.object(self.chat.model, "turn", interpret):
+            pick = self.ask("晚一点那班怎么样？")
+            self.assertEqual(pick["state"], "needs_input")
+            self.assertNotIn("HO1209", pick["result"]["assistant_text"])
+            answer = self.ask("2")["result"]
         self.assertIn("MU5445", answer["assistant_text"])
-        self.assertEqual(answer["trace"]["candidate_source"]["source_run_id"], first["run_id"])
+        self.assertEqual(answer["evidence_ids"], [ref])
+        self.assertIn(first["run_id"], turns[-1][0]["content"])
         self.assertFalse(answer["trace"]["tools"])
+        self.assertEqual(len(turns), 2)
 
     def test_three_scopes_and_earlier_budget(self):
         self.ask("我和女朋友两个人准备去贵州玩五天。")

@@ -123,8 +123,21 @@ class ChoiceAction(unittest.TestCase):
 
         async def turn(messages, **_options):
             prompts.append(messages)
-            text = json.dumps({"kind": "answer", "text": "可以按这趟条件继续讨论。",
-                               "evidence_ids": [], "uncertainties": []}, ensure_ascii=False)
+            payload = {"kind": "answer", "text": "可以按这趟条件继续讨论。",
+                       "evidence_ids": [], "uncertainties": []}
+            if len(prompts) <= 2:
+                marker = "下列范围由服务端绑定："
+                scope, _ = json.JSONDecoder().raw_decode(messages[0]["content"].split(marker, 1)[1])
+                facts = ([("travelers_total", 2, "我们两个人"), ("budget_yuan", 3000, "总预算3000元")]
+                         if len(prompts) == 1 else [("travelers_total", 3, "这次三个人"),
+                                                    ("budget_yuan", 6000, "总预算改成6000元")])
+                status = "explicit_statement" if len(prompts) == 1 else "explicit_correction"
+                payload["memory_patch"] = {"base_version": scope["base_version"], "operations": [
+                    {"op": "set", "field": field, "value": value, "quote": quote,
+                     "semantic_status": status, "source_message_id": scope["source_message_id"]}
+                    for field, value, quote in facts
+                ]}
+            text = json.dumps(payload, ensure_ascii=False)
             return 200, {"choices": [{"finish_reason": "stop", "message": {"content": text}}]}
 
         self.app.state.chat.model = SimpleNamespace(turn=turn)
@@ -153,7 +166,8 @@ class ChoiceAction(unittest.TestCase):
         self.assertIn('"value": 3000', prompts[-1][0]["content"])
         self.assertNotIn('"value": 6000', prompts[-1][0]["content"])
         self.assertFalse(any("总预算改成6000元" in row["content"] for row in prompts[-1]))
-        self.assertEqual(prompts[-1][-1]["content"], "我们两个人。总预算3000元。2026-12-04看贵阳天气。")
+        self.assertEqual(prompts[-1][-1]["content"], original)
+        self.assertIn("2026-12-04", prompts[-1][0]["content"])
         state = self.client.get(self.route + "/state").json()
         self.assertEqual(state["slots"]["budget_yuan"]["value"], 6000)
         self.assertEqual(state["slots"]["travelers_total"]["value"], 3)

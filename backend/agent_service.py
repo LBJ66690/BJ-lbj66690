@@ -15,18 +15,19 @@ from starlette.concurrency import run_in_threadpool
 
 from backend import agent_storage
 from backend.agent import memory
+from backend.agent.memory_patch import MemoryPatch
 from backend.agent import task_handoff
 from backend.agent.chat_choices import choice_prompt, displayed_choices
-from backend.agent.chat_conditions import (goal_conditions, query_conditions,
+from backend.agent.chat_conditions import (PARTY_FIELDS, goal_conditions, query_conditions,
                                           task_requests,
                                           suggestion_inputs, weather_reference)
 from backend.agent.context import text_only_intent
 from backend.agent.reply_composer import ReplyComposer
 from backend.agent.dates import clock as travel_clock, use_time
-from backend.agent.task_state import TaskState
+from backend.agent.task_state import CAPABILITIES, TaskState
 from backend.agent.run_completion import DEFAULT_NO_PROGRESS_LIMIT, finish_trace
 from backend.tools.capabilities import CapabilityDirectory, valid_tool
-from backend.agent.journey import NUMERIC_INPUT_FIELDS, selection_index
+from backend.agent.journey import NUMERIC_INPUT_FIELDS, endpoint, selection_index
 from travel_catalog import public_catalog
 from travel_candidate_context import ToolContextStore
 from travel_evidence import EvidenceCache
@@ -145,6 +146,101 @@ FORM_TOOLS = frozenset({RAIL_TICKETS, RAIL_STATION_CODES, "searchTrainTickets", 
                         "resolve_airports", "searchHotels", "getHotelDetail", "hotel_search"})
 
 MANUAL_SKILLS = ("weather", "itinerary", "export")
+
+
+def memory_query_conditions(query, state, changed):
+    """Project accepted current-turn edits into existing tool binding shapes."""
+    slots = memory.slot_values(state)
+    party = {key: slots[key] for key in PARTY_FIELDS if key in slots}
+    route = dict(query["route"])
+    hotel_fields = dict(query["hotel_fields"])
+    dates = query["dates"]
+    for side in changed & {"origin", "destination"}:
+        value = slots.get(side)
+        if value is None:
+            route.pop(side, None)
+        else:
+            route[side] = endpoint(public_catalog(), value, origin=side == "origin")
+    if "start_date" in changed:
+        dates = [slots["start_date"]] if slots.get("start_date") else []
+    if query["kind"] == "hotel":
+        for field, key in (("check_in", "check_in"), ("rooms", "rooms"), ("stay_nights", "nights")):
+            if field in changed:
+                if field in slots:
+                    hotel_fields[key] = slots[field]
+                else:
+                    hotel_fields.pop(key, None)
+        if changed & {"check_in", "start_date"} and "check_in" in slots:
+            dates = [slots["check_in"]]
+        elif "check_in" in changed:
+            dates = []
+    return {**query, "route": route, "dates": dates, "hotel_fields": hotel_fields}, party
+
+
+_MEMORY_TRAVEL = {"origin", "destination", "start_date"}
+_MEMORY_PEOPLE = set(PARTY_FIELDS) | {"older_travelers"}
+_MEMORY_DEPENDENCIES = {
+    "route": {"origin", "destination"},
+    "map_route": {"origin", "destination"},
+    "weather_forecast": {"destination", "start_date"},
+    "get-tickets": _MEMORY_TRAVEL | _MEMORY_PEOPLE,
+    "rail_search": _MEMORY_TRAVEL | _MEMORY_PEOPLE,
+    "search_flights": _MEMORY_TRAVEL | _MEMORY_PEOPLE,
+    "flight_search": _MEMORY_TRAVEL | _MEMORY_PEOPLE,
+    "hotel_search": {"destination", "start_date", "check_in", "rooms", "stay_nights"} | _MEMORY_PEOPLE,
+    "taxi_points": _MEMORY_TRAVEL | _MEMORY_PEOPLE,
+    "taxi_quote": _MEMORY_TRAVEL | _MEMORY_PEOPLE,
+    "family_fare": {"destination", "start_date"} | _MEMORY_PEOPLE,
+    "dining_search": {"destination", "start_date"} | _MEMORY_PEOPLE,
+    "cost_summary": _MEMORY_TRAVEL | _MEMORY_PEOPLE | {"check_in", "rooms", "stay_nights"},
+}
+
+
+def memory_invalidates(row, changed, slots):
+    """An observation remains usable when its own parameters match the new condition."""
+    name = row.get("name") or row.get("task_type")
+    fields = _MEMORY_DEPENDENCIES.get(name, set()) & changed
+    parameters = row.get("parameters") or {}
+    observed = row.get("observed") or {}
+    if not fields:
+        return False
+    for field in fields:
+        value = slots.get(field)
+        aliases = {"start_date": ("date", "depart_date", "check_in"),
+                   "destination": ("destination", "destination_id", "place", "location"),
+                   "origin": ("origin", "origin_id"),
+                   "stay_nights": ("nights",)}
+        actual = next((mapping[key] for mapping in (parameters, observed)
+                       for key in aliases.get(field, (field,)) if key in mapping), None)
+        if value is None or actual is None:
+            return True
+        if field in {"origin", "destination"} and value != actual:
+            directory = public_catalog()
+            expected, used = directory.resolve(value), directory.resolve(actual) if isinstance(actual, str) else ()
+            if len(expected) == 1 and len(used) == 1 and expected[0].id == used[0].id:
+                continue
+        if actual != value:
+            return True
+    return False
+
+
+def manual_query_groups(state, conversation, stamp):
+    """Project current cards in the order shown by the structured result UI."""
+    from backend.agent.form_queries import active_groups, current
+
+    groups = [group for group in active_groups(state) if group.get("conversation_id") == conversation
+              and group.get("evidence_ids") and current(group, stamp)]
+    projected = []
+    for group in groups[-3:]:
+        cards = [{"candidate_id": card["candidate_id"], "title": card["title"],
+                  "displayed_order": order, "fields": card["fields"]}
+                 for order, card in enumerate(group["cards"][:8], 1)]
+        if cards:
+            projected.append({key: group.get(key) for key in (
+                "task_type", "query_id", "created_at", "expires_at", "parameters",
+                "evidence_ids", "selected_candidate_id", "source_run",
+            )} | {"cards": cards, "displayed_count": len(group["cards"])})
+    return projected
 
 
 class ChatService:
@@ -497,13 +593,27 @@ class ChatService:
         runtime_trace = {}
         routing = {"route_type": "chat"}
         offered_forms = []
-        handoff_rule = task_handoff.arrival_dependency(question)
+        handoff_rule = (None if snapshot.get("memory_patch_allowed") else task_handoff.arrival_dependency(question))
         natural_token = NATURAL_CHAT.set(True)
         scope_token = MCP_SCOPE.set((owner, conversation))
         provider_token = PROVIDER_TRACE.set(provider_log)
         trace_token = DISCOVERY_TRACE.set(discoveries)
         prior = snapshot["history"]
-        composer = ReplyComposer(question, prior, snapshot["state"])
+        message_id = snapshot.get("message_id")
+        memory_session = None
+        if snapshot.get("memory_patch_allowed") and message_id and snapshot.get("conversation_id") == conversation:
+            memory_session = MemoryPatch(snapshot["state"], source_message_id=message_id,
+                                         source_text=original_question, created_at=snapshot["turn_at"],
+                                         scope_context=snapshot.get("memory_scope"))
+            snapshot = {**snapshot, "state": memory_session.state}
+        anchor = snapshot["state"].get("trip_start_message")
+        history_store = None
+        if message_id and anchor != message_id and snapshot.get("conversation_id") == conversation:
+            history_store = agent_storage.RunHistoryStore(self.repo, owner, conversation, run_id, snapshot)
+        composer = ReplyComposer(snapshot.get("question", question), prior, snapshot["state"],
+                                 history_page=history_store.page if history_store else None)
+        composer.history_store = history_store
+        composer.memory_session = memory_session
         credentials = self.settings.credential_values() if self.settings else ()
         credentials = (*credentials, *getattr(self, "child_credentials", {}).values())
         secrets = sorted({form for value in credentials if len(value) >= 8
@@ -544,7 +654,7 @@ class ChatService:
         async def execute():
             nonlocal query, task_state, execution_started
             from backend.agent.runtime import partial_from_observations
-            from backend.agent.planning import PlanInput, TripPlanner, plan_reply
+            from backend.agent.planning import PlanInput, TripPlanner, plan_reply, plan_start_dates
             from backend.agent.protocol import reply
             from backend.agent.revisions import replacement_question, revision_intent, run_revision
 
@@ -596,13 +706,27 @@ class ChatService:
                             "reason": reason, "trip_context_id": state.get("trip_context_id", 1),
                             "state_version": state["version"]}
 
-                def prepare_form(kind, clause):
+                def prepare_form(kind, clause, arrival_gate=None):
+                    nonlocal handoff_rule
+                    supplied_clause = clause if clause and (clause in question or clause in place_request) else ""
+                    if arrival_gate is not None:
+                        condition, minutes = arrival_gate.get("condition"), arrival_gate.get("cutoff")
+                        if (not supplied_clause or condition not in {"arrival", "arrival_after", "manual"}
+                                or (kind != "hotel_search" and condition != "manual")
+                                or (minutes is not None and (
+                                    condition != "arrival_after" or type(minutes) is not int
+                                    or minutes not in {task_handoff.clock_minutes(match)
+                                                       for match in task_handoff.CLOCK.finditer(supplied_clause)}))):
+                            raise MCPRegistryError("invalid_arguments")
+                        proposed = {"condition": condition, "cutoff": minutes, "task_type": kind}
+                        if handoff_rule and handoff_rule != proposed:
+                            raise MCPRegistryError("invalid_arguments")
+                        handoff_rule = proposed
                     existing = next((f for f in offered_forms if f["task_type"] == kind), None)
                     if existing:
                         return existing
                     # Use only text supplied by the visitor to prefill a confirmation form.
-                    form = suggest(kind, clause if clause and (clause in question or clause in place_request) else "",
-                                   separate=True)
+                    form = suggest(kind, supplied_clause, separate=True)
                     form.update(suggestion_id=f"{run_id}.{kind}", availability="ready")
                     if handoff_rule and kind == handoff_rule.get("task_type", "hotel_search"):
                         form.update(availability="waiting", reason="请先确认前置条件，再提交查询。")
@@ -658,11 +782,12 @@ class ChatService:
                 if skill is None and (state.get("structured_results") or snapshot.get("result_action")
                                       or CANDIDATE_REFERENCE.match(question)):
                     action = snapshot.get("result_action") or {}
+                    group = None
                     if action:
                         group, selected = resolve_action(state, action, conversation, snapshot["turn_at"])
                         if not selected:
                             return clarify("候选已失效，请重新查询。", "candidate")
-                    else:
+                    elif memory_session is None:
                         selected, hint = selected_result(state, question, snapshot["turn_at"], conversation=conversation)
                         if hint:
                             if self.model is None:
@@ -722,15 +847,24 @@ class ChatService:
                             runtime_trace.update(selected_query_ref=selected["reference"],
                                                  selected_query_candidate=identifier)
 
-                transport_queries = confirmed_transport_queries(state, conversation, snapshot["turn_at"])
-                if transport_queries:
-                    composer.state = {**composer.state, "confirmed_transport_queries": transport_queries}
+                if memory_session is not None:
+                    composer.set_manual_context(manual_query_groups(state, conversation, snapshot["turn_at"]))
+                    if receipts := await run_in_threadpool(
+                            agent_storage.retained_task_receipts, self.repo, owner, conversation,
+                            state.get("task_state"), state.get("trip_context_id", 1), state["version"],
+                            datetime.fromisoformat(snapshot["turn_at"])):
+                        composer.state = {**composer.state, "retained_task_receipts": receipts}
+                else:
+                    transport_queries = confirmed_transport_queries(state, conversation, snapshot["turn_at"])
+                    if transport_queries:
+                        composer.state = {**composer.state, "confirmed_transport_queries": transport_queries}
 
                 if snapshot.get("trip_scope_unclear"):
                     return clarify(snapshot["trip_scope_unclear"] if isinstance(snapshot["trip_scope_unclear"], str) else "你指的是哪一趟？", "trip_scope")
                 choice_action = snapshot.get("choice_action")
                 review = (memory.candidate_opinion(question, state, previous_question, snapshot["turn_at"])
-                          if skill is None and not (selected or hint or choice_action) else None)
+                          if (skill is None and (memory_session is None or self.model is None)
+                              and not (selected or hint or choice_action)) else None)
                 if review is not None:
                     trace["candidate_review"] = True
                     if review.options:
@@ -756,10 +890,13 @@ class ChatService:
                     if current.get("selected_id") != selected["id"]:
                         return clarify("这组候选当前不可选。请重新查询。", "choice")
                     if previous_choice["task"] == PLACE_NAME:
-                        if not choice_action or self.model is None:
+                        def confirm_place():
                             packet = reply(run_id, "completed", f"已选中 {selected['label']}。", "place_selection", trace)
                             packet["result"]["place"] = selected
                             return packet
+
+                        if not choice_action or self.model is None:
+                            return confirm_place()
                         source_id = previous_choice["run_id"]
                         context, previous = await run_in_threadpool(
                             agent_storage.place_choice_context, self.repo, owner, conversation, source_id,
@@ -771,7 +908,10 @@ class ChatService:
                                                    for entry in (match, *match.get("access_points", ())))), None)
                         task_state, discarded = TaskState.for_place_choice(
                             conversation, run_id, state["version"], previous, selected, place_evidence,
-                            {row["evidence_id"] for row in context["receipts"]})
+                            {row["evidence_id"] for row in context["receipts"]},
+                            trip_context_id=state.get("trip_context_id", 1), source_message_id=message_id)
+                        if all(goal.status in {"satisfied", "cancelled"} for goal in task_state.goals.values()):
+                            return confirm_place()
                         context["receipts"] = [row for row in context["receipts"] if row["evidence_id"] not in discarded]
                         place_request = context["request"]
                         goal_capabilities = {goal.goal_id: capability for capability, goal in task_state.goals.items()}
@@ -787,7 +927,9 @@ class ChatService:
                         return await query_tools(question, query, party, prepare_form=prepare_form, place_request=place_request)
                     if previous_choice.get("goal_id"):
                         task_state = TaskState.for_choice(conversation, run_id, state["version"],
-                                                          state.get("task_state"), previous_choice)
+                                                          state.get("task_state"), previous_choice,
+                                                          trip_context_id=state.get("trip_context_id", 1),
+                                                          source_message_id=message_id)
                         if task_state is None:
                             return clarify("这组选点已不对应当前查询。请重新查询候选。", "choice")
                     catalog = await self.catalog({"amap-taxi"})
@@ -818,7 +960,8 @@ class ChatService:
                     text = partial_from_observations(trace["tools"], ending="")
                     packet = reply(run_id, "completed", text.strip(), "taxi_quote", trace, evidence_ids=[evidence_id])
                     packet["result"].update(observed, selected_id=selected["id"])
-                    await composer.quote_draft(self.model, packet, snapshot.get("reasoning_effort"), budget, emit)
+                    if not choice_action:
+                        await composer.quote_draft(self.model, packet, snapshot.get("reasoning_effort"), budget, emit)
                     return packet
                 if previous_choice and index is not None and pending_field not in NUMERIC_INPUT_FIELDS:
                     return clarify("当前没有等待选择的选项。请告诉我这个数字指什么，或重新查询候选。", "choice")
@@ -882,32 +1025,51 @@ class ChatService:
                 record_only = skill is None and memory.records_only(question)
                 if skill is None and (state.get("trip_ref") or state.get("revision_flow")) and not record_only and self.application is not None and token and not text_only_intent(question):
                     revision_text = replacement_question(question, state, previous_question)
-                    if action := revision_intent(revision_text, state.get("trip_ref")):
+                    action = revision_intent(revision_text, state.get("trip_ref"))
+                    # A plain conversation uses model-authored previews. The existing
+                    # explicit save/cancel/receipt operation still has its own proof gate.
+                    if action and (memory_session is None or action in {"confirm", "discard", "receipt", "stale", "recheck", "alternative"}):
                         routing.update(route_type="confirmed_action" if action == "confirm" else "revision_preview",
                                        confirmation_required=action != "confirm")
                         return await run_revision(self, owner, run_id, revision_text, snapshot, token, action)
                 planner = TripPlanner(self, self.application) if self.application is not None and token else None
                 form = memory.planner_form(state)
 
-                async def create_draft(trace, proposal=None):
+                async def create_draft(trace, proposal):
                     nonlocal query
                     routing.update(route_type="planning")
                     query = {"kind": "plan"}
                     if skill:
                         trace["manual_skill"] = skill
                     try:
-                        draft = await planner.draft(token, owner, question, prior, form, trace,
-                                                    snapshot.get("reasoning_effort"), proposal=proposal)
+                        current_form = memory.planner_form(state)
+                        if (state.get("trip_ref") or {}).get("locked_items"):
+                            raise PlanInput("trip_ref", "已保存的行程含锁定安排。请用现有行程修改预览保留锁定项，"
+                                            "或明确开启一趟新旅行。", code="locked_trip_requires_edit")
+                        sources = {}
+                        for field, entry in state["slots"].items():
+                            plan_field = "budget_fen" if field == "budget_yuan" else field
+                            if entry.get("source") == "form_patch" and entry.get("confirmed_input"):
+                                sources[plan_field] = "confirmed_form"
+                            elif entry.get("quote"):
+                                if field == "start_date" and entry["value"] not in plan_start_dates(
+                                        entry["quote"], datetime.fromisoformat(entry["recorded_at"])):
+                                    continue
+                                sources[plan_field] = ("current_message" if entry.get("message_id") == message_id
+                                                       else "user_quote")
+                        draft = await planner.draft(token, owner, question, prior, current_form, trace,
+                                                    snapshot.get("reasoning_effort"), proposal=proposal,
+                                                    form_sources=sources)
                     except PlanInput as error:
                         if error.field == "planner":
                             return reply(run_id, "partial", str(error), "answer", trace)
                         result = reply(run_id, "needs_input", str(error), "clarification", trace)
                         result["result"]["field"] = error.field
+                        result["_planning_feedback"] = {"field": error.field, "code": error.code or "missing_plan_input",
+                                                        **error.details}
                         return result
                     return plan_reply(run_id, draft, trace)
 
-                if self.application is not None and token and skill == "itinerary":
-                    return await create_draft(trace)
                 if self.model is None:
                     # Offline workbench can still display a form; only its explicit submission is authorized.
                     requests, _ = task_requests(question)
@@ -921,19 +1083,30 @@ class ChatService:
                 task_state = TaskState(conversation, run_id, state["version"], ())
                 draft_action = None
                 if planner is not None:
-                    candidates, directory, spec = planner.proposal_context(question, prior, form)
+                    _, directory, spec = planner.proposal_context(question, prior, form, model_driven=True)
+                    if skill == "itinerary":
+                        runtime_trace["manual_skill"] = skill
+                        spec["description"] += "游客从行程草案入口进入，请按本轮需求交付文字草案或行程卡。"
 
                     async def execute_proposal(arguments, trace):
                         nonlocal generated_itinerary
                         plan_trace = {"model": [], "tools": []}
-                        packet = await create_draft(plan_trace, (arguments, candidates))
+                        eligible, _, _ = planner.proposal_context(
+                            question, prior, memory.planner_form(state), model_driven=True)
+                        packet = await create_draft(plan_trace, (arguments, eligible))
                         if packet["result"]["kind"] == "itinerary":
                             generated_itinerary = packet["result"]
                         trace["tools"].extend(plan_trace["tools"])
                         packet["trace"] = trace
                         return packet
 
-                    draft_action = (spec, directory, execute_proposal)
+                    async def discard_proposal():
+                        nonlocal generated_itinerary
+                        draft_id = generated_itinerary["draft_id"]
+                        await run_in_threadpool(self.application.discard_draft, token, draft_id)
+                        generated_itinerary = None
+
+                    draft_action = (spec, directory, execute_proposal, discard_proposal)
                 edit_action = None
                 if skill is None and planner is not None and (ref := state.get("trip_ref")):
                     from backend.agent import revision_tool
@@ -947,6 +1120,9 @@ class ChatService:
                         directory = revision_tool.context(version, planner, question)
 
                         async def execute_edit(arguments):
+                            if state.get("trip_ref") != ref:
+                                return reply(run_id, "needs_input", "行程范围已变更，请重新选择要编辑的已保存行程。",
+                                             "clarification", {"tools": [], "model": []})
                             routing.update(route_type="revision_preview", confirmation_required=True)
                             return await run_revision(self, owner, run_id, question, snapshot, token,
                                                       "edit", edit_decision=arguments)
@@ -956,6 +1132,7 @@ class ChatService:
                                          draft_action=draft_action, edit_action=edit_action)
 
         async def query_tools(question, query, party, *, prepare_form, draft_action=None, edit_action=None, place_request=""):
+            task_state.bind_scope(snapshot["state"].get("trip_context_id", 1), snapshot.get("message_id"))
             from backend.agent.runtime import run_agent
             from backend.agent.url_policy import web_read_declined
             evidence_mode = self.settings.evidence_mode if self.settings else "live"
@@ -973,10 +1150,14 @@ class ChatService:
             registry, repo = self.registry, self.repo
             tool_question = f"{place_request}\n{question}" if place_request else question
             user_messages = [row["content"] for row in prior if row["role"] == "user"] + [tool_question]
-            transport = TransportCalls(registry, user_messages, catalog, route=query["route"],
-                                       party=party, dates=query["dates"] or None,
-                                       weather_reference=weather_reference(snapshot["state"], prior),
-                                       weather_city=(composer.state.get("selected_query_result") or {}).get("arrival_city"))
+
+            def bind_transport():
+                return TransportCalls(registry, user_messages, catalog, route=query["route"],
+                                      party=party, dates=query["dates"] or None,
+                                      weather_reference=weather_reference(snapshot["state"], prior),
+                                      weather_city=(composer.state.get("selected_query_result") or {}).get("arrival_city"))
+
+            transport = bind_transport()
             knowledge = self.knowledge
             public_evidence = self.public_evidence
             if knowledge is not None:
@@ -1001,6 +1182,63 @@ class ChatService:
             if task_state.composite:
                 task_state.reconcile(CapabilityDirectory(catalog).goal_entries)
             tools = {entry["alias"]: entry for entry in catalog}
+
+            def on_memory_change(receipt):
+                nonlocal transport, prior, generated_itinerary, handoff_rule
+                changed = set(receipt.get("applied_fields", ())) | memory_session.changed_fields
+                scope_changed = receipt.get("scope_changed") and not receipt.get("duplicate")
+                if not changed and not scope_changed:
+                    return set()
+                effective_state = memory_session.state
+                if scope_changed:
+                    invalidated = composer.historical_evidence()
+                    if history_store is not None:
+                        history_store.stage_scope(effective_state)
+                        prior, _ = history_store.page(limit=12)
+                    else:
+                        prior = []
+                    user_messages[:] = [row["content"] for row in prior if row["role"] == "user"] + [question]
+                    composer.reset_scope(effective_state, prior)
+                    composer.set_manual_context(manual_query_groups(effective_state, conversation, snapshot["turn_at"]))
+                    invalidated.difference_update(composer.historical_evidence())
+                    task_state.bind_scope(effective_state.get("trip_context_id", 1), snapshot.get("message_id"))
+                    offered_forms.clear()
+                    generated_itinerary, handoff_rule = None, None
+                    effective, new_party, _, _ = query_conditions(question, effective_state, None, travel_clock())
+                else:
+                    effective, new_party = memory_query_conditions(query, effective_state, changed)
+                    invalidated = set()
+                query.clear()
+                query.update(effective)
+                party.clear()
+                party.update(new_party)
+                slots = memory.slot_values(effective_state)
+                if not scope_changed:
+                    previous_evidence = composer.historical_evidence()
+                    invalidated.update(composer.refresh_memory(
+                        effective_state, lambda row: memory_invalidates(row, changed, slots)))
+                    composer.set_manual_context([
+                        group for group in manual_query_groups(effective_state, conversation, snapshot["turn_at"])
+                        if not memory_invalidates(group, changed, slots)])
+                    invalidated.update(previous_evidence - composer.historical_evidence())
+                for row in runtime_trace.get("tools", ()):
+                    if row.get("observation_evidence_id") and (scope_changed or memory_invalidates(row, changed, slots)):
+                        invalidated.add(row["observation_evidence_id"])
+                for capability, goal in task_state.goals.items():
+                    if not changed & _MEMORY_DEPENDENCIES.get(CAPABILITIES[capability][1], set()):
+                        continue
+                    for key, value in (("party", new_party), ("route", effective["route"]), ("dates", effective["dates"])):
+                        if key in goal.known_slots:
+                            goal.known_slots[key] = value
+                    if invalidated.intersection(goal.evidence_ids):
+                        goal.evidence_ids = [ref for ref in goal.evidence_ids if ref not in invalidated]
+                        goal.status, goal.blocked_reason = "pending", None
+                        task_state.previously_satisfied.discard(capability)
+                quote.quote_versions = effective_state.get("quote_context_versions", {})
+                quote.bind_question(tool_question, route=effective["route"], party=new_party,
+                                    hotel_fields=effective["hotel_fields"])
+                transport = bind_transport()
+                return invalidated
 
             async def check_running():
                 if not await run_in_threadpool(agent_storage.is_running, repo, owner, run_id):
@@ -1063,7 +1301,8 @@ class ChatService:
                                    task_state=task_state, trace=runtime_trace, conversation_id=conversation,
                                    permission_scope=(owner, conversation, run_id), budget=budget,
                                    current_user_text=place_request or original_question, composer=composer,
-                                   check_running=check_running,
+                                   check_running=check_running, memory_session=memory_session,
+                                   on_memory_change=on_memory_change if memory_session is not None else None,
                                    observation_sanitizer=lambda value: public_run_data(value, secrets),
                                    no_progress_limit=(self.settings.no_progress_limit if self.settings
                                                       else DEFAULT_NO_PROGRESS_LIMIT))
@@ -1139,6 +1378,23 @@ class ChatService:
                 result["result"]["task_suggestion"] = first
             if others:
                 result["result"]["task_suggestions"] = others
+        result_trace = result.setdefault("trace", {})
+        delivery = result_trace.setdefault("answer_delivery", {"repair_count": 0})
+        source = result_trace.get("reply_composer", {}).get("source", "workflow")
+        delivered = result["assistant_text"]
+        delivery.update(delivered_text=delivered, source=source)
+        if "rewrite_reason" not in delivery:
+            if source == "verified_fallback":
+                delivery["rewrite_reason"] = (result_trace.get("answer_guard") or result_trace.get("stop_reason")
+                                              or "workflow_retained_verified_result")
+            elif delivered == delivery.get("model_final_text"):
+                delivery["rewrite_reason"] = "unchanged"
+            elif source in {"agent", "agent_repaired"}:
+                delivery["rewrite_reason"] = ("source_or_format" if delivered.startswith(
+                    delivery.get("accepted_final_text") or delivery.get("model_final_text") or delivered)
+                    else "scoped_output_format")
+            else:
+                delivery["rewrite_reason"] = "structured_workflow"
         self.record_business_calls(provider_log, result.get("trace", {}).get("tools", ()))
         result.setdefault("trace", {}).update(routing=routing, discovery=discoveries, timings=timings, provider_attempts=provider_log,
                                              dispatch_budget=budget.summary())
@@ -1158,7 +1414,19 @@ class ChatService:
         for discovered in discoveries:
             await emit("catalog.discovered", discovered)
         await emit("run.finished", {"status": state, "elapsed_ms": round((time.monotonic() - queued_at) * 1000)})
-        await run_in_threadpool(agent_storage.finish, self.repo, owner, run_id, state, public_run_data(result, secrets))
+        stored = public_run_data(result, secrets)
+        if (memory_session is not None and memory_session.payloads and state in {"completed", "partial", "needs_input"}
+                and not result_trace.get("memory_patch_rejected")):
+            private_patches = list(memory_session.payloads)
+            if private_patches == public_run_data(private_patches, secrets):
+                stored["_memory_patches"] = private_patches
+            else:
+                stored["assistant_text"] = "这次会话条件没有更新。请只提供与旅行相关的条件。"
+                if stored["result"].get("kind") == "clarification":
+                    stored["result"]["question"] = stored["assistant_text"]
+                stored["trace"]["answer_delivery"].update(delivered_text=stored["assistant_text"],
+                                                            rewrite_reason="memory_source_unavailable")
+        await run_in_threadpool(agent_storage.finish, self.repo, owner, run_id, state, stored)
 
     async def cancel(self, owner, run_id):
         state = await run_in_threadpool(agent_storage.finish, self.repo, owner, run_id, "cancelled")

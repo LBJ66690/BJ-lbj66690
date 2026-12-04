@@ -313,7 +313,7 @@ class StructuredMessages(unittest.TestCase):
         async def turn(messages, **options):
             prompt = messages[0]["content"]
             prompts.append(prompt)
-            ambiguous = "candidate_selection_hint" in prompt
+            ambiguous = '"selected_query_result":' not in prompt
             return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
                 {"kind": "clarification" if ambiguous else "answer",
                  "text": clarification if ambiguous else explanation, "uncertainties": [],
@@ -343,11 +343,11 @@ class StructuredMessages(unittest.TestCase):
             self.assertEqual(unclear["evidence_ids"], [])
             self.assertEqual(unclear["trace"]["tools"], [])
             self.assertEqual(len(prompts), 1)
-            self.assertIn("candidate_selection_hint", prompts[0])
+            self.assertIn("manual_query_groups", prompts[0])
             self.assertIn("G111", prompts[0])
             self.assertIn("G222", prompts[0])
             self.assertNotIn("selected_query_result", prompts[0])
-            self.assertNotIn(task["evidence_ids"][0], prompts[0])
+            self.assertIn(task["evidence_ids"][0], prompts[0])
             self.assertEqual(calls, provider_calls)
 
             key = {"query_id": task["result"]["query_id"], "candidate_id": cards[1]["candidate_id"]}
@@ -361,8 +361,8 @@ class StructuredMessages(unittest.TestCase):
             self.assertEqual(resolved["trace"]["reply_composer"]["source"], "agent")
             self.assertEqual(resolved["trace"]["tools"], [])
             self.assertEqual(resolved["evidence_ids"], task["evidence_ids"])
-            self.assertEqual(resolved["trace"]["selected_query_ref"], cards[1]["reference"])
-            self.assertEqual(resolved["trace"]["selected_query_candidate"], key)
+            state = self.client.get(f"/api/v2/conversations/{self.cid}/state").json()
+            self.assertEqual(state["selected_query_candidate"], key)
             self.assertEqual(len(prompts), 2)
             for value in ("selected_query_result", key["candidate_id"], "16:29", "接驳时间", task["evidence_ids"][0]):
                 self.assertIn(value, prompts[1])
@@ -384,9 +384,13 @@ class StructuredMessages(unittest.TestCase):
             question = [row["content"] for row in messages if row["role"] == "user"][-1]
             prompt = messages[0]["content"]
             tools = [row for row in messages if row["role"] == "tool"]
-            if "candidate_selection_hint" in prompt:
-                self.assertNotIn('"selected_query_result":', prompt)
-                text = "这组航班候选需要重新选择，你想先重新查询吗？"
+            if '"selected_query_result":' not in prompt:
+                context_line = next(line for line in prompt.splitlines() if line.startswith('{"conversation":'))
+                groups = json.loads(context_line)["conversation"].get("manual_query_groups", ())
+                if any(group["query_id"] == flight["query_id"] for group in groups):
+                    text = "你想比较 MU5401、MU5445 还是 MU5477？"
+                else:
+                    text = "原航班候选当前不可用，你想先重新查询吗？"
                 return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
                     {"kind": "clarification", "text": text, "uncertainties": [], "evidence_ids": []},
                     ensure_ascii=False)}}]}
@@ -463,7 +467,8 @@ class StructuredMessages(unittest.TestCase):
                 answer = ask(text=text)
                 self.assertIn("MU5445", answer["assistant_text"], text)
                 self.assertEqual(answer["evidence_ids"], flight["evidence_ids"], text)
-                self.assertEqual(answer["trace"]["selected_query_candidate"], key)
+                state = self.client.get(f"/api/v2/conversations/{self.cid}/state").json()
+                self.assertEqual(state["selected_query_candidate"], key)
                 self.assertEqual(answer["trace"]["reply_composer"]["source"], "agent")
             different_city = ask(text="到上海后怎么去酒店？")
             self.assertIn("贵阳龙洞堡机场", different_city["assistant_text"])

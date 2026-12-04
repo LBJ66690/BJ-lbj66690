@@ -146,22 +146,46 @@ const components = {
     ].filter(Boolean).join("、")], ["全团预算", currency(r.budget.cap_fen)], ["费用合计", currency(r.budget.total_fen)], ["当前状态", ({verified:"已核验", needs_verification:actions.saved ? "部分事项待核实" : "待核实行程草稿", conflict:"行程有冲突"})[r.feasibility]]]),
     sequence(r.days.map(day => {
       const group = element("div", undefined, "day");
-      group.append(element("h3", day.date), sequence(day.stops.map(stop => {
+      group.append(element("h3", day.date));
+      if (day.time_blocks && day.window) {
+        group.append(paragraph(dayTime(day.window.starts_at) + "–" + dayTime(day.window.ends_at) + " · 当日安排"));
+      }
+      const entries = day.stops.map(stop => {
         const entrance = String(stop.entrance_id).startsWith("unverified-")
           ? "入口待核实" : actions.visitor ? null : "入口 " + stop.entrance_id;
         const nextStop = actions.visitor
           ? day.stops.find(other => other.stop_id === stop.next_stop_id)?.label
           : stop.next_stop_id;
         const timing = stop.arrival_local ? dayTime(stop.arrival_local) + "–" + dayTime(stop.departure_local)
-          : (stop.suggested_start_local ? "建议 " + dayTime(stop.suggested_start_local) + " 游览 · " : "") + "到达待核实";
+          : (stop.suggested_start_local ? "建议 " + dayTime(stop.suggested_start_local) + "–" +
+            dayTime(stop.suggested_end_local) + " 游览 · " : "") + "到达待核实";
         const line = timing + " · " + (stop.label || (actions.visitor ? "行程站点" : stop.poi_id)) +
           (entrance ? " · " + entrance : "") + " · " + (stop.plan_role === "primary" ? "计划站" : "备选站") +
           " · " + (modes[stop.incoming_leg.mode] || stop.incoming_leg.mode) + " " + minutes(stop.incoming_leg.travel_min) +
           (stop.incoming_leg.data_mode === "live" && Number.isFinite(stop.incoming_leg.distance_m) && Number.isFinite(stop.incoming_leg.duration_s) ? " · 路线查询 " + stop.incoming_leg.distance_m + " 米 / " + stop.incoming_leg.duration_s + " 秒" : "") +
           " · " + currency(stop.cost.total_fen, stop.cost.currency) +
           (nextStop ? " · 下一站 " + nextStop : (stop.next_stop_id && actions.visitor ? "" : " · 下一站待定"));
-        return element("span", line, "stop");
-      })));
+        return {start: stop.arrival_local || stop.suggested_start_local, node: element("span", line, "stop")};
+      });
+      if (day.time_blocks) {
+        for (const block of day.time_blocks) {
+          const title = block.kind === "rest" ? "休息" : "用餐";
+          const point = (r.map_points || []).find(item => item.id === block.location_ref);
+          const leg = block.incoming_leg;
+          const transfer = leg ? " · " + (modes[leg.mode] || leg.mode) + " " + minutes(leg.travel_min) : "";
+          const label = dayTime(block.starts_at) + "–" + dayTime(block.ends_at) + " · " + title +
+            " · " + (point?.label || "地点待核实") + transfer;
+          entries.push({start: block.starts_at, node: element("span", label, "stop")});
+        }
+        entries.sort((first, second) => (first.start || "9999").localeCompare(second.start || "9999"));
+      }
+      if (entries.length) group.append(sequence(entries.map(({node}) => node)));
+      else group.append(paragraph("当天留白"));
+      if (day.lodging_plan) {
+        const lodging = day.lodging_plan;
+        const text = lodging.same_as_previous ? "与前一晚住同一家" : "建议住宿";
+        group.append(paragraph(text + " · " + (lodging.area_hint || "区域待确认") + " · 未预订"));
+      }
       return group;
     }), true), ...(r.pending.length ? [paragraph((r.feasibility === "conflict" ? "冲突及待核实 · " : "待核实 · ") + r.pending.join("、"))] : []),
   ],
@@ -199,7 +223,11 @@ const components = {
 };
 
 function matches(value, rule, schema) {
-  if (rule.$ref) return matches(value, schema.$defs[rule.$ref.split("/").at(-1)], schema);
+  if (rule.$ref) {
+    const target = rule.$ref.split("/").slice(1).reduce((part, key) => part[key], schema);
+    return matches(value, target, schema);
+  }
+  if (rule.anyOf) return rule.anyOf.some(choice => matches(value, choice, schema));
   if (rule.oneOf) return rule.oneOf.filter(choice => matches(value, choice, schema)).length === 1;
   if ("const" in rule && value !== rule.const) return false;
   if (rule.enum && !rule.enum.includes(value)) return false;

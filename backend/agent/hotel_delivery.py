@@ -25,6 +25,57 @@ CHECK_BEFORE_BOOKING = re.compile(
 MONEY = r"(?:\d+(?:\.\d+)?)"
 
 
+_PRICE = re.compile(
+    r"(?:(?P<stay>入住总价|入住合计|住宿总价|全程住宿总价|整段(?:住宿|入住)?总价)|"
+    r"每(?:晚|房晚)(?:参考价|参考|房价|报价|价格)?)\s*(?:约为|大约|约|为|是|：|:)?\s*"
+    rf"(?P<amount>{MONEY})\s*(?P<currency>人民币|港元|美元|欧元|日元|元|CNY|HKD|USD|EUR|JPY)",
+    re.I,
+)
+_CURRENCIES = {"人民币": "CNY", "元": "CNY", "港元": "HKD", "美元": "USD", "欧元": "EUR", "日元": "JPY"}
+
+
+def hotel_claim_conflicts(text, tools):
+    """Check explicit room prices when a specific observed offer can be identified."""
+    offers = [(offer, row["observation_evidence_id"]) for row in tools
+              if row.get("name") == "hotel_search" and row.get("status") == "PASS"
+              and row.get("observation_evidence_id")
+              for offer in row.get("observed", {}).get("candidates", ())
+              if offer.get("label") and offer.get("currency")]
+    if not offers:
+        return []
+    conflicts = []
+    for clause in re.split(r"[。！？；;\n]", text):
+        if re.match(r"^\s*(?:如果|若|假如|假设)", clause):
+            continue
+        previous_end = 0
+        active = None
+        for match in _PRICE.finditer(clause):
+            context = clause[previous_end:match.start()]
+            previous_end = match.end()
+            named = [(offer, ref) for offer, ref in offers if offer["label"] in context]
+            if named:
+                active = named[0] if len(named) == 1 else None
+            elif len(offers) == 1:
+                active = offers[0]
+            if active is None:
+                continue
+            offer, ref = active
+            unit = match["currency"]
+            currency = _CURRENCIES.get(unit, unit.upper())
+            field = "stay_total_fen" if match["stay"] else "nightly_reference_fen"
+            amount = Decimal(match["amount"]) * 100
+            if currency != offer["currency"].upper():
+                field, actual = "currency", currency
+            elif amount != offer.get(field):
+                actual = int(amount) if amount == int(amount) else float(amount)
+            else:
+                continue
+            conflicts.append({"code": "claim_conflict", "field": "hotel." + field,
+                              "expected": offer.get(field), "actual": actual,
+                              "evidence_id": ref, "candidate": offer["label"]})
+    return conflicts
+
+
 def grounded_hotel(draft, observed):
     """Return checked prose or None if its scope or a factual assertion is ambiguous."""
     rows = observed.get("candidates", ())[:2]

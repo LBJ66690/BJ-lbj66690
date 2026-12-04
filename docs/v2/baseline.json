@@ -1,0 +1,241 @@
+{
+  "frozen_at_local_date": "2026-12-04",
+  "github_reviewed_revision": "a169de4a2668ed3de6827383d06f42fe8e3541a7",
+  "v1": {
+    "root": "C:\\Users\\谭友俊\\Desktop\\ict\\guizhou-travel-agent",
+    "source": {
+      "sha": "a169de4a2668ed3de6827383d06f42fe8e3541a7",
+      "branch": "codex/guizhou-travel-r13-natural-conversation",
+      "product_dirty": false,
+      "product_dirty_sha256": "1e18874afaedac7cb41cdb4592f0cca805beefcdc3c680c14061baad97b6d86a",
+      "benchmark_sha256": "ee05c089b0dc291a27ee7aeeee3b455e7d57d50d61d4a774bb5e63aa4492b002",
+      "worktree_clean_at_start": true,
+      "untracked_nonignored_source": [],
+      "git_tree": "4b5d7a3828440ab1c790902f85f6e2bd888ad4e0"
+    },
+    "source_inventory": {
+      "tracked_source_count": 298,
+      "tracked_source_files_digest": "6fc75e8635dd9c16cfcef0ff61eacfdf5064d11286be9eb59c6ac9c914ef581d",
+      "product_import": "C:\\Users\\谭友俊\\Desktop\\ict\\guizhou-travel-agent\\backend\\app.py",
+      "scope": "git ls-files -- backend frontend prompts skills scripts benchmark data travel_*.py；按文件字节 SHA-256 和相对路径计算总指纹。"
+    }
+  },
+  "v2_at_migration": {
+    "root": "C:\\Users\\谭友俊\\Desktop\\ict\\agent-v2",
+    "source": {
+      "sha": "a169de4a2668ed3de6827383d06f42fe8e3541a7",
+      "branch": "codex/guizhou-travel-r13-natural-conversation",
+      "product_dirty": false,
+      "product_dirty_sha256": "1e18874afaedac7cb41cdb4592f0cca805beefcdc3c680c14061baad97b6d86a",
+      "benchmark_sha256": "ee05c089b0dc291a27ee7aeeee3b455e7d57d50d61d4a774bb5e63aa4492b002",
+      "worktree_clean_at_start": true,
+      "git_tree": "4b5d7a3828440ab1c790902f85f6e2bd888ad4e0"
+    }
+  },
+  "git_isolation": {
+    "roots_distinct": true,
+    "git_directories": [
+      "C:/Users/谭友俊/Desktop/ict/guizhou-travel-agent/.git",
+      "C:/Users/谭友俊/Desktop/ict/agent-v2/.git"
+    ],
+    "common_dirs": [
+      ".git",
+      ".git"
+    ],
+    "objects_alternates_files_present": [
+      false,
+      false
+    ],
+    "core_worktree_overrides": [
+      false,
+      false
+    ],
+    "reparse_points_recursive": {
+      "v1": 0,
+      "v2": 0,
+      "errors": 0
+    },
+    "pushes": 0,
+    "effective_branch": "保留现状，不新建分支。",
+    "remotes": {
+      "V1": {
+        "origin_fetch": [
+          "github.com/LBJ66690/BJ-lbj66690"
+        ],
+        "origin_push": [
+          "github.com/LBJ66690/BJ-lbj66690"
+        ]
+      },
+      "V2": {
+        "origin_fetch": [
+          "github.com/LBJ66690/BJ-lbj66690"
+        ],
+        "origin_push": [
+          "github.com/LBJ66690/BJ-lbj66690"
+        ]
+      }
+    }
+  },
+  "runtime": {
+    "frozen_benchmark_model_contract": {
+      "model": "deepseek-v4.1-flash-1017",
+      "reasoning_effort": "max",
+      "case_wall_seconds": 1920,
+      "provider_timeout_seconds": 85,
+      "text_body_idle_seconds": 75,
+      "base_requested_output": 4096,
+      "provider_output_reserve": 4096,
+      "generation_seed": null,
+      "temperature": null,
+      "top_p": null,
+      "b5_limits": "product-native; record actual"
+    },
+    "business_clock": "2026-12-03T12:00:00+08:00",
+    "frozen_conditions": {
+      "python": "3.13.11",
+      "deps": {
+        "uvicorn": "0.54.0",
+        "starlette": "1.10.0",
+        "httpx2": "2.16.2",
+        "mcp": "2.2.0",
+        "jsonschema": "4.26.0",
+        "playwright": null
+      },
+      "prompt": {
+        "agent_system_v2.txt": "82b0b0695c700e01fa98a91b2f265f53e100e43aa719077f0de12b77c4acd1a7"
+      },
+      "tool_contracts": {
+        "E1.input.json": "94b2d874c1550aeeb0069f3c4be6dd5512271a658f4a56cf8c1a2c77ee7d84e0",
+        "E1.output.json": "be4afec5adab25717429466dee1959234a6b17cc1f3c8e1fe1b1df591f7c02c7",
+        "E2.input.json": "c7d7e14628fcbf69ec7c555863df2fc6ff1b5f70aebd3bb2ae61d208ce21f8f7",
+        "E2.output.json": "4e3d10935c030b6a40745a0755eb229c74d6deab99f7d8c50fec81fbb02f9565",
+        "E3.input.json": "cb50a2d8ba91903879aa97efe94b1a2bfb9af76d0cea920e833b5bbb316d2f5f",
+        "E3.output.json": "d886c371dddd743cc94513380fa39d99592cbd227ce796573d707b33c9475ee3",
+        "E4.input.json": "774b53d15c7be114c3ffa244e74d62a576931ec5bea458b418fece8434cf125f",
+        "E4.output.json": "277f0f679466ba8f5b808afb088b82ff4ccb67e68668e7549309aa372bb32ce3",
+        "E5.input.json": "27a2a48d5114030a121c52e261192204128f2f057857097258dc58194b92c920",
+        "E5.output.json": "f6fd636b77a00d27f41442787508267ec2cdfd8d5b04779672c7753766bad52c",
+        "E6.input.json": "ddca7b5ac0226a36fa3eb6dd9737bd2748ed934325c1eb7b81018ec2a2442fca",
+        "E6.output.json": "5251888f9e7255cef16539e33e624b7deb0135c9b4e902730b50284df551772f",
+        "E7.input.json": "d6f15bc05969de39dccef5316791659a676b99c2accea9af818bb9671bc8e015",
+        "E7.output.json": "30714b00155c5404052d2394cbd82e4e0f106c57908a1558e6880fd38ed164bc",
+        "S1.input.json": "21ee59daa356522176397032070228b2a2b4f54f96d0e3119d604b4f1652e317",
+        "S1.output.json": "986fd14ee05830146faaf04c7ef58a06e37d3cc5b64723e5b325b75dda9be50f",
+        "S2.input.json": "a44969ccfc13ca5358d4b00039b9d96603d0eb902dbbbf1c028219fabd4fe1c4",
+        "S2.output.json": "7689ab42a850a54b314aa2e0f9402b9de8efc390f94b71e98d7a0a8b1133c427",
+        "S3.input.json": "ea619e965cccac76736b9d29284195ecea3b6502c40af0806f4c57216885fd0c",
+        "S3.output.json": "5c9f5200ef34ab689e1ffbb553104be50d03a5a84f013a55b3a28e0090a407bc",
+        "S4.input.json": "76de593da546c4e5beebadd517865b504be7779dc2ddccdc4564f5c770f9ee87",
+        "S4.output.json": "33ba1fdab57f3613b98a5d5df195b1fa845a0c0e4cee7535588a1f47140ea9dd",
+        "S5.input.json": "b52b4cf4bae1f02a47a8550566b0424064dfa3c34dc00f1932089c596c45527b",
+        "S5.output.json": "74cfcae6413e1db8f6448d856fd4769c3aceccef8f990e80916b4f0dbf87cc21",
+        "S6.input.json": "ecdc70f65e7da2109bc87fc43ba2ffc34c7864378a5084d8777473a649dc42cc",
+        "S6.output.json": "61b7ab069a9b0778d9d8661997e9a0df3e670419d0542ffaf6a7dacce55c92c6",
+        "S7.input.json": "e63798e477526001d44f032114f92873431c763d4de56b806b9d709dc4af70cd",
+        "S7.output.json": "399b556e63ebb88c1f3e1a941f023e764b2899b3f0b143293a3d317c352df0a3",
+        "S8.input.json": "6af17958a9b488d51f7a20cba5e35f921db057ffead19e75b00353a796bc1dfe",
+        "S8.output.json": "347402bcd21213b9dee36247fe4c3a6f7efce45d606ce9d774556f01b28a22ee",
+        "S9.input.json": "9104f093b9b0a58e4bbabd5e8f1be5e7c51d9516f8f0ec81f10e57763c704513",
+        "S9.output.json": "958dc2b59886b4a113a1d77cd0a0d572ff03984492e7aef37a4996a9e0ffc9b1"
+      }
+    },
+    "effective_settings": {
+      "provider": "modelarts",
+      "effort": "max",
+      "evidence_mode": "live",
+      "flags": {
+        "TRAVEL_DEMO_DEFAULTS": false,
+        "TRAVEL_M07_FLIGHTS": false,
+        "TRAVEL_M08_AMAP": false,
+        "TRAVEL_M08_FOOD": false,
+        "TRAVEL_M08_HOTEL": false,
+        "TRAVEL_M10_HOTEL": false,
+        "TRAVEL_M10_NETWORK": false,
+        "TRAVEL_M10_NOTICES": false,
+        "TRAVEL_M19_FOOD": false,
+        "TRAVEL_M19_QUOTES": false
+      },
+      "no_progress_limit": 2
+    },
+    "supplier_mode": "controlled",
+    "initial_case_state": "各版独立新测试账号、独立空临时 SQLite，按原题注入冻结条件；不复制活跃用户数据库。",
+    "scope": "pair 预检使用 bench.ps1 的 B5 配置；不得共用 V1 demo 运行锁、日志或端口。",
+    "product_imports": {
+      "V1": "C:\\Users\\谭友俊\\Desktop\\ict\\guizhou-travel-agent\\backend\\app.py",
+      "V2": "C:\\Users\\谭友俊\\Desktop\\ict\\agent-v2\\backend\\app.py"
+    }
+  },
+  "isolation_check": {
+    "checked_by": "主协调者，实际启动与停止",
+    "start": "start-demo.ps1 -Port 8761 -DataDir .phase2-local/v2 -NoBrowser",
+    "v2_port": 8761,
+    "data_dir": "C:\\Users\\谭友俊\\Desktop\\ict\\agent-v2\\.phase2-local\\v2",
+    "db": ".phase2-local/v2/travel.sqlite3",
+    "health_live_http": 200,
+    "stop": "stop-local.ps1 对同一独立实例退出 0",
+    "original_demo_port": 8760,
+    "original_demo_data_dir": "C:\\Users\\谭友俊\\Desktop\\ict\\guizhou-travel-agent\\.phase2-local\\demo",
+    "migration_configuration": "主协调者将 V2 本地 .mcp.json 的三个旧路径指向 V2。"
+  },
+  "kb": {
+    "files_sha256": {
+      "data/guizhou_kb_snapshot.json": "06e825c92b2a9a7471207e7d5143cea40c07a36b82de34686e7a9c8c3ad35822",
+      "data/guizhou_corpus_documents.jsonl": "e07a6f34396cbf50951520951c7e94824244c6ac763671b959888624d3253c37"
+    },
+    "corpus_version": "guizhou-v1",
+    "upstream_commit": "2265b09602bc68bc15cc8b79f8df4fabda1653c8",
+    "index_version": "06e825c92b2a9a7471207e7d",
+    "source_documents": 115,
+    "chunks": 350,
+    "bge_enabled": true,
+    "vector_index_version": "e68d062d97fe07c5f2db44d9",
+    "loader": "backend/agent_service.py → backend/agent/knowledge.py:KnowledgeBase",
+    "byte_identical_v1": true
+  },
+  "benchmark": {
+    "lock_sha256": "a2275ba65f2db14713fd2e5a9a44b4ac9188ad919ed42bfa11e10dcf4aa1c879",
+    "protocol": "758a39313c7198110a4f4cf0a4df9f410f92101d9b6a1f5e95f485e92ba12e88",
+    "protocol_files": {
+      "datasets/ambiguity.jsonl": "ebba6998a34187fd5fae3dc013452ef5a3906c3b9e46afe386f03851c1d1c281",
+      "datasets/business_acceptance.jsonl": "ce04627176f674e0b57ea3a7806601bf30f4c0dff262572c39bae2b08975d05a",
+      "datasets/complex_scenarios.jsonl": "70f22cb6224a33c39237d1575b63b0c6b1ae8b321acbe6b90c71ff3fd4a36d35",
+      "datasets/execution_chain.jsonl": "ca027b52d96d68b88f6e4c284456fb0fb4697f77afc552dc695cd7e7f5a79e10",
+      "datasets/itinerary.jsonl": "c17c96fb457e7418a52b9cb65678f96a1ee718c69702149ee73cbde06d91db4a",
+      "datasets/multi_turn.jsonl": "686f4ba1608f9f535b430306a0c95e10d9c06024fade7d912a8e592aedcc9bf2",
+      "datasets/tool_decision.jsonl": "4d114e0972b9dea59089bb4b97d030d044839b2a1f8ac6a45c0a99897b92edf4",
+      "datasets/understanding.jsonl": "0623bc466d8475fae71e62ca60fc822ab02ab8f2316bf1e2547ca93010e02e91",
+      "source_validation.py": "78c42f1c976b246645a2c141b0997a480bafdd74943dab7135721508bda85ec5",
+      "schemas/test_case.schema.json": "d7a35dabea977dc099b5d04f5a8828a62753a086221bdac2f42eae5ce1f164a5",
+      "matrix/applicability.csv": "49c7e48c2913bf0901066681098188f021b18022b7fb59c8a5c12c85e1c8b1ea",
+      "matrix/applicability.json": "cdbdadf882e09df33c348ce224ee5f8979cf5175a87ea6e72bb4d850b717c96c"
+    },
+    "zero_request_plan": ".phase2-local/benchmark/runs/20261204T131004Z-27bf5462040a/plan.json",
+    "selected": [
+      "GZ-MULTI-TURN-002.B5.1"
+    ],
+    "validate": {
+      "command": "benchmark/bench.ps1 validate",
+      "exit": 0,
+      "elapsed_ms": 1016,
+      "evidence": ".phase2-local/v2-00/validate.json"
+    },
+    "inventory": {
+      "command": "benchmark/bench.ps1 inventory",
+      "exit": 0,
+      "elapsed_ms": 551,
+      "evidence": ".phase2-local/v2-00/inventory.json"
+    },
+    "source_fidelity": "benchmark validate 本地校验冻结原题与适用矩阵；9 槽清单见 cases/manifest.json。"
+  },
+  "historical_b5": {
+    "plan": ".phase2-local/benchmark/full-20261204-092745/plan.json",
+    "product": {
+      "sha": "8690640877ad451a1c8c65b29697bf878c2da477",
+      "branch": "codex/guizhou-travel-r13-natural-conversation",
+      "product_dirty": true,
+      "product_dirty_sha256": "09e1845df206506ed4a5189d07153c230551109d1b2490d1c639c820d4563082",
+      "benchmark_sha256": "ee05c089b0dc291a27ee7aeeee3b455e7d57d50d61d4a774bb5e63aa4492b002"
+    },
+    "status": "仅历史线索。产品 SHA 和脏工作区指纹均与本次冻结身份不同。"
+  }
+}

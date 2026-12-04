@@ -226,7 +226,8 @@ class TravelApplication:
         return ref
 
     def preview_trip(self, token, current, form=None, *, session_id=None, trip_id=None, use_preferences=False,
-                     arrangements=(), confirm_arrangements=False, arrangement_changes=None, store_draft=True, planning_mode=False):
+                     arrangements=(), confirm_arrangements=False, arrangement_changes=None, store_draft=True,
+                     planning_mode=False, input_provenance=None):
         from travel_routing import QUESTIONS
 
         now = self.clock()
@@ -250,7 +251,10 @@ class TravelApplication:
         elif arrangements:
             locked = (*locked, *(lock_arrangement(item, confirmed=confirm_arrangements, now=now) for item in arrangements))
         question = lock_question or (QUESTIONS[context.next_field] if context.next_field else None)
-        draft = TripDraft(uuid4().hex, context.known_fields, context.provenance, locked, context.missing_fields,
+        provenance = context.provenance
+        if input_provenance:
+            provenance = {key: input_provenance.get(origin.input_field, origin) for key, origin in provenance.items()}
+        draft = TripDraft(uuid4().hex, context.known_fields, provenance, locked, context.missing_fields,
                           question, saved.trip_id if saved else None, saved.revision if saved else None)
         if store_draft:
             with self._memory_guard:

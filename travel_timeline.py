@@ -9,7 +9,7 @@ from pathlib import Path
 from threading import RLock
 from uuid import uuid4
 
-from travel_contract import validate_reply
+from travel_contract import planned_return_origin, validate_reply
 from travel_fares import cost_line as rule_cost_line, summarize_costs
 from travel_rules import POLICY_VERSION, validate_itinerary
 from travel_state import BEIJING
@@ -117,23 +117,46 @@ def return_lock_for(result, locked_items):
     return lock
 
 
-def calc_feasibility(result, *, locked_items, checked_at, affected=None):
+def planned_day_rule_inputs(day, *, legacy_origin=None):
+    """Project the occupied periods and incoming routes onto the existing rules."""
+    modern = "time_blocks" in day
+    visits = [(row["stop_id"], row["entrance_id"], row["incoming_leg"],
+               row["arrival_local"] or (row.get("suggested_start_local") if modern else None),
+               row["departure_local"] or (row.get("suggested_end_local") if modern else None), True)
+              for row in day["stops"]]
+    activities = visits + [(row["block_id"], row.get("location_ref") or "start-unconfirmed", row.get("incoming_leg"),
+                           row["starts_at"], row["ends_at"], False) for row in day.get("time_blocks", ())]
+    prior = day["window"]["starts_at"]
+    previous = None if modern else legacy_origin
+    if modern:
+        activities.sort(key=lambda item: item[3] or "")
+    for key, endpoint, route, start, end, is_visit in activities:
+        leg = dict(route, starts_at=prior, expected_from_id=previous) if route is not None else {}
+        yield dict(stop_id=key, date=day["date"], entrance_id=endpoint, arrival_at=start, departure_at=end,
+                   ends_at=day["window"]["ends_at"], incoming_leg=leg,
+                   check_opening=is_visit, check_booking=is_visit,
+                   stationary_block=not is_visit and route is None and previous == endpoint
+                   and endpoint != "start-unconfirmed")
+        prior = end
+        previous = endpoint if modern or endpoint != "start-unconfirmed" else None
+
+
+def calc_feasibility(result, *, locked_items, checked_at, affected=None, affected_dates=None):
     stops = []
+    if affected is not None:
+        affected = set(affected)
     for day in result["days"]:
         day_stops = day["stops"]
-        prior = day["window"]["starts_at"]
-        prior_endpoint = day_stops[0]["incoming_leg"]["from_id"]
-        changed = affected is None or any(stop["stop_id"] in affected for stop in day_stops)
-        for index, stop in enumerate(day_stops):
-            leg = dict(stop["incoming_leg"], starts_at=prior, expected_from_id=prior_endpoint)
-            stops.append(dict(stop_id=stop["stop_id"], date=day["date"], entrance_id=stop["entrance_id"],
-                              arrival_at=stop["arrival_local"], departure_at=stop["departure_local"],
-                              ends_at=day["window"]["ends_at"], incoming_leg=leg, check_opening=True, check_booking=True))
-            prior = stop["departure_local"]
-            prior_endpoint = stop["entrance_id"]
-            if changed:
-                stop["next_stop_id"] = next_stop(day_stops[index+1:]) if stop["arrival_local"] is not None else None
+        origin = day_stops[0]["incoming_leg"]["from_id"] if day_stops else None
+        projected = list(planned_day_rule_inputs(day, legacy_origin=origin))
+        stops.extend(projected)
+        scoped = affected_dates is not None and day["date"] in affected_dates
+        if affected is not None and scoped:
+            affected.update(row["stop_id"] for row in projected)
+        changed = affected is None or scoped or any(stop["stop_id"] in affected for stop in day_stops)
         if changed:
+            for index, stop in enumerate(day_stops):
+                stop["next_stop_id"] = next_stop(day_stops[index+1:]) if stop["arrival_local"] is not None else None
             day["next_stop_id"] = next_stop(day_stops)
     candidates = [dict(stable_id=item["lock_id"], lock_revision=item.get("lock_revision", 1), kind=item["kind"],
                        fields={"departure_at":item["departure_at"]}) for item in result["locked_items"]]
@@ -148,17 +171,21 @@ def calc_feasibility(result, *, locked_items, checked_at, affected=None):
     returning = result.get("return_leg")
     return_inputs = None
     if returning:
-        returning["leave_at"] = stops[-1]["departure_at"]
+        returning["leave_at"] = planned_return_origin(result["days"][-1])[1]
         return_inputs = dict(returning, departure_at=return_lock_for(result, locked_items).fields["departure_at"],
                              buffer_source="行程预留")
     inputs = dict(stops=stops, checked_at=checked_at, data_mode=result["data_mode"], locked_items=candidates,
                   return_leg=return_inputs, cost_lines=result["budget"]["items"],
                   budget={"original_budget_fen":result["budget"]["cap_fen"], "original_budget_scope":"group"})
+    if affected_dates is not None:
+        inputs["recheck_return"] = result["days"][-1]["date"] in affected_dates
     previous_report = result.get("validation_report")
     if affected is not None and previous_report:
         # The rules retain only exact, unchanged cost lines from the validated saved version.
         inputs["validated_provider_costs"] = previous_report["cost_summary"]["items"]
-    report = validate_itinerary(inputs, (), locks, POLICY_VERSION, affected_stop_ids=affected,
+    report = validate_itinerary(inputs, (), locks, POLICY_VERSION,
+                                affected_stop_ids=None if affected is None else
+                                [row["stop_id"] for row in stops if row["stop_id"] in affected],
                                 previous_report=previous_report)
     if returning:
         returning["arrival_at"] = report["time_details"].get("_return", {}).get("arrival_at")

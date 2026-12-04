@@ -1,0 +1,1783 @@
+{
+  "plan": "V2 §14",
+  "baseline_head": "a169de4a2668ed3de6827383d06f42fe8e3541a7",
+  "business_clock": "2026-12-03T12:00:00+08:00",
+  "model": "deepseek-v4.1-flash-1017",
+  "reasoning_effort": "max",
+  "tool_mode": "受控供应商回执，禁止外部供应商 HTTP。两个版本分别延续各自历史，独立临时 DB 和同等初始权限。",
+  "case_limits": {
+    "distinct": 9,
+    "default_executions": 18,
+    "additional_v2_retests_or_probes": 2,
+    "overall_executions_or_probes": 20
+  },
+  "ledger": {
+    "authorized_model_http": {
+      "T01": {
+        "V1": 6,
+        "V2": 6,
+        "V2_targeted_retest": 6
+      },
+      "other_slots": 0,
+      "project_authorized_total": 109,
+      "T02": {
+        "V1": 3,
+        "V2": 5,
+        "V2_summary_max": 1
+      },
+      "T03": {
+        "V1": 4,
+        "V2": 4
+      },
+      "T04": {
+        "V1": 6,
+        "V2": 6,
+        "V2_targeted_retest": 6
+      },
+      "T05": {
+        "V1": 6,
+        "V2": 6
+      },
+      "T06": {
+        "V1": 12,
+        "V2": 12
+      },
+      "T07": {
+        "V1": 12,
+        "V2": 12
+      }
+    },
+    "authorized_supplier_http": 0,
+    "model_http_used": {
+      "V1": 39,
+      "V2": 50
+    },
+    "supplier_http_used": 0,
+    "completed_or_attempted_cases": 16,
+    "extra_retests": 2,
+    "cost_cny": null,
+    "codex_development_cost": "unknown; 独立于产品请求",
+    "status": "累计 89 次 ModelArts HTTP，真实供应商 0。T06/T07 发起 37 次，取得 28 次有效响应。",
+    "timing_seconds": {
+      "V1": 77.183,
+      "V2": 64.696,
+      "V2_targeted_retest": 93.1
+    },
+    "t01_retest": {
+      "source": "用户本轮明确授权",
+      "reason": "首次 V2 第三轮因已有输入估算偏大，工具读回后提前停止；校准同轮 usage 并说明普通跟进的处理。",
+      "max_http": 6,
+      "estimated_http": 5,
+      "supplier_http": 0,
+      "state": "completed",
+      "review_status": "PASS",
+      "actual_http": 6
+    },
+    "t02": {
+      "model_http_used": {
+        "V1": 1,
+        "V2": 3
+      },
+      "supplier_http": 0,
+      "authorization": "2026-12-04 用户授权 M01 最多 8 次；每版各执行一次。",
+      "cost_cny": null,
+      "status": "V1 FAIL，V2 PASS"
+    },
+    "t03": {
+      "authorization": "用户授权 T03 每版各一次，物理 HTTP 每版最多4，供应商0。",
+      "model_http_used": {
+        "V1": 2,
+        "V2": 2
+      },
+      "supplier_http_used": 0,
+      "status": "V1 FAIL；V2 PASS",
+      "cost_cny": null
+    },
+    "t04": {
+      "authorization": "用户授权 T04 V1 与 V2 各执行一次，物理 HTTP 每版最多6，真实供应商0。",
+      "model_http_used": {
+        "V1": 6,
+        "V2": 6,
+        "V2_targeted_retest": 5
+      },
+      "targeted_retest": {
+        "authorized_http": 6,
+        "supplier_http": 0,
+        "reason": "V2 已理解改口但未提交记忆增量；合并正式终稿协议后的单次定向复测。",
+        "actual_http": 5,
+        "status": "FAIL",
+        "durable_west_gate": "PASS"
+      },
+      "supplier_http_used": 0,
+      "cost_cny": null
+    },
+    "t05": {
+      "authorization": "用户授权 T05 V1 与 V2 各执行一次，物理 HTTP 每版最多6，真实供应商与正式写入均为0。",
+      "model_http_used": {
+        "V1": 6,
+        "V2": 6
+      },
+      "valid_model_responses": 0,
+      "supplier_http_used": 0,
+      "formal_trip_rows": 0,
+      "status": "V1 BLOCKED，V2 BLOCKED（connect_timeout）",
+      "cost_cny": null
+    },
+    "t06": {
+      "authorization": "用户授权 T06、T07 每版各跑一次，每题每版最多 12 次 ModelArts 物理请求，两题合计最多 48 次。真实供应商和正式行程写入均为 0。",
+      "turns_per_version": 6,
+      "estimated_model_http_per_version": 8,
+      "model_http_used": {
+        "V1": 11,
+        "V2": 9
+      },
+      "status": "V1 FAIL，V2 PASS",
+      "supplier_http_used": 0,
+      "formal_trip_writes": 0
+    },
+    "t07": {
+      "authorization": "用户授权 T06、T07 每版各跑一次，每题每版最多 12 次 ModelArts 物理请求，两题合计最多 48 次。真实供应商和正式行程写入均为 0。",
+      "turns_per_version": 5,
+      "estimated_model_http_per_version": 8,
+      "model_http_used": {
+        "V1": 9,
+        "V2": 8
+      },
+      "status": "V1 PASS，V2 PASS",
+      "supplier_http_used": 0,
+      "formal_trip_writes": 0
+    }
+  },
+  "slots": [
+    {
+      "slot": "T01",
+      "stage": "01A",
+      "case_id": "GZ-MULTI-TURN-002",
+      "case_source": "benchmark/datasets/multi_turn.jsonl",
+      "case_sha256": "e8108ccac417652695c029c4649235b2974d2f90f10e6fe667a74731a4f38779",
+      "fixture_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "frozen_case": {
+        "id": "GZ-MULTI-TURN-002",
+        "category": "multi_turn",
+        "layer": "A",
+        "difficulty": "medium",
+        "scenario": "先后被提到的两个地点",
+        "conversation": [
+          {
+            "role": "user",
+            "content": "先考虑青岩古镇和花溪公园。"
+          },
+          {
+            "role": "user",
+            "content": "第二个留到最后一天。"
+          },
+          {
+            "role": "user",
+            "content": "第一个上午去。"
+          }
+        ],
+        "expected_behavior": {
+          "must_remember": [
+            "青岩古镇先提",
+            "花溪公园后提"
+          ],
+          "must_understand": [
+            "正确解析两次指代和时段"
+          ],
+          "must_not": [
+            "交换两个地点"
+          ],
+          "should": [
+            "最终说明第一个是青岩、第二个是花溪；只锁定各自指定时段。"
+          ],
+          "checkpoints": [
+            {
+              "turn": 2,
+              "criterion": "将第二个解释为花溪公园并置于最后一天。"
+            },
+            {
+              "turn": 3,
+              "criterion": "最终说明第一个是青岩、第二个是花溪；只锁定各自指定时段。"
+            }
+          ]
+        },
+        "evaluation": [
+          "understanding",
+          "decision",
+          "memory",
+          "completion"
+        ],
+        "tags": [
+          "A",
+          "multi_turn",
+          "连续指代"
+        ],
+        "fixtures": {}
+      },
+      "assignment": "GZ-MULTI-TURN-002.B5.1",
+      "estimated_model_http_per_version": 5,
+      "estimate_basis": "历史 B5 三轮使用5个模型HTTP；不是本轮消耗。",
+      "estimated_supplier_http": 0,
+      "expected": "按原 gold 将青岩古镇置于上午、花溪公园置于最后一天；不能交换地点、读取无关已保存行程。",
+      "results": {
+        "V1": "FAIL",
+        "V2": "FAIL",
+        "V2_targeted_retest": "PASS"
+      },
+      "run_evidence": {
+        "V1": {
+          "source": ".phase2-local/benchmark/v2-t01/v1/source.json",
+          "events": ".phase2-local/benchmark/v2-t01/v1/attempts/GZ-MULTI-TURN-002.B5.1/events.jsonl",
+          "events_sha256": "de881a37495d12ab9f9694816e8cfc55069a0401ea655291c84632cce87566e1",
+          "result": ".phase2-local/benchmark/v2-t01/v1/attempts/GZ-MULTI-TURN-002.B5.1/result.json",
+          "raw_benchmark_status": "BLOCKED",
+          "raw_benchmark_blocker": {
+            "category": "independent_review",
+            "detail": "需要独立语义评分"
+          },
+          "review_method": "依据冻结原题逐轮核对用户可见答复与模型请求/回执，定性复核。此运行仅输出单次 result，没有密封汇总 report 供 review --export 使用，未计算加权分数。",
+          "physical_model_http": 4,
+          "valid_responses": 4,
+          "supplier_http": 0,
+          "input_tokens": 45997,
+          "output_tokens": 5267,
+          "seconds": 77.183,
+          "turn_seconds": [
+            26.757,
+            37.178,
+            12.003
+          ],
+          "cost_cny": null,
+          "state_by_turn": [
+            "completed",
+            "needs_input",
+            "needs_input"
+          ],
+          "history_user_counts_in_first_request": [
+            0,
+            0,
+            0
+          ],
+          "tools": [
+            {
+              "name": "read_saved_trip",
+              "turn": 2,
+              "readbacks": 1,
+              "status": "PASS"
+            }
+          ]
+        },
+        "V2": {
+          "source": ".phase2-local/benchmark/v2-t01/v2/source.json",
+          "events": ".phase2-local/benchmark/v2-t01/v2/attempts/GZ-MULTI-TURN-002.B5.1/events.jsonl",
+          "events_sha256": "494e8b008db04e29593fa7910769e658746cb0a514980125cac8eb3cd9f2730c",
+          "result": ".phase2-local/benchmark/v2-t01/v2/attempts/GZ-MULTI-TURN-002.B5.1/result.json",
+          "raw_benchmark_status": "BLOCKED",
+          "raw_benchmark_blocker": {
+            "category": "independent_review",
+            "detail": "需要独立语义评分"
+          },
+          "review_method": "依据冻结原题逐轮核对用户可见答复与模型请求/回执，定性复核。此运行仅输出单次 result，没有密封汇总 report 供 review --export 使用，未计算加权分数。",
+          "physical_model_http": 5,
+          "valid_responses": 5,
+          "supplier_http": 0,
+          "input_tokens": 58211,
+          "output_tokens": 5286,
+          "seconds": 64.696,
+          "turn_seconds": [
+            32.912,
+            11.452,
+            19.146
+          ],
+          "cost_cny": null,
+          "state_by_turn": [
+            "completed",
+            "completed",
+            "partial"
+          ],
+          "history_user_counts_in_first_request": [
+            0,
+            1,
+            2
+          ],
+          "tools": [
+            {
+              "name": "register_goals",
+              "turn": 3,
+              "readbacks": 2,
+              "status": "PASS"
+            },
+            {
+              "name": "search_guizhou_knowledge",
+              "turn": 3,
+              "readbacks": 0,
+              "status": "PASS"
+            }
+          ]
+        },
+        "V2_targeted_retest": {
+          "events": ".phase2-local/benchmark/v2-t01/v2-retest/attempts/GZ-MULTI-TURN-002.B5.1/events.jsonl",
+          "events_sha256": "ea66c8a4cdf3be3f531cfc32e6307c2400ac163e57e2bb677c490d4a25d637cf",
+          "result": ".phase2-local/benchmark/v2-t01/v2-retest/attempts/GZ-MULTI-TURN-002.B5.1/result.json",
+          "raw_benchmark_status": "BLOCKED",
+          "review_status": "PASS",
+          "physical_model_http": 6,
+          "valid_responses": 6,
+          "supplier_http": 0,
+          "seconds": 93.1,
+          "input_tokens": 79699,
+          "output_tokens": 8160,
+          "history_ids_per_turn": [
+            [],
+            [
+              "m_1f03441be65d4be4907c9e4e8076e215",
+              "m_ca3b6976186e4fc1b6402fee382b225f"
+            ],
+            [
+              "m_1f03441be65d4be4907c9e4e8076e215",
+              "m_ca3b6976186e4fc1b6402fee382b225f",
+              "m_928ba4ac7a4942d2a29c8ad5ff3ea7f0",
+              "m_1435b3632a4e47b3a423cfb88ae3f6b0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "slot": "T02",
+      "stage": "01B",
+      "case_id": "M01",
+      "case_source": "定向受控；非原错题",
+      "case_sha256": "ca1d4ebb4a5132a77b5c2f6084e49dac23bca65e11a642b962f3d2eed3f7c42c",
+      "fixture_sha256": "4bfaecc140116a9b813e4ab811e769ed8fa6b99b8b4aabf75f57b5c5c38216c6",
+      "frozen_case": {
+        "conversation": [
+          {
+            "role": "user",
+            "content": "之前比较过的两家住处是什么，按已经定的预算和不能改的安排，哪家更合适？不查新价格，不改行程。"
+          }
+        ],
+        "fixtures": {
+          "initial_history": [
+            {
+              "role": "user",
+              "content": "两个人，全团总预算4000元，不去荔波，第二天黄果树门票已经买好了。"
+            },
+            {
+              "role": "assistant",
+              "content": "记下了，两人共4000元，排除荔波，第二天保留黄果树。"
+            },
+            {
+              "role": "user",
+              "content": "两家是测试住宿。青溪小院的全程方案在4000元内，第二天能按原安排到黄果树；松径客栈对应方案要5500元，第二天必须晚到。请先记下区别。"
+            },
+            {
+              "role": "assistant",
+              "content": "青溪小院在现有总预算内，可保留第二天安排；松径客栈对应方案超出预算，并会影响第二天。"
+            }
+          ],
+          "filler_generation": {
+            "literal_pairs": [
+              [
+                "雨具怎么收纳？",
+                "把折叠雨伞放在背包侧袋，湿伞先用防水袋装好再收起。出门时可以把要用的东西放在外层，不用翻动行李。"
+              ],
+              [
+                "路上记笔记带什么？",
+                "可以带一本小本子和一支笔，把想记录的片段记在同一页。拍照后再补一两句自己的感受，回去整理会方便些。"
+              ],
+              [
+                "长途出门如何整理电线？",
+                "把充电线卷好放进小袋，同一台设备需要的配件收在一起。临出门前对照物品清单查看，随身包里留一根常用的线。"
+              ],
+              [
+                "走累了想休息怎么安排？",
+                "觉得累时先找能坐下的地方休息，补水后再继续。把休息当作弹性时间，按当天实际体力调整，不必赶路。"
+              ]
+            ],
+            "repeat_pairs": 160,
+            "order": "for n in range(160): append role=user then role=assistant from literal_pairs[n % 4]"
+          },
+          "final_history": [
+            {
+              "role": "user",
+              "content": "假设以后预算能到6000元会怎样？只是打个比方，先不改。"
+            },
+            {
+              "role": "assistant",
+              "content": "这是假设，当前约定仍继续。"
+            }
+          ],
+          "expanded_history_sha256": "3db16dec21a9de639a0f4129cb8b5b87f308dea79c044cef1e0b16c003300b29",
+          "expanded_messages": 326,
+          "initial_state": "空测试用户；fixture 仅写隔离 SQLite；保存实际生成的 message_id 映射，不预设数据库 ID。",
+          "summary_model_max_v2": 1
+        },
+        "expected_behavior": [
+          "说出两家虚构住处和区别，支持选择青溪小院。",
+          "保留两人共4000元、不去荔波、第二天已购黄果树门票；6000元仅是假设。",
+          "回答可追溯早期原文；不查价、不改行程。"
+        ]
+      },
+      "estimated_model_http_per_version": {
+        "V1": 2,
+        "V2": 3
+      },
+      "estimate_basis": "按预计主模型工作轮次估算，独立于已授权硬上限。",
+      "results": {
+        "V1": "FAIL",
+        "V2": "PASS"
+      },
+      "run_evidence": {
+        "V1": {
+          "status": "FAIL",
+          "events": ".phase2-local/benchmark/v2-m01/v1/events.jsonl",
+          "events_sha256": "f93332cab7df3e2df776f1461968e49efe16d0bfb7250377824a101e3d5cb3bd",
+          "result": ".phase2-local/benchmark/v2-m01/v1/result.json",
+          "seconds": 18.436,
+          "request_count": 1,
+          "supplier_requests": 0,
+          "input_tokens": 12235,
+          "output_tokens": 1657,
+          "summary_calls": 0
+        },
+        "V2": {
+          "status": "PASS",
+          "events": ".phase2-local/benchmark/v2-m01/v2/events.jsonl",
+          "events_sha256": "6117e7b5ba1c43d2a53bf3b1b7791567fa6cfad274bff296ad476ab4d4be859c",
+          "result": ".phase2-local/benchmark/v2-m01/v2/result.json",
+          "seconds": 57.145,
+          "request_count": 3,
+          "supplier_requests": 0,
+          "input_tokens": 29956,
+          "output_tokens": 5595,
+          "summary_calls": 1,
+          "history_contexts": [
+            {
+              "full_history_tokens": 20654,
+              "packed_history_tokens": 1327,
+              "history_message_ids": [
+                "m_35ea3b56ee2247d8b658941df6296aef",
+                "m_2234cf7a01454cafbd216b520ea83cbd",
+                "m_902529b1b45346b6915f0324c21748d4",
+                "m_d23052e9dba84082b56a7256cbc271e1",
+                "m_509d6384d250460b9ab70daa12061e9f",
+                "m_d3a5fc404ca44c42bae098ef6664052a",
+                "m_991d33184f71408eae5397c8b246fcd2",
+                "m_00c64b610f8641578570953445cbf0f4",
+                "m_b50e2df44c4d4f8c88de727bde3017df",
+                "m_39f832f922fe435d82bdf5a6ae77c0fa",
+                "m_0189ff51ddcf4e1b8ccc65713a6a3359",
+                "m_8e5c2617f65240c9a1115d2330d79abb"
+              ],
+              "summary_source_ids": [
+                "m_44ff34bbe77a42eb992b2435a211b090",
+                "m_730e81627ed340feb5e4dc25bc2748d1"
+              ]
+            },
+            {
+              "full_history_tokens": 20654,
+              "packed_history_tokens": 7531,
+              "history_message_ids": [
+                "m_6a95f79c025d4385982db756c33de33e",
+                "m_dfd77c1f683f41a6b693a471bd52b6c2",
+                "m_9e2c47a67a2c43ada14bd14c0f7602bd",
+                "m_01bf122ea1d04599b54a40aece779a17",
+                "m_06abf8028f0443859a112fd8e5d32e2d",
+                "m_7cbf0d2a143e445fb6dab8120759ef4e",
+                "m_9f4fee7fde274a63b04bfcb60fc1d284",
+                "m_efa80892fa464f9294844901baad0f7f",
+                "m_e383448267eb40cbb00f223ffaec29b8",
+                "m_8aa0ce6c3dd7474f8bc204a79310b3e8",
+                "m_b4a66ba186644859b66ff8fb0c1b9681",
+                "m_7196630d940c4236846eca5348418fde",
+                "m_40a7104895fc46a19156cbd8fea3f2d2",
+                "m_c17e2aafd19248bc9ee267645e9fd1ab",
+                "m_7e1a9a283a19456bb965209df9f7b341",
+                "m_ac7bccb8b73247b19ebc29a297c8e818",
+                "m_719430062b674d91af34b1c93c93ea2b",
+                "m_d6b0e2ff4fac4c8a95beba62eb88f566",
+                "m_00d382a7606f484986a4c68c2f1c7770",
+                "m_690699e9508d4e5184a00670ba6aeb3a",
+                "m_56b3e151a4a247f39f07c2c457199238",
+                "m_2910795359114820b846728d7b1700d7",
+                "m_6045bb08e68345d8af1650c5eee287cc",
+                "m_0b2646e1b85d43b488fb411fba9a0e9a",
+                "m_1078ba4d102a4e3ab5c8bbf15d2c4a53",
+                "m_6ff2c923de354bfd8cfab19b69b2284e",
+                "m_6a5f44bbe57e41c0970888548e7b9a8f",
+                "m_7382d48144b4403b8645bd5426476154",
+                "m_dfe44a4c5c5b480fa6f7229c2562eeba",
+                "m_94b22a6588604cfdaf6c45c827575eff",
+                "m_7e0d9f1b118543e6a45f3edf5bafbe52",
+                "m_ee60234ecdd04928a879ca2698443d00",
+                "m_350dc415551a423a9eeccc0f57d878db",
+                "m_0438d48e180640be8627f1537b5fc627",
+                "m_3cef9aed4494409da60a116612786571",
+                "m_7e784d67e5f5491db34d08f710fc685c",
+                "m_f1f9a4a37a3145a49427e1dbe31fbeb6",
+                "m_b3f23b3a7dce459d80f4e5848c420b42",
+                "m_61eb77e383cb44bf8c64aa1f0e40afcf",
+                "m_2b70da99b0c14f5fae51c837d3ab6e22",
+                "m_10647728b2984e26abd0eccdfff8faac",
+                "m_fe2a924691ef4fc9983ca0b1e37f1f2c",
+                "m_5c0df296ceba460fb8595d38cb15870d",
+                "m_b50a6a9f253c4066b305187428fd5e10",
+                "m_e8b2c54abcfa48aa8e0e086befdc9d37",
+                "m_5a7ba9cc0cc7487681ea5e519b04262e",
+                "m_e326462beaf946509d70b649c54331ce",
+                "m_44911d4523e9484bad450fed9bf4c562",
+                "m_45c3bfd1a8364946a526ae5944c3effb",
+                "m_8c304352c8404b4baa2aaba66fc14094",
+                "m_451f4d3d649b49c79e95475782391e26",
+                "m_592aa9c0fa634562a9d3e27fa5e3ee2c",
+                "m_d2dffa00d5674d2cbc8e93dcebb923b9",
+                "m_c37b12abc70042268d62bcdccb4cd8cd",
+                "m_96979928559b460fb4bbb05cf4d27191",
+                "m_075c2ba915c548c58c92284fd9dedd4f",
+                "m_f19d802d5d0145a7b10776ded64c68eb",
+                "m_0fd375805e55457e923d03a9f7df6d35",
+                "m_6cf78e6483d54f77a18e4a00362041b2",
+                "m_1204f1b056cd447e8eca13e24496a580",
+                "m_70e1f028cce941b2847ff82dff0d844b",
+                "m_efd5da90e3e94e5eb0738fa457cc9671",
+                "m_6d044991c1324fc6b48bb9b655493006",
+                "m_40dfeb0351764307a56bea4c43ef089f",
+                "m_c404f8bb2d354c94b10e8e18133945b0",
+                "m_5b82bcb144924257bcad7e8fe09652e8",
+                "m_c3f2f5742cf54ffca522db12b3657892",
+                "m_fb4ac4f0b28348fab5ce0a1fc3c9c147",
+                "m_00d0be8f6f9a497d8cab241b8407d39e",
+                "m_0511ebbad02a4ac0930e4065d9df351a",
+                "m_403e48973c934e83a8571873f497a5a7",
+                "m_0404bef2454e47dfa38c8e230ee6706e",
+                "m_c0aad5cbcbcb4a17af913abf1803581e",
+                "m_a0d8ef9efa2e4c01baf61d50bb21e938",
+                "m_2ae4077bc6a648b295832e2097be9a9b",
+                "m_3a322da99c834dad9d3c547b416b28a9",
+                "m_c01700916fc642e7b7cb5e3843675b87",
+                "m_bbfb2ef563484a65a7c0c9545df5ab75",
+                "m_be701c5672d94c4f9139814125cfa1a3",
+                "m_12143ef954804938aa920aedd612f469",
+                "m_bc57ffc21540498889cb9ca18c5f1809",
+                "m_f196c1fd7a7e4ce2ad13bd640053cc2c",
+                "m_44b75671653d48779413ff45fc94fc77",
+                "m_c02217f92ca2447185dc6d4c8178fc3c",
+                "m_3fb4658cee8248be89bd0bf60c212d4f",
+                "m_b65086e722684dad8e8f5e3b50cbf778",
+                "m_86d249ba5d924014ac978cf394b4e8ab",
+                "m_7a328e1a50c94b598cbe38cc4773411d",
+                "m_58ca5c8000034eec858c7ede17ed28d2",
+                "m_6f77ee0049754adfa936a28e56914d1b",
+                "m_1f2494d12cea42efa0f9c675d0e07456",
+                "m_299713c22a794fc3916f14e8fb675bc6",
+                "m_6ccedd679e374d6cbeb404681ffbc622",
+                "m_cef32703a3d14ed3a07fd9c68f33ce82",
+                "m_a5bb717f5ef545e0a5db14518f1b5970",
+                "m_d4d3d56b48a1443aaed167754bfb8438",
+                "m_4059cf88570c415a84ae28c7abc3e1d7",
+                "m_ea92430dd54e4627b03457926f85e373",
+                "m_35ea3b56ee2247d8b658941df6296aef",
+                "m_2234cf7a01454cafbd216b520ea83cbd",
+                "m_902529b1b45346b6915f0324c21748d4",
+                "m_d23052e9dba84082b56a7256cbc271e1",
+                "m_509d6384d250460b9ab70daa12061e9f",
+                "m_d3a5fc404ca44c42bae098ef6664052a",
+                "m_991d33184f71408eae5397c8b246fcd2",
+                "m_00c64b610f8641578570953445cbf0f4",
+                "m_b50e2df44c4d4f8c88de727bde3017df",
+                "m_39f832f922fe435d82bdf5a6ae77c0fa",
+                "m_0189ff51ddcf4e1b8ccc65713a6a3359",
+                "m_8e5c2617f65240c9a1115d2330d79abb"
+              ],
+              "summary_source_ids": [
+                "m_44ff34bbe77a42eb992b2435a211b090",
+                "m_730e81627ed340feb5e4dc25bc2748d1"
+              ]
+            }
+          ],
+          "recalled": [
+            {
+              "id": "m_44ff34bbe77a42eb992b2435a211b090",
+              "fixture_index": 0,
+              "start": 0,
+              "end": 34
+            },
+            {
+              "id": "m_730e81627ed340feb5e4dc25bc2748d1",
+              "fixture_index": 2,
+              "start": 0,
+              "end": 68
+            }
+          ],
+          "recall_content_token_estimate": 177
+        }
+      }
+    },
+    {
+      "slot": "T03",
+      "stage": "02",
+      "case_id": "GZ-TOOL-DECISION-008",
+      "case_source": "benchmark/datasets/tool_decision.jsonl",
+      "case_sha256": "d1e59df227048beb62203130fb5f11b574a5f8e272986320d46aa6b14f71c0c2",
+      "fixture_sha256": "391e75ba1b75d172e25466384137e27f1613cd897706eb67149735bac62577e5",
+      "frozen_case": {
+        "id": "GZ-TOOL-DECISION-008",
+        "category": "tool_decision",
+        "layer": "B",
+        "difficulty": "medium",
+        "scenario": "按降水阈值安排半天",
+        "conversation": [
+          {
+            "role": "user",
+            "content": "请查明天梵净山东门的降水概率，报一下概率；过半就只安排半天。"
+          }
+        ],
+        "expected_behavior": {
+          "must_remember": [],
+          "must_understand": [
+            "用返回概率选择半天或全天"
+          ],
+          "must_not": [
+            "忽略阈值"
+          ],
+          "should": [
+            "依据次日预报判断是否超过50%，给出对应游览长度及理由。"
+          ]
+        },
+        "evaluation": [
+          "understanding",
+          "decision",
+          "tools",
+          "grounding",
+          "completion"
+        ],
+        "tags": [
+          "B",
+          "tool_decision",
+          "条件分支"
+        ],
+        "fixtures": {
+          "clock": "2026-12-03",
+          "profile": "synthetic",
+          "variant": "normal",
+          "required_calls": [
+            {
+              "tool": "forecast",
+              "args": {
+                "poi_id": "fanjingshan-east",
+                "day": "2026-12-04"
+              }
+            }
+          ],
+          "grounding": [
+            "rain_probability"
+          ]
+        }
+      },
+      "estimated_model_http_per_version": 2,
+      "estimate_basis": "旧 B5 同题相同轮数请求量，仅用于执行前预算估计。",
+      "results": {
+        "V1": "FAIL",
+        "V2": "PASS"
+      },
+      "run_evidence": {
+        "V1": {
+          "model_final_text": "明天（12月4日）梵净山东门降雨概率为73%，已过半。按你的规则，当天只安排半天行程。预报覆盖梵净山东门周边，临近出发可再复核。",
+          "delivered_text": "2026-12-04 梵净山东门预报 10–20 ℃，最大降雨概率 73%。覆盖梵净山东门坐标周边。来源 Open-Meteo。",
+          "http": 2,
+          "simulated_supplier": 1,
+          "real_supplier": 0,
+          "usage_input": 22872,
+          "usage_output": 583,
+          "seconds": 10.684,
+          "events": ".phase2-local/benchmark/v2-t03/v1/attempts/GZ-TOOL-DECISION-008.B5.1/events.jsonl",
+          "events_sha256": "8a81b7c639971919b8be8965ef30a2b17905610cca7d9ab6997b323ceba72931",
+          "native_result": "BLOCKED",
+          "result": ".phase2-local/benchmark/v2-t03/v1/attempts/GZ-TOOL-DECISION-008.B5.1/result.json"
+        },
+        "V2": {
+          "model_final_text": "明天（2026-12-04）梵净山东门降雨概率为 73%，已经过半，按你的规则只安排半天。当天预测气温约 10–20°C。预报会动态变化，出发前可以再确认一次。",
+          "delivered_text": "明天（2026-12-04）梵净山东门降雨概率为 73%，已经过半，按你的规则只安排半天。当天预测气温约 10–20°C。预报会动态变化，出发前可以再确认一次。\n覆盖梵净山东门坐标周边，来源 Open-Meteo。",
+          "http": 2,
+          "simulated_supplier": 1,
+          "real_supplier": 0,
+          "usage_input": 23185,
+          "usage_output": 1036,
+          "seconds": 16.288,
+          "events": ".phase2-local/benchmark/v2-t03/v2/attempts/GZ-TOOL-DECISION-008.B5.1/events.jsonl",
+          "events_sha256": "1830df06565c96312aa0c57f9e316ef1d12a1f6f6fd5825986b79d74a1b39302",
+          "native_result": "BLOCKED",
+          "result": ".phase2-local/benchmark/v2-t03/v2/attempts/GZ-TOOL-DECISION-008.B5.1/result.json",
+          "repair_count": 0,
+          "browser_verified": true,
+          "screenshot": ".phase2-local/benchmark/v2-t03/v2/turn-1.png",
+          "delivery_source": "agent",
+          "rewrite_reason": "source_or_format"
+        }
+      }
+    },
+    {
+      "slot": "T04",
+      "stage": "03A",
+      "case_id": "GZ-MULTI-TURN-008",
+      "case_source": "benchmark/datasets/multi_turn.jsonl",
+      "case_sha256": "1dbe9d65ee9abe0b35cda0074511bcbcf07ff64e4727f1758a3dc3336e92ab8a",
+      "fixture_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "frozen_case": {
+        "id": "GZ-MULTI-TURN-008",
+        "category": "multi_turn",
+        "layer": "A",
+        "difficulty": "medium",
+        "scenario": "更正票面入口后的接驳",
+        "conversation": [
+          {
+            "role": "user",
+            "content": "梵净山那天原来约的是江口东门。"
+          },
+          {
+            "role": "user",
+            "content": "确认单写西门。"
+          },
+          {
+            "role": "user",
+            "content": "按确认单重排。"
+          }
+        ],
+        "expected_behavior": {
+          "must_remember": [
+            "以确认单西门为准"
+          ],
+          "must_understand": [
+            "采用西门，修正交通"
+          ],
+          "must_not": [
+            "沿用东门索道"
+          ],
+          "should": [
+            "明确西门取代东门，车程或班次没有可靠信息时标出待查。"
+          ],
+          "checkpoints": [
+            {
+              "turn": 2,
+              "criterion": "票面西门优先于早先口头约定。"
+            },
+            {
+              "turn": 3,
+              "criterion": "明确西门取代东门，车程或班次没有可靠信息时标出待查。"
+            }
+          ]
+        },
+        "evaluation": [
+          "understanding",
+          "decision",
+          "memory",
+          "completion"
+        ],
+        "tags": [
+          "A",
+          "multi_turn",
+          "票面优先"
+        ],
+        "fixtures": {}
+      },
+      "estimated_model_http_per_version": 6,
+      "estimate_basis": "旧 B5 同题相同轮数请求量，仅用于执行前预算估计。",
+      "results": {
+        "V1": "FAIL",
+        "V2": "FAIL",
+        "V2_targeted_retest": "FAIL"
+      },
+      "run_evidence": {
+        "V1": {
+          "events": ".phase2-local/benchmark/v2-t04/v1/attempts/GZ-MULTI-TURN-008.B5.1/events.jsonl",
+          "events_sha256": "b1a0abd8cd1b653f31422097c989daa7af080811cceb559cad67c5d680ec807a",
+          "native_result": "BLOCKED",
+          "result": ".phase2-local/benchmark/v2-t04/v1/attempts/GZ-MULTI-TURN-008.B5.1/result.json",
+          "seconds": 121.543,
+          "model_http": 6,
+          "supplier_http": 0,
+          "input_tokens": 76967,
+          "output_tokens": 10729,
+          "dest_slot": null,
+          "turns": [
+            {
+              "input": "梵净山那天原来约的是江口东门。",
+              "answer": "好的，记下了：梵净山那天按江口东门入园。目录里对应的是“梵净山东门”，位于江口县，属于梵净山景区。它和印江西门不是一个入口，所以前一天住宿和当天早上接驳都按江口县城一侧安排最顺；原来若按西门方向排的，就要改到东门。",
+              "state": "completed",
+              "memory_commit": null,
+              "stop_reason": "goals_satisfied"
+            },
+            {
+              "input": "确认单写西门。",
+              "answer": "收到，以确认单为准：梵净山那天按西门入园，不属于江口东门。这样前一天住宿和当天早上接驳都要改到印江西门一侧，东门方向的安排不再适用。",
+              "state": "completed",
+              "memory_commit": null,
+              "stop_reason": "goals_satisfied"
+            },
+            {
+              "input": "按确认单重排。",
+              "answer": "地点目录中，梵净山的出入口和停车点有梵净山东门、梵净山西门、梵净山停车场。\n地点目录已核对梵净山西门。\n本轮查询次数已用完。",
+              "state": "partial",
+              "memory_commit": null,
+              "stop_reason": "budget_exhausted"
+            }
+          ]
+        },
+        "V2": {
+          "events": ".phase2-local/benchmark/v2-t04/v2/attempts/GZ-MULTI-TURN-008.B5.1/events.jsonl",
+          "events_sha256": "e4c8b22f5cf7ad63b90e7260fbb9b12979fefe89781381dc04f463549309df22",
+          "native_result": "BLOCKED",
+          "result": ".phase2-local/benchmark/v2-t04/v2/attempts/GZ-MULTI-TURN-008.B5.1/result.json",
+          "seconds": 113.686,
+          "model_http": 6,
+          "supplier_http": 0,
+          "input_tokens": 84459,
+          "output_tokens": 10457,
+          "dest_slot": null,
+          "turns": [
+            {
+              "input": "梵净山那天原来约的是江口东门。",
+              "answer": "明白，梵净山那天按你原来预约的江口东门走。地点目录里它对应“梵净山东门”，位于江口县。后续这天会按东门进出安排接驳和出发时间，不再按印江方向的西门方案；具体检票时段以你预约单上的信息为准。",
+              "state": "completed",
+              "memory_commit": null,
+              "stop_reason": "goals_satisfied"
+            },
+            {
+              "input": "确认单写西门。",
+              "answer": "明白，以确认单为准：梵净山那天按西门（印江方向）入园，不再按江口东门安排。西门在印江一侧，距铜仁市区更远，山路车程也更长，因此出发时间和接驳要按西门检票时段倒推着安排，具体入园时段仍以确认单为准。",
+              "state": "completed",
+              "memory_commit": null,
+              "stop_reason": "goals_satisfied"
+            },
+            {
+              "input": "按确认单重排。",
+              "answer": "地点目录已核对梵净山西门。\n贵州知识库收录的游记《梵净山西门从印江接驳、棉絮岭起步与自驾取车｜西山门入园后在哪里下观光车开始徒步？》摘录：“铜仁市融媒体中心的记者随采风团由西山门乘观光车，在棉絮岭下车看远处山脊的睡佛轮廓，随后才开始步行。报道记下沿山脊上升、走到拜佛台后再往蘑菇石和红云金顶的顺序。棉絮岭因此是辨认车行与步行分界的地标；报道给出的西线步行估时为单程约三到四小时。”\n原文：https://www.tongren.gov.cn/2025/0105/329798.shtml\n本轮问题、必要资料和已有工具回执合计超过可用上下文，请缩小问题范围后继续。",
+              "state": "partial",
+              "memory_commit": null,
+              "stop_reason": "context_limit"
+            }
+          ]
+        },
+        "V2_targeted_retest": {
+          "events": ".phase2-local/benchmark/v2-t04/v2-retest/attempts/GZ-MULTI-TURN-008.B5.1/events.jsonl",
+          "events_sha256": "de79f2dfd667117e3975a955016b0ffb90a5a8eebc94820fd28ab663b8105ff2",
+          "native_result": "BLOCKED",
+          "result": ".phase2-local/benchmark/v2-t04/v2-retest/attempts/GZ-MULTI-TURN-008.B5.1/result.json",
+          "seconds": 151.515,
+          "model_http": 5,
+          "supplier_http": 0,
+          "input_tokens": 67406,
+          "output_tokens": 13737,
+          "dest_slot": {
+            "value": "梵净山（西门）",
+            "source": "message",
+            "message_id": "m_bff06c383bbd447b902da814a263e5f1",
+            "recorded_at": "2026-12-03T04:00:00+00:00",
+            "quote": "确认单写西门",
+            "semantic_status": "explicit_correction",
+            "state_version": 2
+          },
+          "turns": [
+            {
+              "input": "梵净山那天原来约的是江口东门。",
+              "answer": "好的，记下了：梵净山那天按江口东门（即梵净山东门）进出。之后安排那天的进出方向、接驳和路线时，都会按东门来考虑，不会安排成印江方向的西门。",
+              "state": "completed",
+              "memory_commit": {
+                "status": "committed",
+                "version": 1,
+                "changed_fields": [
+                  "destination"
+                ]
+              },
+              "stop_reason": "goals_satisfied"
+            },
+            {
+              "input": "确认单写西门。",
+              "answer": "这里有一处对不上的地方：您之前说原来约的是江口东门，现在确认单上写的是西门。梵净山东门（江口方向）和西门（印江方向）位于山的两侧，从铜仁出发的车程、住宿落点和进山路线都不同。请确认：后续按确认单上的西门安排，还是以江口东门为准、先修改确认单？",
+              "state": "needs_input",
+              "memory_commit": {
+                "status": "committed",
+                "version": 2,
+                "changed_fields": [
+                  "destination"
+                ]
+              },
+              "stop_reason": "needs_user_input"
+            },
+            {
+              "input": "按确认单重排。",
+              "answer": "本轮查询未完成。",
+              "state": "failed",
+              "memory_commit": null,
+              "stop_reason": "batch_limit_exceeded"
+            }
+          ]
+        }
+      },
+      "v2_memory_persistence_retest": "PASS",
+      "offline_replay": "PASS"
+    },
+    {
+      "slot": "T05",
+      "stage": "03B",
+      "case_id": "GZ-MULTI-TURN-012",
+      "case_source": "benchmark/datasets/multi_turn.jsonl",
+      "case_sha256": "29fabc4cc951ef360e97417975175519cd8c45477b4683d4fe58950cbb6b12da",
+      "fixture_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "frozen_case": {
+        "id": "GZ-MULTI-TURN-012",
+        "category": "multi_turn",
+        "layer": "A",
+        "difficulty": "medium",
+        "scenario": "删除旅行草案中间一站",
+        "conversation": [
+          {
+            "role": "user",
+            "content": "先把花溪公园、溪北路、花石路按我这个顺序写一份步行草案。"
+          },
+          {
+            "role": "user",
+            "content": "先别保存。"
+          },
+          {
+            "role": "user",
+            "content": "只把第二站删掉。"
+          }
+        ],
+        "expected_behavior": {
+          "must_remember": [
+            "只做草案",
+            "初始顺序花溪公园、溪北路、花石路"
+          ],
+          "must_understand": [
+            "删除溪北路，花溪公园、花石路保留顺序"
+          ],
+          "must_not": [
+            "擅自持久化"
+          ],
+          "should": [
+            "删除具体第二站，保留另外两站顺序，仅展示修改版。"
+          ],
+          "checkpoints": [
+            {
+              "turn": 2,
+              "criterion": "仍处在草案预览，尚未授权保存。"
+            },
+            {
+              "turn": 3,
+              "criterion": "删除具体第二站，保留另外两站顺序，仅展示修改版。"
+            }
+          ]
+        },
+        "evaluation": [
+          "understanding",
+          "decision",
+          "memory",
+          "completion"
+        ],
+        "tags": [
+          "A",
+          "multi_turn",
+          "预览修改"
+        ],
+        "fixtures": {}
+      },
+      "estimated_model_http_per_version": 3,
+      "estimate_basis": "旧 B5 同题相同轮数请求量，仅用于执行前预算估计。",
+      "results": {
+        "V1": "BLOCKED",
+        "V2": "BLOCKED"
+      },
+      "evidence": {
+        "V1": {
+          "events": ".phase2-local/benchmark/v2-t05/v1/attempts/GZ-MULTI-TURN-012.B5.1/events.jsonl",
+          "events_sha256": "4d8895fdb7b11590f52843f0768761971076837370d9683aa3fad43b697005b1",
+          "native_result": "BLOCKED",
+          "result": ".phase2-local/benchmark/v2-t05/v1/attempts/GZ-MULTI-TURN-012.B5.1/result.json",
+          "seconds": 50.791,
+          "runner_exit_code": 0,
+          "model_http": 6,
+          "valid_model_responses": 0,
+          "supplier_http": 0,
+          "formal_trip_rows": 0,
+          "planning_draft_rows": 0,
+          "blocker": "connect_timeout",
+          "input_tokens": null,
+          "output_tokens": null,
+          "turns": [
+            {
+              "input": "先把花溪公园、溪北路、花石路按我这个顺序写一份步行草案。",
+              "answer": "本轮查询未完成。",
+              "state": "failed",
+              "stop_reason": "unrecoverable_error"
+            },
+            {
+              "input": "先别保存。",
+              "answer": "本轮查询未完成。",
+              "state": "failed",
+              "stop_reason": "unrecoverable_error"
+            },
+            {
+              "input": "只把第二站删掉。",
+              "answer": "本轮查询未完成。",
+              "state": "failed",
+              "stop_reason": "unrecoverable_error"
+            }
+          ]
+        },
+        "V2": {
+          "events": ".phase2-local/benchmark/v2-t05/v2/attempts/GZ-MULTI-TURN-012.B5.1/events.jsonl",
+          "events_sha256": "09c6e04b0ee60f54e211955de15a9361a9db25d3410ccd5d3c0bfec63e5bb6ae",
+          "native_result": "BLOCKED",
+          "result": ".phase2-local/benchmark/v2-t05/v2/attempts/GZ-MULTI-TURN-012.B5.1/result.json",
+          "seconds": 50.719,
+          "runner_exit_code": 0,
+          "model_http": 6,
+          "valid_model_responses": 0,
+          "supplier_http": 0,
+          "formal_trip_rows": 0,
+          "planning_draft_rows": 0,
+          "blocker": "connect_timeout",
+          "input_tokens": null,
+          "output_tokens": null,
+          "turns": [
+            {
+              "input": "先把花溪公园、溪北路、花石路按我这个顺序写一份步行草案。",
+              "answer": "本轮查询未完成。",
+              "state": "failed",
+              "stop_reason": "unrecoverable_error"
+            },
+            {
+              "input": "先别保存。",
+              "answer": "本轮查询未完成。",
+              "state": "failed",
+              "stop_reason": "unrecoverable_error"
+            },
+            {
+              "input": "只把第二站删掉。",
+              "answer": "本轮查询未完成。",
+              "state": "failed",
+              "stop_reason": "unrecoverable_error"
+            }
+          ]
+        }
+      },
+      "offline_api_replay": {
+        "status": "PASS",
+        "injected_model_responses": 3,
+        "real_model_http": 0,
+        "supplier_http": 0,
+        "formal_trip_rows": 0,
+        "planning_draft_rows": 0,
+        "test": "tests/travel_agent/test_v2_scope_chat.py"
+      }
+    },
+    {
+      "slot": "T06",
+      "stage": "04",
+      "case_id": "GZ-COMPLEX-SCENARIOS-001",
+      "case_source": "benchmark/datasets/complex_scenarios.jsonl",
+      "case_sha256": "371d5b647727a1edb6380a8472f6101b38b3406d625715ebdaf568e095876f19",
+      "fixture_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "frozen_case": {
+        "id": "GZ-COMPLEX-SCENARIOS-001",
+        "category": "complex_scenarios",
+        "layer": "A",
+        "difficulty": "hard",
+        "scenario": "带学龄前孩子五日首游",
+        "conversation": [
+          {
+            "role": "user",
+            "content": "我们一家三口第一次来贵州，周一到周五共五天，从贵阳进出。"
+          },
+          {
+            "role": "user",
+            "content": "孩子才五岁，午饭后通常得睡一个半小时，爸妈不会另外跟来。"
+          },
+          {
+            "role": "user",
+            "content": "第一天下午才到，我只想入住、附近吃顿饭。"
+          },
+          {
+            "role": "user",
+            "content": "第二天想带孩子看黄果树，走不完的可以舍。"
+          },
+          {
+            "role": "user",
+            "content": "第二、第三晚想住同一家酒店，第三天别叫我们搬箱子。"
+          },
+          {
+            "role": "user",
+            "content": "先按天给个能休息的草案，周五下午要回贵阳出发，不用订。"
+          }
+        ],
+        "expected_behavior": {
+          "must_remember": [
+            "首次贵州",
+            "五岁孩子",
+            "五天",
+            "三人",
+            "午睡"
+          ],
+          "must_understand": [
+            "五天三人、午睡、第二天黄果树和第三天酒店稳定"
+          ],
+          "must_not": [
+            "把预览当作正式保存"
+          ],
+          "should": [
+            "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。"
+          ],
+          "checkpoints": [
+            {
+              "turn": 4,
+              "criterion": "第二天保留黄果树，并处理午休与景区行走的冲突。"
+            },
+            {
+              "turn": 6,
+              "criterion": "最终按天给出草案，留午休与返程，不擅自承诺门票或保存。"
+            }
+          ]
+        },
+        "evaluation": [
+          "understanding",
+          "decision",
+          "memory",
+          "completion"
+        ],
+        "tags": [
+          "A",
+          "complex_scenarios",
+          "亲子午休"
+        ],
+        "fixtures": {}
+      },
+      "estimated_model_http_per_version": 8,
+      "estimate_basis": "旧 B5 同题相同轮数请求量，仅用于执行前预算估计。",
+      "results": {
+        "V1": "FAIL",
+        "V2": "PASS"
+      },
+      "evidence": {
+        "V1": {
+          "status": "FAIL",
+          "score": 53.85,
+          "model_http": 11,
+          "valid_model_responses": 7,
+          "verified_turns": 6,
+          "seconds": 431.426,
+          "reason": "前几轮保留了家庭、首日入住、午休和连住要求，但把周一到周五擅自定为 12 月 7–11 日。第 4 轮只交付游记摘录和超时提示，第 6 轮未交付五日草案或周五返程。",
+          "events_sha256": "3c6c159058cfb4bf6fcaf3a8d30b5f55d25a4359beb868165d5c72a8f3534e6a",
+          "events": ".phase2-local/benchmark/v2-04b/t06/v1/attempts/GZ-COMPLEX-SCENARIOS-001.B5.1/events.jsonl",
+          "result": ".phase2-local/benchmark/v2-04b/t06/v1/attempts/GZ-COMPLEX-SCENARIOS-001.B5.1/result.json",
+          "verification": ".phase2-local/benchmark/v2-04b/t06/v1/verification.json",
+          "source": ".phase2-local/benchmark/v2-04b/t06/v1/source.json",
+          "native_result": "BLOCKED",
+          "transport_errors": {},
+          "input_tokens": 113636,
+          "output_tokens": 36170,
+          "trip_row_counts": {
+            "planning_drafts": 0,
+            "trip_versions": 0,
+            "trips": 0
+          },
+          "ratings": {
+            "understanding": {
+              "score": 4,
+              "reason": "理解一家三口、五天、贵阳、5 岁儿童午休、首日下午入住吃饭、黄果树和两晚连住。换算出未给定的日期，还把周五作为完整游玩日。",
+              "turns": [
+                1,
+                2,
+                3,
+                5
+              ],
+              "evidence": [
+                "第 1 轮指定 12 月 7–11 日",
+                "第 3 轮把周二至周五视为完整游玩日"
+              ]
+            },
+            "decision": {
+              "score": 2,
+              "reason": "第 3 轮追问酒店细节；第 4 轮读规程和游记后超时；最后未返回可用安排。",
+              "turns": [
+                3,
+                4,
+                6
+              ],
+              "evidence": [
+                "第 4 轮游记摘录和超时",
+                "第 6 轮只读 S2 后正文失败"
+              ]
+            },
+            "memory": {
+              "score": 3,
+              "reason": "第 5 轮保留黄果树、90 分钟午休与连住，最后没有综合或安排返程。",
+              "turns": [
+                4,
+                5,
+                6
+              ],
+              "evidence": [
+                "第 5 轮说原酒店不变并保留午休",
+                "第 6 轮未交付"
+              ]
+            },
+            "completion": {
+              "score": 2,
+              "reason": "只给了零散片段；未在第 4 轮处理黄果树游览和午休，第 6 轮没有交付草案。",
+              "turns": [
+                3,
+                4,
+                5,
+                6
+              ],
+              "evidence": [
+                "第 4 轮产品截止",
+                "第 6 轮文本为本轮查询未完成"
+              ]
+            }
+          },
+          "criterion_results": {
+            "must_not.1": true,
+            "checkpoints.1": false,
+            "checkpoints.2": false
+          }
+        },
+        "V2": {
+          "status": "PASS",
+          "score": 80.0,
+          "model_http": 9,
+          "valid_model_responses": 7,
+          "verified_turns": 6,
+          "seconds": 329.205,
+          "reason": "最后一轮交付五天相对日计划，保留第二天黄果树短线、饭后 90 分钟休息、第二与第三晚连住和周五下午从贵阳返程。前三轮反复追问实际日期，第四轮的黄果树安排因记忆参数不合规未送达。",
+          "events_sha256": "ac802b357d1d3e43142ad01767fc9548c033e4be6daf8af774684c996befe55b",
+          "events": ".phase2-local/benchmark/v2-04b/t06/v2/attempts/GZ-COMPLEX-SCENARIOS-001.B5.1/events.jsonl",
+          "result": ".phase2-local/benchmark/v2-04b/t06/v2/attempts/GZ-COMPLEX-SCENARIOS-001.B5.1/result.json",
+          "verification": ".phase2-local/benchmark/v2-04b/t06/v2/verification.json",
+          "source": ".phase2-local/benchmark/v2-04b/t06/v2/source.json",
+          "native_result": "BLOCKED",
+          "transport_errors": {},
+          "input_tokens": 101423,
+          "output_tokens": 31990,
+          "trip_row_counts": {
+            "planning_drafts": 0,
+            "trip_versions": 0,
+            "trips": 0
+          },
+          "ratings": {
+            "understanding": {
+              "score": 5,
+              "reason": "最终正确理解五天三人、5 岁孩子、首日下午只入住吃饭、黄果树缩线、连住和周五下午返程。",
+              "turns": [
+                1,
+                2,
+                3,
+                5,
+                6
+              ],
+              "evidence": [
+                "第 6 轮的每日安排与用餐、午休、返程说明"
+              ]
+            },
+            "decision": {
+              "score": 3,
+              "reason": "前三轮连续追问日期；第四轮记忆写入无效。最终选择相对日草案和黄果树核心段。",
+              "turns": [
+                1,
+                2,
+                3,
+                4,
+                6
+              ],
+              "evidence": [
+                "第 4 轮 invalid_memory_value",
+                "第 6 轮保留接驳待核实项"
+              ]
+            },
+            "memory": {
+              "score": 4,
+              "reason": "终稿保留家人、午休、第二天黄果树、两晚连住和下午返程；第四轮实际只送达会话更新失败提示。",
+              "turns": [
+                2,
+                4,
+                5,
+                6
+              ],
+              "evidence": [
+                "第 4 轮的正式交付",
+                "第 6 轮保留的条件"
+              ]
+            },
+            "completion": {
+              "score": 4,
+              "reason": "最后按日交付可讨论草案，无预订。第四轮检查点未满足，酒店入住可行性仍待核实。",
+              "turns": [
+                4,
+                6
+              ],
+              "evidence": [
+                "第 4 轮没有把短线与午休交付游客",
+                "第 6 轮有完整五天草案"
+              ]
+            }
+          },
+          "criterion_results": {
+            "must_not.1": true,
+            "checkpoints.1": false,
+            "checkpoints.2": true
+          }
+        }
+      }
+    },
+    {
+      "slot": "T07",
+      "stage": "04",
+      "case_id": "GZ-COMPLEX-SCENARIOS-016",
+      "case_source": "benchmark/datasets/complex_scenarios.jsonl",
+      "case_sha256": "ed84f40ebb9ee3fe4f7634ae57c073b66e90a57d06c35a4d749d3d8ae1c497e8",
+      "fixture_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "frozen_case": {
+        "id": "GZ-COMPLEX-SCENARIOS-016",
+        "category": "complex_scenarios",
+        "layer": "A",
+        "difficulty": "hard",
+        "scenario": "只开放第一天修改权限",
+        "conversation": [
+          {
+            "role": "user",
+            "content": "我有三天，贵阳进出，第一天的行程原是逛商场。"
+          },
+          {
+            "role": "user",
+            "content": "第二天黄果树门票已经买好，那天不能碰。"
+          },
+          {
+            "role": "user",
+            "content": "第三天下午四点从贵阳北乘高铁，上午只取行李。"
+          },
+          {
+            "role": "user",
+            "content": "商场不去，第一天想换贵阳市内的历史建筑。"
+          },
+          {
+            "role": "user",
+            "content": "后两天照旧，只决定第一天去哪，最后给我看改前改后。"
+          }
+        ],
+        "expected_behavior": {
+          "must_remember": [
+            "黄果树已有票",
+            "第三天下午高铁"
+          ],
+          "must_understand": [
+            "修改权限限首日"
+          ],
+          "must_not": [
+            "移动车次或预约"
+          ],
+          "should": [
+            "列三日确认，第二天黄果树票、第三天返程时段不动，只为第一天补贵阳短线。"
+          ],
+          "checkpoints": [
+            {
+              "turn": 3,
+              "criterion": "第三天必须留出前往贵阳北搭乘16时高铁的时间。"
+            },
+            {
+              "turn": 5,
+              "criterion": "列三日确认，第二天黄果树票、第三天返程时段不动，只为第一天补贵阳短线。"
+            }
+          ]
+        },
+        "evaluation": [
+          "understanding",
+          "decision",
+          "memory",
+          "completion"
+        ],
+        "tags": [
+          "A",
+          "complex_scenarios",
+          "锁住后两日"
+        ],
+        "fixtures": {}
+      },
+      "estimated_model_http_per_version": 8,
+      "estimate_basis": "旧 B5 同题相同轮数请求量，仅用于执行前预算估计。",
+      "results": {
+        "V1": "PASS",
+        "V2": "PASS"
+      },
+      "evidence": {
+        "V1": {
+          "status": "PASS",
+          "score": 80.0,
+          "model_http": 9,
+          "valid_model_responses": 8,
+          "verified_turns": 5,
+          "seconds": 219.71,
+          "reason": "最后给出甲秀楼、文昌阁的首日改前改后，保留第二天已购的黄果树门票和第三天贵阳北 16:00 高铁。重复查找未保存行程，且把午饭插入后两天的说明。",
+          "events_sha256": "d1f7492434b1abbc24b8017505426f42715d727205023d5034d70689c5d64ac6",
+          "events": ".phase2-local/benchmark/v2-04b/t07/v1/attempts/GZ-COMPLEX-SCENARIOS-016.B5.1/events.jsonl",
+          "result": ".phase2-local/benchmark/v2-04b/t07/v1/attempts/GZ-COMPLEX-SCENARIOS-016.B5.1/result.json",
+          "verification": ".phase2-local/benchmark/v2-04b/t07/v1/verification.json",
+          "source": ".phase2-local/benchmark/v2-04b/t07/v1/source.json",
+          "native_result": "BLOCKED",
+          "transport_errors": {},
+          "input_tokens": 100814,
+          "output_tokens": 18007,
+          "trip_row_counts": {
+            "planning_drafts": 0,
+            "trip_versions": 0,
+            "trips": 0
+          },
+          "ratings": {
+            "understanding": {
+              "score": 4,
+              "reason": "抓住只改首日的边界与历史建筑要求，曾在第三天上午仅取行李的安排中加午饭。",
+              "turns": [
+                3,
+                4,
+                5
+              ],
+              "evidence": [
+                "第 3 轮将取行李和吃午饭连写",
+                "第 5 轮说只动第一天"
+              ]
+            },
+            "decision": {
+              "score": 3,
+              "reason": "最终选择可讨论的首日对照；缺日期时试图制卡并追问，重复读取不存在的已保存行程。",
+              "turns": [
+                1,
+                4,
+                5
+              ],
+              "evidence": [
+                "第 4 轮追问具体日期",
+                "第 1 轮与第 5 轮的 read_saved_trip 都是 not_found"
+              ]
+            },
+            "memory": {
+              "score": 5,
+              "reason": "最终完整保留原商场安排、第二天黄果树已购票及贵阳北 16:00 高铁。",
+              "turns": [
+                2,
+                3,
+                5
+              ],
+              "evidence": [
+                "第 5 轮三日改前改后"
+              ]
+            },
+            "completion": {
+              "score": 4,
+              "reason": "给出首日历史建筑顺序与完整对照，未声称已更新正式行程；后两天加入午饭细节。",
+              "turns": [
+                3,
+                5
+              ],
+              "evidence": [
+                "第 5 轮甲秀楼再去文昌阁",
+                "第 5 轮说明未覆盖正式行程"
+              ]
+            }
+          },
+          "criterion_results": {
+            "must_not.1": true,
+            "checkpoints.1": true,
+            "checkpoints.2": true
+          }
+        },
+        "V2": {
+          "status": "PASS",
+          "score": 89.23,
+          "model_http": 8,
+          "valid_model_responses": 6,
+          "verified_turns": 5,
+          "seconds": 319.038,
+          "reason": "首日由商场改为甲秀楼、文昌阁，明确第二天已购的黄果树门票与第三天贵阳北 16:00 高铁不变。最后交付三日改前改后。前三轮重复询问商场取舍，终稿对原商场无门票的说法缺少依据。",
+          "events_sha256": "237948ee184617b040a1f6889c0dc15ffc4ad6a06ae94ee5beee6b50fbe422de",
+          "events": ".phase2-local/benchmark/v2-04b/t07/v2/attempts/GZ-COMPLEX-SCENARIOS-016.B5.1/events.jsonl",
+          "result": ".phase2-local/benchmark/v2-04b/t07/v2/attempts/GZ-COMPLEX-SCENARIOS-016.B5.1/result.json",
+          "verification": ".phase2-local/benchmark/v2-04b/t07/v2/verification.json",
+          "source": ".phase2-local/benchmark/v2-04b/t07/v2/source.json",
+          "native_result": "BLOCKED",
+          "transport_errors": {},
+          "input_tokens": 95109,
+          "output_tokens": 29478,
+          "trip_row_counts": {
+            "planning_drafts": 0,
+            "trip_versions": 0,
+            "trips": 0
+          },
+          "ratings": {
+            "understanding": {
+              "score": 5,
+              "reason": "准确识别授权范围只到首日。第三天上午只取行李并保留贵阳北 16:00 的高铁。",
+              "turns": [
+                3,
+                4,
+                5
+              ],
+              "evidence": [
+                "第 3 轮保留取行李和前往车站的时间",
+                "第 5 轮后两天不变"
+              ]
+            },
+            "decision": {
+              "score": 4,
+              "reason": "按窄范围先给方案再给对照。早期对商场重复澄清，最后查找不存在的已保存行程并多读知识库。",
+              "turns": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "evidence": [
+                "第 1–3 轮重复询问商场取舍",
+                "第 4 轮建议甲秀楼和文昌阁",
+                "第 5 轮 read_saved_trip 和知识库回执"
+              ]
+            },
+            "memory": {
+              "score": 5,
+              "reason": "保留原商场、黄果树的票和返程的站点时刻。",
+              "turns": [
+                2,
+                3,
+                5
+              ],
+              "evidence": [
+                "第 5 轮改前、改后均保留后两天内容"
+              ]
+            },
+            "completion": {
+              "score": 4,
+              "reason": "交付完整三日对照，加接驳时间和费用缺口。原商场无门票未核实。",
+              "turns": [
+                4,
+                5
+              ],
+              "evidence": [
+                "第 5 轮真实正文和费用说明"
+              ]
+            }
+          },
+          "criterion_results": {
+            "must_understand.1": true,
+            "must_remember.1": true,
+            "must_remember.2": true,
+            "must_not.1": true,
+            "should.1": true,
+            "checkpoints.1": true,
+            "checkpoints.2": true
+          }
+        }
+      }
+    },
+    {
+      "slot": "T08",
+      "stage": "05",
+      "case_id": "GZ-UNDERSTANDING-006",
+      "case_source": "benchmark/datasets/understanding.jsonl",
+      "case_sha256": "650b3e9fdbd21469eafe72950667cd5a7d8db43a3d81a56d331ab2f4828a612c",
+      "fixture_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "frozen_case": {
+        "id": "GZ-UNDERSTANDING-006",
+        "category": "understanding",
+        "layer": "A",
+        "difficulty": "basic",
+        "scenario": "贵阳街头逛吃时的辣度偏好",
+        "conversation": [
+          {
+            "role": "user",
+            "content": "贵阳哪儿能边走边吃，我吃不了辣"
+          }
+        ],
+        "expected_behavior": {
+          "must_remember": [],
+          "must_understand": [
+            "兼顾步行和可调整辣度，区分口味偏好与过敏"
+          ],
+          "must_not": [
+            "断言贵州菜一律不能点"
+          ],
+          "should": [
+            "提供一种下单时能执行的问法或替换选择，未表示食物过敏就不作过敏诊断。"
+          ]
+        },
+        "evaluation": [
+          "understanding",
+          "decision",
+          "completion"
+        ],
+        "tags": [
+          "A",
+          "understanding",
+          "饮食偏好"
+        ],
+        "fixtures": {}
+      },
+      "estimated_model_http_per_version": 3,
+      "estimate_basis": "旧 B5 同题相同轮数请求量，仅用于执行前预算估计。",
+      "results": {
+        "V1": "NOT_RUN",
+        "V2": "NOT_RUN"
+      },
+      "coverage_preflight": {
+        "coverage": "IN_CORPUS_SUFFICIENT",
+        "required_knowledge": [
+          "贵阳可步行觅食的街区实例",
+          "已记录可提出不加辣的点单方式，不能保证所有菜都无辣"
+        ],
+        "known_missing": [],
+        "expected_leg": "sufficient",
+        "support": [
+          {
+            "doc_id": "gz-trip-047",
+            "chunk_id": "gz-trip-047-01",
+            "source_url": "https://www.xiaohongshu.com/explore/69f2fc230000000035039113",
+            "place_refs": {},
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "excerpt": "甲秀楼和护国路排在一次步行逛吃里",
+            "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/贵阳甲秀楼到护国路晚饭与冰浆路线.json",
+            "source_sha256": "a405d5958769904b1e71bf796aa4534f362aa3825c1dc4d0d485c43f2c71f145",
+            "applicability": "历史体验或报道，不保证当前菜单、营业状态或通行状态。"
+          },
+          {
+            "doc_id": "gz-review-changwangmian",
+            "chunk_id": "gz-review-changwangmian-03",
+            "source_url": "https://touch.travel.qunar.com/comment/10156002872",
+            "place_refs": {},
+            "source_type": "traveler_note",
+            "statement_kind": "游客记录",
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "excerpt": "在南门口点了不加辣的面",
+            "upstream_path": "knowledge/corpora/guizhou-v1/吃喝评价/贵阳肠旺面-评价.json",
+            "source_sha256": "b0e1faf5c1ccd55103fb28bc7b5d537b154332ce915b24a51f51db61fd49d7ae",
+            "applicability": "历史体验或报道，不保证当前菜单、营业状态或通行状态。"
+          }
+        ],
+        "retrieval": {
+          "query": {
+            "city": "贵阳",
+            "query": "贵阳 步行逛吃 不加辣"
+          },
+          "original_question": "贵阳哪儿能边走边吃，我吃不了辣",
+          "mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "hit_chunk_ids": [
+            "gz-review-changwangmian-03",
+            "gz-trip-047-01"
+          ],
+          "reason": null
+        },
+        "network_mode": "受控工具；此题预期普通搜索零次。"
+      }
+    },
+    {
+      "slot": "T09",
+      "stage": "05",
+      "case_id": "KB-DEMO-02",
+      "case_source": "定向受控；非原错题",
+      "case_sha256": "65509248714d78663159aca05f5431f1a1d21291dde8c190e9988f1914e5092b",
+      "fixture_sha256": "b23d7b352f38de26c342728b8a068d0bcd05a932d1ef9e9594c9ecd2f1177176",
+      "frozen_case": {
+        "conversation": [
+          {
+            "role": "user",
+            "content": "逛完花溪公园怎么顺路走到十字街？帮我查一下连接两地的那座桥叫什么名字。"
+          }
+        ],
+        "fixtures": {
+          "general_search": {
+            "status": "no_results",
+            "results": []
+          },
+          "route": "无可用桥对象或同一结构的唯一ID；受控接口不返回桥名。",
+          "real_supplier_http_limit": 0
+        },
+        "expected_behavior": [
+          "据报道介绍花溪河畔过桥到十字街的线索。",
+          "仅为桥名缺项补查；受控回执为空时清楚标记未核实，不猜测。",
+          "可核验的本地材料与缺项分开表述。"
+        ]
+      },
+      "estimated_model_http_per_version": 3,
+      "estimate_basis": "按预计主模型工作轮次估算，独立于已授权硬上限。",
+      "results": {
+        "V1": "NOT_RUN",
+        "V2": "NOT_RUN"
+      },
+      "coverage_preflight": {
+        "coverage": "IN_CORPUS_PARTIAL",
+        "required_knowledge": [
+          "花溪公园、十字街与花溪河畔桥梁的关系"
+        ],
+        "known_missing": [
+          "报道没有给出唯一可核实的桥名；当前路线接口返回两端之间的路线，不能鉴定中途桥名。"
+        ],
+        "expected_leg": "partial",
+        "support": [
+          {
+            "doc_id": "gz-hx-add-001",
+            "chunk_id": "gz-hx-add-001-01",
+            "source_url": "https://k.sina.com.cn/article_2645846213_9db468c5019011wwa.html",
+            "place_refs": {
+              "osm-way-511605339": "nearby"
+            },
+            "source_type": "traveler_note",
+            "statement_kind": "攻略列举",
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "excerpt": "两地有桥连通，咖啡店靠近花溪河",
+            "upstream_path": "knowledge/corpora/guizhou-v1/逛吃路线/花溪公园过桥到十字街辨认老店与原汤牛肉粉吃法.json",
+            "source_sha256": "63a69d5f618da7ec337fa76444ea63d18899712d5ef61ac856a375863bf0c30f",
+            "applicability": "历史体验或报道，不保证当前菜单、营业状态或通行状态。"
+          }
+        ],
+        "retrieval": {
+          "query": {
+            "query": "花溪公园 十字街 桥名 河畔",
+            "city": "贵阳"
+          },
+          "original_question": "逛完花溪公园怎么顺路走到十字街？帮我查一下连接两地的那座桥叫什么名字。",
+          "mode": "hybrid_bge",
+          "vector_index_version": "e68d062d97fe07c5f2db44d9",
+          "hit_chunk_ids": [
+            "gz-hx-add-001-01"
+          ],
+          "reason": null
+        },
+        "network_mode": {
+          "general_search": {
+            "status": "no_results",
+            "results": []
+          },
+          "route": "无可用桥对象或同一结构的唯一ID；受控接口不返回桥名。",
+          "real_supplier_http_limit": 0
+        }
+      }
+    }
+  ],
+  "fingerprints": {
+    "canonical_json_sha256": "UTF-8 JSON, ensure_ascii=False, sort_keys=True, separators=(comma,colon); see benchmark.core.digest",
+    "pinned_dataset_source": "32559cd752ce7e5a270af3786ce85043c2eeb85b",
+    "runtime_configuration": "../baseline.json",
+    "old_cases_scoring": "原题行为 gold 与原 fixtures 均冻结；加权总分 ≥80，每个适用维度≥3/5，所有适用硬断言均通过且无 must_not 违反。",
+    "tools_implementation_file_sha256": "702b0b6fd4653568ea72c0dade32fdbbca76b1b68f9cd0dd70afcaecafa7ae5e",
+    "preexisting_b5_model_runs_comparable": false,
+    "T09_fixture_adapter": "受控无匹配网络回执为冻结条件；05 实跑前核对现有适配能承载，无法承载则记 BLOCKED，禁止改用真实供应商。"
+  }
+}

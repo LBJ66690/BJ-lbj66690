@@ -30,10 +30,35 @@ FINAL_INSTRUCTIONS = (
 )
 
 
-def final_repair_instruction(evidence):
+def memory_final_instructions(base_version, source_message_id):
+    quoted_patch = {
+        "base_version": base_version,
+        "operations": [{
+            "op": "set", "field": "budget_yuan", "value": 5000,
+            "source_message_id": source_message_id, "quote": "预算改成5000元",
+            "semantic_status": "explicit_correction",
+        }],
+    }
+    example = {**FINAL_EXAMPLE, "memory_patch": quoted_patch}
+    format_rule = (
+        "只输出一个 JSON 对象，必需字段为 kind、text、uncertainties、evidence_ids。"
+        "若本轮游客原话明确新增、纠正或撤回本趟普通条件，必须在同一个 JSON 对象加入 memory_patch，"
+        "即使本轮只需一句答复，也要提交这项更新。单写答复正文不会存入会话条件。"
+        "没有新的明确条件，或仅在讨论假设、备选或建议时，省略该字段。"
+        "以下仅演示游客确实说了“预算改成5000元”时协议怎样写，实际内容和值取本轮游客原话。"
+        f"{json.dumps(example, ensure_ascii=False, separators=(',', ':'))}。"
+        "纠正沿用原字段，如入口或目的地用 destination。每项 quote 必须是本轮用户的连续原话；"
+        "set 带 value，retract 不带 value。明确陈述用 explicit_statement，更正用 explicit_correction，"
+        "撤回用 explicit_retraction。若依赖新条件的工具马上要执行，先在同批首项调用 apply_memory_patch。"
+        "记录的是用户陈述，不创建或修改正式行程，不授予表单确认或供应商操作权限。后续用已有条件完成可直接给出的调整，未核实的车程、班次或价格明确标为待查。"
+    )
+    return format_rule + FINAL_INSTRUCTIONS[FINAL_INSTRUCTIONS.index("kind 按游客"):]
+
+
+def final_repair_instruction(evidence, *, instructions=FINAL_INSTRUCTIONS):
     return (
         "把上一轮回答转换为此 JSON。保留真实结果和待核实项。"
-        f"{FINAL_INSTRUCTIONS}本轮可引用 ID：{json.dumps(sorted(evidence), ensure_ascii=False)}。"
+        f"{instructions}本轮可引用 ID：{json.dumps(sorted(evidence), ensure_ascii=False)}。"
     )
 
 
@@ -64,11 +89,14 @@ def _unique_object(pairs):
     return item
 
 
-def decode_final(text, known_evidence, *, fallback_question=None, place_options=None, evidence_aliases=None):
+def decode_final(text, known_evidence, *, fallback_question=None, place_options=None, evidence_aliases=None,
+                 allow_memory_patch=False):
     if not isinstance(text, str):
         raise ValueError("empty_final")
     block = re.fullmatch(r"\s*```(?:json)?\s*(.*?)\s*```\s*", text, re.DOTALL | re.IGNORECASE)
     item = json.loads(block.group(1) if block else text, object_pairs_hook=_unique_object)
+    has_patch = allow_memory_patch and isinstance(item, dict) and "memory_patch" in item
+    patch = item.pop("memory_patch") if has_patch else None
     if isinstance(item, dict) and "place_option_ids" in item and place_options is not None:
         ids = item.pop("place_option_ids")
         if (item.get("kind") != "clarification" or not isinstance(ids, list) or not 2 <= len(ids) <= 12
@@ -112,6 +140,8 @@ def decode_final(text, known_evidence, *, fallback_question=None, place_options=
             raise ValueError("invalid_final_text")
     if ids:
         item["place_option_ids"] = ids
+    if has_patch:
+        item["memory_patch"] = patch
     return item
 
 

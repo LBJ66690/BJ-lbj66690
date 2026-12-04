@@ -845,7 +845,7 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
             request_id.strip(), question.strip(), body.get("form_patch"), body.get("trip_ref"), reasoning_effort, skill,
             task, action, expected_version, suggestion_id,
             verified_form=entry_point == "frontend_form",
-            choice_action=choice,
+            choice_action=choice, model_memory=True,
         )
         if prior is not None:
             chat.launch(owner, run_id, prior.get("question", question.strip()), prior, request.path_params["conversation_id"],

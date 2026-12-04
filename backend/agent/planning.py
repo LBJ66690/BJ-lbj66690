@@ -8,6 +8,7 @@ import re
 import time
 from uuid import uuid4
 
+from jsonschema import Draft202012Validator
 from starlette.concurrency import run_in_threadpool
 
 from backend.agent.dates import clock, date_spans
@@ -17,12 +18,12 @@ from backend.agent.planning_logistics import DailyLogistics, travel_area, xiaoqi
 from backend.agent.protocol import reply
 from backend.tools.registry import MCPRegistryError
 from travel_catalog import public_catalog
-from travel_contract import validate_reply
+from travel_contract import planned_return_origin, validate_reply
 from travel_fares import cost_line
 from travel_rules import POLICY_VERSION, EvidenceIndex, opening_status, validate_itinerary
-from travel_state import BEIJING
+from travel_state import BEIJING, Provenance
 from travel_transport import WeatherAdapter
-from travel_timeline import CATEGORIES, stamp
+from travel_timeline import CATEGORIES, planned_day_rule_inputs, stamp
 from travel_timeline_route import OSM_SOURCE
 
 PLAN_WORDS = re.compile(r"安排|规划|行程|怎么玩|怎么玩儿|玩.{0,5}天|旅游计划|旅游路线")
@@ -70,8 +71,10 @@ def plan_intent(question, pending=None):
 
 
 class PlanInput(ValueError):
-    def __init__(self, field, message):
+    def __init__(self, field, message, *, code=None, **details):
         self.field = field
+        self.code = code
+        self.details = details
         super().__init__(message)
 
 
@@ -132,6 +135,66 @@ def requirements(raw, now):
     return values
 
 
+def merge_planning_conditions(selected, stored, sources):
+    """Use current model parameters, with an explicit boundary for a confirmed form."""
+    if sources is None:
+        return {**selected, **(stored or {})}
+    chosen = {**(stored or {}), **{key: value for key, value in selected.items() if value is not None}}
+    labels = {"start_date": "出发日期", "destination": "目的地", "origin": "出发地", "days": "天数",
+              "adults": "成人人数", "children": "儿童人数", "travelers_total": "同行人数",
+              "budget_fen": "预算", "budget_scope": "预算口径", "child_ages": "儿童年龄"}
+    for field, source in sources.items():
+        if field not in (stored or {}):
+            continue
+        if source in {"confirmed_form", "user_quote"} and chosen[field] != stored[field]:
+            label = labels.get(field, field)
+            before, after = stored[field], chosen[field]
+            if field == "budget_fen":
+                before, after = f"{before / 100:g} 元", f"{after / 100:g} 元"
+            if source == "confirmed_form":
+                raise PlanInput(field, f"已确认表单中的{label}是「{before}」，这次提到的是「{after}」。本次按哪一个{label}安排？",
+                                code="confirmed_form_conflict")
+            raise PlanInput(field, f"原话记录的{label}是「{before}」，方案里是「{after}」。"
+                            "请按原条件安排，或先引用游客本轮的明确更正。",
+                            code="stored_plan_condition_conflict")
+        if source == "current_message":
+            chosen[field] = stored[field]
+    return chosen
+
+
+def plan_start_dates(quote, now):
+    """Normalize a sourced date without assigning an unqualified weekday to a week."""
+    return {span.start.isoformat() for span in date_spans(quote, now=now)
+            if not quote[span.offset:span.stop].startswith(("周", "星期"))}
+
+
+CLOCK_SCHEMA = {"type": "string", "pattern": r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"}
+MAX_ACTIVITIES = 12
+MAX_VISITS = 6
+
+
+def day_plans_schema(points, endpoints):
+    window = {"type": "object", "properties": {"start": CLOCK_SCHEMA, "end": CLOCK_SCHEMA},
+              "required": ["start", "end"], "additionalProperties": False}
+    fields = {"type": {"enum": ["visit", "meal", "rest"]}, "start": CLOCK_SCHEMA,
+              "duration_min": {"type": "integer", "minimum": 1, "maximum": 1440},
+              "poi_id": {"enum": sorted(points)}, "location_ref": {"enum": [None, *sorted(endpoints)]},
+              "transport": {"enum": ["walk", "car"]}}
+    activity = {"type": "object", "properties": fields, "required": ["type", "start", "duration_min"],
+                "additionalProperties": False}
+    lodging = {"type": "object", "properties": {
+        "same_as_previous": {"type": "boolean"}, "area_hint": {"type": ["string", "null"], "maxLength": 80},
+    }, "required": ["same_as_previous"], "additionalProperties": False}
+    day = {"type": "object", "properties": {
+        "day": {"type": "integer", "minimum": 1, "maximum": 7}, "window": window,
+        "activities": {"type": "array", "maxItems": MAX_ACTIVITIES, "items": activity}, "lodging": lodging,
+    }, "required": ["day", "window", "activities"], "additionalProperties": False}
+    return {"type": "array", "minItems": 1, "maxItems": 7, "items": day,
+            "description": "按日给出时间窗和活动。允许零景点；餐饮/休息不填 poi_id，景点必须有目录 ID。"
+                           "start 是建议开始时刻，duration_min 只算活动时间；接驳须留空档。lodging 只表达连住意图。"
+                           "与旧 plans 二选一。明示交通只支持 walk 或 car，确切位置未知可省略 location_ref。"}
+
+
 class TripPlanner:
     def __init__(self, chat, application):
         self.chat = chat
@@ -140,6 +203,10 @@ class TripPlanner:
         self.catalog = public_catalog()
         self.points = {e.id: e for e in self.catalog.entities.values()
                        if e.kind == "poi" and e.parent_id is None and e.region in REGIONS}
+        self.endpoints = {e.id: e for e in self.catalog.entities.values()
+                          if e.kind in {"poi", "entrance", "station", "airport"} and e.coordinates}
+        self.schedule_routes = {}
+        self.schedule_openings = {}
 
     def clock(self):
         return self._reference_time
@@ -151,16 +218,22 @@ class TripPlanner:
                 if (not regions or e.region in regions)
                 and (e.region != "黔南" or "荔波" not in hint or "黔南" in hint or key in LIBO_POIS)}
 
-    def proposal_context(self, text, prior, form):
-        hint = text + str(form or "") + " ".join(row["content"] for row in prior[-6:] if row["role"] == "user")
+    def proposal_context(self, text, prior, form, *, model_driven=False):
         excluded = excluded_places(form)
-        for place in excluded:
-            hint = hint.replace(place, "")
-        candidates = {key: point for key, point in self.choices(hint).items() if not excluded_point(point, excluded)}
+        pool = self.points
+        if not model_driven:
+            hint = text + str(form or "") + " ".join(row["content"] for row in prior[-6:] if row["role"] == "user")
+            for place in excluded:
+                hint = hint.replace(place, "")
+            pool = self.choices(hint)
+        candidates = {key: point for key, point in pool.items() if not excluded_point(point, excluded)}
         station_choices = [{"id": e.id, "name": e.label} for e in self.catalog.entities.values()
                            if e.kind in {"station", "airport"} and e.coordinates]
+        # The model can change a trip scope or retract an exclusion before calling this tool.
+        # The executor checks the latest scope against the eligible subset.
+        catalog_points = self.points if model_driven else candidates
         directory = {"candidates": [{"id": e.id, "name": e.label, "region": e.region}
-                                    for e in candidates.values()],
+                                    for e in catalog_points.values()],
                      "stations": station_choices}
         properties = {
             "destination": {"type": ["string", "null"], "description": "本趟游玩的目的地或景区。"},
@@ -175,18 +248,22 @@ class TripPlanner:
             "origin_id": {"type": ["string", "null"], "description": "仅明确从某站出发时填 stations 中的 ID。"},
             "return_id": {"type": ["string", "null"], "description": "已订返程或明确要求抵达的站点 ID，取自 stations。"},
             "return_at": {"type": ["string", "null"], "description": "明确的返程时刻或到站期限，含日期和 +08:00。"},
-            "plans": {"type": "array", "description": "按天排列，每天选同城的 1 至 2 个 candidates.id。优先必去点，全程不重复。缺关键条件时可传空数组。", "items": {
+            "plans": {"type": "array", "description": "数组的日序和每一天的景点顺序就是游客看到的顺序。每一天支持同一旅行区域的 1 至 2 个 candidates.id，全程不重复。", "items": {
                 "type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": True,
-                "items": {"type": "string", "enum": list(candidates)} if candidates else False,
+                "items": {"type": "string", "enum": list(catalog_points)} if catalog_points else False,
             }},
         }
+        properties["day_plans"] = day_plans_schema(
+            catalog_points, {key for key, e in self.endpoints.items() if e.kind == "entrance"}
+            | {row["id"] for row in station_choices})
         function = {
             "name": "propose_trip_draft",
             "description": "游客委托安排一日或多日游、按预算排日或把景点分配到每天时，创建可讨论、可确认保存的聊天行程卡。"
-                           "用本轮原话和已确认条件填写参数，从 candidates 选景点 ID。未知条件可省略，天气、票价和开放情况可待核实。"
-                           "返回未保存的草案或缺项追问。",
-            "parameters": {"type": "object", "properties": properties,
-                           "required": ["plans"], "additionalProperties": False},
+                           "使用游客已给定的真实日期、人数及条件。天气、票价和开放情况可待核实。"
+                           "若日期未定或只要商量方案，直接写相对日文字草案。"
+                           "用 day_plans 提交每天的具体时段、用餐、休息、可选景点和连住；旧 plans 兼容同区域每天 1 至 2 站。"
+                           "两种格式只提交一种。返回未保存的草案或具体缺项、冲突。",
+            "parameters": {"type": "object", "properties": properties, "additionalProperties": False},
         }
         return candidates, directory, function
 
@@ -251,8 +328,89 @@ class TripPlanner:
             raise PlanInput("planner", "模型服务暂未完成行程生成，刚才的安排还没保存。")
         raise PlanInput("planner", "这趟行程的生成超时了，刚才的安排还没保存。可以再试一次。")
 
+    def normalize_schedule(self, selected, candidates, values):
+        schedule = selected["day_plans"]
+        if "plans" in selected or not isinstance(schedule, list) or len(schedule) != values["days"]:
+            raise PlanInput("plans", "请只提交一种规划格式，并让 day_plans 与旅行天数一致。", code="plan_day_count")
+        schema = day_plans_schema(self.points, self.endpoints)
+        if invalid := next(Draft202012Validator(schema).iter_errors(schedule), None):
+            path = ".".join(map(str, invalid.absolute_path))
+            raise PlanInput("plans", "时间轴有无法识别的活动、位置或时刻，请按卡片格式重新提交。",
+                            code="invalid_day_plan", path=f"day_plans.{path}")
+        used = set()
+        start_date = date.fromisoformat(values["start_date"])
+        days = []
+        required_names = values.get("must_visit") or ""
+        required_ids = {p.id for p in self.points.values()
+                        if any(name and name in required_names for name in (p.label, *p.aliases))}
+        for i, proposed in enumerate(schedule, 1):
+            current_date = (start_date + timedelta(days=i-1)).isoformat()
+
+            def issue(code, path, message):
+                return PlanInput("plans", f"第 {i} 天{message}", code=code,
+                                 day=i, path=f"day_plans.{i - 1}.{path}")
+
+            if proposed["day"] != i:
+                raise issue("plan_day_order", "day", "的编号需要按实际日序排列。")
+            window = {key: stamp(current_date, proposed["window"][source]) for key, source in
+                      (("starts_at", "start"), ("ends_at", "end"))}
+            previous_end = datetime.fromisoformat(window["starts_at"])
+            closing = datetime.fromisoformat(window["ends_at"])
+            if closing <= previous_end:
+                raise issue("invalid_day_window", "window", "的结束时间必须晚于开始时间。")
+            visits, blocks, areas = [], [], set()
+            for index, activity in enumerate(proposed["activities"]):
+                path = f"activities.{index}"
+                start = datetime.fromisoformat(stamp(current_date, activity["start"]))
+                end = start + timedelta(minutes=activity["duration_min"])
+                if start < previous_end or end > closing:
+                    raise issue("overlapping_activities", path, "包含重叠、顺序颠倒或超出当日时间窗的安排。")
+                previous_end = end
+                if activity["type"] == "visit":
+                    key = activity.get("poi_id")
+                    if key not in candidates or key in used or activity.get("location_ref") is not None:
+                        raise issue("invalid_plan_place", path, "含不在当前目录、已排除或重复的游览站。")
+                    used.add(key)
+                    areas.add(travel_area(candidates[key]))
+                    visits.append((index, key, start.isoformat(), end.isoformat(), activity.get("transport", "car")))
+                else:
+                    if "poi_id" in activity:
+                        raise issue("invalid_activity_place", path, "的用餐或休息请使用 location_ref，无需填写景点 ID。")
+                    location = activity.get("location_ref")
+                    if location is not None and location not in self.endpoints:
+                        raise issue("invalid_activity_place", path, "的活动位置不在现有地点目录。")
+                    if location:
+                        areas.add(travel_area(self.endpoints[location]))
+                    blocks.append((index, {
+                        "block_id": f"day-{i}-block-{index+1}", "kind": activity["type"],
+                        "starts_at": start.isoformat(), "ends_at": end.isoformat(),
+                        "location_ref": location, "source": "model_proposal",
+                    }, activity.get("transport", "car")))
+            if len(visits) > MAX_VISITS:
+                raise issue("unsupported_stop_count", "activities", f"最多支持 {MAX_VISITS} 个游览景点。")
+            if len(areas) > 1:
+                raise issue("unsupported_day_area", "activities", "有同日跨旅行区域安排，请调整日期或先讨论未核实接驳。")
+            lodging = proposed.get("lodging")
+            if lodging is not None:
+                area = (lodging.get("area_hint") or "").strip() or None
+                if lodging["same_as_previous"]:
+                    previous = days[-1].get("lodging_plan") if days else None
+                    if not previous or (area and previous["area_hint"] and area != previous["area_hint"]):
+                        raise issue("invalid_lodging_continuity", "lodging", "的连住计划缺少一致的上一晚安排。")
+                    area = area or previous["area_hint"]
+                lodging = {**lodging, "area_hint": area, "source": "model_proposal"}
+            plan = {"date": current_date, "day_id": f"day-{i}", "window": window, "visits": visits, "blocks": blocks}
+            if lodging is not None:
+                plan["lodging_plan"] = lodging
+            days.append(plan)
+        if missing := required_ids - used:
+            labels = "、".join(self.points[key].label for key in sorted(missing))
+            raise PlanInput("plans", f"草案漏了必去的{labels}，请保留必去点。", code="missing_required_stop")
+        return days
+
     def validate_selection(self, selected, candidates, values, text):
         plans = selected.get("plans")
+
         def place_id(entry):
             if not isinstance(entry, dict):
                 return entry
@@ -260,47 +418,53 @@ class TripPlanner:
             if key is not None:
                 return key
             name = entry.get("location")
-            matches = [e.id for e in candidates.values() if name and name in (e.label,*e.aliases)]
-            return matches[0] if len(matches)==1 else None
+            matches = [e.id for e in candidates.values() if name and name in (e.label, *e.aliases)]
+            return matches[0] if len(matches) == 1 else None
 
         if isinstance(plans, list):
-            if values["days"] == 1 and len(plans)>1 and all(
-                    isinstance(day,dict) and day.get("days")==1 and isinstance(day.get("spots"),list) for day in plans):
-                plans = plans[:1]
             flat = [place_id(entry) for entry in plans]
-            if values["days"]==1 and all(isinstance(entry,dict) and "location" in entry for entry in plans):
-                flat = [key for key in flat if key is not None]
             if flat and all(isinstance(key, str) for key in flat):
                 if values["days"] == 1:
                     plans = [flat]
                 elif len(flat) == values["days"]:
                     plans = [[key] for key in flat]
-            plans = [day.get("spots", day.get("poi_ids", day.get("stops", day.get("schedule", day.get("activities"))))) if isinstance(day, dict) else day
-                     for day in plans]
+            plans = [day.get("spots", day.get("poi_ids", day.get("stops", day.get("schedule", day.get("activities")))))
+                     if isinstance(day, dict) else day for day in plans]
             plans = [[place_id(entry) for entry in day] if isinstance(day, list) else day for day in plans]
-        named = sorted((text.index(e.label), e.id) for e in candidates.values() if e.label in text)
-        if len(named) == values["days"] and re.search(r"每天.{0,6}(?:只|最多).{0,5}(?:一个|一处|1个)", text):
-            plans = [[key] for _, key in named]
-        if (not isinstance(plans, list) or len(plans) != values["days"]
-                or any(not isinstance(day, list) or not 1 <= len(day) <= 12 for day in plans)
-                or any(not isinstance(key, str) or key not in candidates for day in plans for key in day)):
-            raise PlanInput("planner", "这趟暂时没有凑齐每天都有依据的景点安排。可以缩小范围，或者告诉我最想去哪里。")
+        if not isinstance(plans, list) or len(plans) != values["days"]:
+            submitted = len(plans) if isinstance(plans, list) else 0
+            raise PlanInput("plans", f"计划是 {values['days']} 天，这次提交了 {submitted} 天，请按实际日数安排。",
+                            code="plan_day_count")
         used = set()
-        compact = []
-        mandatory = bool(re.search(r"必去|一定要去|必须去",text))
-        required = {e.id for e in candidates.values() if e.label in text} if mandatory else set()
-        for day in plans:
-            unique = [key for key in dict.fromkeys(day) if key not in used]
-            ordered = list(dict.fromkeys([*(key for key in unique if key in required),*unique]))
-            area = travel_area(candidates[ordered[0]]) if ordered else None
-            picked = [key for key in ordered if travel_area(candidates[key])==area][:2]
-            if not picked:
-                raise PlanInput("planner", "这趟还缺一天的景点安排，可以缩短行程或补一个想去的地方。")
-            used.update(picked)
-            compact.append(picked)
-        if not required <= used:
-            raise PlanInput("planner", "这趟草稿没排进你点名要去的所有地方。可以减少一个景点，或者多留一天。")
-        return compact
+        for number, day in enumerate(plans, 1):
+            if not isinstance(day, list) or not day:
+                raise PlanInput("plans", f"第 {number} 天缺少景点。休息日或只有餐饮住宿的安排可在文字草案中保留。",
+                                code="unsupported_empty_day")
+            if len(day) > 2:
+                raise PlanInput("plans", f"第 {number} 天提交了 {len(day)} 站，现有卡片每天支持 1 至 2 站。",
+                                code="unsupported_stop_count")
+            areas = set()
+            for key in day:
+                if not isinstance(key, str) or key not in candidates:
+                    raise PlanInput("plans", f"第 {number} 天有地点不在本次有效目录中，请核对景点或已排除的地点。",
+                                    code="invalid_plan_place")
+                point = candidates[key]
+                if key in used:
+                    raise PlanInput("plans", f"第 {number} 天重复安排了{point.label}，请核对是否确实需要再到访。",
+                                    code="repeated_plan_stop")
+                used.add(key)
+                areas.add(travel_area(point))
+            if len(areas) > 1:
+                labels = "、".join(candidates[key].label for key in day)
+                raise PlanInput("plans", f"第 {number} 天的{labels}跨旅行区域，现有卡片无法核验同日跨城接驳。",
+                                code="unsupported_day_area")
+        required_text = values.get("must_visit") or (text if re.search(r"必去|一定要去|必须去", text) else "")
+        required = {point.id for point in self.points.values()
+                    if any(name and name in required_text for name in (point.label, *point.aliases))}
+        if missing := required - used:
+            labels = "、".join(self.points[key].label for key in sorted(missing))
+            raise PlanInput("plans", f"草案漏了必去的{labels}，请补上或和游客确认取舍。", code="missing_required_stop")
+        return plans
 
     def named_transport(self, key, text):
         point = self.catalog.get(key) if isinstance(key, str) else None
@@ -447,7 +611,7 @@ class TripPlanner:
                                  source_kind="provider", data_mode="snapshot", excerpt=row["excerpt"][:1600])
         return (result,)
 
-    async def weather_alternatives(self, owner, plans, start, trace):
+    async def planning_weather(self, owner, plans, start, trace):
         catalog = await self.chat.catalog({"open-meteo"}) if "open-meteo" in self.chat.limits else []
         provider = next((tool for tool in catalog if tool["original_name"]=="weather_forecast"),None)
         if provider is None:
@@ -461,7 +625,6 @@ class TripPlanner:
 
         adapter = WeatherAdapter(self.catalog, query, self.clock, mode="live")
         window = []
-        used = {key for day in plans for key in day}
         for i, day_plan in enumerate(plans):
             target = (date.fromisoformat(start)+timedelta(days=i)).isoformat()
             regions = {self.points[key].region for key in day_plan}
@@ -471,35 +634,14 @@ class TripPlanner:
                 found = await adapter.query(point.id,target) if point else None
                 trace["tools"].append({"name":"weather_forecast","status":found.status if found else "unbound",
                                        "location":region,"date":target,"mode":"live"})
-                if found is None or found.status!="success":
-                    raise PlanInput("planner", f"{target} 的{region}预报暂时没查到，先不确认户外安排。")
+                if found is None or found.status != "success":
+                    continue
                 risk = found.data["rain_probability_pct"]
                 for item in found.data["evidence"]:
                     evidence[item["evidence_id"]] = {k:v for k,v in item.items()
                                                      if k not in {"provider","content_hash"}}
                 window.append(dict(date=target,region=region,rain_probability_pct=risk))
-                if risk < 60:
-                    continue
-                indoors = []
-                for candidate in self.points.values():
-                    if candidate.region!=region or candidate.id in used or not re.search(
-                            r"博物馆|纪念馆|美术馆|科技馆|展览馆",candidate.label):
-                        continue
-                    opening = await self.opening(owner,candidate,target,evidence,trace)
-                    value,_ = EvidenceIndex(opening,self.clock().isoformat(),"live").fact(
-                        "opening",candidate.id,target)
-                    if opening_status(value)=="pass":
-                        indoors.append(candidate.id)
-                    if len(indoors)>=2:
-                        break
-                changes = [j for j,key in enumerate(day_plan) if self.points[key].region==region]
-                if len(indoors)<len(changes):
-                    raise PlanInput("planner", f"{target} {region}的降雨概率是 {risk}%。"
-                                    "我还没查到足够的室内场馆开放依据，先不确认当天的游览安排。")
-                for j, choice in zip(changes,indoors):
-                    day_plan[j] = choice
-                    used.add(choice)
-        return window,evidence
+        return window, evidence
 
     def directory_fallback(self, text, days, dates, confirmed=None):
         adults = re.search(r"([1-6])\s*(?:个|位|名)?\s*成人",text)
@@ -557,12 +699,12 @@ class TripPlanner:
                                                days=[i+1,i+2]))
                     break
 
-    async def draft(self, token, owner, text, prior, form, trace, effort=None, *, proposal=None):
+    async def draft(self, token, owner, text, prior, form, trace, effort=None, *, proposal=None, form_sources=None):
         now = self.clock()
         booked = self.booked_return(text, prior, form, now)
-        spans = date_spans(text, now=now)
+        spans = date_spans(text, now=now) if form_sources is None else ()
         explicit_dates = {day.isoformat() for span in spans for day in (span.start, span.end)}
-        duration = re.search(rf"({NUMBER})\s*(?:个)?天", duration_text(text))
+        duration = re.search(rf"({NUMBER})\s*(?:个)?天", duration_text(text)) if form_sources is None else None
         explicit_length = number(duration[1]) if duration else None
         if len(spans) == 1 and spans[0].start != spans[0].end:
             span = spans[0]
@@ -596,13 +738,19 @@ class TripPlanner:
                 raise
             selected, candidates = fallback
             trace["candidate_source"] = "catalog_fallback_after_unsuccessful_model"
-        chosen = {**selected, **(form or {})}
-        if not (form or {}).get("must_visit"):
+        chosen = merge_planning_conditions(selected, form, form_sources)
+        if not (form or {}).get("must_visit") or (form_sources is not None and "must_visit" not in form_sources):
             chosen.pop("must_visit", None)  # Suggested stops never become a confirmed requirement.
-        if form and "travelers_total" in form and "adults" not in form:
+        if form_sources is None and form and "travelers_total" in form and "adults" not in form:
             chosen.pop("adults", None)
             chosen.pop("children", None)
-        must_visit = chosen.get("must_visit")
+        if form_sources is not None:
+            start = chosen.get("start_date")
+            has_date_source = form_sources.get("start_date") in {"confirmed_form", "current_message", "user_quote"}
+            if not start or not has_date_source:
+                raise PlanInput("start_date",
+                                "还没有可核实的出发日期。可以先保留相对日草案，需要生成卡片时再确认实际日期。",
+                                code="unconfirmed_plan_date")
         preference_text = " ".join(str(chosen.get(key) or "") for key in ("origin", "pace"))
         constraints = " ".join(part for part in (preference_text, chosen.get("return_constraint")) if part)
         context = text + " " + " ".join(r["content"] for r in prior[-6:] if r["role"] == "user")
@@ -610,7 +758,7 @@ class TripPlanner:
             context = text + " " + constraints
         elif constraints:
             context += " " + constraints
-        visit_text = f"必去{must_visit}" if must_visit else text
+        visit_text = text if form_sources is None else ""
         if not isinstance(chosen.get("destination"), str) or not chosen["destination"].strip():
             named = {name for point in candidates.values() for name in location_terms(point)
                      if name and len(name) >= 2 and name in context}
@@ -621,8 +769,9 @@ class TripPlanner:
         if explicit_length and (not form or "days" not in form):
             chosen["days"] = explicit_length
         values = requirements(chosen, now)
+        schedule = self.normalize_schedule(selected, candidates, values) if "day_plans" in selected else None
         try:
-            plans = self.validate_selection(selected, candidates, values, visit_text)
+            plans = self.validate_selection(selected, candidates, values, visit_text) if schedule is None else None
         except PlanInput:
             if proposal is not None:
                 raise
@@ -632,16 +781,19 @@ class TripPlanner:
             fallback = self.directory_fallback(text, values["days"], explicit_dates, values)
             if fallback is None:
                 raise
-            alternative,candidates = fallback
+            alternative, candidates = fallback
             plans = self.validate_selection(alternative, candidates, values, visit_text)
             trace["candidate_source"] = "catalog_fallback_after_unsuccessful_model"
         excluded = excluded_places(form)
-        if any(excluded_point(candidates[key], excluded) for day in plans for key in day):
+        if plans is not None and any(excluded_point(candidates[key], excluded) for day in plans for key in day):
             raise PlanInput("planner", "这组安排包含你已排除的地方，需要换一组景点。")
-        self.order_libo_visits(plans, context, trace)
-        weather,weather_evidence = (await self.weather_alternatives(owner,plans,values["start_date"],trace)
-                                    if re.search(r"天气|下雨|降雨|雨天",text) and re.search(r"室内|户外|户外活动",text)
-                                    else ([],{}))
+        # Regional defaults only apply to the explicitly labelled catalog fallback.
+        fallback = trace.get("candidate_source") == "catalog_fallback_after_unsuccessful_model"
+        if fallback and plans is not None:
+            self.order_libo_visits(plans, context, trace)
+        weather, weather_evidence = ([], {})
+        if plans is not None and proposal is None and re.search(r"天气|下雨|降雨|雨天", text) and re.search(r"室内|户外|户外活动", text):
+            weather, weather_evidence = await self.planning_weather(owner, plans, values["start_date"], trace)
         origin = self.named_transport(selected.get("origin_id"), context)
         returning = self.named_transport(selected.get("return_id"), context)
         arrangement = None
@@ -663,14 +815,35 @@ class TripPlanner:
                     hard_return = (returning, depart.astimezone(BEIJING).isoformat(), 0)
         if deadline and hard_return is None:
             raise PlanInput("return_at", "这趟最晚要几点到哪一站？我需要先把返程时间留出来。")
+        provenance = {}
+        if form_sources is not None:
+            for field in values:
+                source = form_sources.get(field)
+                if source == "confirmed_form":
+                    confirmation = "user_confirmed"
+                elif source in {"current_message", "user_quote"} or field == "start_date":
+                    source = source or "user_quote"
+                    confirmation = "stated"
+                elif field in (form or {}) and selected.get(field) is None:
+                    source, confirmation = "legacy_cached", "unconfirmed"
+                else:
+                    source, confirmation = "planner_proposal", "suggested"
+                provenance[field] = Provenance(source, field, now.isoformat(), confirmation)
         draft = await run_in_threadpool(self.application.preview_trip, token, values,
                                         arrangements=(arrangement,) if arrangement else (),
-                                        confirm_arrangements=arrangement is not None, planning_mode=True)
+                                        confirm_arrangements=arrangement is not None, planning_mode=True,
+                                        input_provenance=provenance)
         if draft.next_question:
             await run_in_threadpool(self.application.discard_draft, token, draft.draft_id)
             raise PlanInput(draft.missing_fields[0], draft.next_question)
         try:
-            packet = await self.build(draft, plans, owner, origin, hard_return, trace, text + " " + preference_text, weather, weather_evidence)
+            packet = await self.build(draft, plans, owner, origin, hard_return, trace, text + " " + preference_text,
+                                      weather, weather_evidence, schedule=schedule)
+            if schedule is not None and packet["result"]["feasibility"] == "conflict":
+                report = packet["result"]["validation_report"]
+                issues = [row for row in report["rule_results"] if row["status"] == "fail"]
+                raise PlanInput("plans", " ".join(dict.fromkeys(row["suggested_action"] for row in issues)),
+                                code="plan_conflict", issues=issues, missing=report["missing_evidence"])
             await run_in_threadpool(self.application.attach_timeline, token, draft.draft_id, packet,
                                     fixture_mode=False, planning=trace.pop("planning"))
         except BaseException:
@@ -678,7 +851,78 @@ class TripPlanner:
             raise
         return await run_in_threadpool(self.application.get_draft, token, draft.draft_id)
 
-    async def build(self, draft, plans, owner, origin, returning, trace, text, weather, weather_evidence):
+    async def schedule_leg(self, start, end, mode, day, evidence, trace, alias):
+        key = (start.id if start else None, end.id if end else None, mode, day)
+        if key not in self.schedule_routes:
+            leg = await self.get_leg(start, end, mode, day, evidence, trace, alias)
+            self.schedule_routes[key] = deepcopy(leg), {ref: evidence[ref] for ref in leg["evidence_ids"]}
+            return leg
+        leg, sources = self.schedule_routes[key]
+        evidence.update(sources)
+        return deepcopy(leg)
+
+    async def build_schedule_days(self, draft, schedule, owner, origin, trace, evidence, alias,
+                                  claim_packets, map_points, cost_lines):
+        """Build the same timeline cards from typed activities without shifting any planned clock."""
+        days = []
+        required = draft.fields.get("must_visit", "")
+        for index, item in enumerate(schedule):
+            day = item["date"]
+            card = {key: item[key] for key in ("date", "day_id", "window", "lodging_plan") if key in item}
+            card.update(stops=[], time_blocks=[], next_stop_id=None)
+            previous = origin if index == 0 else None
+            visits = {i: (key, start, end, mode) for i, key, start, end, mode in item["visits"]}
+            blocks = {i: (row, mode) for i, row, mode in item["blocks"]}
+            for order in range(len(visits) + len(blocks)):
+                if order in blocks:
+                    block, mode = blocks[order]
+                    block = dict(block)
+                    endpoint = self.endpoints.get(block["location_ref"])
+                    if endpoint and (not previous or previous.id != endpoint.id):
+                        block["incoming_leg"] = await self.schedule_leg(previous, endpoint, mode, day, evidence, trace, alias)
+                    card["time_blocks"].append(block)
+                    if block["kind"] == "meal":
+                        cost_lines.append(self.unknown_cost(block["block_id"] + "-meal", "meal"))
+                else:
+                    key, start, end, mode = visits[order]
+                    point = self.points[key]
+                    endpoint = self.endpoint(point)
+                    leg = await self.schedule_leg(previous, endpoint, mode, day, evidence, trace, alias)
+                    entrance = endpoint.id if endpoint else f"unverified-{key}"
+                    leg["to_id"] = entrance
+                    stop_id = f"{item['day_id']}-stop-{len(card['stops']) + 1}"
+                    lines = [self.unknown_cost(stop_id + "-ticket", "ticket")]
+                    cost_lines.extend(lines)
+                    cache_key = (key, day)
+                    if cache_key in self.schedule_openings:
+                        packets, sources = self.schedule_openings[cache_key]
+                        evidence.update(sources)
+                    else:
+                        before = set(evidence)
+                        packets = await self.opening(owner, point, day, evidence, trace)
+                        self.schedule_openings[cache_key] = packets, {ref: evidence[ref] for ref in evidence.keys() - before}
+                    claim_packets.extend(packets)
+                    opening, refs = EvidenceIndex(packets, self.clock().isoformat(), "live").fact("opening", entrance, day)
+                    status = {"pass": "confirmed", "fail": "closed", "pending": "unconfirmed"}[opening_status(opening)]
+                    card["stops"].append(dict(
+                        stop_id=stop_id, poi_id=key, entrance_id=entrance, label=point.label,
+                        plan_role="primary", completed=False, required=any(
+                            label and label in required for label in (point.label, *point.aliases)),
+                        suggested_start_local=start, suggested_end_local=end, arrival_local=None, departure_local=None,
+                        next_stop_id=None, incoming_leg=leg, opening={"status": status, "applies_to": day},
+                        cost=self.stop_cost(lines), evidence_ids=list(dict.fromkeys([*leg["evidence_ids"], *refs]))))
+                for location in (previous, endpoint):
+                    if location:
+                        map_points[location.id] = dict(id=location.id, label=location.label,
+                                                      latitude=location.coordinates["latitude"],
+                                                      longitude=location.coordinates["longitude"])
+                previous = endpoint
+            if item.get("lodging_plan") is not None:
+                cost_lines.append(self.unknown_cost(item["day_id"] + "-hotel", "hotel"))
+            days.append(card)
+        return days
+
+    async def build(self, draft, plans, owner, origin, returning, trace, text, weather, weather_evidence, *, schedule=None):
         now = self.clock().isoformat()
         # A draft proposes stops and transfers. Live lodging and rail choices
         # require separate visitor-confirmed structured requests.
@@ -687,12 +931,15 @@ class TripPlanner:
         evidence, claim_packets, days, map_points = dict(weather_evidence), [], [], {}
         cost_lines = []
         logistics = DailyLogistics(self, owner, draft, catalog, evidence, trace, text)
-        areas = [travel_area(self.points[plan[0]]) for plan in plans]
+        if schedule is not None:
+            days = await self.build_schedule_days(draft, schedule, owner, origin, trace, evidence, alias,
+                                                  claim_packets, map_points, cost_lines)
+        areas = [travel_area(self.points[plan[0]]) for plan in plans or ()]
         lodging = None
         start_date = date.fromisoformat(draft.fields["start_date"])
         slow = bool(re.search(r"少走|轻松|老人|爸妈|慢一点|慢节奏", text))
         first_day_same_origin = bool(origin and re.search(r"每天|都从|往返", text))
-        for i, plan in enumerate(plans):
+        for i, plan in enumerate(plans or ()):
             day = (start_date + timedelta(days=i)).isoformat()
             window = {"starts_at":stamp(day,"09:00"),"ends_at":stamp(day,"19:00")}
             starts = datetime.fromisoformat(window["starts_at"])
@@ -824,12 +1071,16 @@ class TripPlanner:
         return_input = None
         if returning:
             point, deadline, buffer = returning
-            leg = await self.get_leg(previous, point, "car", days[-1]["date"], evidence, trace, alias)
-            last_stop = days[-1]["stops"][-1]
-            leg["from_id"] = last_stop["entrance_id"]
+            origin_id, leave_at = planned_return_origin(days[-1])
+            if schedule is not None:
+                leg = await self.schedule_leg(self.endpoints.get(origin_id), point, "car",
+                                              days[-1]["date"], evidence, trace, alias)
+            else:
+                leg = await self.get_leg(previous, point, "car", days[-1]["date"], evidence, trace, alias)
+            leg["from_id"] = origin_id
             map_points[point.id] = dict(id=point.id,label=point.label,latitude=point.coordinates["latitude"],
                                         longitude=point.coordinates["longitude"])
-            return_input = dict(leg,leave_at=last_stop["departure_local"],
+            return_input = dict(leg,leave_at=leave_at,
                                 departure_at=deadline,buffer_min=buffer,
                                 buffer_source="草稿预留 30 分钟，请核对站方要求" if buffer else "用户的到站截止时间")
         packet = dict(schema_version="1.0", trace_id=uuid4().hex, generated_at=now,timezone="Asia/Shanghai",
@@ -865,19 +1116,9 @@ class TripPlanner:
     @staticmethod
     def check(packet, claims, locked, returning, verified_costs=()):
         result = packet["result"]
-        inputs = []
-        for day in result["days"]:
-            previous_time = day["window"]["starts_at"]
-            previous_id = None
-            for stop in day["stops"]:
-                leg = dict(stop["incoming_leg"], starts_at=previous_time, expected_from_id=previous_id)
-                inputs.append(dict(stop_id=stop["stop_id"], date=day["date"], entrance_id=stop["entrance_id"],
-                                   arrival_at=stop["arrival_local"],departure_at=stop["departure_local"],
-                                   incoming_leg=leg,ends_at=day["window"]["ends_at"],check_opening=True,check_booking=True))
-                previous_time = stop["departure_local"]
-                previous_id = stop["entrance_id"] if stop["entrance_id"] != "start-unconfirmed" else None
+        inputs = [entry for day in result["days"] for entry in planned_day_rule_inputs(day)]
         if returning:
-            returning = dict(returning, leave_at=inputs[-1]["departure_at"])
+            returning = dict(returning, leave_at=planned_return_origin(result["days"][-1])[1])
         report = validate_itinerary(dict(stops=inputs,data_mode=result["data_mode"],checked_at=packet["generated_at"],
                                          locked_items=locked,return_leg=returning,cost_lines=result["budget"]["items"],
                                          validated_provider_costs=verified_costs,
@@ -899,8 +1140,10 @@ class TripPlanner:
 
 def visitor_text(timeline, *, slow=False):
     plan = timeline["result"]
-    lines = ["考虑到想少走路，每天最多排两站，给路上和休息留点时间。" if slow else
-             "这版每天排一到两站，下面的时间是建议。"]
+    lines = (["以下是每日建议时段，交通、价格与营业以已核实回执为准。"]
+             if any("time_blocks" in day for day in plan["days"]) else
+             ["考虑到想少走路，每天最多排两站，给路上和休息留点时间。" if slow else
+              "这版每天排一到两站，下面的时间是建议。"])
     party = plan.get("party", {})
     if party.get("adults"):
         description = f"{party['adults']}位成人"
@@ -966,6 +1209,12 @@ def visitor_text(timeline, *, slow=False):
                 lines.append(taxi_instructions)
                 if not travel["earliest_arrival"] and (eta := travel["segments"][-1].get("arrival_if_on_train")):
                     lines.append(f"  如果坐上这趟车，预计 {eta[11:16]} 左右到小七孔东门。")
+        for block in day.get("time_blocks", ()):
+            kind = "休息" if block["kind"] == "rest" else "用餐"
+            lines.append(f"  {block['starts_at'][11:16]}–{block['ends_at'][11:16]} {kind}。")
+        if stay := day.get("lodging_plan"):
+            area = stay["area_hint"] or "具体位置待定"
+            lines.append("  住宿意向：" + ("与前一晚连住，" if stay["same_as_previous"] else "") + area + "。")
         if guidance := day.get("park_guidance"):
             slot = guidance["suggested_slot"]
             choice = f"按到东门的时间，可先看 {slot} 这一档。" if slot else ""
@@ -1139,6 +1388,18 @@ async def replace_stop(chat, application, save_lock, token, owner, draft_id, bod
         raise ValueError("这站已锁定或标为必去")
     if any(row["poi_id"]==point.id and row is not stop for d in days for row in d["stops"]):
         raise ValueError("这个景点已经在行程里了")
+    if day.get("time_blocks"):
+        start = stop["arrival_local"] or stop.get("suggested_start_local")
+        end = stop["departure_local"] or stop.get("suggested_end_local")
+        preceding_end = None if not index else (day["stops"][index-1]["departure_local"]
+                                                or day["stops"][index-1].get("suggested_end_local"))
+        following_start = None if index+1 == len(day["stops"]) else (
+            day["stops"][index+1]["arrival_local"] or day["stops"][index+1].get("suggested_start_local"))
+        if start and end and any((preceding_end is None or block["starts_at"] >= preceding_end) and
+               (following_start is None or block["ends_at"] <= following_start)
+               and (block["ends_at"] <= start or block["starts_at"] >= end) and block.get("location_ref")
+               for block in day["time_blocks"]):
+            raise ValueError("这一站与已定位的餐饮或休息相邻，请用行程修改预览重新核对接驳。")
     original = planner.points[stop["poi_id"]]
     if travel_area(original) != travel_area(point):
         raise ValueError("请先选同一地区的景点，跨城需要重新规划路段")
@@ -1194,6 +1455,11 @@ async def replace_stop(chat, application, save_lock, token, owner, draft_id, bod
                                          longitude=end.coordinates["longitude"]))
     used_points = {key for d in days for row in d["stops"] for key in
                    (row["incoming_leg"]["from_id"],row["entrance_id"])}
+    for projected in days:
+        for block in projected.get("time_blocks", ()):
+            used_points.add(block.get("location_ref"))
+            if leg := block.get("incoming_leg"):
+                used_points.update((leg["from_id"], leg["to_id"]))
     if altered["return_input"]:
         used_points.add(altered["return_input"]["to_id"])
     result["map_points"] = [item for item in result["map_points"] if item["id"] in used_points]

@@ -3007,6 +3007,86 @@
                 "type": "object",
                 "required": ["label", "opening_status", "evidence_ids"]
               },
+              "time_blocks": {
+                "type": "array",
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "block_id",
+                    "kind",
+                    "starts_at",
+                    "ends_at",
+                    "location_ref"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "block_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "^[\\w.:-]+$"
+                    },
+                    "kind": {
+                      "enum": [
+                        "rest",
+                        "meal"
+                      ]
+                    },
+                    "starts_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "ends_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "location_ref": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "pattern": "^[\\w.:-]+$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "source": {
+                      "const": "model_proposal"
+                    },
+                    "incoming_leg": {
+                      "$ref": "#/$defs/itinerary/properties/days/items/properties/stops/items/properties/incoming_leg"
+                    }
+                  }
+                }
+              },
+              "lodging_plan": {
+                "type": "object",
+                "required": [
+                  "area_hint",
+                  "same_as_previous"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "area_hint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "same_as_previous": {
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "const": "model_proposal"
+                  }
+                }
+              },
               "stops": {
                 "type": "array",
                 "items": {
@@ -3459,7 +3539,6 @@
                     }
                   }
                 },
-                "minItems": 1,
                 "maxItems": 50
               },
               "window": {

@@ -1,5 +1,6 @@
 """Persistent messages, runs and events in the existing account database."""
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 import re
 from uuid import uuid4
@@ -154,6 +155,8 @@ def conversation_snapshot(repo, owner, conversation):
         state.pop("trip_archive", None)
         state.pop("prior_trip", None)
         state.pop("scope_note", None)
+        state.pop("history_segments", None)
+        state.pop("trip_scope_provenance", None)
         state.pop("task_state", None)
         state.pop("url_provenance", None)
         from backend.agent.form_queries import active_groups, current
@@ -205,6 +208,8 @@ def delete_conversation(repo, owner, conversation):
             db.execute("UPDATE runs SET state='cancelled' WHERE id=?", (row["id"],))
             _event(db, row["id"], "run.cancelled", {})
         db.execute("DELETE FROM taxi_choice_contexts WHERE owner_id=? AND conversation_id=?", (owner, conversation))
+        if _has_history_cache(db):
+            db.execute("DELETE FROM conversation_memory_blocks WHERE owner=? AND conversation=?", (owner, conversation))
         db.execute("UPDATE conversations SET deleted_at=? WHERE owner_id=? AND id=?", (now(), owner, conversation))
         return [row["id"] for row in rows]
 
@@ -223,28 +228,231 @@ def _check_conversation(db, owner, conversation):
         raise NotFound()
 
 
-def _turn_history(db, conversation, anchor, before=None):
-    rows = db.execute("""
-        SELECT id, role, content, created_at FROM messages
-        WHERE conversation_id=? AND uses_preferences=0
-          AND rowid >= COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
-          AND (? IS NULL OR rowid < (SELECT rowid FROM messages WHERE id=?))
-          AND NOT EXISTS (
+def _message_rowid(db, conversation, message_id):
+    row = db.execute("SELECT rowid FROM messages WHERE conversation_id=? AND id=?",
+                     (conversation, message_id)).fetchone()
+    if row is None:
+        raise ValueError("invalid history boundary")
+    return row[0]
+
+
+_VISIBLE_AT_RUN = """NOT EXISTS (
               SELECT 1 FROM runs AS cancelled
               WHERE cancelled.conversation_id=messages.conversation_id
+                AND (:run_boundary IS NULL OR cancelled.rowid < :run_boundary)
                 AND cancelled.message_id=messages.id AND cancelled.state='cancelled'
                 AND NOT EXISTS (
                     SELECT 1 FROM runs AS successful
                     WHERE successful.conversation_id=messages.conversation_id AND successful.message_id=messages.id
+                      AND (:run_boundary IS NULL OR successful.rowid < :run_boundary)
                       AND successful.state IN ('completed','needs_input','partial')
-                      AND successful.result_json IS NOT NULL))
+                      AND successful.result_json IS NOT NULL))"""
+
+
+def _history_rows(db, conversation, first_row, end_row, limit, run_boundary=None, *, ids=None, segments=()):
+    # ID reads use the same visibility predicates as paging, with the ID index.
+    selection = "" if ids is None else "AND messages.id IN (SELECT value FROM json_each(:ids))"
+    rows = db.execute(f"""
+        SELECT id, role, content, created_at FROM messages
+        WHERE conversation_id=:conversation AND uses_preferences=0 {selection}
+          AND (messages.rowid >= :first_row OR EXISTS (
+                SELECT 1 FROM json_each(:segments) AS span
+                WHERE messages.rowid >= json_extract(span.value,'$[0]')
+                  AND messages.rowid < json_extract(span.value,'$[1]')))
+          AND (:end_row IS NULL OR messages.rowid < :end_row)
+          AND {_VISIBLE_AT_RUN}
           AND NOT EXISTS (
               SELECT 1 FROM runs WHERE runs.conversation_id=messages.conversation_id
                 AND messages.role='assistant'
                 AND json_extract(runs.result_json, '$._history_only_message_id')=messages.id)
-        ORDER BY rowid DESC LIMIT 12
-    """, (conversation, anchor, before, before)).fetchall()
-    return [dict(row) for row in reversed(rows)]
+        ORDER BY messages.rowid DESC LIMIT :limit
+    """, {"conversation": conversation, "first_row": first_row, "end_row": end_row,
+          "limit": limit, "run_boundary": run_boundary, "ids": encode(ids),
+          "segments": encode(segments)}).fetchall()
+    return [dict(row) for row in rows]
+
+
+def _original_run_boundary(db, conversation, message_id):
+    return db.execute("SELECT min(rowid) FROM runs WHERE conversation_id=? AND message_id=?",
+                      (conversation, message_id)).fetchone()[0]
+
+
+def _history_segments(db, conversation, anchors):
+    # Every bound is a same-conversation message ID issued by a committed scope change.
+    return [(_message_rowid(db, conversation, start) if start is not None else 0,
+             _message_rowid(db, conversation, end)) for start, end in anchors]
+
+
+def _turn_history(db, conversation, anchor, before=None, *, segments=()):
+    # Bounded snapshot for existing business handlers. The model reads its own pages.
+    first_row = _message_rowid(db, conversation, anchor) if anchor is not None else 0
+    end_row = _message_rowid(db, conversation, before) if before is not None else None
+    boundary = _original_run_boundary(db, conversation, before) if before is not None else None
+    spans = _history_segments(db, conversation, segments)
+    return list(reversed(_history_rows(db, conversation, first_row, end_row, 12, boundary, segments=spans)))
+
+
+def read_history_page(repo, cursor=None, *, owner, conversation, anchor, before, limit=30):
+    """Read the previous page strictly before the original question, oldest item first."""
+    with repo.connection() as db:
+        db.execute("BEGIN")
+        _check_conversation(db, owner, conversation)
+        return _page(db, conversation, anchor, before, cursor, limit)
+
+
+def _page(db, conversation, anchor, before, cursor, limit, *, segments=()):
+    if type(limit) is not int or not 1 <= limit <= 30:
+        raise ValueError("history page size must be between 1 and 30")
+    first_row = _message_rowid(db, conversation, anchor) if anchor is not None else 0
+    end_row = _message_rowid(db, conversation, before)
+    spans = _history_segments(db, conversation, segments)
+    if cursor is not None:
+        cursor_row = _message_rowid(db, conversation, cursor)
+        in_scope = cursor_row >= first_row or any(lo <= cursor_row < hi for lo, hi in spans)
+        if not in_scope or cursor_row >= end_row:
+            raise ValueError("cursor outside history scope")
+        end_row = cursor_row
+    boundary = _original_run_boundary(db, conversation, before)
+    rows = _history_rows(db, conversation, first_row, end_row, limit + 1, boundary, segments=spans)
+    page = list(reversed(rows[:limit]))
+    return page, page[0]["id"] if len(rows) > limit else None
+
+
+def _preference_version(db, owner):
+    row = db.execute("SELECT version FROM preference_versions WHERE owner_id=?", (owner,)).fetchone()
+    return row[0] if row else 0
+
+
+def _has_history_cache(db):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='conversation_memory_blocks'").fetchone()
+
+
+class RunHistoryStore:
+    """Private capability bound by ChatService to one persisted question and its trip."""
+
+    def __init__(self, repo, owner, conversation, run_id, snapshot):
+        self.repo, self.owner, self.conversation, self.run_id = repo, owner, conversation, run_id
+        self.before = snapshot["message_id"]
+        state = snapshot["state"]
+        self.anchor = self._initial_anchor = state.get("trip_start_message")
+        self.trip = self._initial_trip = state.get("trip_context_id", 1)
+        self.segments = tuple(snapshot.get("memory_history_segments", state.get("history_segments", ())))
+        self.state_version = state.get("version")
+        self.preference_version = snapshot.get("history_preference_version")
+        self.can_generate_summary = self.preference_version is not None and not snapshot.get("force_refresh")
+
+    def stage_scope(self, state):
+        """Select the run-local view after a validated scope operation."""
+        if state.get("trip_start_message") != self.before or state.get("version") != self.state_version:
+            raise ValueError("invalid run-local travel scope")
+        self.anchor = self.before
+        self.trip = state["trip_context_id"]
+        self.segments = tuple(state.get("history_segments", ()))
+        self.can_generate_summary = False  # A staged scope cannot write durable cache before CAS.
+
+    def _active(self, db, *, for_write=False):
+        row = db.execute("""
+            SELECT cs.version, r.memory_version FROM runs r
+            JOIN conversations c ON c.id=r.conversation_id AND c.owner_id=r.owner_id
+            JOIN conversation_state cs ON cs.conversation_id=c.id
+            WHERE r.id=? AND r.message_id=? AND c.owner_id=? AND c.id=? AND c.deleted_at IS NULL
+              AND r.state='running'
+              AND COALESCE(json_extract(cs.state_json,'$.trip_context_id'),1)=?
+              AND json_extract(cs.state_json,'$.trip_start_message') IS ?
+        """, (self.run_id, self.before, self.owner, self.conversation, self._initial_trip, self._initial_anchor)).fetchone()
+        return row is not None and (not for_write or
+                                    row["version"] == row["memory_version"] == self.state_version)
+
+    def page(self, cursor=None, limit=30):
+        with self.repo.connection() as db:
+            db.execute("BEGIN")
+            if not self._active(db):
+                return [], None
+            return _page(db, self.conversation, self.anchor, self.before, cursor, limit, segments=self.segments)
+
+    def _bounds(self, db):
+        first = _message_rowid(db, self.conversation, self.anchor) if self.anchor is not None else 0
+        return first, _message_rowid(db, self.conversation, self.before)
+
+    def exact(self, message_ids):
+        if not isinstance(message_ids, (list, tuple)) or len(message_ids) > 6:
+            raise ValueError("expected at most six message IDs")
+        if not message_ids:
+            return []
+        with self.repo.connection() as db:
+            db.execute("BEGIN")
+            if not self._active(db):
+                return []
+            first, end = self._bounds(db)
+            original = _original_run_boundary(db, self.conversation, self.before)
+            spans = _history_segments(db, self.conversation, self.segments)
+            rows = _history_rows(db, self.conversation, first, end, len(message_ids), original,
+                                 ids=message_ids, segments=spans)
+            return list(reversed(rows))
+
+    def _cache_key(self, db, rows, version, *, writing=False):
+        if (not rows or not self._active(db, for_write=writing) or self.preference_version is None
+                or _preference_version(db, self.owner) != self.preference_version):
+            return None
+        first, end = self._bounds(db)
+        ends = {r["id"]: r["pos"] for r in db.execute(
+            "SELECT id,rowid AS pos FROM messages WHERE conversation_id=? AND id IN (?,?)",
+            (self.conversation, rows[0]["id"], rows[-1]["id"]))}
+        lo, hi = ends.get(rows[0]["id"]), ends.get(rows[-1]["id"])
+        spans = _history_segments(db, self.conversation, self.segments)
+        if lo is None or hi is None or not (lo <= hi < end and
+                (first <= lo or any(start <= lo <= hi < stop for start, stop in spans))):
+            return None
+        original = _original_run_boundary(db, self.conversation, self.before)
+        current = list(reversed(_history_rows(db, self.conversation, lo, hi + 1, len(rows) + 1, original)))
+        if current != list(rows):
+            return None
+        source_hash = sha256(encode(current).encode("utf-8")).hexdigest()
+        return (self.owner, self.conversation, self.trip, self.anchor or "", rows[0]["id"], rows[-1]["id"],
+                source_hash, version, self.preference_version)
+
+    def summary_sources_visible(self, rows, version):
+        if not self.can_generate_summary:
+            return False
+        with self.repo.connection() as db:
+            db.execute("BEGIN")
+            return self._cache_key(db, rows, version, writing=True) is not None
+
+    def load_summary(self, rows, version):
+        with self.repo.connection() as db:
+            db.execute("BEGIN")
+            if not _has_history_cache(db):
+                return None
+            key = self._cache_key(db, rows, version)
+            if key is None:
+                return None
+            original = _original_run_boundary(db, self.conversation, self.before)
+            row = db.execute("""SELECT summary_json FROM conversation_memory_blocks
+                WHERE (owner,conversation,trip,anchor,first_id,last_id,source_hash,version,preference_version)
+                    =(?,?,?,?,?,?,?,?,?) AND generated_run_rowid<=?""", (*key, original)).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def save_summary(self, rows, version, summary):
+        from .agent.history_summary import valid_summary
+
+        if not self.can_generate_summary or not valid_summary(summary, rows):
+            return False
+        with self.repo.transaction() as db:
+            key = self._cache_key(db, rows, version, writing=True)
+            if key is None:
+                return False
+            # The derived cache is optional, including on existing schema-v4 databases.
+            db.execute("""CREATE TABLE IF NOT EXISTS conversation_memory_blocks (
+                owner TEXT NOT NULL, conversation TEXT NOT NULL REFERENCES conversations(id),
+                trip INTEGER NOT NULL, anchor TEXT NOT NULL, first_id TEXT NOT NULL, last_id TEXT NOT NULL,
+                source_hash TEXT NOT NULL, version TEXT NOT NULL, preference_version INTEGER NOT NULL,
+                generated_run_rowid INTEGER NOT NULL, created_at TEXT NOT NULL, summary_json TEXT NOT NULL,
+                PRIMARY KEY(owner,conversation,trip,anchor,first_id,last_id,source_hash,version,preference_version)
+            )""")
+            db.execute("""INSERT INTO conversation_memory_blocks VALUES (?,?,?,?,?,?,?,?,?,
+                (SELECT rowid FROM runs WHERE id=?),?,?) ON CONFLICT DO NOTHING""",
+                       (*key, self.run_id, now(), encode(summary)))
+            return True
 
 
 def _notes_from_last_turn(db, owner, conversation, history):
@@ -315,10 +523,25 @@ def _insert_run(db, owner, conversation, request_id, text, state, version, stamp
         _event(db, run_id, "run.completed", {"result": receipt})
 
 
+def _memory_scope(repo, db, owner, archive):
+    verified = {}
+    for trip, entry in archive.items():
+        if ref := entry.get("trip_ref"):
+            try:
+                verified[trip] = memory.attached_trip(repo, db, owner, ref)
+            except (NotFound, ValueError):
+                # The semantic scope can still be visited; the unavailable formal trip cannot.
+                pass
+    return {"archive": archive, "attached": verified}
+
+
 def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None, reasoning_effort=None, skill=None,
           task_request=None, result_action=None, expected_version=None, suggestion_id=None, *,
-          verified_form=False, capture_only=False, choice_action=None):
+          verified_form=False, capture_only=False, choice_action=None, model_memory=False):
     patch = memory.clean_patch(patch)
+    memory_patch_allowed = model_memory and not (
+        task_request or result_action or choice_action or patch or verified_form or capture_only
+    )
     options = {"form_patch": patch, "trip_ref": trip_ref}
     if suggestion_id:
         options["suggestion_id"] = suggestion_id
@@ -407,9 +630,9 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         entries[active] = current
         previous_id = state.get("previous_trip_id", 1 if legacy else None)
         previous_scope = (state.get("pending_question") or {}).get("field") == "trip_scope"
-        note = state.pop("scope_note", None) if previous_scope else None
-        matches = memory.trip_reference(input_text, entries, active, previous_id)
-        new_trip = memory.starts_trip(input_text) and not matches
+        note = state.pop("scope_note", None) if previous_scope and not model_memory else None
+        matches = None if model_memory else memory.trip_reference(input_text, entries, active, previous_id)
+        new_trip = not model_memory and memory.starts_trip(input_text) and not matches
         if not current["slots"] and not old_trip and (not version or (
                 "map_selection" in state and not db.execute(
                     "SELECT 1 FROM messages WHERE conversation_id=? AND role='user' LIMIT 1",
@@ -468,7 +691,9 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
             group, card = resolve_action(state, result_action, conversation, stamp)
             if not card or clarification:
                 raise ValueError("expired or unavailable result")
-        threshold = None if (task_request or result_action or clicked) else task_handoff.threshold_reply(state, text)
+        threshold = None
+        if not (memory_patch_allowed or task_request or result_action or clicked):
+            threshold = task_handoff.threshold_reply(state, text)
         if threshold:
             sid, minutes = threshold
             task_handoff.scoped(state)[sid]["rule"]["cutoff"] = minutes
@@ -478,11 +703,15 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
                     or task_handoff.status(item, state, stamp) != "ready" or expected_version is None):
                 raise Conflict()
             item.update(status="submitted", message_id=message_id)
-        elif not clicked and task_handoff.scoped(state) and not (result_action and result_action["action"] == "select"):
+        elif (not memory_patch_allowed and not clicked and task_handoff.scoped(state)
+                and not (result_action and result_action["action"] == "select")):
             if (skill or task_request or patch or clarification or
                     not task_handoff.discusses_selected_flight(state, conversation, stamp, text, result_action)):
                 state.pop("form_suggestions", None)
-        previous = [] if switching else _turn_history(db, conversation, state.get("trip_start_message"))
+        if switching:
+            state.pop("history_segments", None)
+        previous = [] if switching else _turn_history(db, conversation, state.get("trip_start_message"),
+                                                       segments=state.get("history_segments", ()))
         if switching and note and matches == [target]:
             previous = [{"role": "user", "content": note, "created_at": stamp}]
         previous_question = state.get("pending_question")
@@ -491,14 +720,22 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         if clarification:
             state["scope_note"] = note or text
         elif task_request is None and not clicked:
-            memory.update(state, version, effective, message_id, stamp, patch)
+            if model_memory:
+                if patch is not None:
+                    memory.update_structured(state, version, message_id=message_id, stamp=stamp, patch=patch)
+            else:
+                memory.update(state, version, effective, message_id, stamp, patch)
         clock = datetime.fromisoformat(stamp)
-        changed_quotes = set() if clarification or task_request or clicked else quote_changes(effective, state, previous_question, clock, previous_slots)
+        if clarification or task_request or clicked or (model_memory and patch is None):
+            changed_quotes = set()
+        else:
+            changed_quotes = quote_changes("" if model_memory else effective, state, previous_question, clock, previous_slots)
         if changed_quotes:
             versions = state.setdefault("quote_context_versions", {})
             for kind in changed_quotes:
                 versions[kind] = version + 1
-        if changed_quotes or re.search(r"查.*(?:航班|高铁|车次|酒店)|(?:航班|车次|酒店).*重新查", input_text):
+        if changed_quotes or (not model_memory and re.search(
+                r"查.*(?:航班|高铁|车次|酒店)|(?:航班|车次|酒店).*重新查", input_text)):
             state["candidate_context_refs"] = [o for o in state["candidate_context_refs"] if not o.get("category")]
             state.pop("review_options", None)
         pending_field = (previous_question or {}).get("field")
@@ -529,20 +766,33 @@ def start(repo, owner, conversation, request_id, text, patch=None, trip_ref=None
         if not clarification:
             state["trip_updated_at"] = stamp
         model_state = {key: value for key, value in state.items()
-                       if key not in {"trip_archive", "prior_trip", "scope_note"}}
+                       if key not in {"trip_archive", "prior_trip", "scope_note", "history_segments", "trip_scope_provenance"}}
+        model_state["candidate_context_refs"] = [
+            offer for offer in model_state.get("candidate_context_refs", ())
+            if datetime.fromisoformat(offer["expires_at"]) > clock]
         _include_confirmed_map_points(model_state)
         if notes := _notes_from_last_turn(db, owner, conversation, previous):
             model_state["previous_traveler_notes"] = notes
         snapshot = {"trip_scope_unclear": scope_question, "previous_question": previous_question, "history": previous,
                     "state": {"version": version+1, **model_state}, "reasoning_effort": reasoning_effort,
+                    "history_preference_version": _preference_version(db, owner),
+                    "memory_patch_allowed": bool(memory_patch_allowed),
                     "skill": skill, "previous_choice": waiting_choice, "choice_index": index, "turn_at": stamp,
                     "conversation_id": conversation, "message_id": message_id,
                     "task_request": task_request, "result_action": result_action,
                     "suggestion_id": suggestion_id, "arrival_threshold": threshold}
+        if state.get("history_segments"):
+            snapshot["memory_history_segments"] = state["history_segments"]
+        if memory_patch_allowed:
+            snapshot["memory_scope"] = _memory_scope(repo, db, owner, archive)
+            snapshot["memory_scope"]["history_segments"] = state.get("history_segments", [])
+            snapshot["memory_scope"]["scope_provenance"] = state.get("trip_scope_provenance")
         if clicked:
             display = f"选择{clicked['label']}" + (f"（{clicked['region']}）" if clicked.get("region") else "")
             snapshot.update(choice_action=choice_action, question=display)
-        options["_turn_input"] = snapshot
+        options["_turn_input"] = {key: value for key, value in snapshot.items() if key != "memory_scope"}
+        if memory_patch_allowed:
+            options["_turn_input"]["memory_scope_allowed"] = True
         _insert_run(db, owner, conversation, request_id, text, state, version, stamp,
                     run_id, message_id, options, reasoning_effort, message_text=snapshot.get("question"))
         return run_id, message_id, snapshot
@@ -595,19 +845,19 @@ def _legacy_turn_input(db, source, anchor, options, current_state):
     conversation, message = source["conversation_id"], source["message_id"]
     state = memory.empty_state()
     state.update(trip_context_id=current_state.get("trip_context_id", 1), trip_start_message=anchor)
-    for row in db.execute("""
+    boundary = _original_run_boundary(db, conversation, message)
+    for row in db.execute(f"""
         SELECT messages.id, messages.content, messages.created_at,
                original.request_options AS options, original.memory_version
         FROM messages LEFT JOIN runs AS original ON original.rowid=(
             SELECT rowid FROM runs WHERE message_id=messages.id ORDER BY rowid LIMIT 1)
-        WHERE messages.conversation_id=? AND messages.role='user'
-          AND messages.rowid BETWEEN COALESCE((SELECT rowid FROM messages WHERE id=?), 0)
-                                 AND (SELECT rowid FROM messages WHERE id=?)
-          AND (messages.id=? OR original.state IS NULL OR original.state!='cancelled'
-               OR EXISTS (SELECT 1 FROM runs WHERE message_id=messages.id
-                           AND state IN ('completed','needs_input','partial') AND result_json IS NOT NULL))
+        WHERE messages.conversation_id=:conversation AND messages.role='user'
+          AND messages.uses_preferences=0
+          AND messages.rowid BETWEEN COALESCE((SELECT rowid FROM messages WHERE id=:anchor), 0)
+                                 AND (SELECT rowid FROM messages WHERE id=:message)
+          AND (messages.id=:message OR {_VISIBLE_AT_RUN})
         ORDER BY messages.rowid
-    """, (conversation, anchor, message, message)):
+    """, {"conversation": conversation, "anchor": anchor, "message": message, "run_boundary": boundary}):
         saved = json.loads(row["options"] or "{}")
         if not (saved.get("task_request") or saved.get("choice_action")):
             version = row["memory_version"]
@@ -702,7 +952,7 @@ def regenerate(repo, owner, run_id, request_id, *, execute_structured_fixtures=F
                         "execution_question": absolute_dates(question, source_time),
                         "state": replay_state,
                         "message_id": source["message_id"], "turn_at": stamp, "force_refresh": True,
-                        "historical_replay": not active}
+                        "historical_replay": not active, "memory_patch_allowed": False}
 
 
 def _public_result(encoded):
@@ -722,6 +972,46 @@ def completed_query(repo, owner, conversation, query_id):
         row = db.execute("""SELECT result_json FROM runs WHERE id=? AND owner_id=? AND conversation_id=?
                          AND state='completed'""", (query_id, owner, conversation)).fetchone()
     return _public_result(row["result_json"]) if row else None
+
+
+def retained_task_receipts(repo, owner, conversation, task, trip_context_id, version, at):
+    """Read existing goal receipts only after ownership, travel scope and freshness checks."""
+    from .agent.observations import bounded_details, expired
+    from travel_candidate_context import CONTEXT_TTL
+
+    if (not task or task.get("conversation") != conversation
+            or task.get("trip_context_id", 1) != trip_context_id or task["version"] >= version):
+        return []
+    goal_ids = {ref: goal["goal_id"] for goal in task["goals"] if goal["status"] == "satisfied"
+                for ref in goal["evidence_ids"]}
+    source_ids = sorted({ref.rsplit("-e", 1)[0] for ref in goal_ids if "-e" in ref})
+    if not source_ids:
+        return []
+    with repo.connection() as db:
+        _check_conversation(db, owner, conversation)
+        rows = db.execute("""
+            SELECT id, created_at, request_options, result_json FROM runs
+            WHERE owner_id=? AND conversation_id=? AND id IN (SELECT value FROM json_each(?))
+              AND state IN ('completed', 'partial', 'needs_input')
+        """, (owner, conversation, encode(source_ids))).fetchall()
+    retained = []
+    for row in rows:
+        saved = json.loads(row["request_options"] or "{}").get("_turn_input") or {}
+        if saved.get("state", {}).get("trip_context_id", 1) != trip_context_id:
+            continue
+        if datetime.fromisoformat(row["created_at"]) + CONTEXT_TTL <= at:
+            continue
+        result = json.loads(row["result_json"] or "{}")
+        originals = {item.get("evidence_id"): item["data"] for item in result.get("_observation_archive", ())}
+        for tool in result.get("trace", {}).get("tools", ()):
+            ref, data = tool.get("observation_evidence_id"), tool.get("observed")
+            raw = originals.get(ref, {})
+            if (ref in goal_ids and tool.get("status") == "PASS" and data and not tool.get("memory_scope_stale")
+                    and not expired(data, at) and not expired(raw.get("result", raw), at)):
+                retained.append({"goal_id": goal_ids[ref], "evidence_id": ref, "name": tool["name"],
+                                 "parameters": tool.get("parameters", {}),
+                                 "observed": bounded_details(data, set())})
+    return retained[-8:]
 
 
 def place_choice_context(repo, owner, conversation, source_id, active_task, at):
@@ -831,12 +1121,94 @@ def _cancel_trace(db, run_id):
         "tool_call_ids": list(tools), "model_decisions": list(model_turns.values())}}
 
 
+def _commit_memory_patches(repo, db, row, options, patches, result):
+    """Check the source and CAS on disk in the same transaction as the terminal reply."""
+    from .agent.memory_patch import MemoryPatch, MemoryPatchError
+    from .agent.run_completion import HARD_STOPS
+
+    if result.get("trace", {}).get("stop_reason") in HARD_STOPS | {
+        "decision_limit", "unrecoverable_error", "context_limit",
+    }:
+        return "memory_run_stopped"
+    saved = options.get("_turn_input") or {}
+    version, current = _read_state(db, row["conversation_id"])
+    if (not saved.get("memory_patch_allowed") or options.get("_regenerated_from")
+            or version != row["memory_version"] or saved.get("message_id") != row["message_id"]
+            or saved.get("conversation_id") != row["conversation_id"]):
+        return "memory_version_conflict"
+    user = db.execute("""SELECT content,created_at FROM messages
+        WHERE id=? AND conversation_id=? AND role='user' AND uses_preferences=0""",
+                      (row["message_id"], row["conversation_id"])).fetchone()
+    if user is None or user["content"] != row["request_text"]:
+        return "memory_source_unavailable"
+    if not isinstance(patches, list) or len(patches) > 3:
+        return "invalid_memory_patch"
+    # Replaying the whole list in memory provides all-or-nothing validation.
+    kwargs = _memory_scope(repo, db, row["owner_id"], current.get("trip_archive", {}))
+    session = MemoryPatch({"version": version, **current}, source_message_id=row["message_id"],
+                          source_text=user["content"], created_at=user["created_at"], scope_context=kwargs)
+    switched = None
+    try:
+        for patch in patches:
+            if isinstance(patch, dict) and patch.keys() == {"_scope_tool_patch"}:
+                if not saved.get("memory_scope_allowed"):
+                    return "trip_scope_unavailable"
+                receipt = session.apply(patch["_scope_tool_patch"], allow_trip_scope=True)
+                if receipt.get("scope_changed"):
+                    switched = receipt
+            else:
+                session.apply(patch)
+    except MemoryPatchError:
+        return "invalid_memory_patch"
+    updated = {key: value for key, value in session.state.items() if key != "version"}
+    if db.execute("UPDATE conversation_state SET state_json=? WHERE conversation_id=? AND version=?",
+                  (encode(updated), row["conversation_id"], version)).rowcount != 1:
+        return "memory_version_conflict"
+    waiting = current.get("waiting_choice") or {}
+    if "taxi" in session.quote_scopes and waiting.get("task") == "taxi_quote" and waiting.get("status") == "waiting":
+        db.execute("DELETE FROM taxi_choice_contexts WHERE id=? AND owner_id=? AND conversation_id=?",
+                   (waiting.get("context_id"), row["owner_id"], row["conversation_id"]))
+    # Freeze only the conditions committed during this run for a later re-answer.
+    # Its history reader still uses the original message upper bound.
+    saved["state"] = {"version": version, **{key: value for key, value in updated.items()
+                      if key not in {"trip_archive", "history_segments", "trip_scope_provenance"}}}
+    if switched:
+        saved["memory_history_segments"] = updated["history_segments"]
+        saved["history"] = _turn_history(db, row["conversation_id"], updated["trip_start_message"],
+                                         before=row["message_id"], segments=updated["history_segments"])
+    saved.pop("memory_scope_allowed", None)
+    options["_turn_input"] = saved
+    db.execute("UPDATE runs SET request_options=? WHERE id=?", (encode(options), row["id"]))
+    commit = {"status": "committed", "version": version, "changed_fields": sorted(session.changed_fields)}
+    if switched:
+        commit.update(scope_operation=switched["scope_operation"], trip_context_id=switched["trip_context_id"])
+    result.setdefault("trace", {})["memory_commit"] = commit
+    return None
+
+
+def _memory_commit_rejected(result, code):
+    notice = "本轮会话条件未更新，原话已保留。"
+    result.update(state="partial", assistant_text=notice, result={"kind": "answer"})
+    result["uncertainties"] = list(dict.fromkeys([*result.get("uncertainties", ()), code]))
+    trace = result.setdefault("trace", {})
+    trace["memory_commit"] = {"status": "rejected", "code": code}
+    if delivery := trace.get("answer_delivery"):
+        delivery.update(delivered_text=notice, source="workflow", rewrite_reason=code)
+
+
 def finish(repo, owner, run_id, state, result=None):
     with repo.transaction() as db:
         row = _owned_run(db, owner, run_id)
         if row["state"] != "running":
             return row["state"]
         options = json.loads(row["request_options"] or "{}")
+        memory_patches = result.pop("_memory_patches", None) if isinstance(result, dict) else None
+        memory_commit_ok = True
+        if memory_patches and state in {"completed", "needs_input", "partial"}:
+            if issue := _commit_memory_patches(repo, db, row, options, memory_patches, result):
+                _memory_commit_rejected(result, issue)
+                memory_commit_ok = False
+                state = "partial"
         revision_flow = result.pop("_revision_flow",None) if isinstance(result,dict) else None
         travel_query = result.pop("_travel_query", None) if isinstance(result, dict) else None
         waiting_choice = result.pop("_waiting_choice", None) if isinstance(result, dict) else None
@@ -858,7 +1230,7 @@ def finish(repo, owner, run_id, state, result=None):
                        VALUES (?, ?, 'assistant', ?, ?, ?)""",
                        (assistant_id, row["conversation_id"], result["assistant_text"], now(),
                         int(bool(result.get("trace", {}).get("authorized_preference_count")))))
-        if state in {"completed","needs_input","partial"} and row["memory_version"] is not None:
+        if state in {"completed","needs_input","partial"} and row["memory_version"] is not None and memory_commit_ok:
             version, snapshot = _read_state(db, row["conversation_id"])
             if version == row["memory_version"]:
                 offers = (memory.displayed_offers(result, row["created_at"])

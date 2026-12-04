@@ -104,8 +104,10 @@ class PlannedTrips(unittest.TestCase):
         self.assertLess(response.status_code, 300, response.text)
         return response.json()["id"]
 
-    def ask(self, question, *, conversation=None, trip=None):
+    def ask(self, question, *, conversation=None, trip=None, skill=None):
         body = {"text": question, "client_request_id": uuid4().hex}
+        if skill:
+            body["skill"] = skill
         if trip:
             body["trip_ref"] = {"trip_id": trip["trip_id"], "revision": trip["revision"]}
         response = self.client.post(f"/api/v2/conversations/{conversation or self.conversation}/messages", json=body)

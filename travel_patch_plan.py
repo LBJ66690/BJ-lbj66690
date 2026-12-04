@@ -2,7 +2,7 @@
 from copy import deepcopy
 from math import ceil
 
-from travel_contract import ContractError, _validator, check, validate_reply
+from travel_contract import ContractError, _validator, check, planned_return_origin, validate_reply
 from travel_evidence import digest, public_url
 from travel_fares import summarize_costs
 from travel_rules import format_time, instant
@@ -35,6 +35,20 @@ def stop_text(stop):
     return f"{stop.get('label',stop['poi_id'])} · {time}"
 
 
+def activity_chain(day):
+    visits = [(False, stop) for stop in day["stops"]]
+    if "time_blocks" not in day:
+        return visits
+    return sorted(visits + [(True, block) for block in day["time_blocks"]],
+                  key=lambda item: (item[1]["starts_at"] if item[0] else
+                                    item[1]["arrival_local"] or item[1].get("suggested_start_local") or ""))
+
+
+def block_text(block):
+    label = {"rest": "休息", "meal": "用餐"}[block["kind"]]
+    return f"{label} · {block['starts_at'][11:16]}–{block['ends_at'][11:16]}"
+
+
 def change_line(line, amount, refs):
     row=dict(line,unit_fen=amount,subtotal_fen=None if amount is None else amount*line["quantity"],
              evidence_ids=refs,price_status="unknown" if amount is None else "known",
@@ -46,18 +60,37 @@ def change_line(line, amount, refs):
     return row
 
 
-def scoped_operations(base, variants, allowed):
+def protected_stop(day, stop, locks=()):
+    if any(stop.get(key) for key in ("locked", "required", "completed")):
+        return True
+    from travel_catalog import public_catalog
+
+    point = public_catalog().get(stop["poi_id"])
+    names = {stop["poi_id"], stop["entrance_id"], stop.get("label")}
+    if point:
+        names.update((point.label, *point.aliases))
+    return any(item.locked and item.kind == "booking" and
+               item.fields.get("starts_at", "")[:10] == day["date"] and
+               item.fields.get("place") in names for item in locks if item.fields.get("place"))
+
+
+def scoped_operations(base, variants, allowed, locks=()):
     by_day={day["date"]:day for day in base["days"]}
     must(set(allowed)<=by_day.keys())
     existing={s["stop_id"] for day in base["days"] for s in day["stops"]}
-    new_ids=[o["new_stop_id"] for o in variants if "new_stop_id" in o]
-    touched=[o["stop_id"] for o in variants if "stop_id" in o]
+    existing.update(block["block_id"] for day in base["days"] for block in day.get("time_blocks", ()))
+    new_ids = [op[field] for op in variants for field in ("new_stop_id", "new_block_id") if field in op]
+    touched = [op[field] for op in variants for field in ("stop_id", "block_id") if field in op]
     must(len(new_ids)==len(set(new_ids)) and not set(new_ids)&existing and len(touched)==len(set(touched)))
     for op in variants:
         must(op["date"] in allowed)
-        if op["op"]!="add":
-            target=next((s for s in by_day[op["date"]]["stops"] if s["stop_id"]==op["stop_id"]),None)
-            must(target is not None and not any(target.get(k) for k in ("completed","required","locked")),"protected_stop")
+        if op["op"] == "add":
+            continue
+        field = "block_id" if op["op"] == "retime_block" else "stop_id"
+        candidates = by_day[op["date"]].get("time_blocks", ()) if field == "block_id" else by_day[op["date"]]["stops"]
+        target = next((row for row in candidates if row[field] == op[field]), None)
+        must(target is not None and not (protected_stop(by_day[op["date"]], target, locks) if field == "stop_id"
+             else any(target.get(key) for key in ("completed", "required", "locked"))), "protected_stop")
 
 
 def model_cost(base, new, changed):
@@ -92,10 +125,21 @@ def preview_copy(base, result, initial_changes, dates, changed_costs, locks):
     old_days={x["date"]:x for x in base["days"]}
     new_days={x["date"]:x for x in result["days"]}
     lookup={s["stop_id"]:s for day in new_days.values() for s in day["stops"]}
+    blocks = {block["block_id"]: block for day in new_days.values() for block in day.get("time_blocks", ())}
     rows=[]
     represented=set()
     for item in initial_changes:
-        before,after=item["before"],lookup.get(item.get("after_id"))
+        before = item["before"]
+        if item["op"] == "retime_block":
+            block = blocks[item["after_id"]]
+            rows.append(dict(stop_id=block["block_id"], before=block_text(before), after=block_text(block),
+                             date=item["date"], action="retime"))
+            continue
+        if item["op"] == "rest":
+            rows.append(dict(stop_id=before["stop_id"], before=stop_text(before),
+                             after=block_text(blocks[item["after_id"]]), date=item["date"], action="replace"))
+            continue
+        after = lookup.get(item.get("after_id"))
         stop_id=(after or before)["stop_id"]
         represented.add(stop_id)
         rows.append(dict(stop_id=stop_id,before=stop_text(before),after=stop_text(after),date=item["date"],
@@ -200,12 +244,13 @@ class ApplyPlan:
     def new_leg(self,start,end,mode,day,existing):
         if existing and (existing["from_id"],existing["to_id"],existing["mode"])==(start,end,mode):
             return existing
-        if start in self.unlocated or end in self.unlocated:
+        if (start is None or start == "start-unconfirmed" or start in self.unlocated or end in self.unlocated
+                or start == end):
             # No geocoding, route estimates, provisional times or map markers
             # are justified for a catalog-only place.
-            must(start != end, "invalid_endpoint")
-            return dict(from_id=start, to_id=end, mode=mode, travel_min=None,
-                        distance_m=None, duration_s=None, checked_at=self.checked_at, status="unknown",
+            return dict(from_id=start or "start-unconfirmed", to_id=end, mode=mode,
+                        profile="foot" if mode == "walk" else "car", coordinate_system="WGS84",
+                        travel_min=None, distance_m=None, duration_s=None, checked_at=self.checked_at, status="unknown",
                         reason="unbound", data_mode=self.mode,
                         evidence_ids=[self.existing_point_ref(key, day) for key in (start,end) if key in self.candidates])
         must(start in self.points and end in self.points and start!=end,"invalid_endpoint")
@@ -256,13 +301,25 @@ class ApplyPlan:
 
     def edit_day(self,day,operations):
         stops=day["stops"]
-        starting=stops[0]["incoming_leg"]["from_id"]
+        original_chain = activity_chain(day)
+        starting = ((original_chain[0][1].get("incoming_leg") or {}).get("from_id")
+                    if original_chain else None) or "start-unconfirmed"
+        structural = any(operation["op"] in {"add", "remove", "replace", "rest"} for operation in operations)
+        if structural:
+            must(not day.get("park_guidance") and not day.get("local_transfers"), "scoped_connections_need_refresh")
         for operation in operations:
             kind=operation["op"]
             indexes={s["stop_id"]:index for index,s in enumerate(stops)}
             before=None
             after_id=None
-            if kind=="add":
+            if kind == "retime_block":
+                block = next(row for row in day["time_blocks"] if row["block_id"] == operation["block_id"])
+                before = deepcopy(block)
+                must(operation["arrive"] < operation["leave"], "invalid_retime")
+                block.update(starts_at=stamp(day["date"], operation["arrive"]),
+                             ends_at=stamp(day["date"], operation["leave"]))
+                after_id = block["block_id"]
+            elif kind=="add":
                 after=operation["after_id"]
                 must(after is None or after in indexes)
                 index=indexes[after]+1 if after else 0
@@ -273,6 +330,8 @@ class ApplyPlan:
             else:
                 index=indexes[operation["stop_id"]]
                 before=deepcopy(stops[index])
+                if structural and index == 0:
+                    must(not day.get("travel_between_days"), "scoped_connections_need_refresh")
                 if kind=="retime":
                     start_key, end_key = ("arrival_local", "departure_local") if before["arrival_local"] else ("suggested_start_local", "suggested_end_local")
                     must(before.get(start_key) is not None and operation["arrive"] < operation["leave"],
@@ -283,39 +342,62 @@ class ApplyPlan:
                     after_id=before["stop_id"]
                 else:
                     self.remove_costs(before)
-                    if kind=="remove":
+                    if kind in {"remove", "rest"}:
                         del stops[index]
+                        if kind == "rest":
+                            must(operation["arrive"] < operation["leave"], "invalid_retime")
+                            after_id = operation["new_block_id"]
+                            day.setdefault("time_blocks", []).append({
+                                "block_id": after_id, "kind": "rest",
+                                "starts_at": stamp(day["date"], operation["arrive"]),
+                                "ends_at": stamp(day["date"], operation["leave"]),
+                                "location_ref": None, "source": "model_proposal",
+                            })
                     else:
                         new=self.new_stop(operation,before["incoming_leg"]["mode"])
                         after_id=new["stop_id"]
                         stops[index]=new
             self.changes.append(dict(date=day["date"],op=kind,before=before,after_id=after_id))
-        must(bool(stops),"empty_day")
         day["day_id"]=day_id(day)
-        if all(op["op"]=="retime" for op in operations):
+        if "time_blocks" in day:
+            day["time_blocks"].sort(key=lambda block: block["starts_at"])
+        if not structural:
             for previous,current in zip(stops,stops[1:]):
                 end = previous["departure_local"] or previous.get("suggested_end_local")
                 start = current["arrival_local"] or current.get("suggested_start_local")
                 if end and start:
                     must(end <= start,"overlapping_stops")
-            return
-        previous=starting
-        for stop in stops:
+            if "time_blocks" not in day:
+                return
+        previous = starting
+        for is_block, stop in activity_chain(day):
+            if is_block:
+                location = stop["location_ref"]
+                prior = stop.get("incoming_leg")
+                if location and location != previous:
+                    mode = prior["mode"] if prior else "walk"
+                    stop["incoming_leg"] = self.new_leg(previous, location, mode, day["date"], prior)
+                else:
+                    stop.pop("incoming_leg", None)
+                previous = location or "start-unconfirmed"
+                continue
             prior=stop["incoming_leg"]
             leg=self.new_leg(previous,stop["entrance_id"],prior["mode"],day["date"],prior if "from_id" in prior else None)
             stop["incoming_leg"]=leg
             if prior!=leg:
                 refs=[ref for ref in stop["evidence_ids"] if ref not in prior.get("evidence_ids",[])]
                 stop["evidence_ids"]=list(dict.fromkeys([*leg["evidence_ids"],*refs]))
-            if leg["status"]=="unknown":
-                must(not any(stop.get(k) for k in ("completed","required","locked")) or prior==leg,"protected_route")
-                stop.update(arrival_local=None,departure_local=None,plan_role="alternative")
+            if prior != leg and leg["status"] == "unknown":
+                must(not any(stop.get(k) for k in ("completed", "required", "locked")), "protected_route")
+                if stop["arrival_local"]:
+                    stop.update(suggested_start_local=stop["arrival_local"], suggested_end_local=stop["departure_local"])
+                stop.update(arrival_local=None, departure_local=None, plan_role="alternative")
             previous=stop["entrance_id"]
 
     def build(self):
         plan=self.plan
         variants=plan["operations"]
-        scoped_operations(self.base,variants,self.dates)
+        scoped_operations(self.base, variants, self.dates, self.version.locked_items)
         must(len(self.candidates)==len(plan["points"]) and len(self.routes)==len(plan["routes"]))
         must(not set(self.candidates)&self.points.keys() and
              set(self.candidates)=={op["point_id"] for op in variants if "point_id" in op})
@@ -338,15 +420,17 @@ class ApplyPlan:
         ret=self.result.get("return_leg")
         last=self.result["days"][-1]
         if ret and last["date"] in self.dates:
-            leg=self.new_leg(last["stops"][-1]["entrance_id"],ret["to_id"],ret["mode"],last["date"],ret)
-            self.result["return_leg"]=dict(leg,leave_at=ret["leave_at"],arrival_at=ret["arrival_at"],buffer_min=ret["buffer_min"])
+            anchor, leave_at = planned_return_origin(last)
+            leg = self.new_leg(anchor, ret["to_id"], ret["mode"], last["date"], ret)
+            self.result["return_leg"]=dict(leg, leave_at=leave_at, arrival_at=ret["arrival_at"], buffer_min=ret["buffer_min"])
         if "recheck_facts" in self.result:
             active = {stop["stop_id"] for day in self.result["days"] for stop in day["stops"]}
             self.result["recheck_facts"] = [fact for fact in self.result["recheck_facts"] if fact["stop_id"] in active]
         self.result["map_points"]=list(self.points.values())
         affected=[s["stop_id"] for day in self.result["days"] if day["date"] in self.dates for s in day["stops"]]
         calc_feasibility(self.result,locked_items=self.version.locked_items,checked_at=self.checked_at,
-                         affected=affected if self.result.get("validation_report") else None)
+                         affected=affected if self.result.get("validation_report") else None,
+                         affected_dates=self.dates)
         must(self.result["locked_items"]==self.base["locked_items"],"locked_projection_changed")
         for new, old in zip(self.result["days"], self.base["days"], strict=True):
             if old["date"] not in self.dates:
@@ -354,7 +438,7 @@ class ApplyPlan:
                 continue
             after={stop["stop_id"]:stop for stop in new["stops"]}
             for stop in old["stops"]:
-                if any(stop.get(key) for key in ("completed","required","locked")):
+                if protected_stop(old, stop, self.version.locked_items):
                     must(after.get(stop["stop_id"])==stop,"protected_stop")
         self.packet.update(evidence=list(self.evidence.values()),generated_at=self.checked_at)
         self.packet["run_status"]="partial" if (ret and self.result["return_leg"]["status"]=="unknown") or any(

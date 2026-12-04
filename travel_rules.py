@@ -244,7 +244,7 @@ def check_stop(stop, evidence, put, details):
         put(rule_id, status, code, prefix+field, refs, action)
 
     leg = stop.get("incoming_leg", {})
-    usable = entity_rule(stop, emit)
+    usable = not stop.get("stationary_block") and entity_rule(stop, emit)
     arrival, legacy = instant(stop.get("arrival_at"))
     departure, leave_legacy = instant(stop.get("departure_at"))
     ends, end_legacy = instant(stop.get("ends_at"))
@@ -376,7 +376,7 @@ def validate_itinerary(trip, evidence_set, locked_items, policy_version, *, affe
         if len(candidates) != len(by_id) or by_id.get(locked["stable_id"]) != locked:
             put("lock", "fail", "LOCKED_ITEM_CHANGED", f"/locked_items/{path_id(locked['stable_id'])}", [],
                 "保留已确认安排。调整前须由游客明确确认。")
-    if trip.get("return_leg") and (not partial or all_ids[-1] in affected):
+    if trip.get("return_leg") and (not partial or trip.get("recheck_return", bool(all_ids and all_ids[-1] in affected))):
         details["_return"] = {}
         check_return(trip["return_leg"], put, details["_return"])
     elif partial and "_return" in carry.get("time_details", {}):

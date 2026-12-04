@@ -39,7 +39,12 @@ class ComposerAPI(unittest.TestCase):
         message = packet[1]["choices"][0]["message"]
         if "content" in message:
             obj = json.loads(message["content"])
-            obj["text"] = self.prose
+            feedback = messages[-1]["content"]
+            repair = "终稿事实校验反馈" in feedback
+            if repair:
+                self.assertFalse(kwargs.get("tools"))
+                self.fact_feedback = feedback
+            obj["text"] = (getattr(self, "repair_prose", None) if repair else None) or self.prose
             message["content"] = json.dumps(obj, ensure_ascii=False)
         return packet
 
@@ -141,19 +146,33 @@ class ComposerAPI(unittest.TestCase):
     def test_plain_forecast_and_mismatched_forecast(self):
         prose = (f"出门带把伞。{cases.DAY} 贵阳市区预计8.1到16.3度，下雨概率为70%。"
                  "Open-Meteo 的预报覆盖甲秀楼附近参考点的预报网格。")
-        for body, source in [(prose, "agent"), (prose.replace("70%", "17%"), "agent_repaired"),
-                             (prose + "肯定不会下雨。", "verified_fallback")]:
-            self.cid = self.client.post("/api/v2/conversations", json={}).json()["id"]
-            result = self.check("查贵阳明天的天气预报。", body, "query", calls=[self.weather()], source=source)
-            self.assertIn("70%", result["assistant_text"])
-            self.assertNotIn("17%", result["assistant_text"])
-            self.assertNotIn("肯定不会", result["assistant_text"])
-            if source == "agent_repaired":
-                self.assertEqual(result["assistant_text"], prose)
+        samples = [
+            (prose, None, "query", "agent", 0),
+            (prose.replace("70%", "17%"), prose, "query", "agent_repaired", 1),
+            (prose + "肯定不会下雨。", None, "partial", "verified_fallback", 1),
+        ]
+        for body, correction, strategy, source, attempts in samples:
+            with self.subTest(source=source):
+                self.cid = self.client.post("/api/v2/conversations", json={}).json()["id"]
+                self.repair_prose = correction
+                self.fact_feedback = ""
+                result = self.check("查贵阳明天的天气预报。", body, strategy,
+                                    calls=[self.weather()], source=source)
+                self.assertIn("70%", result["assistant_text"])
+                self.assertNotIn("17%", result["assistant_text"])
+                self.assertNotIn("肯定不会", result["assistant_text"])
+                trace = result["trace"]
+                self.assertEqual(trace["answer_delivery"]["repair_count"], attempts)
+                self.assertEqual([row["name"] for row in trace["tools"]], ["weather_forecast"])
+                if correction:
+                    self.assertIn("rain_probability_pct", self.fact_feedback)
+                    self.assertEqual(result["assistant_text"], prose)
 
     def test_weather_does_not_repeat_an_inline_evidence_block(self):
         body = (f"{cases.DAY}贵阳市区气温约8.1～16.3℃，降雨概率70%，出门带把伞。"
                 "预报覆盖范围为整个贵州省。【资料1】")
+        self.repair_prose = (f"{cases.DAY}贵阳市区气温约8.1～16.3℃，降雨概率70%，出门带把伞。"
+                             "覆盖甲秀楼附近参考点的预报网格。来源 Open-Meteo。")
         packet = self.check("贵阳明天多少度，出门要带伞吗？", body, "query", calls=[self.weather()],
                             source="agent_repaired")
         text = packet["assistant_text"]
@@ -162,6 +181,8 @@ class ComposerAPI(unittest.TestCase):
         self.assertNotIn("整个贵州省", text)
         self.assertIn("Open-Meteo", text)
         self.assertIn("甲秀楼附近参考点的预报网格", text)
+        self.assertEqual(packet["trace"]["answer_delivery"]["repair_count"], 1)
+        self.assertEqual([row["name"] for row in packet["trace"]["tools"]], ["weather_forecast"])
 
     def test_missing_child_age_is_requested_in_the_hotel_form(self):
         result = self.ask("两大一小，明天在贵阳市区住一晚，一间房，查酒店。")["result"]

@@ -1,8 +1,8 @@
 [CmdletBinding()]
 param(
     [ValidateRange(1, 65535)]
-    [int]$Port = 8760,
-    [string]$DataDir = ".phase2-local/demo",
+    [int]$Port = 8761,
+    [string]$DataDir = ".phase2-local/v2",
     [switch]$NoBrowser
 )
 

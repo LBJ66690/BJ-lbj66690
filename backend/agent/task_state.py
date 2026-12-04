@@ -2,9 +2,12 @@
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field, replace
 from graphlib import CycleError, TopologicalSorter
+from hashlib import sha256
+import json
 from uuid import uuid4
 
 from backend.tools.registry import MCPRegistryError
+from travel_catalog import public_catalog
 
 # Stable business capabilities map to the tool's original name, not a provider alias.
 CAPABILITIES = {
@@ -23,6 +26,29 @@ CAPABILITIES = {
     "travel.form": ("准备查询表单", "offer_travel_form"),
 }
 REGISTER = "register_goals"
+MAX_GOALS = 12
+TERMINAL = {"satisfied", "cancelled"}
+INPUT_FIELDS = {
+    "weather.forecast": {"place", "date"},
+    "map.route": {"origin", "destination", "mode"},
+    "rail.tickets": {"origin", "destination", "date", "adults"},
+    "flight.search": {"origin", "destination", "depart_date", "adults"},
+    "hotel.search": {"place_id", "check_in", "nights", "rooms", "adults", "children"},
+    "dining.search": {"place", "date"},
+    "fare.family": {"park_id", "date", "adults"},
+    "taxi.quote": {"origin", "destination", "departure_at", "vehicle_class"},
+    "notice.verify": {"subject", "target_date", "claim_type", "direction"},
+    "knowledge.search": {"query", "city", "historical_only"},
+    "place.resolve": {"query", "kind", "region"},
+    "fare.summary": set(),
+    "travel.form": {"task_type"},
+}
+PLACE_INPUTS = {"place", "place_id", "origin", "destination", "park_id", "subject"}
+INPUT_SCHEMA = {
+    "type": "object", "minProperties": 1, "maxProperties": 8, "additionalProperties": False,
+    "properties": {name: {"type": ["string", "integer", "boolean"], "maxLength": 160}
+                   for name in sorted(set().union(*INPUT_FIELDS.values()))},
+}
 RESULT_ROWS = {"hotel_search": ("candidates",), "search_flights": ("options", "flights"),
                "get-tickets": ("trains",), "taxi_points": ("options",), "family_fare": ("lines",),
                "dining_search": ("candidates",)}
@@ -52,6 +78,20 @@ class Goal:
     depends_on: list[str] = field(default_factory=list)
     evidence_ids: list[str] = field(default_factory=list)
     blocked_reason: str | None = None
+    source_message_id: str | None = None
+    input_constraints: dict = field(default_factory=dict)
+    revision: int = 1
+    receipt_input_sha256: str | None = None
+
+
+@dataclass(frozen=True)
+class GoalTicket:
+    run_id: str
+    trip_context_id: int | None
+    goal_id: str
+    revision: int
+    tool: str
+    inputs_sha256: str
 
 
 def notice_gap_reason(report):
@@ -68,6 +108,8 @@ class TaskState:
         self.conversation = conversation
         self.run_id = run_id
         self.version = version
+        self.trip_context_id = None
+        self.source_message_id = None
         former = {}
         if previous and previous.get("conversation") == conversation and previous.get("version", version) < version:
             former = {row["capability_ids"][0]: row for row in previous["goals"]}
@@ -95,22 +137,50 @@ class TaskState:
             goal = self.goals[capability]
             goal.depends_on = [goal_id for goal_id in goal.depends_on if goal_id in active_ids]
 
+    def bind_scope(self, trip_context_id, source_message_id):
+        if self.trip_context_id is not None and self.trip_context_id != trip_context_id:
+            self.goals.clear()
+            self.questions.clear()
+            self.previously_satisfied.clear()
+        self.trip_context_id = trip_context_id
+        self.source_message_id = source_message_id
+
+    def same_scope(self, previous):
+        if not previous or previous.get("conversation") != self.conversation:
+            return False
+        if self.trip_context_id is None:
+            return True
+        return previous.get("trip_context_id", 1) == self.trip_context_id
+
+    def retain_cancellations(self, previous):
+        if (not self.same_scope(previous) or previous["version"] >= self.version
+                or not self.source_message_id):
+            return
+        for row in previous["goals"]:
+            if row["status"] == "cancelled" or row.get("blocked_reason") == "dependency_cancelled":
+                goal = Goal(**deepcopy(row))
+                self.goals.setdefault(goal.capability_ids[0], goal)
+
     @classmethod
-    def for_choice(cls, conversation, run_id, version, previous, choice):
-        if (not previous or previous.get("conversation") != conversation
-                or previous.get("run_id") != choice.get("run_id") or previous["version"] >= version):
-            return None
+    def for_choice(cls, conversation, run_id, version, previous, choice, *,
+                   trip_context_id=None, source_message_id=None):
         task = cls(conversation, run_id, version, ())
-        task.goals = {row["capability_ids"][0]: Goal(**row) for row in previous["goals"]}
+        task.bind_scope(trip_context_id, source_message_id)
+        if (not task.same_scope(previous) or previous.get("run_id") != choice.get("run_id")
+                or previous["version"] >= version):
+            return None
+        task.goals = {row["capability_ids"][0]: Goal(**deepcopy(row)) for row in previous["goals"]}
         goal = task.goals.get("taxi.quote")
         if goal and goal.status == "needs_input" and goal.goal_id == choice.get("goal_id"):
             return task
         return None
 
     @classmethod
-    def for_place_choice(cls, conversation, run_id, version, previous, selected, evidence_id, available_refs):
+    def for_place_choice(cls, conversation, run_id, version, previous, selected, evidence_id, available_refs, *,
+                         trip_context_id=None, source_message_id=None):
         task = cls(conversation, run_id, version, ())
-        if previous is None or previous["version"] >= version:
+        task.bind_scope(trip_context_id, source_message_id)
+        if not task.same_scope(previous) or previous["version"] >= version:
             return task, set()
         task.goals = {row["capability_ids"][0]: Goal(**deepcopy(row)) for row in previous["goals"]}
         goal = task.goals.get("place.resolve")
@@ -140,22 +210,27 @@ class TaskState:
         return task, discarded
 
     def snapshot(self):
-        return {"conversation": self.conversation, "run_id": self.run_id, "version": self.version,
-                "goals": [asdict(goal) for goal in self.goals.values()]}
+        packet = {"conversation": self.conversation, "run_id": self.run_id, "version": self.version,
+                  "goals": [asdict(goal) for goal in self.goals.values()]}
+        if self.trip_context_id is not None:
+            packet["trip_context_id"] = self.trip_context_id
+        return packet
 
     @property
     def composite(self):
-        return len(self.goals) > 1
+        return sum(goal.status != "cancelled" for goal in self.goals.values()) > 1
 
     def clarification(self):
-        return next(iter(self.questions.values()), None)
+        return next((text for key, text in self.questions.items()
+                     if self.goals[key].status == "needs_input"), None)
 
     def ready(self, goal, *, allow_place_refinement=False):
         queryable = goal.status in {"pending", "running"} or (
             allow_place_refinement and (goal.status == "empty" or (
                 goal.status == "needs_input" and goal.blocked_reason == "location_missing_or_ambiguous")))
         by_id = {row.goal_id: row for row in self.goals.values()}
-        return queryable and all(by_id[dependency].status == "satisfied" for dependency in goal.depends_on)
+        return queryable and all(dependency in by_id and by_id[dependency].status == "satisfied"
+                                 for dependency in goal.depends_on)
 
     def actionable(self, available):
         for capability, goal in self.goals.items():
@@ -185,6 +260,45 @@ class TaskState:
                                     and (seen_goals is None or seen_goals.issuperset(goal.depends_on)))
                                    or (goal.status == "satisfied" and
                                    goal.capability_ids[0] not in self.previously_satisfied) for goal in matching)
+
+    def ticket(self, tool_name, arguments):
+        if self.source_message_id is None:
+            return None
+        for capability, goal in self.goals.items():
+            if CAPABILITIES[capability][1] != tool_name or not self.permits(tool_name):
+                continue
+            if capability == "place.resolve" and capability in self.previously_satisfied:
+                return None
+            for key, expected in goal.input_constraints.items():
+                actual = self._canonical_input(key, arguments.get(key))
+                expected = self._canonical_input(key, expected)
+                if type(actual) is not type(expected) or actual != expected:
+                    raise MCPRegistryError("goal_input_mismatch")
+            canonical = {key: self._canonical_input(key, value) for key, value in arguments.items()}
+            digest = sha256(json.dumps(canonical, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+            return GoalTicket(self.run_id, self.trip_context_id, goal.goal_id, goal.revision, tool_name, digest)
+        return None
+
+    @staticmethod
+    def _canonical_input(key, value):
+        if key in PLACE_INPUTS and isinstance(value, str):
+            matches = public_catalog().resolve(value)
+            if len(matches) == 1:
+                return matches[0].id
+        return value.strip() if isinstance(value, str) else value
+
+    def _matching_goal(self, name, ticket):
+        for capability, goal in self.goals.items():
+            if CAPABILITIES[capability][1] != name or not self.permits(name):
+                continue
+            if self.source_message_id is None:
+                return goal
+            if (ticket is not None and ticket.run_id == self.run_id and ticket.trip_context_id == self.trip_context_id
+                    and ticket.goal_id == goal.goal_id and ticket.revision == goal.revision and ticket.tool == name
+                    and (goal.receipt_input_sha256 is None or goal.status != "satisfied"
+                         or goal.receipt_input_sha256 == ticket.inputs_sha256)):
+                return goal
+        return None
 
     def link_choice(self, packet):
         goal = self.goals.get("taxi.quote")
@@ -226,34 +340,34 @@ class TaskState:
 
     def notice_unconfirmed(self, reason, has_material=False):
         goal = self.goals.get("notice.verify")
-        if goal and goal.status != "satisfied":
+        if goal and goal.status not in TERMINAL:
             goal.status = "unconfirmed" if has_material else "unavailable"
             goal.blocked_reason = reason
 
-    def observe_notice_scope(self, observation, *, all_seen, all_confirmed):
-        goal = self.goals.get("notice.verify")
+    def observe_notice_scope(self, observation, *, all_seen, all_confirmed, ticket=None):
+        goal = self._matching_goal("verify_travel_notice", ticket)
         if goal is None:
             return
         if evidence_id := observation.get("evidence_id"):
             goal.evidence_ids.append(evidence_id)
         if all_seen and all_confirmed:
             goal.status, goal.blocked_reason = "satisfied", None
+            if ticket is not None:
+                goal.receipt_input_sha256 = ticket.inputs_sha256
         elif all_seen:
             goal.status = "unconfirmed" if goal.evidence_ids else "unavailable"
             goal.blocked_reason = notice_gap_reason(observation.get("data") or {})
 
-    def observe(self, name, observation):
+    def observe(self, name, observation, *, ticket=None):
         data = observation.get("data") or {}
         if name == "resolve_guizhou_place" and "place.resolve" in self.previously_satisfied:
             return  # The new lookup has its own observation; preserve the retained endpoint.
-        if name == "resolve_guizhou_place" and observation.get("status") == "ambiguous":
-            if goal := self.goals.get("place.resolve"):
-                goal.status, goal.blocked_reason = "needs_input", "location_missing_or_ambiguous"
+        goal = self._matching_goal(name, ticket)
+        if goal is None:
             return
-        if name == "taxi_points" and data.get("kind") == "taxi_clarification":
-            if goal := self.goals.get("taxi.quote"):
-                goal.status = "needs_input"
-                goal.blocked_reason = "location_missing_or_ambiguous"
+        if (name == "resolve_guizhou_place" and observation.get("status") == "ambiguous"
+                or name == "taxi_points" and data.get("kind") == "taxi_clarification"):
+            goal.status, goal.blocked_reason = "needs_input", "location_missing_or_ambiguous"
             return
         if name == "verify_travel_notice" and data.get("claim", {}).get("status") not in {"confirmed", "contradicted"}:
             self.notice_unconfirmed(notice_gap_reason(data), bool(observation.get("evidence_id")))
@@ -263,99 +377,223 @@ class TaskState:
             return
         if observation.get("status") != "ok" or not observation.get("evidence_id"):
             return
-        for capability, goal in self.goals.items():
-            if CAPABILITIES[capability][1] != name or not self.permits(name):
-                continue
-            if name == "hotel_search" and data.get("detail_status") in {"missing", "partial"}:
-                goal.status = "partial"
-                goal.blocked_reason = "hotel_detail_missing"
-            elif name == "hotel_search" and data.get("missing_requested_fields"):
-                goal.status = "partial"
-                goal.blocked_reason = "hotel_terms_missing"
-            elif name == "taxi_points" and data.get("options"):
-                goal.status = "needs_input"
-                goal.missing_slots = ["pickup_choice"]
-                goal.blocked_reason = "user_choice_required"
-            else:
-                goal.status = "satisfied"
-            if name == "resolve_guizhou_place" and data.get("status") == "resolved":
-                goal.known_slots["places"] = [
-                    {"id": place["id"], "label": place["label"],
-                     "access_points": [{"id": point["id"], "label": point["label"]}
-                                       for point in place.get("access_points", ())]}
-                    for place in data["matches"]]
+        if name == "hotel_search" and data.get("detail_status") in {"missing", "partial"}:
+            goal.status, goal.blocked_reason = "partial", "hotel_detail_missing"
+        elif name == "hotel_search" and data.get("missing_requested_fields"):
+            goal.status, goal.blocked_reason = "partial", "hotel_terms_missing"
+        elif name == "taxi_points" and data.get("options"):
+            goal.status, goal.blocked_reason = "needs_input", "user_choice_required"
+            goal.missing_slots = ["pickup_choice"]
+        else:
+            goal.status, goal.blocked_reason = "satisfied", None
+        if name == "resolve_guizhou_place" and data.get("status") == "resolved":
+            goal.known_slots["places"] = [
+                {"id": place["id"], "label": place["label"],
+                 "access_points": [{"id": point["id"], "label": point["label"]}
+                                   for point in place.get("access_points", ())]}
+                for place in data["matches"]]
+        if observation["evidence_id"] not in goal.evidence_ids:
             goal.evidence_ids.append(observation["evidence_id"])
+        if ticket is not None:
+            goal.receipt_input_sha256 = ticket.inputs_sha256
 
     def continuation(self, previous):
-        if (previous and previous.get("conversation") == self.conversation and previous.get("version") == self.version - 1
-                and any(g["status"] != "satisfied" for g in previous["goals"])):
+        if (self.same_scope(previous) and previous.get("version") == self.version - 1
+                and (self.source_message_id is not None or any(g["status"] != "satisfied" for g in previous["goals"]))):
             return previous
         return None
 
     def registration(self, allowed, *, allow_new=False, previous=None):
         supported = sorted((CAPABILITIES.keys() if allow_new else self.goals.keys()) & allowed)
         item = {"type": "string", "enum": supported}
+        goal_fields = {"deliverable": {"type": "string", "minLength": 1, "maxLength": 100},
+                       "missing_input": {"type": "string", "minLength": 1, "maxLength": 100},
+                       "inputs": INPUT_SCHEMA, "depends_on": {"type": "array", "uniqueItems": True, "items": item}}
         schema = {"type": "object", "additionalProperties": False, "required": ["goals"], "properties": {
-            "goals": {"type": "array", "minItems": 1, "maxItems": len(supported), "items": {
+            "goals": {"type": "array", "minItems": 1, "maxItems": min(MAX_GOALS, len(supported)), "items": {
                 "type": "object", "additionalProperties": False, "required": ["capability_id", "depends_on"],
-                "properties": {"capability_id": item,
-                               "depends_on": {"type": "array", "uniqueItems": True, "items": item}},
+                "properties": {"capability_id": item, "depends_on": goal_fields["depends_on"]},
             }},
         }}
         if allow_new:
-            props = schema["properties"]["goals"]["items"]["properties"]
-            props["deliverable"] = {"type": "string", "minLength": 1, "maxLength": 100,
-                                    "description": "游客想要的具体结果，例如查到出发当天的贵阳市区预报。"}
-            props["missing_input"] = {"type": "string", "minLength": 1, "maxLength": 100,
-                                      "description": "需要游客补充的条件，例如步行起点。已有条件时省略。"}
+            schema["properties"]["goals"]["items"]["properties"].update(goal_fields)
             if previous:
-                schema["properties"]["resume_previous"] = {"type": "boolean", "description": "继续前一轮已登记的任务时为 true。"}
+                schema["properties"]["resume_previous"] = {
+                    "type": "boolean", "description": "继续前一轮已登记的任务时为 true。"}
+            if self.source_message_id is not None:
+                schema.pop("required")
+                schema["anyOf"] = [{"required": ["goals"]}, {"required": ["goal_updates"]}]
+                if not supported:
+                    schema["properties"].pop("goals")
+                    schema["anyOf"] = [{"required": ["goal_updates"]}]
+                schema["properties"]["goal_updates"] = {
+                    "type": "array", "minItems": 1, "maxItems": MAX_GOALS, "items": {
+                        "type": "object", "additionalProperties": False,
+                        "required": ["goal_id", "op", "source_message_id"],
+                        "properties": {**goal_fields, "goal_id": {"type": "string", "maxLength": 128},
+                                       "op": {"type": "string", "enum": ["continue", "cancel", "replace"]},
+                                       "source_message_id": {"type": "string", "enum": [self.source_message_id]}},
+                    }}
         return {"alias": REGISTER, "original_name": REGISTER, "service_id": "local-task",
-                "description": "登记本轮已有用户目标及实际依赖。每个目标只写一次，独立目标的 depends_on 为空。",
+                "description": "登记本轮用户目标及依赖。已有目标按服务端 goal_id 继续、取消或替换。"
+                               "简单答复和单项查询无需登记。独立目标的 depends_on 为空。",
                 "input_schema": schema}
 
-    def register(self, rows, *, allowed=None, previous=None):
-        if len({row["capability_id"] for row in rows}) != len(rows):
+    def _checked_inputs(self, capability, inputs):
+        if (not isinstance(inputs, dict) or set(inputs) - INPUT_FIELDS[capability]
+                or any(type(value) not in (str, int, bool) or (isinstance(value, str) and not 1 <= len(value) <= 160)
+                       for value in inputs.values())):
+            raise MCPRegistryError("invalid_goal_inputs")
+        return inputs
+
+    def _set_goal_details(self, goal, row):
+        missing = (row.get("missing_input") or "").strip()
+        return replace(goal, deliverable=row.get("deliverable") or goal.deliverable,
+                       status="needs_input" if missing else "pending", missing_slots=[missing] if missing else [],
+                       blocked_reason="missing_user_input" if missing else None)
+
+    def register(self, rows, *, allowed=None, previous=None, updates=(), available_refs=None):
+        if (len(rows) > MAX_GOALS or len(updates) > MAX_GOALS
+                or not rows and not updates or len({row["capability_id"] for row in rows}) != len(rows)):
             raise MCPRegistryError("invalid_goal_dependencies")
-        goals = self.goals.copy()
+        goals = deepcopy(self.goals)
         if previous:
-            if goals or self.continuation(previous) is None:
+            if (any(g.status != "cancelled" and g.blocked_reason != "dependency_cancelled" for g in goals.values())
+                    or self.continuation(previous) is None):
                 raise MCPRegistryError("invalid_goal_dependencies")
             goals = {row["capability_ids"][0]: Goal(**deepcopy(row)) for row in previous["goals"]}
         by_id = {row.goal_id: key for key, row in goals.items()}
-        edges = {key: [by_id[item] for item in goal.depends_on] for key, goal in goals.items()}
+        # A cancellation guard may be projected without its already satisfied prerequisites.
+        edges = {key: [by_id[item] for item in goal.depends_on if item in by_id] for key, goal in goals.items()}
+        invalidated = set()
+        if self.source_message_id and available_refs is not None and previous:
+            for goal in goals.values():
+                if goal.status == "satisfied" and not set(goal.evidence_ids) <= available_refs:
+                    invalidated.update(goal.evidence_ids)
+                    goal.evidence_ids = []
+                    goal.receipt_input_sha256 = None
+                    goal.status, goal.blocked_reason = "unavailable", "evidence_unavailable"
         editable = {"pending", "needs_input"} if allowed is not None else {"pending"}
         for row in rows:
             key = row["capability_id"]
             if allowed is not None and (key not in allowed or key not in CAPABILITIES):
                 raise MCPRegistryError("invalid_goal_dependencies")
             goal = goals.get(key)
+            if goal is not None and goal.status == "cancelled":
+                raise MCPRegistryError("goal_cancelled")
+            inputs = self._checked_inputs(key, row.get("inputs", {})) if key in CAPABILITIES else {}
             if previous and goal is not None and goal.status == "satisfied":
-                continue  # A repeated entry acknowledges the retained receipt.
+                if inputs and goal.input_constraints != inputs:
+                    raise MCPRegistryError("goal_replacement_required")
+                continue
             if goal is None and allowed is not None:
-                goal = Goal(uuid4().hex, CAPABILITIES[key][0], [key], {}, [])
+                goal = Goal(uuid4().hex, CAPABILITIES[key][0], [key], {}, [],
+                            source_message_id=self.source_message_id)
             if goal is None or (not previous and goal.status not in editable):
                 raise MCPRegistryError("invalid_goal_dependencies")
+            if inputs:
+                if goal.input_constraints and goal.input_constraints != inputs:
+                    raise MCPRegistryError("goal_replacement_required")
+                goal.input_constraints = inputs
             if allowed is not None:
-                missing = (row.get("missing_input") or "").strip()
-                goal = replace(goal, deliverable=row.get("deliverable") or goal.deliverable,
-                               status="needs_input" if missing else "pending",
-                               missing_slots=[missing] if missing else [], blocked_reason="missing_user_input" if missing else None)
+                goal = self._set_goal_details(goal, row)
             goals[key] = goal
             edges[key] = row["depends_on"]
-        if any(dep not in goals for deps in edges.values() for dep in deps):
+
+        changed = self._apply_updates(goals, edges, by_id, allowed, updates, invalidated)
+        if len(goals) > MAX_GOALS or any(dep not in goals for deps in edges.values() for dep in deps):
             raise MCPRegistryError("invalid_goal_dependencies")
         try:
             TopologicalSorter(edges).prepare()
         except CycleError:
             raise MCPRegistryError("invalid_goal_dependencies") from None
         for key, dependencies in edges.items():
-            goals[key] = replace(goals[key], depends_on=[goals[item].goal_id for item in dependencies])
+            goals[key].depends_on = [goals[item].goal_id for item in dependencies]
         self.goals = goals
+        self.previously_satisfied.intersection_update(
+            key for key, goal in goals.items() if goal.status == "satisfied")
         receipt = {"goal_ids": {key: goal.goal_id for key, goal in self.goals.items()}}
         if previous:
             self.previously_satisfied = {key for key, goal in goals.items() if goal.status == "satisfied"}
             receipt["retained_evidence"] = {key: goals[key].evidence_ids for key in sorted(self.previously_satisfied)}
             if place := goals.get("place.resolve"):
-                receipt["prior_places"] = place.known_slots.get("places", [])
+                if place.status == "satisfied":
+                    receipt["prior_places"] = place.known_slots.get("places", [])
+        if updates:
+            receipt["updated_goals"] = changed
+        if invalidated:
+            current_evidence = {ref for goal in goals.values() if goal.status == "satisfied" for ref in goal.evidence_ids}
+            receipt["invalidated_evidence"] = sorted(invalidated - current_evidence)
         return receipt
+
+    def _apply_updates(self, goals, edges, by_id, allowed, updates, invalidated):
+        touched = set()
+        changed = []
+        for update in updates:
+            goal_id, action = update.get("goal_id"), update.get("op")
+            if (not self.source_message_id or update.get("source_message_id") != self.source_message_id
+                    or goal_id not in by_id or goal_id in touched or action not in {"continue", "cancel", "replace"}):
+                raise MCPRegistryError("invalid_goal_update")
+            touched.add(goal_id)
+            key = by_id[goal_id]
+            goal = goals[key]
+            if action == "cancel":
+                if set(update) - {"goal_id", "op", "source_message_id"}:
+                    raise MCPRegistryError("invalid_goal_update")
+                if goal.status != "cancelled":
+                    goal.status, goal.blocked_reason = "cancelled", "cancelled_by_user"
+                    goal.missing_slots = []
+                    goal.revision += 1
+                    self._dependent_updates(key, goals, edges, invalidated, cancelled=True)
+            elif allowed is not None and key not in allowed:
+                raise MCPRegistryError("goal_capability_unavailable")
+            elif action == "replace":
+                inputs = self._checked_inputs(key, update.get("inputs", {}))
+                invalidated.update(goal.evidence_ids)
+                goal = Goal(uuid4().hex, goal.deliverable, [key], {}, [],
+                            source_message_id=self.source_message_id, input_constraints=inputs,
+                            revision=goal.revision + 1)
+                goals[key] = self._set_goal_details(goal, update)
+                if "depends_on" in update:
+                    edges[key] = update["depends_on"]
+                self._dependent_updates(key, goals, edges, invalidated, cancelled=False)
+            else:
+                if goal.status == "cancelled" or goal.blocked_reason == "dependency_cancelled":
+                    raise MCPRegistryError("goal_replacement_required")
+                if "depends_on" in update or "deliverable" in update:
+                    raise MCPRegistryError("goal_replacement_required")
+                inputs = self._checked_inputs(key, update.get("inputs", {}))
+                if goal.status == "satisfied":
+                    if inputs or "missing_input" in update:
+                        raise MCPRegistryError("goal_replacement_required")
+                    changed.append({"goal_id": goal.goal_id, "op": action, "status": goal.status})
+                    continue
+                if any(name in goal.input_constraints and goal.input_constraints[name] != value
+                       for name, value in inputs.items()):
+                    raise MCPRegistryError("goal_replacement_required")
+                goal.input_constraints.update(inputs)
+                if inputs or "missing_input" in update:
+                    goals[key] = self._set_goal_details(goal, update)
+                elif goal.status not in {"pending", "needs_input"}:
+                    goal.status, goal.blocked_reason = "pending", None
+            changed.append({"goal_id": goals[key].goal_id, "op": action, "status": goals[key].status})
+        return changed
+
+    @staticmethod
+    def _dependent_updates(key, goals, edges, invalidated, *, cancelled):
+        affected = {key}
+        while found := {dep for dep, needs in edges.items() if dep not in affected and affected.intersection(needs)}:
+            affected.update(found)
+        for name in affected - {key}:
+            goal = goals[name]
+            if goal.status == "cancelled":
+                continue
+            invalidated.update(goal.evidence_ids)
+            goal.revision += 1
+            goal.receipt_input_sha256 = None
+            if cancelled:
+                goal.status, goal.blocked_reason = "blocked", "dependency_cancelled"
+            elif goal.blocked_reason != "dependency_cancelled":
+                goal.evidence_ids = []
+                goal.status = "needs_input" if goal.missing_slots else "pending"
+                goal.blocked_reason = "missing_user_input" if goal.missing_slots else None

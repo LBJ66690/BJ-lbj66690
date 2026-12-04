@@ -1,26 +1,14 @@
 """One per-run owner for model prose, verified fallback facts and Reply v2 delivery."""
 import asyncio
-from dataclasses import dataclass
 import json
 import re
 import time
 
 from .context import advisor_focus, context, text_only_intent
-from .forecast_delivery import forecast_text
-from .run_completion import HARD_STOPS, unfinished_goals
-
-
-@dataclass
-class ReplyInputs:
-    question: str
-    history: tuple
-    state: dict
-    confirmed: dict
-    successful: tuple
-    failed: tuple
-    evidence: frozenset
-    unfinished: list
-    constraints: tuple
+from .context_manager import ContextManager, estimated_tokens
+from .memory_patch import ORDINARY_MEMORY_FIELDS
+from .dates import question_dates
+from .run_completion import HARD_STOPS
 
 
 def unique_paragraphs(text):
@@ -37,10 +25,14 @@ def unique_paragraphs(text):
 
 
 class ReplyComposer:
-    def __init__(self, question, history, state):
+    def __init__(self, question, history, state, *, history_page=None):
         self.question = question
         self.history = tuple(history)
+        self.context_manager = ContextManager(self.history, history_page)
+        self.core_tokens = 0
         self.state = state or {}
+        self.memory_session = None
+        self.scope_changed = False
         self.draft = None
         self.draft_source = "agent"
         self.confirmed = {k: v["value"] for k, v in self.state.get("slots", {}).items()}
@@ -49,14 +41,104 @@ class ReplyComposer:
             "不能声称已经预订、付款或改变正式行程。",
         )
 
-    def messages(self, effective_question, preferences, bound):
+    def set_manual_context(self, groups):
+        if groups:
+            self.state = {**self.state, "manual_query_groups": groups}
+        else:
+            self.state = {key: value for key, value in self.state.items() if key != "manual_query_groups"}
+
+    def reset_scope(self, state, history):
+        self.scope_changed = True
+        self.state = state
+        self.history = tuple(history)
+        self.core_tokens = 0
+        self.context_manager = ContextManager(
+            self.history, self.history_store.page if self.history_store is not None else None)
+        self.confirmed = {key: entry["value"] for key, entry in state.get("slots", {}).items()}
+        self.draft = None
+        self.draft_source = "agent"
+
+    def refresh_memory(self, state, invalidates):
+        """Retain model-visible projections still applicable to the new run state."""
+        previous = self.state
+        invalidated = set()
+        projected = ("selected_query_result", "related_query_results", "confirmed_transport_queries",
+                     "confirmed_place_choice", "candidate_selection_hint")
+        self.state = {key: value for key, value in state.items() if key not in projected}
+        for name in projected[:3]:
+            records = previous.get(name)
+            if not records:
+                continue
+            records = [records] if name == "selected_query_result" else records
+            kept = []
+            for row in records:
+                if invalidates(row):
+                    invalidated.update(row.get("evidence_ids", ()))
+                else:
+                    kept.append(row)
+            if kept:
+                self.state[name] = kept[0] if name == "selected_query_result" else kept
+        if place_choice := previous.get("confirmed_place_choice"):
+            receipts = []
+            for row in place_choice.get("receipts", ()):
+                if invalidates({"name": row.get("tool"), "observed": row.get("data"), **row}):
+                    invalidated.add(row["evidence_id"])
+                else:
+                    receipts.append(row)
+            self.state["confirmed_place_choice"] = {**place_choice, "receipts": receipts}
+        if not invalidated and (hint := previous.get("candidate_selection_hint")):
+            self.state["candidate_selection_hint"] = hint
+        retained = []
+        for row in previous.get("retained_task_receipts", ()):
+            if invalidates(row):
+                invalidated.add(row["evidence_id"])
+            else:
+                retained.append(row)
+        if retained:
+            self.state["retained_task_receipts"] = retained
+        self.confirmed = {key: entry["value"] for key, entry in state.get("slots", {}).items()}
+        return invalidated
+
+    def messages(self, effective_question, preferences, bound, *, include_history=True):
         hidden_fields = {"task_state", "url_provenance", "trip_start_message", "review_options",
-                         "quote_context_versions", "structured_results"}
+                         "quote_context_versions", "structured_results", "history_segments", "trip_archive",
+                         "prior_trip", "scope_note", "trip_scope_provenance"}
         if self.state.get("candidate_selection_hint"):
             hidden_fields.update({"candidate_context_refs", "selected_candidate",
                                   "selected_query_ref", "selected_query_candidate"})
         memory = {k: v for k, v in self.state.items() if k not in hidden_fields}
-        messages, prompt_hash, skills = context(effective_question, self.history, memory, preferences)
+        session = self.memory_session
+        if session is not None:
+            memory["slots"] = {
+                key: {**entry, "provenance": (
+                    "confirmed_form" if entry.get("confirmed_input") else
+                    "user_quote" if entry.get("quote") else "legacy_cached")}
+                for key, entry in memory.get("slots", {}).items()
+            }
+        messages, prompt_hash, skills = context(
+            self.question, (), memory, preferences, include_history=False)
+        self.core_tokens = estimated_tokens([memory, preferences]) if memory or preferences else 0
+        if session is not None:
+            scope = {"base_version": session.state["version"], "source_message_id": session.source_message_id,
+                     "fields": sorted(ORDINARY_MEMORY_FIELDS), "trip_options": session.trip_options,
+                     "active_trip_context_id": session.state.get("trip_context_id", 1)}
+            messages[0]["content"] += (
+                "\n当前消息可提出本会话普通条件更新。下列范围由服务端绑定："
+                + json.dumps(scope, ensure_ascii=False, separators=(",", ":"))
+                + "。仅引用本轮游客原话的连续片段；明确更正优先于旧缓存。没有新事实时省略更新。"
+                  "旧缓存是历史提取结果，已确认表单、真实锁定事项与普通条件分开。"
+                  "用户转述的确认单仅是用户所述，不表示本系统确认了业务操作。"
+                  "假设、备选与助手建议不覆盖已确定条件。"
+                  "游客明确要开新一趟，或切回以上可识别的旧旅行时，先用工具按本轮原话提交旅行范围动作；"
+                  "切回只用 trip_options 发给你的引用。歧义未解决时问一句，不猜目标。"
+                  "只需要讨论或展示草案时直接给方案，不要求补填日期、目录 ID 或生成正式卡片；"
+                  "按用户曾给定的顺序展示明确指定的修改；有正式确认动作时才走原业务确认。"
+            )
+            self.core_tokens += estimated_tokens(scope)
+        if effective_question != self.question:
+            dates = sorted(question_dates(effective_question))
+            if dates:
+                messages[0]["content"] += "\n本轮请求的日期参考：" + "、".join(dates)
         if memory.get("confirmed_map_points"):
             messages[0]["content"] += ("\nconfirmed_map_points 是游客在本会话地图上亲自确认的地点。origin 是起点，"
                                        "destination 是终点或下车点。询问选点时按已保存名称和完整地址回答，"
@@ -84,6 +166,22 @@ class ReplyComposer:
                                        "按日期、方向、上下车站或机场、人数和席别核对可比性；给出具体班次、时刻和票价口径。"
                                        "区分单人票价与全组、车上或机上时间与门到门时间。参考价和余票只代表查询时。"
                                        "缺结果时结合历史中的实际查询反馈说明缺哪一项，不能推断没有班次、已售罄或价格为零。")
+        if memory.get("retained_task_receipts"):
+            messages[0]["content"] += (
+                "\nretained_task_receipts 是当前旅行已完成目标的原有回执。"
+                "仅在对象、日期与条件适用时使用，标明来自已有查询；不为完成同一个目标重新调用工具。")
+        if memory.get("manual_query_groups"):
+            messages[0]["content"] += (
+                "\nmanual_query_groups 是用户手动操作实际获得、仍有权限查看的历史查询。"
+                "displayed_order 是各组页面上的原展示顺序，可用于理解‘第二家’等指代；"
+                "结合本次话语和当前范围定位具体组和候选。组间确有歧义才追问。"
+                "说明取舍或回顾时沿用该组实际结果；证据仅放在 evidence_ids，"
+                "不要把上次价格或库存当作实时信息，也不要把讨论写成选定、重查或预订。"
+            )
+        if session is not None and any(offer.get("observation_id") for offer in memory.get("candidate_context_refs", ())):
+            messages[0]["content"] += (
+                "\ncandidate_context_refs 中有 observation_id 的条目是上次实际展示的报价或班次。"
+                "只引用记录支持的条件和观察编号，价格和时刻只代表原查询。讨论这些记录不等于确认候选。")
         if memory.get("selected_query_result"):
             messages[0]["content"] += ("\nselected_query_result 是本会话中有效的历史候选，related_query_results 是可供比较的旧结果。"
                                        "只在与本轮请求有关时使用。仅解释或比较历史结果时直接引用原 evidence_ids，不重新查询。"
@@ -93,14 +191,16 @@ class ReplyComposer:
                                        "使用旧证据时在正文说明是上次查询，原证据 ID 仅放在 evidence_ids 数组，不用资料占位符。")
         goals = (self.state.get("task_state") or {}).get("goals", [])
         statuses = {cap: goal["status"] for goal in goals for cap in goal.get("capability_ids", [])}
-        if statuses and text_only_intent(self.question) == "advice":
+        if statuses and (session is not None or text_only_intent(self.question) == "advice"):
             messages[0]["content"] += "\n上一轮查询的完成状态：" + json.dumps(statuses, ensure_ascii=False)
             messages[0]["content"] += "。失败或缺项仅按条件讨论；查询日不是行程第一天，已知时间以游客或已核实的查询为准。"
-        if text_only_intent(self.question) in {"advice", "trip_statement"}:
+        if session is not None or text_only_intent(self.question) in {"advice", "trip_statement"}:
             messages[0]["content"] += "\n游客偏好只用于取舍。助手历史中提过的具体方案、时刻和比例都是建议，除非游客明确采用；正式安排以绑定行程为准。"
         if bound:
             self.confirmed.update(bound)
         messages[0]["content"] += "\n" + "".join(self.constraints)
+        if include_history:
+            messages, _, _ = self.context_manager.pack(messages, [], 1600, core_tokens=self.core_tokens)
         return messages, prompt_hash, skills
 
     def historical_evidence(self):
@@ -109,8 +209,13 @@ class ReplyComposer:
         transport = self.state.get("confirmed_transport_queries", ())
         place_choice = self.state.get("confirmed_place_choice") or {}
         notes = self.state.get("previous_traveler_notes", ())
-        return ({ref for result in (selected, *related, *transport) for ref in result.get("evidence_ids", ())}
-                | {row["evidence_id"] for row in (*place_choice.get("receipts", ()), *notes)})
+        manual_groups = self.state.get("manual_query_groups", ())
+        retained = self.state.get("retained_task_receipts", ())
+        offers = (self.state.get("candidate_context_refs", ())
+                  if self.memory_session is not None and not self.state.get("candidate_selection_hint") else ())
+        return ({ref for result in (selected, *related, *transport, *manual_groups) for ref in result.get("evidence_ids", ())}
+                | {row["evidence_id"] for row in (*place_choice.get("receipts", ()), *notes, *retained)}
+                | {row["observation_id"] for row in offers if row.get("observation_id")})
 
     def conversational_draft(self, final, intent):
         """Remove a stock acknowledgement only when a substantive clause follows."""
@@ -223,7 +328,8 @@ class ReplyComposer:
         from .protocol import FINAL_TEXT_LIMIT
         from .runtime import partial_from_observations
         facts = {r["observation_evidence_id"]: r for r in rows
-                 if r.get("status") == "PASS" and r.get("observation_evidence_id")}
+                 if r.get("status") == "PASS" and r.get("observation_evidence_id")
+                 and not r.get("memory_scope_stale")}
         used = set()
 
         def expand(match):
@@ -247,18 +353,6 @@ class ReplyComposer:
             used.add(refs[index])
             return body
 
-        # A draft may already describe the forecast and also cite its numbered block.
-        # Verify the natural wording first so one observation is not presented twice.
-        if not composite and len(final["evidence_ids"]) == 1 and text.count("【资料") == 1 and "【资料1】" in text:
-            row = facts.get(final["evidence_ids"][0])
-            if row and row["name"] == "weather_forecast":
-                plain = text.replace("【资料1】", "").strip()
-                checked = forecast_text(plain, row["observed"], self.question)
-                if checked is not None and len(checked) <= FINAL_TEXT_LIMIT:
-                    final["text"] = checked
-                    final["_prose_repaired"] = checked != plain and not checked.startswith(plain + "\n")
-                    return
-
         expanded = re.sub(r"【资料([1-9][0-9]?)】", expand, text)
         if "【资料" in expanded or len(expanded) > FINAL_TEXT_LIMIT:
             raise ValueError("invalid_final_text")
@@ -275,22 +369,20 @@ class ReplyComposer:
         """A final-only model turn with the already selected, read-only quote."""
         from backend.dispatch_budget import model_dispatch_scope
         from backend.retry_policy import retry_chain
-        from .protocol import decode_final
+        from .protocol import decode_final, final_repair_instruction
+        from .taxi_delivery import taxi_text
 
         if model is None:
             return
         allowance = (model.effective_max_tokens(650, reasoning_effort=effort)
                      if hasattr(model, "effective_max_tokens") else 650)
-        if not budget.can_model(allowance, final=True):
-            return
-        messages, _, _ = self.messages(self.question, None, {})
+        messages, _, _ = self.messages(self.question, None, {}, include_history=False)
         ref, = packet["evidence_ids"]
         quote = packet["result"]
         messages[0]["content"] += (
             "\n用户已确认点位，请结合上一轮需求直接解释报价。写清起终点、车型及每种车型的整车预估区间；"
-            "保留选中的完整点名，直接写“从<起点>到<终点>，<车型>整车预估<最低>至<最高>元”。"
-            "多车型时每行一种车型和区间，比较时区分起步价和上限。不重复候选序号。用元，不要在正文重复分、资料占位符或证据 ID。"
-            "若显示出发时间，使用 YYYY-MM-DD HH:MM。不要推断距离、行车耗时或额外费用。")
+            "报价要对应已选起终点和车型，按元表达整车预估。比较时区分报价下限和上限。"
+            "按游客所需解释如何选择。规划缓冲标明是建议，别将它写成供应商规定或真实行车耗时。")
         data = {k: quote.get(k) for k in ("from_label", "to_label", "departure_at", "vehicle_class", "quote_scope",
                                            "booking_status", "price_status", "checked_at", "source", "source_url")}
         data["options"] = [{"vehicle_class": row["vehicle_class"], "min_yuan": row["min_fen"] / 100,
@@ -301,81 +393,95 @@ class ReplyComposer:
                              "uncertainties": [], "evidence_ids": [ref]},
         }, ensure_ascii=False)})
         trace = packet["trace"]
-        record = {"step": 1, "purpose": "selected_quote", "readback_ids": [trace["tools"][-1]["id"]],
-                  "reasoning_effort": effort,
-                  "provider": getattr(model, "provider", None), "model_id": getattr(model, "model_id", None)}
-        # Leave time to return the valid quote when the optional language turn times out.
-        timeout = budget.remaining() - 1
-        if timeout <= 0:
-            return
-        await emit("model.started", record.copy())
-        trace["model"].append(record)
-        started = time.monotonic()
-        try:
-            with retry_chain(), model_dispatch_scope(final=True):
-                status, payload = await asyncio.wait_for(
-                    model.turn(messages, max_tokens=650, reasoning_effort=effort,
-                               response_format={"type": "json_object"}), timeout=timeout)
-            record["http_status"] = status
-            if status != 200:
+        delivery = trace.setdefault("answer_delivery", {"repair_count": 0})
+        for attempt in (1, 2):
+            # The verified quote remains usable if optional model wording cannot be obtained.
+            timeout = budget.remaining() - 1
+            if timeout <= 0 or not budget.can_model(allowance, final=True):
                 return
-            choice = payload["choices"][0]
-            if not isinstance(choice, dict):
+            packed, history_info, fits = self.context_manager.pack(messages, [], allowance, core_tokens=self.core_tokens)
+            if not fits:
+                trace["quote_draft_skip_reason"] = "context_limit"
                 return
-            record.update(usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
-            message = choice["message"]
-            if choice.get("finish_reason") != "stop" or not isinstance(message, dict) or message.get("tool_calls"):
+            record = {"step": attempt, "purpose": "selected_quote", "context_window": history_info,
+                      "readback_ids": [trace["tools"][-1]["id"]], "reasoning_effort": effort,
+                      "provider": getattr(model, "provider", None), "model_id": getattr(model, "model_id", None)}
+            if attempt == 2:
+                delivery["repair_count"] = 1
+            await emit("model.started", record.copy())
+            trace["model"].append(record)
+            started = time.monotonic()
+            payload = None
+            try:
+                with retry_chain(), model_dispatch_scope(final=True, retry=attempt > 1):
+                    status, payload = await asyncio.wait_for(
+                        model.turn(packed, max_tokens=650, reasoning_effort=effort,
+                                   response_format={"type": "json_object"}), timeout=timeout)
+                record["http_status"] = status
+                if status != 200:
+                    return
+            except (TimeoutError, RuntimeError, KeyError, IndexError, TypeError, ValueError):
+                record["error"] = "quote_draft_unavailable"
                 return
-            final = decode_final(message.get("content"), {ref})
-            if final["kind"] != "answer" or final["evidence_ids"] != [ref] or re.search("[？?]", final["text"]):
-                return
-            self.expand_facts(final, trace["tools"])
-            self.offer(final)
-        except (TimeoutError, RuntimeError, KeyError, IndexError, TypeError, ValueError):
-            record["error"] = "quote_draft_unavailable"
-        finally:
-            record["elapsed_ms"] = round((time.monotonic() - started) * 1000)
-            await emit("model.responded", record.copy())
+            finally:
+                record["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+                if isinstance(payload, dict):
+                    record["usage"] = payload.get("usage")
+                    choices = payload.get("choices") or []
+                    if isinstance(choices, list) and choices and isinstance(choices[0], dict):
+                        record["finish_reason"] = choices[0].get("finish_reason")
+                await emit("model.responded", record.copy())
 
-    def inputs(self, trace, task_state):
-        rows = trace.get("tools", ())
-        successes = tuple(r for r in rows if r.get("status") == "PASS")
-        return ReplyInputs(self.question, self.history, self.state, self.confirmed, successes,
-                           tuple(r for r in rows if r.get("status") == "FAIL"),
-                           frozenset(r["observation_evidence_id"] for r in successes
-                                     if r.get("observation_evidence_id")),
-                           unfinished_goals(task_state), self.constraints)
+            conflicts = []
+            try:
+                choice = payload["choices"][0]
+                message = choice["message"]
+                if record.get("finish_reason") != "stop" or not isinstance(message, dict) or message.get("tool_calls"):
+                    raise ValueError("invalid_quote_final")
+                final = decode_final(message.get("content"), {ref})
+                delivery["model_final_text"] = final["text"]
+                if final["kind"] != "answer" or final["evidence_ids"] != [ref] or re.search("[？?]", final["text"]):
+                    raise ValueError("invalid_quote_final")
+                self.expand_facts(final, trace["tools"])
+                accepted = taxi_text(final["text"], quote, conflicts=conflicts)
+            except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+                accepted = None
+                conflicts = [{"code": "invalid_quote_final", "field": "response"}]
+            if accepted is not None:
+                delivery["accepted_final_text"] = accepted
+                packet["assistant_text"] = accepted
+                packet["_composed_source"] = "agent_repaired" if attempt == 2 or accepted != final["text"] else "agent"
+                return
+            if not conflicts:
+                conflicts = [{"code": "unverified_taxi_quote", "field": "quote_scope"}]
+            for issue in conflicts:
+                issue["evidence_id"] = ref
+            delivery.setdefault("conflicts", []).extend(conflicts)
+            delivery["rewrite_reason"] = conflicts[0]["code"]
+            if attempt == 1:
+                delivery["repair_reason"] = conflicts[0]["code"]
+                if previous_text := delivery.get("model_final_text"):
+                    messages.append({"role": "assistant", "content": previous_text})
+                messages.append({"role": "user", "content": final_repair_instruction({ref})
+                                 + "\n报价终稿校验反馈：" + json.dumps(conflicts, ensure_ascii=False)
+                                 + "。只修正列出的问题，保留可核实的报价与其他适用建议，使用前面同一份报价。"})
+            else:
+                return
 
     def compose(self, packet, task_state):
         trace = packet.setdefault("trace", {})
-        inputs = self.inputs(trace, task_state)
         state = packet.get("state", "failed")
         kind = packet["result"]["kind"]
         text = packet["assistant_text"]
-        strategy = self.strategy(state, kind, inputs)
+        strategy = self.strategy(state, kind, trace.get("tools", ()))
         source = "verified_fallback" if trace.get("answer_guard") or kind == "taxi_quote" else "workflow"
         checked_source = packet.pop("_composed_source", None)
         if checked_source:
             source = checked_source
         elif self.draft:
-            draft, draft_kind, refs = self.draft
-            if kind == "taxi_quote" and inputs.evidence and refs == inputs.evidence and draft_kind == "answer":
-                from .taxi_delivery import taxi_text
-
-                accepted = taxi_text(draft, packet["result"])
-                if accepted is not None:
-                    text = accepted
-                    source = "agent" if accepted == draft else "agent_repaired"
-                else:
-                    source = "verified_fallback"
-            elif text == draft or text.startswith(draft + "\n\n"):
+            draft, _, _ = self.draft
+            if text == draft or text.startswith(draft + "\n\n"):
                 source = self.draft_source
-            elif (kind in {"answer", "hotel_candidates"} and draft_kind != "clarification"
-                  and state in {"completed", "partial"} and not trace.get("answer_guard")
-                  and trace.get("stop_reason") not in HARD_STOPS and refs and refs <= inputs.evidence
-                  and set(packet.get("evidence_ids", ())) <= refs
-                  and (accepted := self.grounded_text(draft, text, inputs, state)) is not None):
-                text, source = accepted, "agent"
             else:
                 source = "verified_fallback"
         packet["assistant_text"] = text if strategy == "planning" else unique_paragraphs(text)
@@ -386,65 +492,19 @@ class ReplyComposer:
         trace["reply_composer"] = {"strategy": strategy, "source": source}
         return packet
 
-    @staticmethod
-    def grounded_text(draft, required, inputs, state):
-        """Conservative admission where a workflow requires particular facts or gaps."""
-        if not required.strip():
-            return None
-        if len(inputs.successful) == 1 and inputs.successful[0].get("name") == "weather_forecast":
-            row = inputs.successful[0]
-            if inputs.failed or inputs.unfinished or state != "completed" or not row.get("observation_evidence_id"):
-                return None
-            return forecast_text(draft, row["observed"], inputs.question)
-
-        def compact(value):
-            return re.sub(r"\s+", "", value).casefold()
-
-        def safe_commentary(remainder):
-            # Required lines are already checked, so any additional amount, schedule,
-            # inventory assertion or transaction in surrounding prose is ungrounded.
-            return not re.search(
-                r"[0-9０-９%％]|https?://|[一二两三四五六七八九十百]+(?:元|块|分钟|小时|折|点钟)|"
-                r"免费|全包|保证|一定|肯定|售罄|有票|有房|余票|开放|关闭|停业|"
-                r"已(?:付款|下单|预订|订好|保存|取消)|不用预约|无需预约|不用核实|不必核实|"
-                r"不会下雨|不可能下雨|暴雨|预警|取消费|含税|不限量", remainder)
-
-        # Whole authoritative lines may be reordered. Removing them before checking
-        # the remainder prevents an observed number being reused as a different price.
-        required_lines = {compact(line) for line in required.splitlines() if line.strip()}
-        draft_lines = [compact(line) for line in draft.splitlines() if line.strip()]
-        # An unavailable goal may be explained in the agent's own words, provided
-        # the explanation names the same target and the observed reason.
-        for line in tuple(required_lines):
-            if not line.startswith("这次没查到可用结果："):
-                continue
-            goals = [g for g in inputs.unfinished if g["task"] in line]
-            clauses = re.split(r"[。！？；\n]", draft)
-            if goals and all(any(g["task"].removeprefix("查") in clause
-                                 and re.search(r"没查到|未查到|未取得|超时|暂时查不到", clause)
-                                 and ("超时" not in clause or g["blocked_reason"] == "timeout")
-                                 for clause in clauses) for g in goals):
-                required_lines.remove(line)
-        if required_lines and required_lines.issubset(draft_lines):
-            extra = "".join(line for line in draft_lines if line not in required_lines)
-            return draft if safe_commentary(extra) else None
-
-        return None
-
-    @staticmethod
-    def strategy(state, kind, inputs):
+    def strategy(self, state, kind, tools):
         if state == "needs_input":
             return "clarification"
         if kind in {"itinerary", "patch_preview", "patch_receipt", "recheck", "trip_exports"}:
             return "planning"
         if state in {"partial", "failed"}:
             return "partial"
-        if re.search(r"对比|比较|取舍|哪个好|怎么选|哪个更", inputs.question):
+        if re.search(r"对比|比较|取舍|哪个好|怎么选|哪个更", self.question):
             return "comparison"
-        intent = text_only_intent(inputs.question)
+        intent = text_only_intent(self.question)
         if intent in {"chat", "trip_statement"}:
             return "chat"
-        return "query" if inputs.successful or inputs.failed else "simple"
+        return "query" if any(row.get("status") in {"PASS", "FAIL"} for row in tools) else "simple"
 
     def query_delivery(self, result, task_state, *, question, query, map_parameters, bound, quotes,
                        provider_log, discoveries):

@@ -76,6 +76,8 @@ def render_book(version):
     refs = {row["evidence_id"]:i for i,row in enumerate(evidence,1)}
     current_refs = set(result.get("evidence_ids", []))
     current_refs.update(ref for day in result["days"] for stop in day["stops"] for ref in stop["evidence_ids"])
+    current_refs.update(ref for day in result["days"] for block in day.get("time_blocks", ())
+                        for ref in block.get("incoming_leg", {}).get("evidence_ids", ()))
     current_refs.update(ref for line in budget["items"] for ref in line["evidence_ids"])
     current_refs.update(result.get("return_leg", {}).get("evidence_ids", []))
     points = {point["id"]:point for point in result["map_points"]}
@@ -83,10 +85,30 @@ def render_book(version):
         stops = day["stops"]
         by_id = {stop["stop_id"]:stop["label"] for stop in stops}
         body.append(f'<section class="day{" first" if index==0 else ""}"><h2>第 {index+1} 天 · {h(day["date"])}</h2>')
+        entries = []
+        blocks = day.get("time_blocks", ())
+        ordered = sorted([*stops, *blocks], key=lambda item: (
+            item.get("starts_at") or item.get("arrival_local") or item.get("suggested_start_local") or "9999"))
+        if "time_blocks" in day and (window := day.get("window")):
+            body.append(f"<p>{h(clock(window['starts_at']))} – {h(clock(window['ends_at']))} · 当日安排</p>")
+        for block in blocks:
+            title = "休息" if block["kind"] == "rest" else "用餐"
+            point = points.get(block.get("location_ref"))
+            label = point["label"] if point else "地点待核实"
+            previous_leg = block.get("incoming_leg")
+            minutes = previous_leg.get("travel_min") if previous_leg else None
+            transfer = f" · 上一段 {minutes} 分钟" if minutes is not None else ""
+            html = (f"<article><h3>{title}</h3><p>{h(clock(block['starts_at']))} – "
+                    f"{h(clock(block['ends_at']))} · {h(label)}{h(transfer)}</p></article>")
+            entries.append((block["starts_at"], html))
         for i,stop in enumerate(stops):
             leg = stop["incoming_leg"]
-            next_leg=stops[i+1]["incoming_leg"] if i+1<len(stops) else (
-                result.get("return_leg") if index==len(result["days"])-1 else None)
+            activities = ordered if "time_blocks" in day else stops
+            activity_index = activities.index(stop) if "time_blocks" in day else i
+            if activity_index + 1 < len(activities):
+                next_leg = activities[activity_index + 1].get("incoming_leg")
+            else:
+                next_leg = result.get("return_leg") if index == len(result["days"]) - 1 else None
             point = points.get(stop["entrance_id"])
             coords = f" · WGS84 {point['latitude']:.6f}, {point['longitude']:.6f}" if point else ""
             refs_label = "、".join(str(refs[k]) for k in stop["evidence_ids"] if k in refs)
@@ -95,11 +117,22 @@ def render_book(version):
             role = "计划站" if stop["plan_role"]=="primary" else "备选站 · 开放与预约待核实"
             entrance = ("入口待核实" if str(stop["entrance_id"]).startswith("unverified-")
                         else f"入口 {stop['entrance_id']}{coords}")
-            body.append(f"<article><h3>{h(stop['label'])} · {h(role)}</h3>"
-                        f"<p>{h(clock(stop['arrival_local']))} – {h(clock(stop['departure_local']))}"
-                        f" · {h(entrance)}</p>"
-                        f"<p>上一段 {h(slot)} · 下一段 {h(next_time)} · 下一站 {h(by_id.get(stop['next_stop_id'],'待核实'))}</p>"
-                        f"<p>本站费用 {h(amount(stop['cost']['total_fen']))} · 证据 {h(refs_label or '待查')}</p></article>")
+            start = stop["arrival_local"] or stop.get("suggested_start_local")
+            end = stop["departure_local"] or stop.get("suggested_end_local")
+            timing = "建议 " if start and not stop["arrival_local"] else ""
+            html = (f"<article><h3>{h(stop['label'])} · {h(role)}</h3>"
+                    f"<p>{timing}{h(clock(start))} – {h(clock(end))} · {h(entrance)}</p>"
+                    f"<p>上一段 {h(slot)} · 下一段 {h(next_time)} · 下一站 {h(by_id.get(stop['next_stop_id'],'待核实'))}</p>"
+                    f"<p>本站费用 {h(amount(stop['cost']['total_fen']))} · 证据 {h(refs_label or '待查')}</p></article>")
+            entries.append((start or "9999", html))
+        if "time_blocks" in day:
+            entries.sort(key=lambda entry: entry[0])
+        body.extend(html for _, html in entries)
+        if not entries:
+            body.append("<p>当天留白</p>")
+        if lodging := day.get("lodging_plan"):
+            label = "与前一晚住同一家" if lodging["same_as_previous"] else "建议住宿"
+            body.append(f"<p>{label} · {h(lodging['area_hint'] or '区域待确认')} · 未预订</p>")
         body.append("</section>")
     if result.get("return_leg"):
         returning = result["return_leg"]

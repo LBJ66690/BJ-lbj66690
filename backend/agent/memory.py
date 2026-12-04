@@ -466,6 +466,11 @@ def update(state, version, text, message_id, stamp, patch):
             state["candidate_resolution"] = "missing_or_expired"
 
 
+def update_structured(state, version, *, message_id, stamp, patch):
+    """Apply validated form inputs without turning surrounding prose into memory."""
+    update(state, version, "", message_id, stamp, patch)
+
+
 def displayed_offers(packet, stamp):
     """Remember only supplier offers actually named in this reply, within the existing choice TTL."""
     from travel_candidate_context import CONTEXT_TTL

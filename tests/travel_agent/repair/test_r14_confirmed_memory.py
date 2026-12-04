@@ -2,6 +2,7 @@
 import json
 import unittest
 from uuid import uuid4
+from unittest.mock import patch
 
 from backend.agent import memory
 from tests.travel_agent.repair import test_r13_structured_messages as chat_fixture
@@ -15,29 +16,63 @@ class PersistedGroupBudget(unittest.TestCase):
     setUp = chat_fixture.StructuredMessages.setUp
 
     def test_group_total_survives_discussion_and_changes_only_on_confirmation(self):
-        sources = []
-        for turn, (text, total, source_turn) in enumerate((
+        cases = (
             ("我们两个人，这趟全团总预算4000元。帮我记下，告诉我现在全团预算和人均各是多少。", 4000, 0),
             ("先别把预算改成5000元。只解释一下刚才选的步行路线原来预计走多久，不用重查。", 4000, 0),
             ("这次确定改口，全团总预算改成6000元。现在两人一共多少钱、人均多少？", 6000, 2),
-        )):
-            posted = self.client.post(self.messages, json={"text": text, "client_request_id": uuid4().hex})
-            self.assertEqual(posted.status_code, 202, posted.text)
-            events = self.client.get(posted.json()["events_url"])
-            self.assertEqual(events.status_code, 200, events.text)
-            with self.client.app.state.chat.repo.connection() as db:
-                message = db.execute(
-                    "SELECT id, created_at FROM messages WHERE conversation_id=? AND role='user' AND content=?",
-                    (self.cid, text),
-                ).fetchone()
-                state = db.execute("SELECT state_json FROM conversation_state WHERE conversation_id=?",
-                                   (self.cid,)).fetchone()
-            sources.append({"source": "message", "message_id": message["id"], "recorded_at": message["created_at"]})
-            slots = json.loads(state["state_json"])["slots"]
-            with self.subTest(turn=turn + 1):
-                self.assertEqual(slots["travelers_total"]["value"], 2)
-                self.assertEqual(slots.get("budget_yuan"), {"value": total, **sources[source_turn]})
-                self.assertEqual(slots.get("budget_scope"), {"value": "group", **sources[source_turn]})
+        )
+        proposals = (
+            [("travelers_total", 2, "我们两个人", "explicit_statement"),
+             ("budget_yuan", 4000, "这趟全团总预算4000元", "explicit_statement"),
+             ("budget_scope", "group", "这趟全团总预算4000元", "explicit_statement")],
+            [],
+            [("budget_yuan", 6000, "全团总预算改成6000元", "explicit_correction")],
+        )
+        prompts = []
+
+        async def respond(messages, **_kwargs):
+            turn = len(prompts)
+            question, _, _ = cases[turn]
+            self.assertTrue(any(row["role"] == "user" and row["content"] == question for row in messages))
+            scope_text = messages[0]["content"].split("下列范围由服务端绑定：", 1)[1]
+            scope, _ = json.JSONDecoder().raw_decode(scope_text)
+            packet = {"kind": "answer", "text": "按你明确的条件继续。", "uncertainties": [], "evidence_ids": []}
+            if proposals[turn]:
+                packet["memory_patch"] = {"base_version": scope["base_version"], "operations": [
+                    {"op": "set", "field": field, "value": value, "quote": quote, "semantic_status": status,
+                     "source_message_id": scope["source_message_id"]} for field, value, quote, status in proposals[turn]
+                ]}
+            prompts.append(messages[0]["content"])
+            return 200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(packet)}}]}
+
+        sources = []
+        with patch.object(self.client.app.state.chat.model, "turn", new=respond):
+            for turn, (text, total, source_turn) in enumerate(cases):
+                posted = self.client.post(self.messages, json={"text": text, "client_request_id": uuid4().hex})
+                self.assertEqual(posted.status_code, 202, posted.text)
+                events = self.client.get(posted.json()["events_url"])
+                self.assertEqual(events.status_code, 200, events.text)
+                self.assertNotIn('"memory_patch":{', events.text)
+                with self.client.app.state.chat.repo.connection() as db:
+                    message = db.execute(
+                        "SELECT id, created_at FROM messages WHERE conversation_id=? AND role='user' AND content=?",
+                        (self.cid, text),
+                    ).fetchone()
+                    state = db.execute("SELECT state_json FROM conversation_state WHERE conversation_id=?",
+                                       (self.cid,)).fetchone()
+                sources.append({"source": "message", "message_id": message["id"], "recorded_at": message["created_at"]})
+                slots = json.loads(state["state_json"])["slots"]
+                with self.subTest(turn=turn + 1):
+                    self.assertEqual(slots["travelers_total"]["value"], 2)
+                    for key, value, source in (("budget_yuan", total, source_turn), ("budget_scope", "group", 0)):
+                        slot = slots[key]
+                        self.assertEqual(slot["value"], value)
+                        self.assertTrue(all(slot[field] == expected for field, expected in sources[source].items()))
+                        self.assertIn(slot["quote"], cases[source][0])
+                        self.assertEqual(slot["semantic_status"],
+                                         "explicit_correction" if source else "explicit_statement")
+        self.assertEqual(len(prompts), 3)
+        self.assertIn("这趟全团总预算4000元", prompts[2])
 
 
 class ConfirmedBudget(unittest.TestCase):

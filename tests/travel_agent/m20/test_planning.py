@@ -35,6 +35,22 @@ class PlanningContracts(unittest.TestCase):
             self.planner.validate_selection({"plans": [["invented-entrance"]]}, self.planner.points,
                                             {"days": 1}, "")
 
+    def test_plan_selection_keeps_order_and_reports_unsupported_stops(self):
+        candidates = self.planner.points
+        values = {"days": 1, "must_visit": "甲秀楼"}
+        self.assertEqual(self.planner.validate_selection(
+            {"plans": [["qingyan", "jiaxiulou"]]}, candidates, values, "甲秀楼必去"),
+            [["qingyan", "jiaxiulou"]])
+        for plans, days, label in (
+            ([["qingyan", "jiaxiulou", "qianling-park"]], 1, "3"),
+            ([["qingyan", "huangguoshu"]], 1, "黄果树"),
+            ([["qingyan"], ["qingyan"]], 2, "青岩"),
+            ([["qingyan"], []], 2, "第 2 天"),
+            ([["qingyan"]], 1, "甲秀楼"),
+        ):
+            with self.subTest(plans=plans), self.assertRaisesRegex(PlanInput, label):
+                self.planner.validate_selection({"plans": plans}, candidates, {**values, "days": days}, "")
+
     def test_pinned_arrival_deadline_uses_the_station_in_the_clause(self):
         point, deadline, buffer = self.planner.written_deadline(
             "白天逛青岩，晚上18:00前必须到贵阳北站。", {"start_date": "2026-12-04", "days": 1}

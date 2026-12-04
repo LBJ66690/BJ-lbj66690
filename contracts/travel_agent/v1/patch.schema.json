@@ -303,6 +303,81 @@
                     "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "op",
+                  "date",
+                  "block_id",
+                  "arrive",
+                  "leave"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "retime_block"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "block_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^[\\w.:-]+$"
+                  },
+                  "arrive": {
+                    "type": "string",
+                    "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "leave": {
+                    "type": "string",
+                    "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "op",
+                  "date",
+                  "stop_id",
+                  "new_block_id",
+                  "arrive",
+                  "leave"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "rest"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "stop_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^[\\w.:-]+$"
+                  },
+                  "new_block_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^[\\w.:-]+$"
+                  },
+                  "arrive": {
+                    "type": "string",
+                    "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "leave": {
+                    "type": "string",
+                    "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                  }
+                }
               }
             ]
           },

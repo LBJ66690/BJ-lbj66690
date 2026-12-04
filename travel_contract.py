@@ -193,6 +193,59 @@ def _validate_intercity_option(option, target_date, kind):
 
 
 
+def _planned_spans(day):
+    for block in day.get("time_blocks", ()):
+        yield block["starts_at"], block["ends_at"], block["location_ref"]
+    for stop in day["stops"]:
+        start = stop["arrival_local"] or stop.get("suggested_start_local")
+        end = stop["departure_local"] or stop.get("suggested_end_local")
+        if start and end:
+            yield start, end, stop["entrance_id"]
+
+
+def planned_return_origin(day):
+    """Return the last scheduled endpoint and leave time without guessing a location."""
+    if "time_blocks" not in day and day["stops"]:
+        stop = day["stops"][-1]
+        return stop["entrance_id"], stop["departure_local"]
+    spans = list(_planned_spans(day))
+    if spans:
+        _, end, location = max(spans, key=lambda span: datetime.fromisoformat(span[1]))
+        return location or "start-unconfirmed", end
+    return "start-unconfirmed", None
+
+
+def _validate_planned_activities(day, map_points):
+    blocks = day["time_blocks"]
+    ids = [entry["block_id"] for entry in blocks] + [stop["stop_id"] for stop in day["stops"]]
+    if len(ids) != len(set(ids)):
+        raise ContractError("duplicate_activity")
+    if "window" not in day:
+        raise ContractError("missing_activity_window")
+    lo = datetime.fromisoformat(day["window"]["starts_at"])
+    hi = datetime.fromisoformat(day["window"]["ends_at"])
+    if not lo < hi or any(t.date().isoformat() != day["date"] for t in (lo, hi)):
+        raise ContractError("invalid_activity_window")
+    spans = sorted((datetime.fromisoformat(start), datetime.fromisoformat(end))
+                   for start, end, _ in _planned_spans(day))
+    previous = lo
+    for start, end in spans:
+        if not lo <= start < end <= hi or start.date().isoformat() != day["date"]:
+            raise ContractError("invalid_activity_time")
+        if start < previous:
+            raise ContractError("overlapping_activities")
+        previous = end
+    for block in blocks:
+        location = block["location_ref"]
+        if location is not None and location not in map_points:
+            raise ContractError("invalid_activity_location")
+        if leg := block.get("incoming_leg"):
+            if not location or leg["to_id"] != location:
+                raise ContractError("invalid_activity_endpoint")
+            if leg["status"] != "unknown" and leg["from_id"] not in map_points:
+                raise ContractError("invalid_activity_endpoint")
+
+
 def _validate_timeline(result):
     if "validation_report" in result:
         from travel_rules import validate_report
@@ -211,8 +264,18 @@ def _validate_timeline(result):
     dates = [day["date"] for day in result["days"]]
     if dates != sorted(set(dates)) or (result["budget"]["missing_costs"] and result["budget"]["total_fen"] is not None):
         raise ContractError("invalid_schedule")
+    map_points = {point["id"] for point in result.get("map_points", [])}
+    previous_lodging = False
     for day in result["days"]:
         stops = day["stops"]
+        if "time_blocks" in day:
+            _validate_planned_activities(day, map_points)
+        elif not stops:
+            raise ContractError("empty_itinerary_day")
+        lodging_plan = day.get("lodging_plan")
+        if lodging_plan and lodging_plan["same_as_previous"] and not previous_lodging:
+            raise ContractError("missing_previous_lodging")
+        previous_lodging = bool(lodging_plan or day.get("lodging"))
         ids = [stop["stop_id"] for stop in stops]
         if len(ids) != len(set(ids)):
             raise ContractError("duplicate_stop")
@@ -249,12 +312,15 @@ def _validate_timeline(result):
 def _validate_planned_return(result):
     connection = result["return_leg"]
     points = {point["id"] for point in result.get("map_points", [])}
-    last = result["days"][-1]["stops"][-1]
+    last_day = result["days"][-1]
+    origin, leave_at = planned_return_origin(last_day)
     locks = result["locked_items"]
+    has_return_lock = any(lock["kind"] in {"rail", "flight", "other"} for lock in locks)
     timing = (result.get("validation_report") or {}).get("time_details", {}).get("_return", {})
-    if (connection["from_id"] != last["entrance_id"] or connection["to_id"] not in points
-            or len(locks) != 1 or locks[0]["kind"] not in {"rail", "flight", "other"} or connection["mode"] != "car"
-            or connection["profile"] != "car" or connection["leave_at"] != last["departure_local"]
+    if (connection["from_id"] != origin or connection["to_id"] not in points
+            or not has_return_lock or ("time_blocks" not in last_day and len(locks) != 1)
+            or connection["mode"] != "car"
+            or connection["profile"] != "car" or connection["leave_at"] != leave_at
             or connection["arrival_at"] != timing.get("arrival_at")):
         raise ContractError("invalid_return_leg")
     values = (connection["distance_m"], connection["duration_s"], connection["travel_min"])

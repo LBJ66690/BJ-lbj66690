@@ -6,7 +6,7 @@
 
 ## Git 开发纪律
 
-正式开发目录为桌面的 `guizhou-travel-agent`，唯一开发分支为 `codex/guizhou-travel-r13-natural-conversation`。开始工作前检查当前分支、最新提交和工作区状态，保护现有未提交改动，再执行 `git pull --ff-only origin codex/guizhou-travel-r13-natural-conversation`。新工作继续使用同一目录和分支。
+V2 正式开发目录为桌面 `ict/agent-v2`，唯一开发分支为 `v2`。开始工作前检查当前分支、最新提交和工作区状态，保护现有未提交改动，再执行 `git pull --ff-only origin v2`。新工作继续使用同一目录和分支。
 
 提交和推送均须获得用户明确授权。各阶段验证通过且得到对应授权后，逐路径暂存，检查差异、测试结果、敏感文件和删除项，提交到指定开发分支，并以普通推送同步已获推送授权的提交。
 
@@ -54,4 +54,8 @@
 5. 哪些测试通过，哪些未通过，以及适用的未运行、阻塞或跳过状态。
 6. 是否影响现有功能，以及核查结果。
 
-测试状态使用 NOT_RUN、PASS、FAIL、BLOCKED、SKIPPED。记录真实命令、退出码、断言、证据、修复史、耗时及费用。真实模型和供应商调用与注入、录制、离线测试分别统计。报告及任务不得含 Key。当前关卡以 DEV_PROGRESS.md 为准。
+测试状态使用 NOT_RUN、PASS、FAIL、BLOCKED、SKIPPED。记录真实命令、退出码、断言、证据、修复史、耗时及费用。真实模型和供应商调用与注入、录制、离线测试分别统计。报告及任务不得含 Key。V1 阶段历史见 DEV_PROGRESS.md。V2 进度以 docs/v2/progress.md 为准。
+
+## V2 执行约定
+
+直接在现有 agent-v2 目录的 v2 分支开发，获授权后推送到 origin/v2。用户最新决定覆盖 docs/v2/V2_OPTIMIZATION_PLAN.md 第 5 节中的复制、建分支及推送示例。V1 仅供只读对照。按第 6 节划分文件所有权、独立审查，按第 14 节维护九个病例的统一预算与对照记录。

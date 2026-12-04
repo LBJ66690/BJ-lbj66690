@@ -42,7 +42,7 @@ def unfinished_goals(task_state):
         return []
     return [{"goal_id": goal.goal_id, "task": goal.deliverable, "capability_ids": goal.capability_ids,
              "status": goal.status, "blocked_reason": goal.blocked_reason, "missing_slots": goal.missing_slots}
-            for goal in task_state.goals.values() if goal.status != "satisfied"]
+            for goal in task_state.goals.values() if goal.status not in {"satisfied", "cancelled"}]
 
 
 def finish_trace(result, task_state):
@@ -71,6 +71,8 @@ def missing_goal_text(pending):
         "notice_conflict": "原文有冲突",
         "capability_unavailable": "查询能力当前不可用",
         "empty_result": "没有匹配结果",
+        "dependency_cancelled": "依赖的任务已取消",
+        "evidence_unavailable": "之前的回执已失效",
     }
 
     def detail(row):

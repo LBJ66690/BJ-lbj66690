@@ -308,14 +308,19 @@ class TaskRouting(unittest.TestCase):
 
     def test_place_choice_does_not_bypass_unverified_booking_guard(self):
         self.use_place_directory()
+        contradicted = {"kind": "clarification", "text": "酒店房价300元。你要选哪处文昌阁？",
+                        "uncertainties": [], "evidence_ids": [],
+                        "place_option_ids": ["guiyang-wenchang", "yinjiang-wenchang"]}
         self.model.side_effect = [
             message(call("ambiguous", PLACE_NAME, "文昌阁")),
-            model_stop({"kind": "clarification", "text": "酒店房价300元。你要选哪处文昌阁？", "uncertainties": [],
-                        "evidence_ids": [], "place_option_ids": ["guiyang-wenchang", "yinjiang-wenchang"]}),
+            model_stop(contradicted),
+            model_stop(contradicted),
         ]
         packet = self.ask(text="请查文昌阁并给我候选。")
         self.assertNotIn("300", packet["assistant_text"])
         self.assertEqual(packet["trace"].get("answer_guard"), "unverified_booking_claim")
+        self.assertEqual(packet["trace"]["answer_delivery"]["repair_count"], 1)
+        self.assertFalse(self.model.await_args.kwargs["tools"])
         self.assertEqual(packet["result"]["kind"], "candidate_choices")
         self.assertEqual([item["id"] for item in packet["result"]["options"]], ["guiyang-wenchang", "yinjiang-wenchang"])
         self.call.assert_not_awaited()
@@ -401,7 +406,8 @@ class TaskRouting(unittest.TestCase):
         first, _, repair = self.model.await_args_list
         self.assertIn(FINAL_INSTRUCTIONS, first.args[0][0]["content"])
         self.assertIn(FINAL_INSTRUCTIONS, repair.args[0][-1]["content"])
-        self.assertEqual(repair.kwargs["tool_choice"], "none")
+        self.assertIsNone(repair.kwargs["tool_choice"])
+        self.assertIsNone(repair.kwargs["tools"])
         offered = next(s["function"] for s in first.kwargs["tools"] if s["function"]["name"] == "offer_travel_form")
         self.assertEqual(set(offered["parameters"]["properties"]), {"task_type", "clause"})
         self.assertEqual((packet["state"], trace["stop_reason"]), ("completed", "goals_satisfied"))
