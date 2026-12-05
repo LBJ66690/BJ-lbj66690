@@ -3,6 +3,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 import json
+from pathlib import Path
 from threading import Barrier
 import time
 from types import SimpleNamespace
@@ -12,6 +13,7 @@ from unittest.mock import AsyncMock, patch
 import httpx2
 
 from backend.dispatch_budget import ACTIVE_BUDGET, DispatchBudget, DispatchLimit, dispatch
+from backend.agent.knowledge import KnowledgeBase, PLACE_NAME
 from backend.providers.modelarts_runtime import ModelArtsRuntime
 from backend.tools.registry import MCPRegistry
 
@@ -23,7 +25,6 @@ class ChatBudget(unittest.TestCase):
     ask = fixture.GoalSelection.ask
     model_packet = staticmethod(fixture.GoalSelection.model_packet)
     weather = fixture.GoalSelection.weather
-    hotel = fixture.GoalSelection.hotel
 
     def answer(self, messages, **kwargs):
         offered = {entry["function"]["name"] for entry in kwargs.get("tools") or []}
@@ -35,49 +36,60 @@ class ChatBudget(unittest.TestCase):
                 return self.model_packet(tool_calls=[{"id": ident, "type": "function",
                                          "function": {"name": name, "arguments": json.dumps(args)}}])
         evidence = [row["evidence_id"] for row in observations.values() if row.get("evidence_id")]
-        return self.model_packet(content=json.dumps({"kind": "answer", "text": "已完成。",
+        return self.model_packet(content=json.dumps({"kind": "answer", "text": getattr(self, "delivery", "已完成。"),
                                                     "uncertainties": [], "evidence_ids": evidence}))
 
-    def discover(self, service):
-        if service == "travel-search":
-            return [{"alias": "search_travel_sources", "original_name": "search_travel_sources",
-                     "service_id": service, "description": "find sources",
-                     "input_schema": {"type": "object"}}]
-        return fixture.GoalSelection.discover(self, service)
+    discover = fixture.GoalSelection.discover
 
     def provider(self, name, args):
         with dispatch("fixture_business"):
-            if name == "search_travel_sources":
-                self.observed.append({"provider": name, "parameters": args})
-                return {"status": "candidates", "sources": [{"url": "https://public.example.org/archive",
-                                                               "excerpt": args["query"]}]}
             return fixture.GoalSelection.provider(self, name, args)
 
     def test_t08_05_five_distinct_actions_in_composite_budget(self):
-        self.chat.limits["travel-search"] = asyncio.Semaphore(1)
+        self.chat.knowledge = KnowledgeBase(Path("data/guizhou_kb_snapshot.json"))
+        places = ("甲秀楼", "青岩古镇", "贵阳北站")
         self.calls = [
-            ("search_travel_sources", {"subject": "Guiyang", "query": "Guiyang old town"}),
-            ("search_travel_sources", {"subject": "Guiyang", "query": "Guiyang public notice"}),
-            self.weather(), self.hotel(),
+            ("register_goals", {"goals": [
+                {"capability_id": key, "depends_on": []}
+                for key in ("place.resolve", "weather.forecast", "notice.verify")
+            ]}),
+            *((PLACE_NAME, {"query": name}) for name in places),
+            self.weather(),
             ("verify_travel_notice", {"subject": "甲秀楼", "claim_type": "opening"}),
         ]
+        self.delivery = "目录分别查到甲秀楼、青岩古镇和贵阳北站。贵阳明天气温 8.1–16.3℃，已核对甲秀楼开放公告。"
+
         async def verify(*_):
             with dispatch("fixture_public_original"):
-                return {"claim": {"status": "confirmed", "evidence_ids": ["local"], "uncertainties": []},
-                        "evidence": [{"source_url": "https://public.example.org/notice", "excerpt": "开放公告"}]}
+                day = fixture.DAY
+                return {"claim": {"status": "confirmed", "claim_type": "opening", "subject_id": "jiaxiulou",
+                                  "line_direction": None, "target_date": day, "value": "open",
+                                  "evidence_ids": ["fixture-original"], "uncertainties": []},
+                        "evidence": [{"evidence_id": "fixture-original", "source_group_id": "fixture-group",
+                                      "source_url": "https://public.example.org/notice", "excerpt": "开放公告",
+                                      "effective_from": day, "effective_to": day, "source_kind": "official",
+                                      "data_mode": "offline"}]}
         with patch("backend.agent.notice_verification.NoticeVerifier.verify", verify), \
                 patch("backend.agent.runtime.safe_reply", return_value="甲秀楼开放公告。"):
-            packet = self.ask("明天查贵阳天气、贵阳市区两位成人一间酒店住一晚，并核对甲秀楼开放的官方公告。")
+            packet = self.ask("分别核对目录里的甲秀楼、青岩古镇和贵阳北站，查贵阳明天天气，再核对甲秀楼开放的官方公告。")
         trace = packet["result"]["trace"]
+        self.assertEqual(packet["state"], "completed")
         self.assertEqual([row["name"] for row in trace["tools"] if row["status"] == "PASS"],
                          [name for name, _ in self.calls])
+        self.assertEqual([row["observed"]["matches"][0]["label"] for row in trace["tools"]
+                          if row["name"] == PLACE_NAME], list(places))
         budget = trace["dispatch_budget"]
         self.assertEqual(budget["logical_tool_calls"], 5)
         self.assertEqual(budget["limits"]["logical_tool_calls"], 8)
-        self.assertEqual(budget["external_requests"], 6)
+        self.assertEqual(budget["profile"], "composite")
+        self.assertEqual(budget["external_requests"], 2)
         self.assertEqual(budget["model_requests"], 0)
+        self.assertEqual(set(packet["result"]["evidence_ids"]), {
+            row["observation_evidence_id"] for row in trace["tools"] if row["name"] != "register_goals"
+        })
         self.assertIn("℃", packet["result"]["assistant_text"])
-        self.assertIn("喷水池酒店", packet["result"]["assistant_text"])
+        for place in places:
+            self.assertIn(place, packet["result"]["assistant_text"])
         self.assertIn("开放公告", packet["result"]["assistant_text"])
 
     def test_t08_09_quote_uses_existing_wait_only_after_admission(self):

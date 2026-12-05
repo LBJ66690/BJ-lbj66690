@@ -793,6 +793,15 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
     return "\n".join([*dict.fromkeys(lines), ending])
 
 
+def unsupported_search_excerpt(text, leads, originals, *, include_unread):
+    bodies = {url: " ".join(source["excerpts"]) for source in originals
+              for url in (source["url"], source.get("requested_url")) if url}
+    return any(len(excerpt) >= 6 and excerpt in text and excerpt not in bodies.get(lead.get("url"), "")
+               for lead in leads
+               if isinstance(excerpt := lead.get("excerpt"), str)
+               and (include_unread or lead.get("url") in bodies))
+
+
 def web_verification_reply(question, run_id, state, trace, uncertainties, *, accepted_final=None, search_leads=()):
     """Deliver the fetched originals and keep search leads out of fact citations."""
     tools = [row for row in trace["tools"] if row.get("status") == "PASS" and not row.get("memory_scope_stale")]
@@ -803,12 +812,9 @@ def web_verification_reply(question, run_id, state, trace, uncertainties, *, acc
     read_requested = explicit_read or bool(re.search(r"(?:读取|打开|查看|阅读)[^，。！？]{0,30}(?:网页)?原文", question))
     preserve_accepted = False
     if accepted_final and originals:
-        bodies = {source["url"]: " ".join(source["excerpts"])
-                  for row in originals for source in row["observed"].get("sources", ())}
-        copied_conflicting_summary = any(
-            len(excerpt) >= 6 and excerpt in accepted_final and excerpt not in bodies.get(item.get("url"), "")
-            for item in search_leads
-            if item.get("url") in bodies and isinstance(excerpt := item.get("excerpt"), str))
+        sources = [source for row in originals for source in row["observed"].get("sources", ())]
+        copied_conflicting_summary = unsupported_search_excerpt(accepted_final, search_leads, sources,
+                                                               include_unread=False)
         placeholder = accepted_final.strip().rstrip("。！!") in {"查到了", "已核对", "已找到", "查完了"}
         preserve_accepted = not copied_conflicting_summary and not placeholder
         if preserve_accepted and not quote_web:
@@ -1598,6 +1604,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             # still use the same capped counter and reserved final request.
             max_steps = min(max_steps, MAX_STEPS)
         max_tools = budget.max_logical_tool_calls if budget and budget.max_logical_tool_calls is not None else MAX_TOOLS
+        batch_limit = max(max_tools, MAX_TOOLS)
         if step >= max_steps:
             break
         if budget is not None and budget.stop_reason:
@@ -1667,6 +1674,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         capability_text = ("、".join(offered) if memory_session is not None else
                            "\n".join(f"{alias}：{purposes[tools[alias]['original_name']]}" for alias in offered))
         turn_notes = ["本轮已启用的工具如下：\n" + (capability_text or "无")]
+        if allow_tools:
+            turn_notes.append(f"单批最多提交 {batch_limit} 个工具调用。")
         if previous_task_instructions:
             turn_notes.append(previous_task_instructions)
         if memory_session is not None:
@@ -1758,9 +1767,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             if len(reduced) < len(specs):
                 for spec_group in (reduced, []):
                     compact_allowed = {spec["function"]["name"]: spec["function"]["parameters"] for spec in spec_group}
-                    note = ("当前窗口缩小了工具范围。此轮只可使用：" + "、".join(compact_allowed)
-                            if compact_allowed else "当前窗口只够交付正文。根据已有证据回答并说明缺项。")
-                    compact = [{**current_messages[0], "content": current_messages[0]["content"] + "\n" + note},
+                    note = ("本轮已启用的工具如下：\n" + "、".join(compact_allowed)
+                            if compact_allowed else "本轮无可用工具。根据已有证据回答并说明缺项。")
+                    compact = [{**current_messages[0], "content": current_messages[0]["content"].replace(
+                        turn_notes[0], note, 1)},
                                *current_messages[1:]]
                     turn_messages, history_info, fits = manager.pack(
                         compact, spec_group, model_tokens, core_tokens=composer.core_tokens)
@@ -1771,6 +1781,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         break
         if not fits:
             trace["stop_reason"] = "context_limit"
+            trace["context_limit_window"] = history_info
             detail = "本轮问题、必要资料和已有工具回执合计超过可用上下文，请缩小问题范围后继续。"
             text = partial_from_observations(trace["tools"], ending=detail) if observations else detail
             return reply(run_id, "partial", text, "answer", trace, ["context_limit"], observations)
@@ -1858,7 +1869,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         if isinstance(calls, dict):
                             returned_calls = [calls]
                         checks = [inspect_tool_call(call, offered) for call in returned_calls]
-                        rejection = tool_batch_rejection(calls, checks, max(max_tools, MAX_TOOLS), call_ids)
+                        rejection = tool_batch_rejection(calls, checks, batch_limit, call_ids)
                         if rejection:
                             record["tool_batch_rejection"] = {**rejection, "rejected_by": "tool_batch_rejection"}
                         if rejection or any("error" in check.structure for check in checks):
@@ -2716,6 +2727,18 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         cited = set(final["evidence_ids"])
         read_packets = list(model_read_observations(turn_messages))
         cited_packets = [packet for packet in read_packets if packet.get("evidence_id") in cited]
+        search_leads = []
+        local_leads = []
+        local_search_ids = {row["id"] for row in trace["tools"] if row.get("status") == "PASS"
+                            and row.get("leg", {}).get("mode") in {"partial", "insufficient"}
+                            and row["leg"].get("decision") == "allowed"}
+        for observation in read_packets:
+            if observation.get("tool") in SEARCH_TOOLS:
+                source_data = observation["data"].get("result", observation["data"])
+                leads = source_data.get("sources", source_data.get("results", ()))
+                search_leads.extend(leads)
+                if observation.get("tool_call_id") in local_search_ids:
+                    local_leads.extend({**lead, "url": normalize_url(lead.get("url"))} for lead in leads)
         reused_notes = [note for note in composer.state.get("previous_traveler_notes", ())
                         if note["evidence_id"] in cited]
         issues = validate_supported_claims(
@@ -2723,11 +2746,25 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             question, successful_tools, free_chat=free_chat,
             historical_evidence=historical_evidence, selected_candidate=selected_candidate, selected_route=selected_route)
         if SEARCH_TOOLS.intersection(successful_tools):
-            has_original = any(
-                packet.get("tool") == FETCH and packet["data"].get("results")
-                or packet.get("tool") == NOTICE_NAME
+            originals = [source for packet in cited_packets if packet.get("tool") == FETCH
+                         for source in packet["data"].get("results", ())]
+            has_original = bool(originals) or any(
+                packet.get("tool") == NOTICE_NAME
                 and packet["data"].get("claim", {}).get("status") in {"confirmed", "contradicted"}
                 for packet in cited_packets)
+            if local_leads:
+                original_urls = {url for source in originals for url in (source["url"], source.get("requested_url"))
+                                 if url}
+                matched_original = any(lead["url"] in original_urls for lead in local_leads)
+                if unsupported_search_excerpt(final["text"], local_leads, originals, include_unread=True):
+                    issues.append({"code": "unverified_search_excerpt", "field": "citation_scope",
+                                   "detail": "搜索摘要只作线索。删除没有对应已读原文支持的摘录，"
+                                             "保留已有证据支持的内容并说明缺项。"})
+                elif not matched_original and (final["kind"] == "answer"
+                                               or final["kind"] == "partial" and not final["uncertainties"]):
+                    issues.append({"code": "unverified_search_original", "field": "citation_scope",
+                                   "detail": "本地缺项仍只有搜索线索。用 partial 保留已核实的正文，"
+                                             "在正文和 uncertainties 说明缺项，不能将摘要或其改写当作事实。"})
             claims_verified = re.search(
                 r"官方(?:原文|网页|公告)(?:已|已经)(?:核实|确认)|(?:已|已经)(?:读到|核实|核对)(?:了)?官方(?:原文|公告)",
                 final["text"])
@@ -2933,11 +2970,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             continue
         if notice_only and (named_notice_route or final["kind"] != "clarification"):
             return reply(run_id, "partial", "待核实，本轮没有可用的公告原文核验结果。", "answer", trace, errors)
-        search_leads = []
-        for observation in read_packets:
-            if observation.get("tool") in SEARCH_TOOLS:
-                source_data = observation["data"].get("result", observation["data"])
-                search_leads.extend(source_data.get("sources", source_data.get("results", ())))
         web_result = web_verification_reply(question, run_id, state, trace, list(dict.fromkeys(errors)),
                                             accepted_final=final["text"], search_leads=search_leads)
         local_synthesis = any(packet.get("tool") == KB_NAME for packet in cited_packets)

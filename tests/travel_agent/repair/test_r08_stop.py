@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import test_r04_conditions as cases
 from backend import agent_service
+from backend.dispatch_budget import DispatchBudget
 
 WEATHER = "weather_forecast"
 NOTICE = "verify_travel_notice"
@@ -48,21 +49,46 @@ class StopTests(unittest.TestCase):
         self.assertFalse(any("provider" in row for row in self.turn_calls))
 
     def test_t08_10_early_final_stops_when_actionable_goals_still_unanswered(self):
-        self.chat.model.turn.side_effect = self.answer
+        def model(messages, **kwargs):
+            if not any(row["role"] == "tool" for row in messages):
+                return self.new_tool_call("register_goals", {"goals": [
+                    {"capability_id": "weather.forecast", "depends_on": []},
+                    {"capability_id": "travel.form", "depends_on": [], "deliverable": "准备酒店查询",
+                     "inputs": {"task_type": "hotel_search"}},
+                ]}, "plan")
+            return self.answer(messages, **kwargs)
+
+        self.chat.model.turn.side_effect = model
         result = self.ask(QUESTION)["result"]
-        decisions = result["trace"]["model"]
-        limit = json.loads(Path("docs/repair/gate_manifest.json").read_text(encoding="utf-8"))["no_progress_limit"]
-        self.assertEqual(len(decisions), limit)
-        self.assertEqual(result["trace"]["stop_reason"], "no_progress")
-        self.assertNotEqual(result["state"], "completed")
+        trace = result["trace"]
+        self.assertEqual(trace["stop_reason"], "no_progress")
+        self.assertEqual(result["state"], "partial")
+        expected = {"weather.forecast", "travel.form"}
+        self.assertEqual({goal["capability_ids"][0] for goal in trace["unfinished_goals"]}, expected)
+        self.assertEqual({key: goal["status"] for key, goal in self.goals().items()},
+                         dict.fromkeys(expected, "pending"))
+        self.assertIn("天气", result["assistant_text"])
+        self.assertIn("酒店", result["assistant_text"])
+        self.assertNotIn("贵州位于中国西南地区", result["assistant_text"])
+        self.chat.registry.call.assert_not_awaited()
 
     def test_t08_10_configured_limit_is_used_by_formal_chat(self):
         from backend.config import RuntimeSettings
         self.chat.settings = RuntimeSettings({"TRAVEL_NO_PROGRESS_LIMIT": "3"}, {})
+        attempts = []
+
+        def repeat(messages, **kwargs):
+            attempts.append(kwargs["tool_choice"])
+            return self.new_tool_call("unavailable_test_tool", {}, len(attempts))
+
+        self.chat.model.turn.side_effect = repeat
         result = self.ask(QUESTION)["result"]
-        self.assertEqual(len(result["trace"]["model"]), 3)
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(len(result["trace"]["model"]), len(attempts))
         self.assertEqual(result["trace"]["stop_reason"], "no_progress")
         self.assertEqual(result["trace"]["no_progress_limit"], 3)
+        self.assertEqual(result["trace"]["dispatch_budget"]["logical_tool_calls"], 0)
+        self.assertEqual(result["trace"]["dispatch_budget"]["external_requests"], 0)
         self.chat.registry.call.assert_not_awaited()
 
     def test_t08_11_cancel_with_supplier_in_flight_and_reject_late_result(self):
@@ -117,17 +143,30 @@ class StopTests(unittest.TestCase):
         self.assertEqual(detail["in_flight_cancelled"]["tool_call_ids"], ["decision-1"])
 
     def test_t08_12_budget_completion_keeps_two_confirmed_goals_and_lists_remaining(self):
+        hotel_clause = "查两位成人在贵阳市区住一晚的酒店，一间房"
         calls = [
+            ("register_goals", {"goals": [
+                {"capability_id": "weather.forecast", "depends_on": []},
+                {"capability_id": "notice.verify", "depends_on": []},
+                {"capability_id": "travel.form", "depends_on": [], "deliverable": "准备酒店查询",
+                 "inputs": {"task_type": "hotel_search"}},
+            ]}),
             (WEATHER, {"place": "甲秀楼", "date": cases.DAY}),
             (NOTICE, {"subject": "甲秀楼", "claim_type": "opening", "target_date": cases.DAY}),
-            ("hotel_search", {"place_id": "guiyang", "check_in": cases.DAY, "nights": 1, "adults": 2, "rooms": 1}),
+            ("offer_travel_form", {"task_type": "hotel_search", "clause": hotel_clause}),
         ]
 
         def model(messages, **kwargs):
-            decisions = sum(row["role"] == "tool" for row in messages)
-            if decisions < len(calls) and kwargs["tool_choice"] != "none":
-                return self.new_tool_call(*calls[decisions], decisions + 1)
-            return self.answer(messages, **kwargs)
+            receipts = [json.loads(row["content"]) for row in messages if row["role"] == "tool"]
+            names = {spec["function"]["name"] for spec in kwargs.get("tools") or []}
+            if len(receipts) < len(calls) and kwargs["tool_choice"] != "none" and names:
+                name, arguments = calls[len(receipts)]
+                self.assertIn(name, names)
+                return self.new_tool_call(name, arguments, len(receipts) + 1)
+            return self.model_packet(content=json.dumps({
+                "kind": "partial", "text": "已查甲秀楼天气和开放公告，酒店尚未查。",
+                "uncertainties": ["酒店待查"], "evidence_ids": [r["evidence_id"] for r in receipts if r.get("evidence_id")],
+            }, ensure_ascii=False))
 
         async def notice(*_args):
             return {"claim": {"status": "confirmed", "evidence_ids": ["fixture-original"], "uncertainties": []},
@@ -135,23 +174,19 @@ class StopTests(unittest.TestCase):
                                   "excerpt": "开放公告"}]}
 
         self.chat.model.turn.side_effect = model
-        question = f"{cases.DAY}请查甲秀楼天气，核对甲秀楼开放的官方公告，同时查两位成人在贵阳市区住一晚的酒店，一间房。"
-        original_budget = getattr(agent_service, "budget_for_turn", None)
-
-        def limited(*args, **kwargs):
-            budget = original_budget(*args, **kwargs)
-            budget.max_logical_tool_calls = 2
-            return budget
-
-        controlled = (patch.object(agent_service, "budget_for_turn", side_effect=limited)
-                      if original_budget else patch("backend.agent.runtime.MAX_TOOLS", 2))
-        with controlled, patch("backend.agent.notice_verification.NoticeVerifier.verify", notice), \
+        question = f"{cases.DAY}请查甲秀楼天气，核对甲秀楼开放的官方公告，同时{hotel_clause}。"
+        budget = DispatchBudget(deadline=time.monotonic() + 30, max_external_requests=6, max_logical_tool_calls=2)
+        # Exercise the read-only budget boundary without the separately reserved itinerary action.
+        with patch.object(self.chat, "application", None), \
+                patch.object(agent_service, "budget_for_turn", return_value=budget), \
+                patch("backend.agent.notice_verification.NoticeVerifier.verify", notice), \
                 patch("backend.agent.runtime.safe_reply", return_value="甲秀楼开放公告已核对。"):
             result = self.ask(question)["result"]
         self.assertEqual(result["state"], "partial")
         trace = result["trace"]
         self.assertEqual(trace["stop_reason"], "budget_exhausted")
-        self.assertEqual(trace["unfinished_goals"][0]["capability_ids"], ["hotel.search"])
+        self.assertEqual([g["capability_ids"] for g in trace["unfinished_goals"]], [["travel.form"]])
+        self.assertEqual(trace["dispatch_budget"]["logical_tool_calls"], 2)
         self.assertIn("℃", result["assistant_text"])
         self.assertIn("甲秀楼开放公告已核对", result["assistant_text"])
         self.assertIn("酒店", result["assistant_text"])
@@ -162,5 +197,6 @@ class StopTests(unittest.TestCase):
         goals = self.goals()
         self.assertEqual(goals["weather.forecast"]["evidence_ids"], [hits[WEATHER]])
         self.assertEqual(goals["notice.verify"]["evidence_ids"], [hits[NOTICE]])
-        self.assertNotEqual(goals["hotel.search"]["status"], "satisfied")
+        self.assertEqual(goals["travel.form"]["status"], "pending")
+        self.assertFalse(any(row["name"] == "offer_travel_form" for row in trace["tools"]))
         self.assertFalse(any(row.get("provider") == "searchHotels" for row in self.turn_calls))
