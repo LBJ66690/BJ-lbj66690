@@ -29,7 +29,8 @@ VALIDATE = Draft202012Validator(LEG_SCHEMA)
 
 LEG_FEEDBACK = {
     "leg_invalid_shape": "补查须提供实际已读的本地回执 ID 和具体缺项。明确联网时只提供用户消息 ID 与原话。",
-    "leg_kb_readback_required": "普通网络补查前须先查询本地知识库，并在后续模型回合读到回执。",
+    "leg_kb_readback_required": "普通网络补查前须实际查询本地知识库，并在后续模型回合读到回执。"
+                                "未执行的本地检索不满足条件。",
     "leg_unknown_receipt": "使用当前运行内真实本地知识库回执的 observation_id。",
     "leg_missing_gap": "说明本地回执缺少的具体信息。",
     "leg_user_source_invalid": "只允许引用本轮用户消息或当前未完成且已恢复的任务来源。",
@@ -63,7 +64,10 @@ def authorize_web_supplement(leg, *, records, readback_ids, user_sources, web_al
         receipt = records.get(observation_id)
         if receipt is None:
             raise ProbeError("leg_unknown_receipt", "arguments")
+        data = receipt.get("data", {})
+        retrieval = data.get("result", data).get("retrieval_status")
         if (receipt["tool"] != KB_NAME or receipt["tool_call_id"] not in readback_ids
+                or retrieval == "not_queried"
                 or receipt["status"] not in {"ok", "no_evidence", "unavailable", "failed"}):
             raise ProbeError("leg_kb_readback_required", "arguments")
     if not leg["missing"].strip():

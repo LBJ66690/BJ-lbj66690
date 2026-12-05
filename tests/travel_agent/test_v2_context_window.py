@@ -52,6 +52,43 @@ class ConversationWindow(unittest.TestCase):
         self.assertFalse(fits)
         self.assertEqual(packed[0], current[0])
 
+    def test_final_trace_counts_only_the_actual_serialized_schemas(self):
+        from backend.agent.context_manager import ContextManager
+        manager = ContextManager([{"role": "user", "content": "旧的约束", "id": "old"}])
+        current = [{"role": "system", "content": "有效约束与锁定项"}, {"role": "user", "content": "确认单写西门"},
+                   {"role": "assistant", "tool_calls": [{"id": "c"}]},
+                   {"role": "tool", "tool_call_id": "c", "content": "已核实西门"}]
+        specs = [{"function": {"name": "lookup", "description": "工具定义" * 300}}]
+        _, decision, _ = manager.pack(current, specs, 5696)
+        manager.observe_usage({"prompt_tokens": decision["raw_input_token_estimate"]},
+                              decision["input_token_estimate"])
+        packed, final, fits = manager.pack(current, [], 5696)
+
+        self.assertTrue(fits)
+        self.assertEqual(packed[-3:], current[-3:])
+        self.assertEqual((decision["tool_schema_count"], final["tool_schema_count"]), (1, 0))
+        self.assertGreater(decision["tool_schema_tokens_estimated"], 0)
+        self.assertEqual(final["tool_schema_tokens_estimated"], 0)
+        parts = final["token_estimates"]
+        self.assertTrue(all(parts[name] > 0 for name in ("prompt", "history", "evidence", "current")))
+        self.assertEqual(parts["output_reserve"], 5696)
+        self.assertEqual(sum(parts.values()), final["input_token_estimate"] + 5696 + parts["safety_margin"])
+        self.assertAlmostEqual(sum(final["input_token_shares"].values()), 1.0)
+        self.assertLess(final["input_token_estimate"], decision["input_token_estimate"])
+
+    def test_usage_from_a_different_schema_is_not_reused(self):
+        from backend.agent.context_manager import ContextManager
+        manager = ContextManager([])
+        current = [{"role": "user", "content": "核对西门"}]
+        specs = [{"function": {"name": "lookup", "description": "工具定义" * 100}}]
+        _, first, _ = manager.pack(current, specs, 1600)
+        manager.observe_usage({"prompt_tokens": 100}, first["input_token_estimate"])
+        _, same, _ = manager.pack(current, specs, 1600)
+        changed = [{"function": {"name": "other", "description": "工具定义" * 100}}]
+        _, different, _ = manager.pack(current, changed, 1600)
+        self.assertEqual(same["input_token_estimate"], 100)
+        self.assertEqual(different["input_token_estimate"], different["raw_input_token_estimate"])
+
     def test_oversize_turn_excerpts_are_traceable(self):
         from backend.agent.context_manager import ContextManager
         rows = [{"role": "user", "id": "long", "content": "字" * 1800 + "青岩古镇门票" * 25},

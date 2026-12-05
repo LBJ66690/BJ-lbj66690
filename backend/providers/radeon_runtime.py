@@ -25,6 +25,7 @@ def _error(code):
 class RadeonRuntime:
     provider = "radeon"
     endpoint = RADEON_ENDPOINT
+    _turn_reasoning_efforts = CHAT_REASONING_EFFORTS
 
     @property
     def model_id(self):
@@ -254,10 +255,12 @@ class RadeonRuntime:
             raise _error("stream_incomplete")
 
     async def turn(self, messages, *, max_tokens=400, tools=None, tool_choice=None,
-                   response_format=None, reasoning_effort=None, on_delta=None):
-        if reasoning_effort is not None and reasoning_effort not in CHAT_REASONING_EFFORTS:
+                   response_format=None, reasoning_effort=None, on_delta=None, completion_budget=None):
+        if reasoning_effort is not None and reasoning_effort not in self._turn_reasoning_efforts:
             raise ValueError("Invalid chat reasoning effort")
-        body = self._body(messages, max_tokens, stream=on_delta is not None, reasoning_effort=reasoning_effort)
+        body_options = {} if completion_budget is None else {"completion_budget": completion_budget}
+        body = self._body(messages, max_tokens, stream=on_delta is not None,
+                          reasoning_effort=reasoning_effort, **body_options)
         deadline = self._deadline()
         await self._acquire(deadline)
         delivered = False

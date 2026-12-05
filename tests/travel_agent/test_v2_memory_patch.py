@@ -1,8 +1,10 @@
 from copy import deepcopy
 import unittest
 
+from jsonschema import Draft202012Validator
+
 from backend.agent import memory
-from backend.agent.memory_patch import MemoryPatch, MemoryPatchError
+from backend.agent.memory_patch import APPLY_MEMORY_PATCH_SPEC, MemoryPatch, MemoryPatchError
 
 
 class MemoryPatchTests(unittest.TestCase):
@@ -49,6 +51,39 @@ class MemoryPatchTests(unittest.TestCase):
         self.assertEqual(result.exception.detail["code"], "invalid_memory_source")
         self.assertEqual(self.session.state, before)
         self.assertEqual(self.session.payloads, ())
+
+    def test_model_schema_enforces_field_values_and_retraction(self):
+        validator = Draft202012Validator(APPLY_MEMORY_PATCH_SPEC["input_schema"])
+        for field, valid_value, invalid_value in (
+            ("must_visit", "西门、北门", ["西门", "北门"]),
+            ("excluded_places", "东门", ["东门"]),
+            ("days", 5, "5"),
+            ("child_ages", [0, 17], [18]),
+            ("budget_scope", "group", "全团"),
+            ("start_date", "2026-12-07", "12月7日"),
+        ):
+            with self.subTest(field=field):
+                item = self.operation(field, valid_value)
+                self.assertTrue(validator.is_valid({"base_version": 7, "operations": [item]}))
+                item["value"] = invalid_value
+                self.assertFalse(validator.is_valid({"base_version": 7, "operations": [item]}))
+        item.update(op="retract", semantic_status="explicit_retraction")
+        self.assertFalse(validator.is_valid({"base_version": 7, "operations": [item]}))
+        del item["value"]
+        self.assertTrue(validator.is_valid({"base_version": 7, "operations": [item]}))
+
+    def test_bad_place_value_returns_schema_without_partial_write(self):
+        for field in ("must_visit", "excluded_places"):
+            with self.subTest(field=field), self.assertRaises(MemoryPatchError) as result:
+                self.apply(self.operation(), self.operation(field, ["西门"]))
+            detail = result.exception.detail
+            self.assertEqual(detail["code"], "invalid_memory_value")
+            self.assertEqual(detail["field"], field)
+            self.assertEqual(detail.get("expected", {}).get("type"), "string")
+            self.assertEqual(self.session.state["slots"], {})
+            self.assertEqual(self.session.payloads, ())
+        self.apply(self.operation("must_visit", "西门、东门"))
+        self.assertEqual(self.session.state["slots"]["must_visit"]["value"], "西门、东门")
 
     def test_hypothesis_and_suggestion_do_not_replace_facts(self):
         self.apply(self.operation("budget_yuan", 5000, "全团预算5000元"))

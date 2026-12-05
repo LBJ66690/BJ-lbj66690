@@ -37,7 +37,8 @@ FIELDS = {
     "verify_travel_notice": "mode claim evidence fields stages official_links summary_candidates data_mode source_mode "
                             "corpus_status booking_conflict",
     "search_guizhou_knowledge": "corpus_version upstream_commit index_version retrieval_mode vector_index_version "
-                                "historical_only freshness_notice candidate_count reason query hits",
+                                "retrieval_status evidence_status historical_only freshness_notice "
+                                "candidate_count reason query hits",
     "resolve_guizhou_place": "status catalog_version matches",
     "read_saved_trip": "status trip_id revision poi_ids",
     "search_map_places": "query provider places",

@@ -48,7 +48,10 @@ def memory_final_instructions(base_version, source_message_id):
         "以下仅演示游客确实说了“预算改成5000元”时协议怎样写，实际内容和值取本轮游客原话。"
         f"{json.dumps(example, ensure_ascii=False, separators=(',', ':'))}。"
         "纠正沿用原字段，如入口或目的地用 destination。每项 quote 必须是本轮用户的连续原话；"
-        "set 带 value，retract 不带 value。明确陈述用 explicit_statement，更正用 explicit_correction，"
+        "set 带 value，retract 不带 value。must_visit、excluded_places 用字符串，多个地点用顿号（、）连接。"
+        "child_ages 用整数数组（0–17 岁）。天数、人数、预算金额、住宿晚数、房间数用整数。"
+        "start_date、check_in 用已明确的 YYYY-MM-DD，budget_scope 用 person 或 group。"
+        "明确陈述用 explicit_statement，更正用 explicit_correction，"
         "撤回用 explicit_retraction。若依赖新条件的工具马上要执行，先在同批首项调用 apply_memory_patch。"
         "记录的是用户陈述，不创建或修改正式行程，不授予表单确认或供应商操作权限。后续用已有条件完成可直接给出的调整，未核实的车程、班次或价格明确标为待查。"
     )

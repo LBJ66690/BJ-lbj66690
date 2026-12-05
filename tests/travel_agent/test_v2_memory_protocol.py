@@ -32,3 +32,9 @@ class FinalMemoryPatch(unittest.TestCase):
         self.assertIn('"source_message_id":"current_message"', guide)
         self.assertIn("原话明确新增、纠正或撤回", guide)
         self.assertIn("仅在讨论假设、备选或建议时", guide)
+
+    def test_final_prompt_declares_canonical_place_and_age_value_types(self):
+        guide = memory_final_instructions(14, "current_message")
+        self.assertIn("must_visit、excluded_places 用字符串", guide)
+        self.assertIn("多个地点用顿号", guide)
+        self.assertIn("child_ages 用整数数组", guide)

@@ -17,6 +17,20 @@ from benchmark.test_product import case_fixture
 
 
 class MemoryThroughChat(unittest.TestCase):
+    def test_short_first_message_packs_with_many_available_tools(self):
+        case = deepcopy(case_fixture("GZ-MULTI-TURN-008"))
+        case["conversation"] = [{"role": "user", "content": "你好"}]
+
+        def script(body, snapshot, sent):
+            self.assertEqual(body["messages"][-1]["content"], "你好")
+            return self.final("你好，我在。")
+
+        with patch.dict(os.environ, {"TRAVEL_CONTEXT_WINDOW_TOKENS": "24000"}):
+            _, results, bodies, _ = self.run_case(case, script)
+        self.assertEqual(len(bodies), 1)
+        self.assertEqual(results[0]["assistant_text"], "你好，我在。")
+        self.assertIn("reduced_tool_schema_count", results[0]["trace"]["model"][0]["context_window"])
+
     def run_case(self, case, script, *, assert_no_trip_writes=False):
         with TemporaryDirectory() as folder, patch.dict(os.environ, {"MAAS_API_KEY": "offline-test-credential"}):
             episode = Path(folder)

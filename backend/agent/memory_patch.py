@@ -18,9 +18,30 @@ _INT_FIELDS = {
 _DISCUSSION = {"hypothesis", "suggestion", "tentative"}
 _EXPLICIT = {"explicit_statement", "explicit_correction", "explicit_retraction"}
 _MAX_QUOTE = 500
+_TEXT_VALUE = {"type": "string", "minLength": 1, "maxLength": 120, "pattern": r"\S"}
+_PLACE_FIELDS = {"must_visit", "excluded_places"}
+_DATE_FIELDS = {"start_date", "check_in"}
+_NON_TEXT_FIELDS = {*_INT_FIELDS, "child_ages", "budget_scope"}
 
 
-MEMORY_PATCH_SCHEMA = {
+def value_schema_for_field(field):
+    if field not in ORDINARY_MEMORY_FIELDS:
+        raise KeyError(field)
+    if field in _INT_FIELDS:
+        minimum, maximum = _INT_FIELDS[field]
+        return {"type": "integer", "minimum": minimum, "maximum": maximum}
+    if field == "child_ages":
+        return {"type": "array", "maxItems": 30, "items": {"type": "integer", "minimum": 0, "maximum": 17}}
+    if field == "budget_scope":
+        return {"type": "string", "enum": ["person", "group"]}
+    if field in _DATE_FIELDS:
+        return {"type": "string", "pattern": r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "format": "date"}
+    if field in _PLACE_FIELDS:
+        return {**_TEXT_VALUE, "description": "地点用字符串，多个地点用顿号（、）连接。"}
+    return dict(_TEXT_VALUE)
+
+
+_PATCH_STRUCTURE = {
     "type": "object",
     "required": ["base_version", "operations"],
     "additionalProperties": False,
@@ -35,7 +56,7 @@ MEMORY_PATCH_SCHEMA = {
                 "properties": {
                     "op": {"type": "string", "enum": ["set", "retract"]},
                     "field": {"type": "string", "enum": sorted(ORDINARY_MEMORY_FIELDS)},
-                    "value": {"type": ["integer", "string", "array"]},
+                    "value": {},
                     "source_message_id": {"type": "string", "minLength": 1, "maxLength": 128},
                     "quote": {"type": "string", "minLength": 1, "maxLength": _MAX_QUOTE},
                     "semantic_status": {"type": "string", "enum": sorted(_DISCUSSION | _EXPLICIT)},
@@ -44,10 +65,26 @@ MEMORY_PATCH_SCHEMA = {
         },
     },
 }
-_ORDINARY_OPERATION_SCHEMA = MEMORY_PATCH_SCHEMA["properties"]["operations"]["items"]
+_ORDINARY_OPERATION = _PATCH_STRUCTURE["properties"]["operations"]["items"]
+_OPERATION_VALUE_SCHEMAS = [
+    ({field}, value_schema_for_field(field)) for field in sorted(_NON_TEXT_FIELDS)
+] + [
+    (_DATE_FIELDS, value_schema_for_field("start_date")),
+    (_PLACE_FIELDS, value_schema_for_field("must_visit")),
+    (ORDINARY_MEMORY_FIELDS - _NON_TEXT_FIELDS - _DATE_FIELDS - _PLACE_FIELDS, dict(_TEXT_VALUE)),
+]
+_ORDINARY_OPERATION_SCHEMA = {
+    **_ORDINARY_OPERATION,
+    "allOf": [
+        {"if": {"properties": {"op": {"const": "set"}}},
+         "then": {"required": ["value"]}, "else": {"not": {"required": ["value"]}}},
+        *({"if": {"properties": {"field": {"enum": sorted(fields)}}},
+           "then": {"properties": {"value": schema}}} for fields, schema in _OPERATION_VALUE_SCHEMAS),
+    ],
+}
 _SCOPE_OPERATIONS = {"start_trip", "select_trip"}
 _SCOPE_REQUIRED = ["op", "source_message_id", "quote", "semantic_status"]
-_SCOPE_COMMON = {name: _ORDINARY_OPERATION_SCHEMA["properties"][name]
+_SCOPE_COMMON = {name: _ORDINARY_OPERATION["properties"][name]
                  for name in ("source_message_id", "quote")}
 _SCOPE_STATUS = {"type": "string", "enum": ["explicit_statement", "explicit_correction"]}
 _SCOPE_SCHEMAS = [
@@ -57,23 +94,29 @@ _SCOPE_SCHEMAS = [
      "properties": {**_SCOPE_COMMON, "op": {"const": "select_trip"}, "semantic_status": _SCOPE_STATUS,
                     "trip_ref": {"type": "string", "minLength": 1, "maxLength": 128}}},
 ]
-TOOL_MEMORY_PATCH_SCHEMA = {
-    **MEMORY_PATCH_SCHEMA,
-    "properties": {**MEMORY_PATCH_SCHEMA["properties"],
-                   "operations": {**MEMORY_PATCH_SCHEMA["properties"]["operations"],
-                                  "items": {"anyOf": [_ORDINARY_OPERATION_SCHEMA, *_SCOPE_SCHEMAS]}}},
-}
+
+
+def _patch_schema(items):
+    properties = _PATCH_STRUCTURE["properties"]
+    return {**_PATCH_STRUCTURE, "properties": {**properties,
+            "operations": {**properties["operations"], "items": items}}}
+
+
+MEMORY_PATCH_SCHEMA = _patch_schema(_ORDINARY_OPERATION_SCHEMA)
+TOOL_MEMORY_PATCH_SCHEMA = _patch_schema({"anyOf": [_ORDINARY_OPERATION_SCHEMA, *_SCOPE_SCHEMAS]})
 APPLY_MEMORY_PATCH = "apply_memory_patch"
 APPLY_MEMORY_PATCH_SPEC = {
     "alias": APPLY_MEMORY_PATCH, "original_name": APPLY_MEMORY_PATCH, "service_id": "local-memory",
     "description": "仅在后续工具依赖本轮新会话条件，或用户明确要求开启/选择旅行时使用。"
                    "开启用 start_trip，选择用 select_trip 和服务端提供的 trip_ref；只可作为首项，"
                    "同一批普通条件写入新的范围。每项带本轮真实用户消息 ID 和连续原话。"
+                   "must_visit、excluded_places 用字符串，多个地点用顿号连接。"
                    "正式提交由会话版本和终态事务控制。",
     "input_schema": TOOL_MEMORY_PATCH_SCHEMA,
 }
-_SCHEMA = Draft202012Validator(MEMORY_PATCH_SCHEMA)
-_TOOL_SCHEMA = Draft202012Validator(TOOL_MEMORY_PATCH_SCHEMA)
+# Structural validation leaves field values to the provenance-bound operation validator.
+_SCHEMA = Draft202012Validator(_PATCH_STRUCTURE)
+_TOOL_SCHEMA = Draft202012Validator(_patch_schema({"anyOf": [_ORDINARY_OPERATION, *_SCOPE_SCHEMAS]}))
 
 
 class MemoryPatchError(ValueError):
@@ -94,7 +137,7 @@ def _valid_value(field, value):
         return False
     if field == "budget_scope":
         return value in {"person", "group"}
-    if field in {"start_date", "check_in"}:
+    if field in _DATE_FIELDS:
         try:
             return date.fromisoformat(value).isoformat() == value
         except ValueError:
@@ -197,7 +240,8 @@ class MemoryPatch:
         if item["source_message_id"] != self.source_message_id or not item["quote"].strip() or item["quote"] not in self.source_text:
             raise MemoryPatchError("invalid_memory_source", field=field)
         if (op == "set") != ("value" in item) or (op == "set" and not _valid_value(field, item["value"])):
-            raise MemoryPatchError("invalid_memory_value", field=field)
+            expected = value_schema_for_field(field) if op == "set" else {"value_allowed": False}
+            raise MemoryPatchError("invalid_memory_value", field=field, expected=expected)
         if status in _DISCUSSION:
             return "skipped"
         if (op == "retract") != (status == "explicit_retraction"):

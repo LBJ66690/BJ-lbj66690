@@ -41,7 +41,7 @@ from .context import lookup_promise
 from .reply_composer import ReplyComposer
 from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE, TOOL as KB_TOOL
 from .evidence_gate import LEG_FEEDBACK, SEARCH_TOOLS, authorize_web_supplement, leg_trace, search_schema
-from .knowledge import PLACE_DESCRIPTION, PLACE_NAME, historical_comparison
+from .knowledge import PLACE_DESCRIPTION, PLACE_NAME, historical_comparison, requires_freshness
 from . import saved_trip
 from . import map_places
 from .notice_verification import DESCRIPTION as NOTICE_DESCRIPTION, NAME as NOTICE_NAME, SERVICE as NOTICE_SERVICE
@@ -1510,7 +1510,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     if notice_targets:
         trace["notice_unfinished_scopes"] = list(notice_targets.values())
     verified_choice_options = []
-    truncated_call_repair = False
+    length_repair = False
     lookup_followup = False
     strict_format_rejected = False
     trace["url_provenance"] = web_sources.new_records()
@@ -1520,8 +1520,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     )
     # Rail, flight and both first legs must fit before the final answer.
     fallback_steps = 6 if not free_chat and transport_comparison_intent(question) else MAX_STEPS
+    requested_answer_tokens = 1600
     effective_max = getattr(runtime, "effective_max_tokens", None)
-    model_tokens = effective_max(1600) if effective_max is not None else 1600
+    completion_budget = getattr(runtime, "completion_budget", None)
+    initial_allocation = completion_budget(requested_answer_tokens) if completion_budget else None
+    normal_model_tokens = (initial_allocation.provider_max_tokens if initial_allocation else
+                           effective_max(requested_answer_tokens) if effective_max else requested_answer_tokens)
     progress = DecisionProgress(task_state, visible, no_progress_limit)
     trace["no_progress_limit"] = no_progress_limit
     provider_session = uuid4().hex
@@ -1610,6 +1614,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if budget is not None and budget.stop_reason:
             trace["stop_reason"] = budget.stop_reason
             break
+        allocation = (completion_budget(requested_answer_tokens, final_repair=True)
+                      if completion_budget and length_repair else initial_allocation)
+        model_tokens = allocation.provider_max_tokens if allocation else normal_model_tokens
         tools_before = len(trace["tools"])
         reads_before = len(skill_reads)
         specs = native_specs()
@@ -1668,9 +1675,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             specs = [spec for spec in specs if spec["function"]["name"] == required_alias]
             if not specs:
                 allow_tools, choice_mode = False, None
-        if repair:
-            specs, allow_tools, choice_mode = [], False, None
-        offered = {spec["function"]["name"]: spec["function"]["parameters"] for spec in specs} if allow_tools else {}
+        can_add_history_reader = allow_tools or not specs
+        if not allow_tools:
+            specs, choice_mode = [], None
+        offered = {spec["function"]["name"]: spec["function"]["parameters"] for spec in specs}
         capability_text = ("、".join(offered) if memory_session is not None else
                            "\n".join(f"{alias}：{purposes[tools[alias]['original_name']]}" for alias in offered))
         turn_notes = ["本轮已启用的工具如下：\n" + (capability_text or "无")]
@@ -1726,7 +1734,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             if (history_allowed and READ_HISTORY not in exhausted_repairs and not repair and not forced
                     and not isinstance(choice_mode, dict)
                     and not insufficient_budget and step < max_steps - 1 and local_available(READ_HISTORY)
-                    and (allow_tools or not specs)):
+                    and can_add_history_reader):
                 visible.add(READ_HISTORY)
                 history_spec = next(
                     (spec for spec in native_specs() if spec["function"]["name"] == READ_HISTORY), None)
@@ -1755,10 +1763,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     specs, offered, choice_mode, allow_tools = [], {}, None, False
                 turn_messages, history_info, fits = manager.pack(
                     base_messages, specs, model_tokens, core_tokens=composer.core_tokens)
-        if not fits and free_chat and allow_tools and observations and choice_mode == "auto":
-            # This round has usable information. Spend the original reserve on it
-            # before broad tool schemas displace the active evidence.
+        if not fits and free_chat and allow_tools and choice_mode == "auto":
+            # Broad schemas can crowd out even the first turn. Keep the model's
+            # discovery and planning entry points before trying a text-only request.
             keep = {READ_OBSERVATION, READ_HISTORY, APPLY_MEMORY_PATCH, REGISTER, DISCOVER}
+            if not observations:
+                keep.add(draft_tool)
             if successful_tools.intersection({KB_NAME, *SEARCH_TOOLS, FETCH}):
                 keep.update({*SEARCH_TOOLS, FETCH})
             if task_state is not None:
@@ -1795,8 +1805,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             record = {"step": step + 1, "attempt": attempt, "readback_ids": readback,
                       "context_window": history_info,
                       "provider": getattr(runtime, "provider", None), "model_id": getattr(runtime, "model_id", None),
-                      "reasoning_effort": getattr(runtime, "_reasoning_effort", None), "tool_choice": choice_mode,
+                      "reasoning_effort": allocation.reasoning_effort if allocation else getattr(runtime, "_reasoning_effort", None),
+                      "max_tokens": model_tokens, "tool_choice": choice_mode,
                       "tool_schema_hashes": {tool["function"]["name"]: digest(tool["function"]["parameters"]) for tool in specs}}
+            if allocation:
+                record.update(visible_answer_tokens=allocation.visible_tokens,
+                              reasoning_reserve_tokens=allocation.reasoning_reserve)
             await event("model.started", record.copy())
             trace["model"].append(record)
             started = time.monotonic()
@@ -1809,6 +1823,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 if check_running:
                     await check_running()
                 stream_options = {}
+                completion_options = {"completion_budget": allocation} if allocation else {}
                 if answer_stream is not None:
                     await answer_stream.reset("retry" if attempt > 1 else "repair" if repair else "tool_call")
                     if not stream_disabled:
@@ -1822,9 +1837,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         record["stream_mode"] = "non_stream_fallback"
                 with retry_chain(), model_dispatch_scope(final=not allow_tools, retry=attempt > 1):
                     status, payload = await runtime.turn(
-                        turn_messages, max_tokens=1600, tools=specs if specs and not repair else None,
-                        tool_choice=None if repair else choice_mode,
-                        response_format=requested_format, **stream_options,
+                        turn_messages, max_tokens=allocation.visible_tokens if allocation else requested_answer_tokens,
+                        tools=specs or None, tool_choice=choice_mode, response_format=requested_format,
+                        **stream_options, **completion_options,
                     )
                 record["http_status"] = status
                 if status != 200:
@@ -1851,6 +1866,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                   usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
                     composer.context_manager.observe_usage(record["usage"], history_info["input_token_estimate"])
                     calls = answer.get("tool_calls")
+                    if record["finish_reason"] == "length":
+                        content = answer.get("content")
+                        record["output_truncation"] = {
+                            "visible_content": isinstance(content, str) and bool(content.strip()),
+                            "tool_calls": bool(calls),
+                        }
+                        record["error"] = "truncated_tool_call" if calls else "truncated_final"
                     if answer_stream is not None:
                         if stream_options and payload.get("_stream_mode") != "stream":
                             record["stream_mode"] = "buffered_response"
@@ -1905,14 +1927,24 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             errors.append("model_failed")
             break
         calls = message.get("tool_calls")
-        if calls and record.get("finish_reason") == "length":
-            record["error"] = "truncated_tool_call"
-            if truncated_call_repair or step >= max_steps - 2:
+        if record.get("finish_reason") == "length":
+            if repair or step >= max_steps - 1 or (budget is not None and not budget.can_model(model_tokens, final=True)):
+                errors.append(record["error"])
+                trace["answer_guard"] = record["error"]
                 trace.setdefault("stop_reason", "unrecoverable_error")
-                errors.append("truncated_tool_call")
                 break
-            truncated_call_repair = True
-            messages.append({"role": "user", "content": "上一次工具参数被截断，未执行。请重新提交一条简洁且完整的工具调用。"})
+            repair = length_repair = True
+            trace.setdefault("answer_delivery", {}).update(repair_count=1, repair_reason=record["error"])
+            if not calls:
+                try:
+                    candidate = decode_final(message.get("content"), evidence, evidence_aliases=evidence_aliases)
+                except (TypeError, ValueError):
+                    candidate = None
+                if candidate is not None:
+                    messages.append({"role": "assistant", "content": json.dumps(candidate, ensure_ascii=False)})
+            messages.append({"role": "user", "content":
+                "上次输出被截断，未执行截断的工具调用。按系统规定的 JSON 简洁交付。"
+                "根据用户原话、有效条件和已核实证据给出结果并指出缺项。不要再查工具。"})
             continue
         if rejection := record.get("tool_batch_rejection"):
             trace["tool_batch_rejection"] = rejection
@@ -2435,7 +2467,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             raise ProbeError("invalid_response", "tool_execution")
                         fields = ("corpus_version", "upstream_commit", "index_version",
                                   "retrieval_mode", "vector_index_version", "candidate_count", "reason",
-                                  "historical_only", "freshness_notice")
+                                  "historical_only", "freshness_notice", "retrieval_status", "evidence_status")
                         tool_trace["observed"] = {key: data[key] for key in fields if key in data}
                         tool_trace["observed"]["hits"] = [
                             {**{key: hit[key] for key in ("doc_id", "chunk_id", "source_url", "source_type") if key in hit},
@@ -2745,13 +2777,31 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             final, [row for row in trace["tools"] if not row.get("memory_scope_stale")],
             question, successful_tools, free_chat=free_chat,
             historical_evidence=historical_evidence, selected_candidate=selected_candidate, selected_route=selected_route)
+        originals = [source for packet in cited_packets if packet.get("tool") == FETCH
+                     for source in packet["data"].get("results", ())]
+        notice_verified = any(packet.get("tool") == NOTICE_NAME
+                              and packet["data"].get("claim", {}).get("status") in {"confirmed", "contradicted"}
+                              for packet in cited_packets)
+        if KB_NAME in successful_tools and not notice_verified and re.search(
+                r"官方(?:渠道|网页|网站|资料|公告|原文)?(?:也|都|明确|确实)?"
+                r"(?:没有|不存在|未(?:发布|公布|提供|提及|说明))", final["text"]):
+            issues.append({"code": "unverified_official_absence", "field": "citation_scope",
+                           "detail": "本地检索只能说明这次读到什么。用“本轮本地资料未找到”描述缺项，"
+                                     "百科、游记或资料库无命中不能证明官方没有相关说明。"})
+        local_current_gap = any(
+            packet.get("tool") == KB_NAME
+            and packet["data"].get("evidence_status") == "current_data_requires_verification"
+            for packet in read_packets)
+        if local_current_gap and not any(packet.get("citation_scope") == "current" for packet in cited_packets):
+            assertions = re.split(r"[。！？；\n]+", final["text"])
+            if any(requires_freshness(clause) and not re.search(
+                    r"未核实|待核实|未确认|待确认|尚未|无法确认|没有查到|不代表|"
+                    r"历史|游记|旧资料|当时|仅供参考|以.{0,15}为准", clause) for clause in assertions):
+                issues.append({"code": "current_knowledge_unverified", "field": "citation_scope",
+                               "detail": "本地资料只能说明当时的情况。删除无当前证据的开放、余票或价格断言，"
+                                         "用原文支持的历史信息及本轮仍需核实的缺项回答。"})
         if SEARCH_TOOLS.intersection(successful_tools):
-            originals = [source for packet in cited_packets if packet.get("tool") == FETCH
-                         for source in packet["data"].get("results", ())]
-            has_original = bool(originals) or any(
-                packet.get("tool") == NOTICE_NAME
-                and packet["data"].get("claim", {}).get("status") in {"confirmed", "contradicted"}
-                for packet in cited_packets)
+            has_original = bool(originals) or notice_verified
             if local_leads:
                 original_urls = {url for source in originals for url in (source["url"], source.get("requested_url"))
                                  if url}

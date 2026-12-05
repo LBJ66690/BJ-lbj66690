@@ -8,9 +8,15 @@ import math
 import os
 
 
+SAFETY_MARGIN = 512
+
+
+def serialized(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
 def estimated_tokens(value):
-    encoded = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    return math.ceil(len(encoded) / 2) + 4
+    return math.ceil(len(serialized(value)) / 2) + 4
 
 
 def message(row):
@@ -27,6 +33,7 @@ class ContextManager:
         self.previous_request = None
         self.previous_usage = None
         self.pending_request = None
+        self.pending_raw_estimate = None
         self.pending_summaries = []
         self.summary_attempted = False
         self.full_history_tokens = None
@@ -51,25 +58,41 @@ class ContextManager:
 
     @staticmethod
     def request_parts(messages, specs):
-        # Separate schemas from messages so a new tool receipt does not invalidate
-        # the measured cost of unchanged schemas and the large system prompt.
-        items = [("schemas", specs), *((i, value) for i, value in enumerate(messages))]
-        return {key: json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-                for key, value in items}
+        parts = {i: serialized(value) for i, value in enumerate(messages)}
+        parts["schemas"] = serialized(specs) if specs else b""
+        return parts
 
     def input_estimate(self, parts, raw_estimate):
         uncalibrated = math.ceil(raw_estimate * self.estimate_factor)
-        if self.previous_usage is None:
+        if self.previous_usage is None or any(parts.get(key) != old for key, old in self.previous_request.items()):
             return uncalibrated
-        # Start with the entire previous provider measurement. Do not subtract
-        # deleted parts: only exact shared prefixes receive a reuse credit.
-        growth = 0
-        for key, present in parts.items():
-            old = self.previous_request.get(key, b"")
-            if present != old:
-                common = os.path.commonprefix((old, present))
-                growth += 4 + math.ceil((len(present) - len(common)) * self.estimate_factor / 2)
+        # Reuse the provider measurement only when every previously counted
+        # part is identical. Replacements and deletions use fresh estimates.
+        growth = sum(4 + math.ceil(len(present) * self.estimate_factor / 2)
+                     for key, present in parts.items() if key not in self.previous_request)
         return min(uncalibrated, self.previous_usage + growth)
+
+    @staticmethod
+    def _token_breakdown(packed, parts, measured, schema_tokens, history_indices):
+        weights = dict.fromkeys(("prompt", "history", "evidence", "current", "schemas"), 0)
+        weights["schemas"] = schema_tokens * 2
+        for index, row in enumerate(packed):
+            if index in history_indices:
+                part = "history"
+            elif row["role"] == "system":
+                part = "prompt"
+            elif row["role"] == "tool" or row.get("tool_calls"):
+                part = "evidence"
+            else:
+                part = "current"
+            weights[part] += len(parts[index]) + 1
+        total = sum(weights.values())
+        if not total:
+            return {**weights, "current": measured}
+        estimates = {part: tokens * measured // total for part, tokens in weights.items()}
+        largest = max(weights, key=weights.get)
+        estimates[largest] += measured - sum(estimates.values())
+        return estimates
 
     def queue_summaries(self, summaries, question):
         # Lexical overlap only selects between verified blocks; it never changes a fact.
@@ -97,7 +120,7 @@ class ContextManager:
                 summaries.pop()
                 continue
             result, details, fits = self._pack_recent([current[0], note, *current[1:]], specs, reserved,
-                                                       core_tokens=core_tokens + cost)
+                                                       core_tokens=core_tokens + cost, summary_index=1)
             ids = list(dict.fromkeys(ref for summary in summaries for item in summary["items"]
                                      for ref in item["source_ids"]))
             if fits and set(ids).isdisjoint(details["history_message_ids"]):
@@ -108,10 +131,11 @@ class ContextManager:
             summaries.pop()
         return self._pack_recent(current, specs, reserved, core_tokens=core_tokens)
 
-    def _pack_recent(self, current, specs, reserved, *, core_tokens):
-        fixed = estimated_tokens(current) + estimated_tokens(specs)
+    def _pack_recent(self, current, specs, reserved, *, core_tokens, summary_index=None):
+        schema_tokens = estimated_tokens(specs) if specs else 0
+        fixed = estimated_tokens(current) + schema_tokens
         fixed_estimate = self.input_estimate(self.request_parts(current, specs), fixed)
-        available = self.context_limit - reserved - 512 - fixed_estimate
+        available = self.context_limit - reserved - SAFETY_MARGIN - fixed_estimate
         capacity = max(0, min(self.history_target - core_tokens, math.floor(available / self.estimate_factor)))
         remaining = capacity
         chosen = []
@@ -136,6 +160,7 @@ class ContextManager:
             history = [m for _, messages in reversed(chosen) for m in messages]
             index = next(i for i, m in enumerate(current) if m["role"] != "system")
             packed = current[:index] + history + current[index:]
+            history_start = index
             if omitted and not excerpts:
                 source = " 至 ".join(str(ref)[:64] for ref in dict.fromkeys((omitted[0], omitted[-1])) if ref)
                 notice = ("较早的历史轮次已超出窗口，最近省略范围：" + (source or "见本会话聊天记录") +
@@ -144,10 +169,11 @@ class ContextManager:
                     packed[0] = {**packed[0], "content": packed[0]["content"] + "\n" + notice}
                 else:
                     packed.insert(0, {"role": "system", "content": notice})
+                    history_start += 1
             parts = self.request_parts(packed, specs)
-            raw_estimate = estimated_tokens(packed) + estimated_tokens(specs)
+            raw_estimate = estimated_tokens(packed) + schema_tokens
             measured_estimate = self.input_estimate(parts, raw_estimate)
-            fits = measured_estimate + reserved + 512 <= self.context_limit
+            fits = measured_estimate + reserved + SAFETY_MARGIN <= self.context_limit
             if fits or not chosen:
                 break
             # Inserting history can move live tool messages away from their prior
@@ -158,6 +184,12 @@ class ContextManager:
             omitted = [row.get("id") for row in removed]
             excerpts = []
         self.pending_request = parts
+        self.pending_raw_estimate = raw_estimate
+        history_indices = set(range(history_start, history_start + len(history)))
+        if summary_index is not None:
+            offset = history_start - index + (len(history) if summary_index >= index else 0)
+            history_indices.add(summary_index + offset)
+        estimates = self._token_breakdown(packed, parts, measured_estimate, schema_tokens, history_indices)
         details = {
             "history_message_ids": [row.get("id") for turn, _ in reversed(chosen) for row in turn],
             "history_token_estimate": capacity - remaining,
@@ -170,6 +202,10 @@ class ContextManager:
             "context_limit": self.context_limit,
             "output_reserve": reserved,
             "estimate_factor": self.estimate_factor,
+            "tool_schema_count": len(specs),
+            "tool_schema_tokens_estimated": estimates["schemas"],
+            "token_estimates": {**estimates, "output_reserve": reserved, "safety_margin": SAFETY_MARGIN},
+            "input_token_shares": {part: tokens / measured_estimate for part, tokens in estimates.items()},
         }
         if omitted:
             details["history_boundary_ids"] = omitted
@@ -180,8 +216,8 @@ class ContextManager:
     def observe_usage(self, usage, estimate):
         usage = usage or {}
         actual = usage.get("prompt_tokens", usage.get("input_tokens"))
-        if type(actual) is int and actual > 0 and estimate > 0:
-            self.estimate_factor = max(self.estimate_factor, actual / estimate)
+        if type(actual) is int and actual > 0 and estimate > 0 and self.pending_raw_estimate:
+            self.estimate_factor = max(self.estimate_factor, actual / self.pending_raw_estimate)
             self.previous_usage = actual
             self.previous_request = self.pending_request
 

@@ -27,12 +27,15 @@ DESCRIPTION = (
     "query 保留景点、城市及要问的细节。回执保留原文、来源 URL、地点和适用时间，命中不等于证据充分。"
     "识别历史游客经验与其他来源的适用范围。"
     "遇到当前票价、库存、营业、演出等实时问题，需要另外查证；空结果不能当成关闭或无票。"
-    "比较旧游记和当天情况时，query 保留旧经历，historical_only 表示仅供对照，不能确认当天情况。"
+    "query 填需要查的事实和地点。比较旧游记和当天情况时，分别保留各自的事实和时效范围。"
 )
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["query"],
     "properties": {
         "query": {"type": "string", "minLength": 2, "maxLength": 360},
+        "freshness_requirement": {"type": "string", "enum": ["historical", "current", "not_specified"],
+                                  "description": "所查事实的时效。过去游客经验用 historical，"
+                                                 "今天营业、实时票价等用 current，未要求时效用 not_specified。"},
         "historical_only": {"type": "boolean", "description": "只查游客过往经验。和天气、现行公告一起问时，query 只传经验部分。"},
         "city": {"type": "string", "minLength": 1, "maxLength": 30},
         "poi_ids": {"type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 100},
@@ -42,14 +45,12 @@ SCHEMA = {
     },
 }
 VALIDATE = Draft202012Validator(SCHEMA)
-REALTIME = re.compile(
-    r"(?:现在|目前|实时|最新|今天|今日|明天|明日|本周末|当天|当日|这周末|还能|是否|"
-    r"\d{1,2}月\d{1,2}日).{0,40}(?:开放|售票|停售|闭园|关门|营业|演出|预约|优惠|票价|"
-    r"余票|库存|开门|几点|末班|停运|价格|门票|排队多久|开放吗)"
-    r"|(?:还有票|是否有票|售罄|还剩几|实时库存|票价多少|门票多少钱)"
-)
-LIVE = re.compile(
-    r"(实时|现在|目前|今天|今日|明天|当天|这个周末|本周末|这周末|当日|最新).{0,18}(几|多少|开|关|优惠|有票|余票|营业|排队|活动|班次|闭园|停运|票价|演出|免票)|实时库存|售罄|还能预约|精确到|实时.*价格"
+CURRENT_FACT = re.compile(
+    r"(?:此刻|现在|目前|当前|实时|最新|今天|今日|明天|明日|今晚|明早|明晚|当天|当日|"
+    r"[本这下]个?周[末一二三四五六日天]?|\d{1,2}月\d{1,2}日)[^，。；？！,.;?!]{0,32}"
+    r"(?:开放|售票|停售|闭园|关门|营业|演出|预约|优惠|票价|余票|库存|开门|末班|停运|价格|"
+    r"门票|天气|能见度|排队多久|班次|公告|封闭|维修|场次|可订|活动|免票)"
+    r"|(?:还有票|有没有票|是否有票|售罄|还剩几|库存|余票|现价|票价多少|门票多少钱|还能预约|是否开放|开放吗)"
 )
 PRIVATE = re.compile(r"私人.{0,4}(?:手机|号码|电话)|供应商合同号")
 HISTORICAL = re.compile(r"那(?:趟|次|天|位|班)|老游记|原帖|游记里|曾经|当时|历史|旧(?:记录|攻略|游记)")
@@ -105,11 +106,8 @@ def read_materials(path):
 
 
 def requires_freshness(text):
-    return bool(REALTIME.search(text) or LIVE.search(text) or re.search(
-        r"(此刻|这分钟|今晚|明早|明晚|明天|明日|跨年|[本这下]个?周[末一二三四五六日天]?|\d{1,2}月\d{1,2}日).{0,32}"
-        r"(现场|还有|供应|开票|场次|一定|保证|预约|能见度|营业|剩余|票价|末班|私人|封闭|维修|可订|人数预测|审批号)",
-        text,
-    ))
+    """Enforce freshness for explicitly time-sensitive facts in a scoped query."""
+    return bool(CURRENT_FACT.search(text))
 
 
 def historical_comparison(text):
@@ -204,13 +202,15 @@ class KnowledgeBase:
         q = Query(arguments["query"].strip(), city=arguments.get("city"), poi_ids=ids,
                   **({"trip_dates": dates} if dates else {}))
         private = PRIVATE.search(original_question) or PRIVATE.search(q.query)
-        live_query = requires_freshness(q.query)
-        live = live_query or requires_freshness(original_question)
-        historical = historical_comparison(original_question) if live and not private else None
-        experience_only = bool(historical or (arguments.get("historical_only") and not live_query))
-        if historical:
+        requirement = arguments.get("freshness_requirement", "not_specified")
+        unscoped = not private and requirement == "not_specified" and not arguments.get("historical_only")
+        historical = historical_comparison(original_question) if unscoped else None
+        live = requirement == "current" or requires_freshness(q.query)
+        if historical and live:
             q.query = historical
-        elif not live and PERSONAL_ACCOUNT.search(original_question) and len(original_question) <= 360:
+        experience_only = bool(requirement == "historical" or arguments.get("historical_only") or historical)
+        if (unscoped and not historical and not live and len(original_question) <= 360
+                and PERSONAL_ACCOUNT.search(original_question)):
             q.query = original_question
         city, ids, reason = scope(q, self.search_places)
         # The source corpus has untagged travel notes. A directory POI can still
@@ -224,8 +224,6 @@ class KnowledgeBase:
                                  if row["city"] == region and name in row["title"] and (not topic or topic & terms))
         if private:
             reason = "没有可公开核实的资料"
-        elif live and not experience_only:
-            reason = FRESHNESS_NOTICE
         candidates = []
         if not reason:
             exact_entrance = (ids & {"fanjingshan-east", "fanjingshan-west"}
@@ -242,16 +240,33 @@ class KnowledgeBase:
                 semantic = self.vectors.search(q.query, candidates)
             except Exception as exc:
                 LOG.warning("Guizhou query embedding failed (%s); using lexical retrieval", type(exc).__name__)
-        mode = ("hybrid_bge" if semantic else "lexical_only") if candidates else "not_queried"
+        mode = "not_queried" if reason else "hybrid_bge" if semantic else "lexical_only"
         hits = [self._public(row) for row in rank(candidates, q, self.cards, semantic, title_matches)] if candidates else []
+        if reason:
+            retrieval_status = "not_queried"
+        elif hits:
+            retrieval_status = "hits_found"
+        elif candidates:
+            retrieval_status = "hits_insufficient"
+            reason = "本地库有候选资料，但没有足够相关的内容"
+        else:
+            retrieval_status = "queried_no_hits"
+            reason = "本地库在所查范围内未找到资料"
+        evidence_status = retrieval_status
+        if retrieval_status != "not_queried" and live:
+            evidence_status = "current_data_requires_verification"
+        elif hits:
+            evidence_status = "historical_only" if experience_only else "hits_available"
         return {"corpus_version": self.version, "upstream_commit": self.commit,
                 "index_version": self.index_version,
                 "retrieval_mode": mode,
+                "retrieval_status": retrieval_status,
+                "evidence_status": evidence_status,
                 "vector_index_version": self.vectors.version if semantic else None,
-                "historical_only": experience_only,
-                "freshness_notice": FRESHNESS_NOTICE if experience_only else None,
+                "historical_only": bool(experience_only or live),
+                "freshness_notice": FRESHNESS_NOTICE if (experience_only or live) and not private else None,
                 "candidate_count": len(candidates), "elapsed_ms": round((time.monotonic()-started)*1000),
-                "reason": None if hits else reason or "库里没有找到足够相关的资料",
+                "reason": reason,
                 "hits": hits}
 
     def _public(self, row):

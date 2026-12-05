@@ -52,6 +52,16 @@ class EvidenceGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ProbeError, "leg_unknown_receipt"):
             self.authorize({**self.partial, "local_observation_ids": ["other-run-o1"]})
 
+    def test_skipped_local_readback_cannot_authorize_search(self):
+        receipt = {"tool": KB_NAME, "tool_call_id": "local", "status": "no_evidence",
+                   "data": {"retrieval_status": "not_queried"}}
+        with self.assertRaisesRegex(ProbeError, "leg_kb_readback_required"):
+            authorize_web_supplement(self.partial, records={"r-o1": receipt},
+                                     readback_ids=("local",), user_sources={}, web_allowed=True)
+        checked = {**receipt, "data": {"retrieval_status": "queried_no_hits"}}
+        authorize_web_supplement(self.partial, records={"r-o1": checked},
+                                 readback_ids=("local",), user_sources={}, web_allowed=True)
+
     def test_explicit_search_validates_exact_user_provenance_and_policy(self):
         self.authorize(self.explicit, sources={"m1": "请联网复查景区公告。"})
         with self.assertRaisesRegex(ProbeError, "leg_user_source_invalid"):

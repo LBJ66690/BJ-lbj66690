@@ -48,3 +48,46 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(runtime.effective_max_tokens(1600), 5696)
             status, _ = await runtime.turn([], max_tokens=1600)
         self.assertEqual((status, sent, reserved), (200, [5696,5696], [(5696,False),(5696,True)]))
+
+    async def test_length_repair_uses_more_visible_tokens_with_same_physical_cap(self):
+        sent, reserved = [], []
+
+        async def send(request):
+            sent.append(json.loads(request.content))
+            return httpx2.Response(200, json={"usage": {"completion_tokens": 3000}})
+
+        async with ModelArtsRuntime("fixture", reasoning_effort="max", transport=httpx2.MockTransport(send),
+                                    reserve_request=lambda tokens, retry: reserved.append((tokens, retry))) as runtime:
+            ordinary = runtime.completion_budget(1600)
+            repair = runtime.completion_budget(1600, final_repair=True)
+            self.assertEqual((ordinary.visible_tokens, ordinary.reasoning_reserve), (1600, 4096))
+            self.assertEqual((repair.visible_tokens, repair.reasoning_reserve), (3200, 2496))
+            self.assertEqual(ordinary.provider_max_tokens, repair.provider_max_tokens)
+            await runtime.turn([], completion_budget=repair, tool_choice="none")
+            await runtime.turn([], completion_budget=ordinary)
+        self.assertEqual([body["reasoning_effort"] for body in sent], ["low", "max"])
+        self.assertEqual([body["max_tokens"] for body in sent], [5696, 5696])
+        self.assertEqual(reserved, [(5696, False), (5696, False)])
+        self.assertNotIn("tools", sent[0])
+
+    async def test_length_repair_keeps_thinking_disabled_when_explicitly_selected(self):
+        sent = []
+
+        async def send(request):
+            sent.append(json.loads(request.content))
+            return httpx2.Response(200, json={})
+
+        async with ModelArtsRuntime("fixture", reasoning_effort="max", transport=httpx2.MockTransport(send)) as runtime:
+            repair = runtime.completion_budget(1600, reasoning_effort="none", final_repair=True)
+            await runtime.turn([], reasoning_effort="none", completion_budget=repair)
+        self.assertEqual((repair.visible_tokens, repair.reasoning_reserve, repair.provider_max_tokens), (1600, 0, 1600))
+        self.assertEqual((sent[0]["reasoning_effort"], sent[0]["thinking"], sent[0]["max_tokens"]),
+                         ("none", {"type": "disabled"}, 1600))
+
+    async def test_completion_limit_rejects_serialized_cap_before_reserving(self):
+        reserved = []
+        runtime = ModelArtsRuntime("fixture", provider_max_output_tokens=5500,
+                                   reserve_request=lambda tokens, retry: reserved.append((tokens, retry)))
+        with self.assertRaisesRegex(ValueError, "configured provider output limit"):
+            await runtime.turn([], max_tokens=1600)
+        self.assertEqual(reserved, [])

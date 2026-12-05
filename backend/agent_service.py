@@ -1311,11 +1311,14 @@ class ChatService:
             model = self.model
             if (effort := snapshot.get("reasoning_effort")) is not None:
                 effective_tokens = getattr(model, "effective_max_tokens", None)
+                completion_budget = getattr(model, "completion_budget", None)
                 model = SimpleNamespace(turn=partial(model.turn, reasoning_effort=effort),
                                         provider=getattr(model, "provider", None), model_id=getattr(model, "model_id", None),
                                         _reasoning_effort=effort)
                 if effective_tokens is not None:
                     model.effective_max_tokens = partial(effective_tokens, reasoning_effort=effort)
+                if completion_budget is not None:
+                    model.completion_budget = partial(completion_budget, reasoning_effort=effort)
             kb_version = tuple(getattr(knowledge, field, None) for field in ("version", "index_version"))
             session_read_versions = {"weather_forecast": "open-meteo", "route": "osm"}
             if all(isinstance(version, str) and version for version in kb_version):
