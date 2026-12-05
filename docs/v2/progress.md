@@ -425,7 +425,7 @@ Python 测试在 `agent-v2` 的 `v2` 分支执行，后端使用 `.venv-flight/S
 
 ## V2 最终验收与发布判定（2026-12-05）
 
-**正式发布 BLOCKED。** 当前本地候选已完成 06/07 的离线闭环，发布门槛要求至少 8/9 个主病例有可计入的通过证据，且冻结 V1 已确认失败的同题至少 70% 转为通过。此次最终验收复用原九题，只核对已有证据与关键离线保护。
+**正式发布 BLOCKED。** 定向整改的离线验证见本节末尾。发布门槛要求至少 8/9 个主病例有可计入的通过证据，且冻结 V1 已确认失败的同题至少 70% 转为通过。最终候选九题的真模型结果仍均为 NOT_RUN。
 
 ### V1／V2 九题对照
 
@@ -437,13 +437,15 @@ Python 测试在 `agent-v2` 的 `v2` 分支执行，后端使用 `.venv-flight/S
 | 五页、移动端和流式 | PASS（离线）。沿用上一阶段五页和聊天各 7/7、桌面与手机 10 张工作台截图。补跑流式断线续读和取消后的迟到事件专项。真实云端工具流式仍为 NOT_RUN。 |
 | 独立终审及发布纪律 | 代码合规抽查 PASS。独立审查同一候选指纹下的 01–07，未发现额外 BLOCKER 或 MAJOR。发布仍为 BLOCKED，缺少最终同题及真实云端流式证据。 |
 
-冻结 V1 仍位于独立项目，HEAD 为 `a169de4a2668ed3de6827383d06f42fe8e3541a7`。V2 当前分支为 `v2`，HEAD 为 `12c5a8d`，候选包含本地未提交的 06/07 等实现。候选源码、配置、锁文件、测试按 Git 可见路径及文件 SHA-256 排序后取总指纹，共 552 个文件，SHA-256 为 `2508a2c186b0995ab40681053e29e5193827e0043fa43292ce9ef73ed32b4164`。本轮写入验收文档，验收文档及已忽略构建产物不计入此源码指纹。
+冻结 V1 提交为 `a169de4a2668ed3de6827383d06f42fe8e3541a7`。上一轮审计时，V2 在 `12c5a8d` 上验证尚未提交的 06/07 实现，其后以 `da9b6e03bbe79b81ad477763c7524fcf25ec61c5` 合入 `v2`。上一轮候选的 552 文件指纹为 `2508a2c186b0995ab40681053e29e5193827e0043fa43292ce9ef73ed32b4164`。
+
+本轮最终代码提交为 `e2ed39cd2c5870798b0f0a084fc0e70157d7450c`。按原方法取 Git 可见源码路径和各文件 SHA-256，将排序后的路径与文件哈希序列编码为紧凑 JSON 后再取 SHA-256，共 554 个文件，指纹为 `60fe09e1221adde94f1f87f133cb04a3741bba06dd5285f42168919b183887fa`。验收文档单独提交，采用独立的提交号。
 
 使用 `benchmark.core.digest` 校验九份冻结题目和对应夹具，9/9 均匹配。读取清单记录的 16 份原始事件文件，16/16 的 SHA-256 均一致。原始日志逐条数得 V1 39、V2 50，共 **89 次 ModelArts HTTP**。历史有 14 次首次病例执行和 2 次已授权定向复测。事件账本登记 T03 两版各一次受控供应商回执，真实供应商 HTTP 共 0。真实账单金额未知。本轮新增 ModelArts HTTP、真实供应商 HTTP 和正式用户行程写入均为 0。每题的请求数、时长与阶段判定链接回原证据。[九题总表](comparison.md) · [冻结清单与账本](cases/manifest.json)
 
 ### 四项旧失败
 
-在同一候选、临时测试数据库和注入回执下单跑四个原始方法，再仅于测试进程内换用 `12c5a8d` 的预算函数重复同四项。两组分别 3.042 秒、3.234 秒，每组均为 4 个断言失败、0 异常，比较程序核对失败内容完全匹配并退出 0。当前四项仍为 FAIL，保留原断言。这次对照证明 07C 预算切换未改变四个结果，冻结 V1 的全产品结果仍以原记录为准。
+上一轮在同一候选、临时测试数据库和注入回执下单跑四个原始方法，再仅于测试进程内换用 `12c5a8d` 的预算函数重复同四项。两组分别 3.042 秒、3.234 秒，每组均为 4 个断言失败、0 异常，比较程序核对失败内容完全匹配并退出 0。此次从 `da9b6e0` 起按原夹具再次复现 4/4 FAIL（3.191 秒，退出 1），整改后同四个方法均 PASS。
 
 | 方法 | 两组实际差异 |
 | --- | --- |
@@ -457,14 +459,63 @@ R11 酒店提示、R13 建议交接等其他历史失败继续按所属关卡记
 ### 最终未复验项目
 
 - T01、T02、T03、T06、T07 的阶段通过保留。五题经正式聊天进入后来改动的模型传输、终稿、证据或同轮预算，当前候选未取得同题真模型结果。
-- T04 的阶段首测与定向复测均 FAIL。最终修复有录制与注入回放，真实模型整题 NOT_RUN。T05 的阶段 V1/V2 均因连接超时 BLOCKED，当前候选未复验。
-- T08 的本地知识充分命中和 T09 的部分命中仅完成语料覆盖预检。两题始终没有 V1/V2 真模型对照，均为 NOT_RUN。
+- T04 的阶段首测与定向复测均 FAIL。最终候选有两条三轮离线回放，真实模型整题 NOT_RUN。T05 的阶段 V1/V2 均因连接超时 BLOCKED，当前候选未复验。
+- T08 和 T09 使用冻结原话和当前 Demo 知识库完成正式聊天入口的离线验证，两题真实模型对照均为 NOT_RUN。
 - 真实 ModelArts 工具流式兼容和最终线上性能 NOT_RUN。并行、缓存和流式指标沿用本机受控记录。阶段真实题对本轮并行和暖缓存收益为 NOT_COVERED。真实供应商、完整测试集为 NOT_RUN。
 
-### 本轮离线执行
+### 上一轮最终验收的离线记录
 
 - `PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`，用 `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest -v` 定向复核 `MapSelection.test_owner_and_conversation_isolation`、`RetryOwnership.test_t09_07_cancellation_during_retry_after_stops_dispatch`、`PlanningChat.test_manual_itinerary_cannot_detach_a_confirmed_return`、`FinalDelivery.test_explicit_hotel_price_binds_to_candidate_and_currency`、`HttpStreamChat.test_real_http_stream_disconnect_and_resume_while_provider_is_paused`、`StreamChat.test_cancel_discards_active_preview_before_terminal_and_accepts_no_late_deltas`。6/6 PASS，5.174 秒，退出 0。第一次填错重试测试类名导致加载失败，另五项通过，已用正确方法名复跑。
 - `.venv/Scripts/python.exe -X utf8 -B tests/travel_agent/repair/test_v2_workbench_browser.py WorkbenchBrowser.test_itinerary -v`，1/1 PASS，7.514 秒，退出 0。临时 SQLite 内完成确认与回执对账。
 - 独立审查 `final_v2_review` 只读核对候选指纹、冻结数据、模型主循环、状态和权限、LEG、规划锁定、React/SSE、预算与缓存。使用 `test_v2_turn_budget test_v2_07_performance test_v2_leg_gate test_v2_stream_chat.HttpStreamChat test_v2_patch_scope test_v2_memory_storage` 离线执行 34/34 PASS，20.259 秒，退出 0。其四项旧测试独立复跑仍全部 FAIL，3.142 秒，退出 1。审查指出的历史评分标注已在对照表注明。
 - 沿用 07E 的 100 项离线集成，以及五工作台、聊天和响应式截图。最终补充核查和独立定向检查只覆盖发布关键路径。
 - 最终验收条款已映射 5/5。关键离线保护和代码合规抽查通过，同题数量、失败转正及真实云端流式门槛仍缺证据。两个共享复测名额已用完。
+
+### 本轮定向整改结果
+
+| 原失败 | 根因 | 整改与结果 |
+| --- | --- | --- |
+| `test_t08_05_five_distinct_actions_in_composite_budget` | 夹具未登记目标，两次网络调用缺 LEG 回读，直接酒店查价也超出正式聊天能力。 | PASS。登记三个有效独立目标，做三次不同地点目录查询、一次天气和一次公告核验。复合档上限仍为 8，实际消耗 5，交付保留五项回执证据。两个外部计数来自离线注入，真实请求为零。 |
+| `test_t08_10_early_final_stops_when_actionable_goals_still_unanswered` | 夹具直接交付普通回答，当时没有模型登记的任务，预期的未完成条件无法成立。 | PASS。登记天气、酒店表单后模拟提前交付。结果为 `partial/no_progress`，两项目标均为 `pending`，正文列明两项待办。 |
+| `test_t08_10_configured_limit_is_used_by_formal_chat` | 夹具一次正常回答就结束，从未触发无进展。 | PASS。相同不可执行动作重复三次，配置值 3 生效，逻辑调用和外部调用计数均为零。 |
+| `test_t08_12_budget_completion_keeps_two_confirmed_goals_and_lists_remaining` | 夹具未登记目标，且将直接酒店查价当作正式聊天工具。 | PASS。用测试专用逻辑上限 2，隔离独立的行程草案工具额度。天气和公告成功，正式聊天支持的酒店表单目标保留为 `pending`，正文交代缺项，结果为 `partial/budget_exhausted`。 |
+
+四项在现行入口下复验均为夹具问题，生产预算规则沿用。T04 的产品改动集中在 `backend/agent/runtime.py` 与 `prompts/agent_system_v2.txt`。模型在可调用时看到实际单批上限，压力下精简工具时只列实际发送的 schema。普通条件明确更正后以最新原话为准，旧入口作为历史，正式行程锁定规则沿用。新增回放保留原 tool call ID，只将源消息 ID、版本与已回读证据绑定到新测试会话。通用精简受现有压缩条件约束。
+
+#### T04 原始事件与回放
+
+首测和复测的执行器都记录原始 `result.json`，业务 FAIL 继续按三轮实际输出评定。V1 首测第三轮没有持续记忆，工具序列最后因预算停止。V2 首测第一轮识别东门，第二轮正文采用西门却没有提交 `memory_patch`，第三轮槽位仍空。复测第一轮持久化江口东门，第二轮写入确有原文的西门，但终稿仍请求选择。第三轮读到版本 2 的西门槽位，会话入站版本为 3。东门原消息为 `m_fec87eabeb4f4ada9b91ab5ca2ca2425`，西门原消息为 `m_bff06c383bbd447b902da814a263e5f1`，引用「确认单写西门」。[原始对照及证据](comparison.md#t04--gz-multi-turn-008-确认单入口更正)
+
+V2 首测和复测第三轮第一个模型包均带系统上下文、前两轮的四条完整历史及当前用户原话。首测随后保留读已存行程、S1/S2、地点目录、贵州知识库和草案反馈。首次三次实际提示 token 为 12,320 → 14,651 → 17,680，本地打包估算校准后为 25,334 → 18,322 → 20,569，所发 schema 数为 15 → 14 → 14。草案因必要输入缺失返回 `needs_input`，其后打包触发 `context_limit`，没有第四次模型请求，原始事件也没有第四次打包估算。第三轮历史只有约 400 个估算 token。复测第三轮首次包的系统部分、15 个 schema、四条历史约占 17,521、8,434、396 个估算 token，总估算 26,362，模型实际提示 12,933。草案、公告等较宽 schema 占据输入空间，未提供对应回执。
+
+第三轮实际工具 ID 下列均省略共同前缀 `chatcmpl-tool-`。
+
+| 证据 | 工具调用 |
+| --- | --- |
+| V2 首测 | 已存行程 `8ec582f583ec4197`，技能 S1 `a938a106f855f163`，技能 S2 `86a0ad5d1869758b`，西门目录 `afb9e014f5d03238`，贵州知识库 `8cd84d0116da0f39`，草案 `a27508013b83dc38`。 |
+| V2 复测 | 已存行程 `aa1b5ca73c67e83f`，西门目录 `8d075c15f478ed14`，到西门和东门的 OSM 路线分别为 `9dec6d2f1ee247ec`、`b273f496b7dbf27b`，贵州知识库 `af54387147cd78b9`。5 个调用超过单批 4 个的上限，整批拒绝，实际执行 0 个。 |
+
+两条离线回放均通过。第一条使用原复测 5 包及 2 次注入终稿，重现非法批次并证明整批零执行。第二条复用复测前两轮与首测第三轮工具序列，共 7 个录制包及 2 次注入终稿。第三轮 model schema 数为 13 → 12 → 12 → 2，最后输入估算 22,071。保留六条工具回读、确认单西门和最新用户原话，实际地点目录返回 `fanjing-west`。两条都核验 SQLite 中西门的原文、来源和版本，正文停止追问入口，说明从印江方向重排、取消东门接驳，并标明西门车程和班次待核实。两个 SQLite 的 `trips`、`trip_versions`、`planning_drafts` 均为零行。新回放只写入以下独立离线目录，历史事件、结果及原 `replay-final` 保持原记录。[非法批次回放](../../.phase2-local/benchmark/v2-t04/replay-targeted-20261205-verified/batch-rejection/events.jsonl) · [上下文回放](../../.phase2-local/benchmark/v2-t04/replay-targeted-20261205-verified/context-recovery/events.jsonl)
+
+#### LEG 与证据
+
+- T08 离线 PASS。按冻结提问和查询实际读取 Demo 的 `gz-trip-047-01`、`gz-review-changwangmian-03` 与索引原文。原文分别支持甲秀楼到护国路步行逛吃和南门口曾经可以点不加辣的面，不能据此保证今天菜单。已验证正式入口交付模拟模型综合、精确引用两条链接，连注入的搜索也没有调用。
+- T09 离线 PASS。实际回读 `gz-hx-add-001-01`，保留本地报道的两地经花溪河畔桥梁连通及咖啡店位置线索，桥名仍缺。模型绑定该本地回执，通过 `partial` LEG 只补查桥名。冻结无结果分支继续标桥名待核实。另一个独立注入分支使用获准的搜索结果 URL，正式网页读取路径读到受控原文，最终分别引用本地证据、受控原文及待核实缺项。原文分支无真实网络请求。
+- 原版正式入口可把未读的摘要或摘要改写当成已完成的答案。现以实际读回的授权本地 LEG 回执校验，有匹配 URL 的已读原文才可将这项搜索视为已核实。对无对应原文的照抄或无依据的完成状态使用现有一次终稿修复，保留可引用正文并明确缺项。后端核验的是文本摘录、原文来源与交付状态，正文语义仍由主模型决定。冻结清单共 9 题及 9 份夹具哈希匹配，16 份原始事件哈希匹配，账本沿用。
+
+#### 定向执行与独立审查
+
+测试命令均在 `agent-v2` 执行。Python 为 `.venv-flight/Scripts/python.exe -X utf8 -B`，涉及平级测试模块时设 `PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`。
+
+| 实际命令或范围 | 结果 |
+| --- | --- |
+| `-m unittest -v` 单跑上表四个原始方法 | 原夹具 4/4 FAIL，3.191 秒，退出 1。最终代码复跑同四个方法 4/4 PASS，4.129 秒，退出 0。 |
+| `-m unittest -q test_r08_budget test_r08_stop test_v2_leg_cases test_v2_leg_gate test_r07_sources test_r07_delivery` | 41/41 PASS，34.014 秒，退出 0。 |
+| `-m unittest -q tests.travel_agent.test_v2_memory_patch tests.travel_agent.test_v2_memory_protocol tests.travel_agent.test_v2_memory_chat tests.travel_agent.test_v2_context_window` | 33/33 PASS，14.532 秒，退出 0。 |
+| `-m tests.travel_agent.replay_v2_t04 .phase2-local/benchmark/v2-t04 .phase2-local/benchmark/v2-t04/replay-targeted-20261205-verified` | 两条三轮回放 PASS，退出 0，7.478 秒。 |
+| `-m unittest -q test_v2_leg_cases.LocalEvidenceCases.test_t09_rejects_unread_lead_as_bridge_fact_and_keeps_local_answer` | 校验修复前可复现错误交付，退出 1。修复后由上表组合复验。 |
+| `git diff --check` 和 `git diff --cached --check` | PASS，退出 0。 |
+
+独立审查子代理直接检查六个源码和测试文件的 diff、T04 原始日志和回放、LEG 证据关联及文档，并独立重算源码指纹与 16 份事件哈希。独立定向 13/13 PASS（14.257 秒，退出 0），再验 LEG 与原文交付 9/9 PASS（11.882 秒，退出 0）。复核意见用于约束旧网页交付的作用范围、核对未读摘要的两类错误，以及校验搜索线索与原文 URL 的关联。终审未发现新的 BLOCKER 或 MAJOR。沿用单主 Agent、原调用预算、工具准入、API/SSE、权限和行程锁定。
+
+本轮实际 ModelArts HTTP、真实供应商 HTTP 和正式用户行程写入均为 **0**。累计仍为 **89 / 109** 次授权 ModelArts 请求，V1 39、V2 50，真实供应商总计 0，实付未知。完整测试集、前端全套、两次已用完的真实定向复测和最终真模型验收均未运行。阶段 T04 保持 FAIL，T05 保持 BLOCKED，T08/T09 的真实模型对照保持 NOT_RUN。本轮定向离线整改 PASS，正式发布 BLOCKED。
