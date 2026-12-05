@@ -224,6 +224,20 @@ class TaskState:
         return next((text for key, text in self.questions.items()
                      if self.goals[key].status == "needs_input"), None)
 
+    def workload_tier(self, available):
+        pending = {goal.goal_id: goal for capability, goal in self.goals.items()
+                   if capability in available and goal.status == "pending"}
+        satisfied = {goal.goal_id for goal in self.goals.values() if goal.status == "satisfied"}
+        while blocked := [key for key, goal in pending.items()
+                          if any(dep not in pending and dep not in satisfied for dep in goal.depends_on)]:
+            for key in blocked:
+                del pending[key]
+        if len(pending) > 3 or any(dep in pending for goal in pending.values() for dep in goal.depends_on):
+            return "dependent"
+        if len(pending) > 1:
+            return "composite"
+        return None
+
     def ready(self, goal, *, allow_place_refinement=False):
         queryable = goal.status in {"pending", "running"} or (
             allow_place_refinement and (goal.status == "empty" or (

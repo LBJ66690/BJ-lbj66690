@@ -17,7 +17,7 @@ from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 
 from travel_state_app import AuthRequired, Conflict, NotFound, TravelApplication
 from . import agent_storage, map_sdk, map_workspace, repository, structured_tasks
@@ -487,11 +487,36 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
 
     @route("/", "GET")
     async def homepage(request):
-        return _chat_page(request.app.state.chat.settings)
+        if any(key in request.query_params for key in ("conversation", "tool", "trip", "revision", "edition")):
+            return _chat_page(request.app.state.chat.settings)
+        return RedirectResponse("/chat/react", headers={"Cache-Control": "no-store"})
 
     @route("/chat", "GET")
-    async def chat_page(request):
+    @route("/chat/legacy", "GET")
+    async def legacy_chat_page(request):
         return _chat_page(request.app.state.chat.settings)
+
+    @route("/chat/react", "GET")
+    @route("/chat/react/c/{conversation_id}", "GET")
+    @route("/chat/react/workbench/{kind}", "GET")
+    @route("/chat/react/c/{conversation_id}/workbench/{kind}", "GET")
+    async def react_chat_page(request):
+        if request.path_params.get("kind") not in {None, "rail", "flight", "hotel", "map", "itinerary"}:
+            raise NotFound()
+        path = ROOT / "frontend" / "react-app" / "dist" / "index.html"
+        if not path.is_file():
+            raise ApiError(503, "REACT_BUILD_MISSING", "React chat build is missing")
+        return FileResponse(path, headers={"Content-Security-Policy": CHAT_CSP + f"; frame-src http://localhost:{port}",
+                                           "X-Content-Type-Options": "nosniff",
+                                           "Referrer-Policy": "no-referrer", "Cache-Control": "no-store"})
+
+    @route("/static/react-chat/assets/{asset:path}", "GET")
+    async def react_chat_asset(request):
+        assets = (ROOT / "frontend" / "react-app" / "dist" / "assets").resolve()
+        path = (assets / request.path_params["asset"]).resolve()
+        if assets not in path.parents or not path.is_file():
+            raise NotFound()
+        return FileResponse(path, headers={"X-Content-Type-Options": "nosniff"})
 
     @route("/frontends", "GET")
     async def frontend_gallery(request):
@@ -624,9 +649,9 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
         if not 1 <= limit <= 100:
             raise ValueError("invalid limit")
         cursor = request.query_params.get("cursor")
-        rows = await run_in_threadpool(
-            repository.list_conversations, application.repository, owner, limit, cursor
-        )
+        listing = (repository.list_recent_conversations if request.query_params.get("order") == "activity"
+                   else repository.list_conversations)
+        rows = await run_in_threadpool(listing, application.repository, owner, limit, cursor)
         items = [_object_data(row) for row in rows[:limit]]
         next_cursor = items[-1]["id"] if len(rows) > limit else None
         return {"items": items, "next_cursor": next_cursor}
@@ -872,8 +897,12 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
             raise ValueError("invalid run limit") from None
         if not 1 <= limit <= 100:
             raise ValueError("invalid run limit")
+        client_request_id = request.query_params.get("client_request_id")
+        if client_request_id is not None and not 1 <= len(client_request_id.strip()) <= 128:
+            raise ValueError("invalid client request id")
         return await run_in_threadpool(agent_storage.runs, chat.repo, owner,
-                                       request.path_params["conversation_id"], limit)
+                                       request.path_params["conversation_id"], limit,
+                                       client_request_id=client_request_id)
 
     @route("/api/v2/runs/{run_id}", "GET")
     async def get_run(request):
@@ -890,20 +919,31 @@ def create_service(data_dir, port, *, execute_structured_fixtures=False):
         after = int(request.headers.get("last-event-id") or request.query_params.get("after_seq", "0"))
         if after < 0:
             raise ValueError("invalid event cursor")
-        first = await run_in_threadpool(agent_storage.run_snapshot, chat.repo, owner, run_id, after)
+        await run_in_threadpool(agent_storage.is_running, chat.repo, owner, run_id)
 
         async def stream():
             cursor = after
-            snapshot, events = first
-            while True:
-                for event in events:
-                    cursor = event["seq"]
-                    payload = json.dumps(event, ensure_ascii=False, separators=(",", ":"))
-                    yield f"id: {cursor}\nevent: {event['type']}\ndata: {payload}\n\n"
-                if snapshot["state"] != "running" or await request.is_disconnected():
-                    return
-                await asyncio.sleep(0.5)
-                snapshot, events = await run_in_threadpool(agent_storage.run_snapshot, chat.repo, owner, run_id, cursor)
+            signal = chat.watch_events(run_id)
+            try:
+                while True:
+                    # Capture the generation before reading. Any intervening write wakes
+                    # this wait; persisted seq remains the source of truth.
+                    changed = signal.changed
+                    snapshot, events = await run_in_threadpool(
+                        agent_storage.run_snapshot, chat.repo, owner, run_id, cursor)
+                    for event in events:
+                        cursor = event["seq"]
+                        if visible := agent_storage.public_run_event(event):
+                            payload = json.dumps(visible, ensure_ascii=False, separators=(",", ":"))
+                            yield f"id: {cursor}\nevent: {event['type']}\ndata: {payload}\n\n"
+                    if snapshot["state"] != "running" or await request.is_disconnected():
+                        return
+                    try:
+                        await asyncio.wait_for(changed.wait(), 0.5)
+                    except TimeoutError:
+                        pass
+            finally:
+                chat.unwatch_events(run_id, signal)
 
         return StreamingResponse(stream(), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-store"})

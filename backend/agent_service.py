@@ -15,14 +15,16 @@ from starlette.concurrency import run_in_threadpool
 
 from backend import agent_storage
 from backend.agent import memory
+from backend.agent.answer_stream import AnswerStream
 from backend.agent.memory_patch import MemoryPatch
 from backend.agent import task_handoff
 from backend.agent.chat_choices import choice_prompt, displayed_choices
-from backend.agent.chat_conditions import (PARTY_FIELDS, goal_conditions, query_conditions,
+from backend.agent.chat_conditions import (PARTY_FIELDS, query_conditions,
                                           task_requests,
                                           suggestion_inputs, weather_reference)
 from backend.agent.context import text_only_intent
 from backend.agent.reply_composer import ReplyComposer
+from backend.agent.query_cache import SessionReadCache
 from backend.agent.dates import clock as travel_clock, use_time
 from backend.agent.task_state import CAPABILITIES, TaskState
 from backend.agent.run_completion import DEFAULT_NO_PROGRESS_LIMIT, finish_trace
@@ -39,20 +41,20 @@ from backend.agent.notice_verification import (
     NAME as NOTICE_NAME, TOOL as NOTICE_TOOL, NoticeVerifier,
 )
 from backend.agent.official_corpus import OfficialCorpus
-from backend.agent.quotes import CANDIDATE_PROVIDERS, QUOTE_ENDPOINTS, QUOTE_SERVICE, QuoteCalls, build_quote_tools, quote_intent, quote_services
-from backend.agent.transport import PROVIDERS, RAIL_SERVICE, RAIL_STATION_CODES, RAIL_TICKETS, TransportCalls, adapt_catalog, public_transport_intent, transport_comparison_intent
+from backend.agent.quotes import CANDIDATE_PROVIDERS, QUOTE_ENDPOINTS, QUOTE_SERVICE, QuoteCalls, build_quote_tools, quote_services
+from backend.agent.transport import PROVIDERS, RAIL_SERVICE, RAIL_STATION_CODES, RAIL_TICKETS, TransportCalls, adapt_catalog
 from backend.providers.modelarts_runtime import MODELARTS_REASONING_TOKEN_RESERVE, ModelArtsRuntime
 from backend.providers.radeon_runtime import RadeonRuntime
 from backend.tools.model_probe import _ALLOWED
 from backend.tools.registry import MCPRegistry, MCPRegistryError, MCP_SCOPE, PROVIDER_TRACE
 from backend.config import RuntimeSettings
-from backend.dispatch_budget import ACTIVE_BUDGET, DispatchBudget
+from backend.dispatch_budget import ACTIVE_BUDGET, TURN_PROFILES, DispatchBudget
 
 
 _SECRET_FIELD = re.compile(r"^(?:authorization|cookie|set-cookie|api[_-]?key|access[_-]?token|"
                            r"password|secret|businessdata|reasoning_content)$", re.I)
 _QUERY_SECRET = re.compile(r"(?i)([?&](?:key|token|api[_-]?key|sig|signature|auth)\s*=)[^&\s\"'#]+")
-_BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9_./+\-=]+")
+_BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9_./+~\-=]+")
 
 
 SAFE_FAILURE_CODES = {"credential_missing", "timeout", "unpriced", "invalid_arguments", "schema_invalid",
@@ -75,66 +77,42 @@ def business_failure(errors):
     return "business_failed"
 
 
-def planning_requested(question, state, pending, skill):
-    from backend.agent.planning import plan_intent
-
-    if skill is not None:
-        return skill == "itinerary"
-    if memory.records_only(question):
-        return False
-    previous_kind = (state.get("travel_query") or {}).get("kind")
-    plan_fields = memory.EDITABLE - {"origin"}
-    if previous_kind != "plan":
-        plan_fields -= {"adults", "children", "child_ages", "travelers_total"}
-    edits_plan = state.get("has_plan_context") and re.search(r"^(?:改|调整|延到|推迟)", question) and bool(
-        memory.values_from(question, travel_clock()).keys() & plan_fields)
-    intent = text_only_intent(question)
-    if intent == "advice" or (not pending and intent):
-        return False
-    return plan_intent(question, pending) or edits_plan
-
-
-def budget_for_turn(question, snapshot, *, queued_at, deadline=None):
-    from backend.agent.revisions import replacement_question, revision_intent
-
-    state = snapshot["state"]
-    pending = snapshot.get("previous_question")
-    skill = snapshot.get("skill")
-    planning = planning_requested(question, state, pending, skill)
-    revision_text = replacement_question(question, state, pending)
-    if planning or (skill is None and not text_only_intent(question) and revision_intent(revision_text, state.get("trip_ref"))):
-        profile, seconds, model, actions, external = "planner", (240 if quote_intent(question) else 180), None, None, 64
-    else:
-        query, party, effective, _ = query_conditions(question, state, pending, travel_clock())
-        goals = len(list(goal_conditions(effective, query, party)))
-        if public_transport_intent(effective) or transport_comparison_intent(effective) or goals > 3:
-            profile, seconds, model, actions, external = "dependent", 240, 16, 12, 24
-        elif goals > 1:
-            profile, seconds, model, actions, external = "composite", 180, 12, 8, 16
-        else:
-            profile, seconds, model, actions, external = "simple", 120, 6, 4, 6
-        # Existing quote chains can make several 20-second supplier requests and retry them.
-        if quote_intent(effective):
-            seconds = max(seconds, 240)
+def budget_for_turn(_question, snapshot, *, queued_at, deadline=None):
+    profile = "planner" if snapshot.get("skill") == "itinerary" else "simple"
+    seconds, model, actions, external = TURN_PROFILES[profile]
     max_serialized = 1600 + MODELARTS_REASONING_TOKEN_RESERVE
-    limit = queued_at + seconds
-    return DispatchBudget(deadline=limit if deadline is None else min(limit, deadline),
+    hard_deadline = queued_at + TURN_PROFILES["dependent"][0]
+    if deadline is not None:
+        hard_deadline = min(hard_deadline, deadline)
+    return DispatchBudget(deadline=min(queued_at + seconds, hard_deadline), accepted_at=queued_at,
+                          hard_deadline=hard_deadline,
                           max_external_requests=external, max_model_requests=model,
-                          max_logical_tool_calls=actions, max_output_tokens=model * max_serialized if model else None,
-                          final_output_tokens=max_serialized if model else 0, profile=profile)
+                          max_logical_tool_calls=actions, max_output_tokens=model * max_serialized,
+                          final_output_tokens=max_serialized, profile=profile)
 
 
-def public_run_data(value, secrets):
+_PUBLIC_PROSE_FIELDS = {
+    "assistant_text", "accepted_final_text", "model_final_text", "delivered_text", "text",
+    "question", "uncertainties", "description", "title", "label", "excerpt", "note", "message",
+    "deliverable", "summary", "suggested_action",
+}
+
+
+def public_run_data(value, secrets, *, prose_secrets=None):
     if isinstance(value, dict):
-        return {public_run_data(key, secrets): public_run_data(item, secrets) for key, item in value.items()
-                if not _SECRET_FIELD.fullmatch(key) }
+        return {
+            public_run_data(key, secrets): public_run_data(
+                item, prose_secrets if prose_secrets and key in _PUBLIC_PROSE_FIELDS
+                and (isinstance(item, str) or key == "uncertainties") else secrets,
+                prose_secrets=prose_secrets)
+            for key, item in value.items() if not _SECRET_FIELD.fullmatch(key)
+        }
     if isinstance(value, (tuple, list)):
-        return [public_run_data(item, secrets) for item in value]
+        return [public_run_data(item, secrets, prose_secrets=prose_secrets) for item in value]
     if isinstance(value, str):
-        text = _QUERY_SECRET.sub(r"\1[redacted]", _BEARER.sub("Bearer [redacted]", value))
         for secret in secrets:
-            text = text.replace(secret, "[redacted]")
-        return text
+            value = value.replace(secret, "[redacted]")
+        return _QUERY_SECRET.sub(r"\1[redacted]", _BEARER.sub("Bearer [redacted]", value))
     return value
 
 
@@ -243,6 +221,18 @@ def manual_query_groups(state, conversation, stamp):
     return projected
 
 
+class RunEventsSignal:
+    """Wake subscribers after a SQLite write. The event carries no data."""
+
+    def __init__(self):
+        self.subscribers = 0
+        self.changed = asyncio.Event()
+
+    def notify(self):
+        previous, self.changed = self.changed, asyncio.Event()
+        previous.set()
+
+
 class ChatService:
     def __init__(self, repo, project: Path, application=None):
         self.repo = repo
@@ -253,12 +243,14 @@ class ChatService:
         self.stack = AsyncExitStack()
         self.tasks = {}
         self.run_budgets = {}
+        self.event_signals = {}
         self.model = None
         self.registry = None
         self.knowledge = None
         self.official_corpus = None
         self.corpus_status = "not_configured"
         self.public_evidence = EvidenceCache()
+        self.session_reads = SessionReadCache()
         self.limits = {}
         self.catalog_cache = {}
         self.discovery_status = {}
@@ -559,6 +551,22 @@ class ChatService:
         groups = await asyncio.gather(*(discover(name) for name in names))
         return list(adapt_catalog([item for group in groups for item in group]))
 
+    def watch_events(self, run_id):
+        signal = self.event_signals.get(run_id)
+        if signal is None:
+            signal = self.event_signals[run_id] = RunEventsSignal()
+        signal.subscribers += 1
+        return signal
+
+    def unwatch_events(self, run_id, signal):
+        signal.subscribers -= 1
+        if not signal.subscribers and self.event_signals.get(run_id) is signal:
+            self.event_signals.pop(run_id)
+
+    def notify_events(self, run_id):
+        if signal := self.event_signals.get(run_id):
+            signal.notify()
+
     def launch(self, owner, run_id, question, prior, conversation, token=None):
         queued_at = time.monotonic()
         reference = datetime.fromisoformat(prior["turn_at"]) if "turn_at" in prior else travel_clock()
@@ -581,8 +589,6 @@ class ChatService:
         queued_at = time.monotonic() if queued_at is None else queued_at
         if budget is None:
             budget = budget_for_turn(question, snapshot, queued_at=queued_at, deadline=deadline)
-        elif deadline is not None:
-            budget.deadline = min(budget.deadline, deadline)
         budget_token = ACTIVE_BUDGET.set(budget)
         timings = {}
         execution_started = None
@@ -616,9 +622,14 @@ class ChatService:
         composer.memory_session = memory_session
         credentials = self.settings.credential_values() if self.settings else ()
         credentials = (*credentials, *getattr(self, "child_credentials", {}).values())
-        secrets = sorted({form for value in credentials if len(value) >= 8
-                          for form in (value, quote(value, safe=""))}, key=len, reverse=True)
+        display_secrets = sorted({form for value in credentials if isinstance(value, str) and value
+                                  for form in (value, quote(value, safe=""))}, key=len, reverse=True)
+        # Short credentials still protect human-facing text. Do not replace
+        # incidental matches in the protocol's field names or state enums.
+        secrets = [value for value in display_secrets if len(value) >= 8]
 
+
+        emit_lock = asyncio.Lock()
 
         async def emit(kind, payload):
             payload = public_run_data(payload, secrets)
@@ -629,12 +640,16 @@ class ChatService:
             if kind == "tool.finished":
                 completed_tools.append(payload)
                 payload = {key: payload[key] for key in ("run_id", "observed_at", "id", "tool", "name", "status",
-                                                         "observation_id", "elapsed_ms") if key in payload}
+                                                         "observation_id", "elapsed_ms", "cache_reuse") if key in payload}
             elif kind == "model.started":
                 model_turns.append(payload)
             if kind not in {"run.started", "run.completed", "run.partial", "run.failed",
                             "run.needs_input", "run.cancelled", "run.interrupted"}:
-                await run_in_threadpool(agent_storage.event, self.repo, owner, run_id, kind, payload)
+                async with emit_lock:
+                    if await run_in_threadpool(agent_storage.event, self.repo, owner, run_id, kind, payload):
+                        self.notify_events(run_id)
+
+        answer_stream = AnswerStream(emit, display_secrets) if isinstance(self.model, RadeonRuntime) else None
 
         query = task_state = None
         generated_itinerary = None
@@ -1057,9 +1072,14 @@ class ChatService:
                                     continue
                                 sources[plan_field] = ("current_message" if entry.get("message_id") == message_id
                                                        else "user_quote")
+                        return_slot = state["slots"].get("return_constraint")
+                        retracted_conditions = ({"origin", "return_constraint"} & memory_session.changed_fields
+                                                - state["slots"].keys()) if memory_session is not None else ()
                         draft = await planner.draft(token, owner, question, prior, current_form, trace,
                                                     snapshot.get("reasoning_effort"), proposal=proposal,
-                                                    form_sources=sources)
+                                                    form_sources=sources,
+                                                    return_recorded_at=(return_slot or {}).get("recorded_at"),
+                                                    retracted_conditions=retracted_conditions)
                     except PlanInput as error:
                         if error.field == "planner":
                             return reply(run_id, "partial", str(error), "answer", trace)
@@ -1136,12 +1156,13 @@ class ChatService:
             from backend.agent.runtime import run_agent
             from backend.agent.url_policy import web_read_declined
             evidence_mode = self.settings.evidence_mode if self.settings else "live"
-            if web_read_declined(place_request or original_question):
-                evidence_mode = "offline"
+            web_declined = web_read_declined(place_request or original_question)
+            notice_evidence_mode = "offline" if web_declined else evidence_mode
+            prefer_official = not (self.settings and self.settings.get("TRAVEL_EVIDENCE_MODE"))
             official = self.official_corpus
             corpus_status = self.corpus_status
             services = set(self.limits)
-            if evidence_mode == "offline":
+            if notice_evidence_mode == "offline":
                 services.difference_update({"travel-search", "parallel-search"})
             catalog = await self.catalog(services)
             dining = bool(self.settings and self.settings.enabled("dining") and self.settings.get("AMAP_KEY"))
@@ -1245,6 +1266,9 @@ class ChatService:
                     raise asyncio.CancelledError()
 
             class LimitedCalls:
+                def check_weather_input(self, arguments):
+                    transport.weather_input(arguments)
+
                 async def call(self, alias, arguments):
                     if alias not in tools:
                         raise MCPRegistryError("authorization")
@@ -1260,7 +1284,8 @@ class ChatService:
                             raise asyncio.CancelledError()
                         verifier = NoticeVerifier(catalog, self.call, cache=public_evidence, owner=(owner, conversation),
                                                   official=official,
-                                                  evidence_mode=evidence_mode, corpus_status=corpus_status)
+                                                  evidence_mode=notice_evidence_mode, corpus_status=corpus_status,
+                                                  prefer_official=prefer_official)
                         return await verifier.verify(arguments, tool_question)
                     if tool["service_id"] == KB_SERVICE:
                         if not await run_in_threadpool(agent_storage.is_running, repo, owner, run_id):
@@ -1291,6 +1316,17 @@ class ChatService:
                                         _reasoning_effort=effort)
                 if effective_tokens is not None:
                     model.effective_max_tokens = partial(effective_tokens, reasoning_effort=effort)
+            kb_version = tuple(getattr(knowledge, field, None) for field in ("version", "index_version"))
+            session_read_versions = {"weather_forecast": "open-meteo", "route": "osm"}
+            if all(isinstance(version, str) and version for version in kb_version):
+                session_read_versions[KB_TOOL["original_name"]] = (
+                    *kb_version, getattr(getattr(knowledge, "vectors", None), "version", None),
+                )
+
+            def session_weather_scope(arguments):
+                point, target, label, coverage = transport.weather_input(arguments)
+                return (point.id, point.coordinates, target.isoformat(), label, coverage)
+
             result = await run_agent(tool_question, model, LimitedCalls(), catalog,
                                    run_id=run_id, prior_messages=prior, emit=emit,
                                    memory_state=snapshot["state"], preferences=preferences,
@@ -1304,6 +1340,10 @@ class ChatService:
                                    check_running=check_running, memory_session=memory_session,
                                    on_memory_change=on_memory_change if memory_session is not None else None,
                                    observation_sanitizer=lambda value: public_run_data(value, secrets),
+                                   session_reads=None if snapshot.get("force_refresh") or snapshot.get("historical_replay")
+                                                      else self.session_reads,
+                                   session_read_versions=session_read_versions,
+                                   session_weather_scope=session_weather_scope, answer_stream=answer_stream,
                                    no_progress_limit=(self.settings.no_progress_limit if self.settings
                                                       else DEFAULT_NO_PROGRESS_LIMIT))
             if result["result"]["kind"] in {"itinerary", "candidate_choices"}:
@@ -1311,7 +1351,9 @@ class ChatService:
             return task_state.link_choice(displayed_choices(run_id, result, infer_place_choice=False))
 
         try:
-            result = await asyncio.wait_for(execute(), timeout=budget.remaining())
+            async with asyncio.timeout(None) as timeout:
+                with budget.enforce_deadline(timeout, earlier=deadline):
+                    result = await execute()
             state = result.get("state", result.get("status", "failed"))
             if query and query.get("kind"):
                 result["_travel_query"] = query
@@ -1321,8 +1363,12 @@ class ChatService:
                 raise ValueError("invalid agent terminal state")
             result = composer.compose(result, task_state)
         except asyncio.CancelledError:
+            if answer_stream is not None:
+                await answer_stream.reset("aborted")
             raise
         except Exception as exc:
+            if answer_stream is not None:
+                await answer_stream.reset("aborted")
             state, reason = "failed", "deadline" if isinstance(exc, TimeoutError) else "runtime_failure"
             result = {"schema_version": "2.0", "run_id": run_id, "state": state, "assistant_text": "本轮查询未完成。",
                       "trace": runtime_trace or {"model": model_turns, "tools": completed_tools},
@@ -1381,7 +1427,10 @@ class ChatService:
         result_trace = result.setdefault("trace", {})
         delivery = result_trace.setdefault("answer_delivery", {"repair_count": 0})
         source = result_trace.get("reply_composer", {}).get("source", "workflow")
-        delivered = result["assistant_text"]
+        delivered = result["assistant_text"] = public_run_data(result["assistant_text"], display_secrets)
+        for field in ("accepted_final_text", "model_final_text"):
+            if field in delivery:
+                delivery[field] = public_run_data(delivery[field], display_secrets)
         delivery.update(delivered_text=delivered, source=source)
         if "rewrite_reason" not in delivery:
             if source == "verified_fallback":
@@ -1409,27 +1458,52 @@ class ChatService:
             result["_url_provenance"] = sources.saved_records()[-MAX_SOURCES:]
         if archive := result["trace"].pop("_observation_archive", None):
             result["_observation_archive"] = archive
+            from backend.agent.observations import visitor_sources
+            if references := visitor_sources(archive, result.get("evidence_ids", ()), delivered):
+                result["sources"] = references
+        activity = {}
+        for row in completed_tools:
+            call_id, name = row.get("id"), row.get("name") or row.get("tool")
+            if call_id and name:
+                activity[call_id] = {"call_id": call_id, "name": name, "status": row.get("status", "returned"),
+                                     **({"elapsed_ms": row["elapsed_ms"]} if "elapsed_ms" in row else {}),
+                                     **({"cache_reused": True} if row.get("cache_reuse") else {})}
+        if activity:
+            result["tool_activity"] = list(activity.values())[:32]
+        if answer_stream is not None:
+            if state == "failed" or not delivered.startswith(answer_stream.published):
+                await answer_stream.reset("invalid")
+            else:
+                await answer_stream.flush()
+            result_trace["answer_stream"] = answer_stream.summary()
         from backend.skills.runtime import record_delivery
         record_delivery(result, task_state.goals if task_state else {})
         for discovered in discoveries:
             await emit("catalog.discovered", discovered)
-        await emit("run.finished", {"status": state, "elapsed_ms": round((time.monotonic() - queued_at) * 1000)})
-        stored = public_run_data(result, secrets)
+        elapsed_ms = round((time.monotonic() - queued_at) * 1000)
+        stored = public_run_data(result, secrets, prose_secrets=display_secrets)
         if (memory_session is not None and memory_session.payloads and state in {"completed", "partial", "needs_input"}
                 and not result_trace.get("memory_patch_rejected")):
             private_patches = list(memory_session.payloads)
-            if private_patches == public_run_data(private_patches, secrets):
+            preserve_reply = (result_trace.get("answer_delivery", {}).get("memory_write_required") is False
+                              and stored["result"].get("kind") == "answer")
+            if private_patches == public_run_data(private_patches, display_secrets):
                 stored["_memory_patches"] = private_patches
+                stored["_memory_requires_commit"] = not preserve_reply
             else:
-                stored["assistant_text"] = "这次会话条件没有更新。请只提供与旅行相关的条件。"
-                if stored["result"].get("kind") == "clarification":
-                    stored["result"]["question"] = stored["assistant_text"]
-                stored["trace"]["answer_delivery"].update(delivered_text=stored["assistant_text"],
-                                                            rewrite_reason="memory_source_unavailable")
-        await run_in_threadpool(agent_storage.finish, self.repo, owner, run_id, state, stored)
+                agent_storage._memory_commit_rejected(stored, "memory_source_unavailable", preserve_reply=preserve_reply)
+                state = stored["state"]
+                if answer_stream is not None and not preserve_reply:
+                    await answer_stream.reset("invalid")
+                for field in ("_travel_query", "_task_state", "_waiting_choice", "_offered_forms",
+                              "_form_gate", "_url_provenance", "_revision_flow"):
+                    stored.pop(field, None)
+        await run_in_threadpool(agent_storage.finish, self.repo, owner, run_id, state, stored, elapsed_ms=elapsed_ms)
+        self.notify_events(run_id)
 
     async def cancel(self, owner, run_id):
         state = await run_in_threadpool(agent_storage.finish, self.repo, owner, run_id, "cancelled")
+        self.notify_events(run_id)
         if state == "cancelled":
             if budget := self.run_budgets.get(run_id):
                 budget.cancel()

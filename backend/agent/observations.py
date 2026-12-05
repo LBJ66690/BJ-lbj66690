@@ -37,7 +37,7 @@ FIELDS = {
     "verify_travel_notice": "mode claim evidence fields stages official_links summary_candidates data_mode source_mode "
                             "corpus_status booking_conflict",
     "search_guizhou_knowledge": "corpus_version upstream_commit index_version retrieval_mode vector_index_version "
-                                "historical_only freshness_notice candidate_count reason hits",
+                                "historical_only freshness_notice candidate_count reason query hits",
     "resolve_guizhou_place": "status catalog_version matches",
     "read_saved_trip": "status trip_id revision poi_ids",
     "search_map_places": "query provider places",
@@ -126,7 +126,7 @@ def citation_scope(name, data, status, now):
             supports = set(claim.get("evidence_ids", ()))
             return "current" if any(row.get("evidence_id") in supports for row in usable) else "historical"
         return "document" if any(row.get("data_mode") != "snapshot" for row in usable) else "historical"
-    if status == "no_evidence":
+    if status in {"no_evidence", "unavailable", "failed"}:
         return "none"
     # A travel note can support the author's past experience alongside a live forecast.
     if expired(data, now) or (data.get("historical_only") and name != "search_guizhou_knowledge"):
@@ -188,6 +188,51 @@ def references(data, page_rows=()):
     return list(seen.values())
 
 
+def visitor_sources(archive, evidence_ids, answer):
+    """Project only source metadata that the delivered answer can attribute."""
+    from travel_evidence_reader import original_url
+
+    used = set(evidence_ids)
+    sources = {}
+    live_tools = {"weather_forecast", "route", "get-tickets", "search_flights", "hotel_search", "taxi_quote"}
+    for row in archive:
+        if row.get("evidence_id") not in used:
+            continue
+        body = row["data"].get("result", row["data"])
+        tool = row["tool"]
+        items = []
+        if tool == "verify_travel_notice":
+            support = set((body.get("claim") or {}).get("evidence_ids", ()))
+            items = [(item, "official", item.get("evidence_id") in support) for item in body.get("evidence", ())
+                     if isinstance(item, dict) and item.get("data_mode") != "snapshot"]
+        elif tool == "search_guizhou_knowledge":
+            scope = "history" if body.get("historical_only") else "local_kb"
+            items = [(item, scope, False) for item in body.get("hits", ()) if isinstance(item, dict)]
+        elif tool == "web_fetch":
+            items = [(item, "web", False) for item in body.get("results", ()) if isinstance(item, dict)]
+        elif tool in live_tools:
+            items = [(body, "supplier" if row.get("data_mode") != "fixture" else "fixture", True)]
+        for item, scope, directly_attributed in items:
+            raw = item.get("source_url") or item.get("url")
+            url = original_url(raw) if isinstance(raw, str) else None
+            if not directly_attributed and (not url or url not in answer):
+                continue
+            title = item.get("title") or item.get("publisher") or item.get("provider")
+            if not url and not isinstance(title, str):
+                continue
+            stamp = (item.get("valid_from") or item.get("effective_from") or item.get("published_at")
+                     or item.get("checked_at") or item.get("observed_at") or item.get("date"))
+            packet = {"scope": scope, "needs_verification": scope in {"history", "web"}}
+            if isinstance(title, str):
+                packet["title"] = title[:180]
+            if url:
+                packet["url"] = url
+            if isinstance(stamp, str):
+                packet["applicable_at"] = stamp[:64]
+            sources.setdefault((scope, url, packet.get("title")), packet)
+    return list(sources.values())[:12]
+
+
 def bounded_details(value, omitted, *, key="", depth=0):
     """Project supplementary content and record everything omitted from this page."""
     if depth >= 8 and isinstance(value, (dict, list)):
@@ -223,7 +268,7 @@ class ObservationStore:
         self.pages = {}
         self.evidence_count = 0
 
-    def accept(self, name, call_id, data, arguments, bound, status):
+    def accept(self, name, call_id, data, arguments, bound, status, *, reuse=None):
         now = utc_now()
         full = clean_payload(data)
         if self.sanitize:
@@ -247,11 +292,22 @@ class ObservationStore:
                 "data_mode": mode_for(name, body, refs), "observed_at": now.isoformat(),
                 "applicability": applicability, "citation_scope": scope, "evidence_id": evidence_id,
                 "source_refs": refs}
-        status = "no_evidence" if scope in {"historical", "none"} else status
+        if status not in {"unavailable", "failed"} and scope in {"historical", "none"}:
+            status = "no_evidence"
+        if reuse is not None:
+            meta["cache_reuse"] = reuse
         record = {**meta, "status": status, "data": full}
         self.archive.append(record)
         self.records[observation_id] = record
         summary = self._page(record, 0)
+        if reuse and reuse["cache_layer"] == "batch" and name == "search_guizhou_knowledge":
+            # The preceding native tool message already presents the same page.
+            # Keep a distinct observation and cursor without duplicating its excerpts in the prompt.
+            cursor = uuid4().hex
+            self.cursors[cursor] = (observation_id, 0)
+            summary["data"] = {key: value for key, value in summary["data"].items() if key != "hits"}
+            summary.update(next_cursor=cursor, truncated=True,
+                           note="同批同条件数据，查看 source_tool_call_id 的回执原文。")
         self.index.append({**meta, "source_refs": summary["source_refs"], "truncated": summary["truncated"],
                            "status": status})
         return summary
@@ -280,14 +336,22 @@ class ObservationStore:
         if primary is not None:
             rows = data[primary]
             page_rows = rows[offset:offset + limit]
-            clean[primary] = bounded_details(page_rows, omitted, key=primary)
+            page = bounded_details(page_rows, omitted, key=primary)
+            if tool == "search_guizhou_knowledge":
+                for hit in page:
+                    material = hit.get("material")
+                    if material and hit.get("excerpt") == material.get("text"):
+                        # The same original is already present in excerpt; keep its provenance.
+                        material.pop("text")
+            clean[primary] = page
             if offset + limit < len(rows):
                 next_cursor = uuid4().hex
                 self.cursors[next_cursor] = (record["observation_id"], offset + limit)
         if tool in {"hotel_search", "search_flights"}:
             clean.setdefault("tax_status", "unknown")
         packet = {key: value for key, value in record.items() if key not in {"data", "source_refs", "evidence_id"}}
-        source_refs = references(data, page_rows)[:4]
+        source_data = clean if tool in {"search_guizhou_knowledge", "web_fetch"} else data
+        source_refs = references(source_data, page_rows)[:4]
         packet.update(data={"result": clean} if nested else clean,
                       source_refs=bounded_details(source_refs, omitted, key="source_refs"),
                       truncated=bool(next_cursor or omitted), next_cursor=next_cursor)

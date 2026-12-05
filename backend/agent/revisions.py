@@ -634,6 +634,9 @@ async def run_revision(chat, owner, run_id, question, snapshot, token, action, *
     if action not in {"receipt","stale"} and current.revision!=revision:
         flow["pending"] = []
         return answer("这趟行程已经有新版本。请重新打开最新版本，再改这一次。")
+    from backend.dispatch_budget import ACTIVE_BUDGET
+    if action not in {"receipt", "stale", "confirm", "discard"} and (budget := ACTIVE_BUDGET.get()):
+        budget.admit(profile="planner", reason="owned_trip_revision")
     days = current.timeline["result"]["days"] if current.timeline else []
     day = selected_day(days,question)
     if action == "map_add":

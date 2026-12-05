@@ -2,10 +2,12 @@ import asyncio
 import json
 import math
 import re
+from contextlib import asynccontextmanager
 
 import httpx2
 
 from .radeon import RadeonError
+from .stream_choice import MAX_STREAM_FIELD, StreamChoice
 from backend.dispatch_budget import bounded_timeout, dispatch
 from backend.retry_policy import RetryPolicy, http_retry_code, retry_after_seconds, retry_chain_active
 from travel_radeon import RADEON_ENDPOINT, RADEON_MODEL
@@ -13,6 +15,7 @@ from travel_radeon import RADEON_ENDPOINT, RADEON_MODEL
 
 DEFAULT_REASONING_EFFORT = "max"
 CHAT_REASONING_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+MAX_STREAM_WIRE = 2 * 1024 * 1024
 
 
 def _error(code):
@@ -132,7 +135,7 @@ class RadeonRuntime:
             raise _error("transport_error")
         await self._wait(self._semaphore.acquire(), deadline, "total_timeout")
 
-    def _http_error(self, response):
+    def _http_error(self, response, *, stream=False):
         status = response.status_code
         try:
             payload = response.json()
@@ -148,7 +151,10 @@ class RadeonRuntime:
             429: ("rate_limited", "模型服务达到限流。"),
         }.get(status, ("service_unavailable", "模型服务暂不可用。") if status >= 500
               else ("model_http", "模型服务未能处理请求。"))
-        if status == 400 and any(term in detail for term in ("response_format", "json_schema")):
+        if stream and status in {400, 422, 501} and ("stream" in detail or status == 501) and (
+                status == 501 or any(term in detail for term in ("unsupported", "not support", "不支持"))):
+            code, message = "unsupported_stream", "模型服务未接受本次流式请求。"
+        elif status == 400 and any(term in detail for term in ("response_format", "json_schema")):
             code, message = "unsupported_response_format", "模型服务未接受本次结构化输出格式。"
         request_id = response.headers.get("x-request-id") or response.headers.get("request-id")
         if not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", request_id) or self._key in request_id:
@@ -163,13 +169,104 @@ class RadeonRuntime:
     def _retry_after(response):
         return retry_after_seconds(response.headers.get("Retry-After"))
 
-    async def turn(self, messages, *, max_tokens=400, tools=None,
-                   tool_choice=None, response_format=None, reasoning_effort=None):
+    @asynccontextmanager
+    async def _stream_response(self, body, deadline):
+        candidate = self._client.stream(
+            "POST", self.endpoint, json=body,
+            headers={**self._headers(), "Accept": "text/event-stream"},
+        )
+        response = await self._wait(candidate.__aenter__(), deadline, "first_byte_timeout", self._idle_timeout)
+        try:
+            yield response
+        finally:
+            await candidate.__aexit__(None, None, None)
+
+    async def _stream_packets(self, response, deadline):
+        lines = response.aiter_lines().__aiter__()
+        parts, length, total = [], 0, 0
+        first = True
+        while True:
+            try:
+                line = await self._wait(lines.__anext__(), deadline, "first_byte_timeout", self._idle_timeout)
+            except StopAsyncIteration:
+                raise _error("stream_incomplete") from None
+            if first:
+                line = line.removeprefix("\ufeff")
+                first = False
+            if line.startswith("data:"):
+                data = line[5:].removeprefix(" ")
+                length += len(data)
+                total += len(data)
+                if length > MAX_STREAM_FIELD or total > MAX_STREAM_WIRE:
+                    raise _error("invalid_response")
+                parts.append(data)
+            if line or not parts:
+                continue
+            raw = "\n".join(parts)
+            parts, length = [], 0
+            if raw.strip() == "[DONE]":
+                yield "[DONE]"
+                return
+            try:
+                payload = json.loads(raw)
+            except (ValueError, RecursionError):
+                raise _error("invalid_response") from None
+            if not isinstance(payload, dict):
+                raise _error("invalid_response")
+            yield payload
+
+    def _json_result(self, response, body, budget):
+        if not 200 <= response.status_code < 300:
+            return self._http_error(response, stream=body["stream"])
+        try:
+            payload = response.json()
+        except (TypeError, ValueError):
+            raise _error("invalid_response") from None
+        if not isinstance(payload, dict):
+            raise _error("invalid_response")
+        if budget is not None:
+            budget.record_model_usage(body["max_tokens"], payload.get("usage"))
+        if body["stream"]:
+            payload["_stream_mode"] = "buffered"
+        return payload
+
+    async def _request_turn(self, body, deadline, budget, on_delta):
+        if on_delta is None:
+            response = await self._wait(
+                self._client.post(self.endpoint, json=body, headers=self._headers()),
+                deadline, "first_byte_timeout")
+            return response, self._json_result(response, body, budget)
+        async with self._stream_response(body, deadline) as response:
+            content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().casefold()
+            if not 200 <= response.status_code < 300 or content_type != "text/event-stream":
+                await self._wait(response.aread(), deadline, "first_byte_timeout", self._idle_timeout)
+                return response, self._json_result(response, body, budget)
+            merged = StreamChoice()
+            try:
+                async for packet in self._stream_packets(response, deadline):
+                    if packet == "[DONE]":
+                        return response, merged.payload()
+                    if content := merged.consume(packet):
+                        await on_delta(content)
+            finally:
+                if budget is not None:
+                    budget.record_model_usage(body["max_tokens"], merged.usage)
+            raise _error("stream_incomplete")
+
+    async def turn(self, messages, *, max_tokens=400, tools=None, tool_choice=None,
+                   response_format=None, reasoning_effort=None, on_delta=None):
         if reasoning_effort is not None and reasoning_effort not in CHAT_REASONING_EFFORTS:
             raise ValueError("Invalid chat reasoning effort")
-        body = self._body(messages, max_tokens, stream=False, reasoning_effort=reasoning_effort)
+        body = self._body(messages, max_tokens, stream=on_delta is not None, reasoning_effort=reasoning_effort)
         deadline = self._deadline()
         await self._acquire(deadline)
+        delivered = False
+
+        async def receive(content):
+            nonlocal delivered
+            delivered = True
+            await on_delta(content)
+
         try:
             for name, value in (("tools", tools), ("tool_choice", tool_choice),
                                 ("response_format", response_format)):
@@ -182,12 +279,11 @@ class RadeonRuntime:
                 self._reserve(body, retry=attempt > 1)
                 try:
                     with dispatch("model", tokens=body["max_tokens"], retry=attempt > 1) as budget:
-                        response = await self._wait(
-                            self._client.post(self.endpoint, json=body, headers=self._headers()),
-                            deadline, "first_byte_timeout")
+                        response, payload = await self._request_turn(body, deadline, budget,
+                                                                     receive if on_delta is not None else None)
                 except RadeonError as error:
                     decision = policy.decide(error.code, attempt, remaining=deadline-clock())
-                    if not decision.retryable:
+                    if delivered or not decision.retryable:
                         raise
                     await self._wait(policy.wait(decision), deadline, "total_timeout")
                     continue
@@ -196,16 +292,6 @@ class RadeonRuntime:
                 if decision.retryable:
                     await self._wait(policy.wait(decision), deadline, "total_timeout")
                     continue
-                if not 200 <= response.status_code < 300:
-                    return response.status_code, self._http_error(response)
-                try:
-                    payload = response.json()
-                except (TypeError, ValueError):
-                    raise _error("invalid_response") from None
-                if not isinstance(payload, dict):
-                    raise _error("invalid_response")
-                if budget is not None:
-                    budget.record_model_usage(body["max_tokens"], payload.get("usage"))
                 return response.status_code, payload
         finally:
             self._semaphore.release()
@@ -214,49 +300,26 @@ class RadeonRuntime:
         body = self._body(messages, max_tokens, stream=True)
         deadline = self._deadline()
         await self._acquire(deadline)
-        stream = None
+        usage = None
+        completed = False
         try:
             self._reserve(body)
             with dispatch("model", tokens=body["max_tokens"]) as budget:
-                candidate = self._client.stream(
-                    "POST", self.endpoint,
-                    json=body, headers=self._headers())
-                response = await self._wait(candidate.__aenter__(), deadline,
-                                            "first_byte_timeout", self._idle_timeout)
-                stream = candidate
-            if not 200 <= response.status_code < 300:
-                raise _error("transport_error")
-            lines = response.aiter_lines().__aiter__()
-            usage = None
-            while True:
                 try:
-                    line = await self._wait(lines.__anext__(), deadline,
-                                            "first_byte_timeout", self._idle_timeout)
-                except StopAsyncIteration:
-                    break
-                if not line.startswith("data:"):
-                    continue
-                data = line[5:].strip()
-                if not data:
-                    continue
-                if data == "[DONE]":
+                    async with self._stream_response(body, deadline) as response:
+                        if not 200 <= response.status_code < 300:
+                            raise _error("transport_error")
+                        async for packet in self._stream_packets(response, deadline):
+                            if packet == "[DONE]":
+                                completed = True
+                                break
+                            if isinstance(report := packet.get("usage"), dict) and report:
+                                usage = report
+                            yield packet
+                finally:
                     if budget is not None:
                         budget.record_model_usage(body["max_tokens"], usage)
-                    yield "[DONE]"
-                    return
-                try:
-                    payload = json.loads(data)
-                except (TypeError, ValueError):
-                    raise _error("invalid_response") from None
-                if not isinstance(payload, dict):
-                    raise _error("invalid_response")
-                if isinstance(payload.get("usage"), dict) and payload["usage"]:
-                    usage = payload["usage"]
-                yield payload
-            raise _error("stream_incomplete")
         finally:
-            try:
-                if stream is not None:
-                    await stream.__aexit__(None, None, None)
-            finally:
-                self._semaphore.release()
+            self._semaphore.release()
+        if completed:
+            yield "[DONE]"

@@ -14,6 +14,14 @@ LOCAL_LIMITS = {"local.read_skill": 2, "local.discover_capabilities": 2, "local.
                 "local.read_observation": 2, "local.read_conversation_history": 2, "local.apply_memory_patch": 2, "local.offer_travel_form": 4, "local.propose_trip_draft": 2,
                 "local.preview_saved_trip_edit": 2}
 
+# Elapsed time, model HTTP requests, logical tool calls, external requests.
+TURN_PROFILES = {
+    "simple": (120, 6, 4, 6),
+    "composite": (180, 12, 8, 16),
+    "dependent": (240, 16, 12, 24),
+    "planner": (180, 6, 4, 64),
+}
+
 
 class DispatchLimit(RuntimeError):
     def __init__(self, code):
@@ -23,7 +31,8 @@ class DispatchLimit(RuntimeError):
 
 class DispatchBudget:
     def __init__(self, *, deadline, max_external_requests, max_model_requests=None, max_output_tokens=None,
-                 max_logical_tool_calls=None, final_output_tokens=0, profile=None):
+                 max_logical_tool_calls=None, final_output_tokens=0, profile=None, accepted_at=None,
+                 hard_deadline=None):
         self.deadline = deadline
         self.max_external_requests = max_external_requests
         self.max_model_requests = max_model_requests
@@ -31,6 +40,10 @@ class DispatchBudget:
         self.max_logical_tool_calls = max_logical_tool_calls
         self.final_output_tokens = final_output_tokens
         self.profile = profile
+        self._accepted_at = accepted_at
+        self._hard_deadline = hard_deadline
+        self._profile_changes = []
+        self._timeout = None
         self._lock = Lock()
         self._counts = Counter()
         self._results = Counter()
@@ -50,6 +63,52 @@ class DispatchBudget:
     def cancel(self):
         with self._lock:
             self._cancelled = True
+
+    @contextmanager
+    def enforce_deadline(self, timeout, *, earlier=None):
+        if earlier is not None:
+            self.deadline = min(self.deadline, earlier)
+            if self._hard_deadline is not None:
+                self._hard_deadline = min(self._hard_deadline, earlier)
+        self._timeout = timeout
+        timeout.reschedule(asyncio.get_running_loop().time() + self.remaining())
+        try:
+            yield
+        finally:
+            self._timeout = None
+
+    def admit(self, *, reason, profile=None, quote=False):
+        """Use an existing tier after the execution path has established the work."""
+        with self._lock:
+            if self._accepted_at is None or self.stop_reason:
+                return
+            old_profile, old_deadline = self.profile, self.deadline
+            profile = profile or old_profile
+            seconds, models, actions, external = TURN_PROFILES[profile]
+            # Planning and multi-goal work have distinct limits. Once either
+            # workflow owns the turn, do not pool the two sets of allowances.
+            if profile != old_profile and (old_profile == "simple" or
+                                             (old_profile, profile) == ("composite", "dependent")):
+                self.profile = profile
+                self.max_model_requests = models
+                self.max_logical_tool_calls = actions
+                self.max_external_requests = external
+                self.max_output_tokens = models * self.final_output_tokens
+            elif profile != old_profile:
+                seconds = TURN_PROFILES[old_profile][0]
+            admitted_deadline = min(self._hard_deadline, self._accepted_at + (240 if quote else seconds))
+            self.deadline = max(old_deadline, admitted_deadline)
+            if old_profile == self.profile and old_deadline == self.deadline:
+                return
+            self._profile_changes.append({
+                "from": old_profile, "to": self.profile, "reason": reason,
+                "model_requests": self._counts["model_requests"],
+                "logical_tool_calls": self._counts["logical_tool_calls"],
+                "external_requests": self._counts["external_requests"],
+                "deadline": self.deadline,
+            })
+            if self._timeout is not None and old_deadline != self.deadline:
+                self._timeout.reschedule(asyncio.get_running_loop().time() + self.remaining())
 
     def _model_available(self, tokens, final):
         kept_requests = int(not final)
@@ -73,8 +132,8 @@ class DispatchBudget:
         return "external_requests", self.max_external_requests
 
     def can_dispatch(self, kind):
-        counter, limit = self._dispatch_counter(kind)
         with self._lock:
+            counter, limit = self._dispatch_counter(kind)
             return bool(self.remaining()) and (limit is None or self._counts[counter] < limit)
 
     def _check_reservation(self, kind, tokens, final):
@@ -144,6 +203,7 @@ class DispatchBudget:
                 "output_tokens": counts["observed_output_tokens"] if counts["output_usage_reports"]
                 == counts["model_requests"] and counts["output_usage_reports"] else None,
                 "profile": self.profile,
+                "profile_changes": list(self._profile_changes),
                 "deadline": self.deadline,
                 "limits": {
                     "external_requests": self.max_external_requests, "model_requests": self.max_model_requests,

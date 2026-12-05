@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, patch
 
 from travel_evidence import Material, ToolResult
 import test_r04_conditions as cases
+from test_r07_sources import explicit_web
 
 SEARCH = "web_search"
 FETCH = "web_fetch"
@@ -64,6 +65,8 @@ class WebDelivery(unittest.TestCase):
             name = self.calls[len(replies)]
             params = ({"search_queries": ["黔中市资料馆 公开说明"], "objective": "查找资料馆公开说明"} if name == SEARCH
                       else {"urls": [URL], "objective": "核对资料馆休息日"} if name == FETCH else {"path": "private_r07_fixture.txt"})
+            if name == SEARCH:
+                params["leg"] = explicit_web(messages, QUESTION)
             return self.model_packet(tool_calls=[{"id": f"fixture-{name}", "type": "function",
                                                   "function": {"name": name, "arguments": json.dumps(params)}}])
         if self.final_text is None:

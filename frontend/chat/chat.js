@@ -3,7 +3,8 @@
 const API = "/api/v2";
 const TERMINAL = new Set(["run.completed", "run.partial", "run.needs_input", "run.failed",
   "run.cancelled", "run.interrupted"]);
-const EVENT_TYPES = ["run.started", "tool.started", "tool.finished", ...TERMINAL];
+const EVENT_TYPES = ["run.started", "model.started", "model.responded", "tool.started", "tool.finished",
+  "answer.started", "answer.delta", "answer.reset", ...TERMINAL];
 const STATE_LABEL = {
   running: "查询中", completed: "已完成", partial: "部分待核实", needs_input: "待你补充",
   failed: "查询失败", cancelled: "已停止", interrupted: "已中断",
@@ -11,7 +12,8 @@ const STATE_LABEL = {
 
 const state = {
   me: null, csrf: null, conversations: [], conversation: null,
-  running: false, activeRun: null, lastSeq: 0, source: null, streamDone: false,
+  running: false, activeRun: null, lastSeq: 0, source: null, stopping: false,
+  recovery: null, reconnectTimer: null,
   placeholder: null, renaming: null, schema: null, trips: [], openTrip: null, pendingTripRef: null,
   formVersion: null, formSlots: {}, formDirty: new Set(), taskContextId: null, taskTripRef: null,
   waitingChoice: null, choiceVersion: null, choiceExpiryTimer: null, suggestionStates: {}, suggestionOutcomes: new Map(),
@@ -21,6 +23,7 @@ const $ = (id) => document.getElementById(id);
 const log = $("log");
 const composerDrafts = new Map();
 const cardDrafts = new Map();
+const streamViews = new WeakMap();
 
 function currentConversationId() {
   return state.conversation?.id || "";
@@ -148,7 +151,11 @@ function setSideStatus(message) { $("side-status").textContent = message || ""; 
 
 function showAuth(message) {
   closeStream();
+  state.me = null;
+  state.csrf = null;
   state.running = false;
+  state.stopping = false;
+  state.placeholder = null;
   state.conversation = null;
   state.taskContextId = null;
   state.taskTripRef = null;
@@ -327,7 +334,106 @@ function candidateOptions(article, options, owner) {
   return list;
 }
 
-function assistantNode({ text, run, runState }) {
+const TOOL_LABEL = {
+  search_guizhou_knowledge: "检索本地知识库",
+  weather_forecast: "查询天气",
+  route: "查询地图路线",
+  route_matrix: "查询路线距离",
+  search_places: "查找地图地点",
+  resolve_guizhou_place: "核对贵州地点",
+  map_route: "查询地图路线",
+  read_skill: "阅读旅行规程",
+  search_travel_sources: "补查网络资料",
+  web_search: "补查网络资料",
+  web_fetch: "读取网页原文",
+  verify_travel_notice: "核验公告",
+  read_observation: "读取查询回执",
+  search_trains: "查询铁路车次",
+  rail_search: "查询铁路车次",
+  "get-tickets": "查询铁路车次",
+  "get-station-code-by-names": "核对铁路车站",
+  flight_search: "查询航班",
+  hotel_search: "查询酒店",
+  search_flights: "查询航班",
+  search_hotels: "查询酒店",
+  preview_itinerary_draft: "校验行程草案",
+  preview_saved_trip_edit: "预览行程修改",
+};
+
+const TOOL_STATUS = {
+  running: "进行中", pass: "已完成", ok: "已完成", completed: "已完成",
+  partial: "部分成功", no_evidence: "无有效资料", no_results: "无有效资料",
+  needs_input: "待补充条件", timeout: "已超时", unavailable: "暂不可用",
+  fail: "失败", failed: "失败", error: "失败",
+  cancelled: "已取消", interrupted: "已中断", skipped: "未执行",
+  reused: "已复用", returned: "已返回，待核对",
+};
+
+function createToolActivity() {
+  const panel = el("details", null, "tool-activity");
+  const title = el("summary", "工具进度");
+  const list = el("ul");
+  panel.dataset.toolActivity = "";
+  panel.append(title, list);
+  const activity = { panel, title, list, calls: new Map(), lastOpen: false, userOpen: undefined };
+  panel.addEventListener("toggle", () => {
+    if (panel.open !== activity.lastOpen) activity.userOpen = panel.open;
+    activity.lastOpen = panel.open;
+  });
+  return activity;
+}
+
+function setActivityOpen(activity, defaultOpen) {
+  // Preserve a visitor's choice even if the native toggle event is still queued.
+  if (activity.panel.open !== activity.lastOpen) activity.userOpen = activity.panel.open;
+  activity.lastOpen = activity.userOpen ?? defaultOpen;
+  activity.panel.open = activity.lastOpen;
+}
+
+function updateToolActivity(activity, data, running) {
+  const id = data.call_id || data.id;
+  if (typeof id !== "string" || !id) return;
+  const previous = activity.calls.get(id);
+  const name = data.name || data.tool || previous?.name;
+  const status = running ? "running" : typeof data.status === "string" ? data.status.toLowerCase() : "unknown";
+  if (!name || (running && previous) || (status === "skipped" && !previous)) return;
+  const row = previous?.row || el("li");
+  row.dataset.toolCallId = id;
+  const label = Object.hasOwn(TOOL_LABEL, name) ? TOOL_LABEL[name] : "执行旅行工具";
+  const statusLabel = Object.hasOwn(TOOL_STATUS, status) ? TOOL_STATUS[status] : "状态待查";
+  const elapsed = Number.isFinite(data.elapsed_ms) && data.elapsed_ms >= 0 ? data.elapsed_ms + " ms" : previous?.elapsed;
+  const summary = typeof data.summary === "string" ? data.summary : previous?.summary;
+  const warning = typeof data.error_message === "string" ? data.error_message : previous?.warning;
+  const reused = data.cache_reused ?? previous?.reused;
+  row.replaceChildren(el("span", [label, statusLabel, elapsed, reused === true && status !== "reused" ? "已复用" : ""]
+    .filter(Boolean).join(" · ")));
+  if (summary) row.append(el("p", summary, "hint"));
+  if (warning) row.append(el("p", warning, "hint"));
+  if (!previous) activity.list.append(row);
+  activity.calls.set(id, { row, name, status, elapsed, summary, warning, reused });
+  activity.title.textContent = "工具进度（" + activity.calls.size + "）";
+}
+
+function completedToolActivity(run, liveActivity) {
+  const activity = liveActivity || createToolActivity();
+  const tools = run?.result?.tool_activity;
+  if (Array.isArray(tools)) {
+    for (const tool of tools) {
+      if (tool && typeof tool === "object") updateToolActivity(activity, tool, false);
+    }
+  }
+  for (const [id, call] of activity.calls) {
+    if (call.status === "running") {
+      const status = ["failed", "cancelled", "interrupted"].includes(run?.state) ? run.state : "unknown";
+      updateToolActivity(activity, { call_id: id, status }, false);
+    }
+  }
+  if (!activity.calls.size) return null;
+  setActivityOpen(activity, false);
+  return activity.panel;
+}
+
+function assistantNode({ text, run, runState, liveActivity }) {
   const article = el("article", null, "msg assistant");
   if (run && run.run_id) article.dataset.runId = run.run_id;
   const head = el("div", null, "msg-head");
@@ -343,7 +449,12 @@ function assistantNode({ text, run, runState }) {
   head.append(stateBadge(queryLabel ? typed.query_status : runState, submission ? "条件已保存" : queryLabel),
     el("span", "助手", "hint"));
   appendParagraphs(body, text);
-  article.append(head, body);
+  article.append(head);
+  if (liveActivity || Array.isArray(run?.result?.tool_activity)) {
+    const activity = completedToolActivity(run, liveActivity);
+    if (activity) article.append(activity);
+  }
+  article.append(body);
   const first = typed?.kind === "task_suggestion" ? typed : typed?.task_suggestion;
   const additional = Array.isArray(typed?.task_suggestions) ? typed.task_suggestions : [];
   const seen = new Set();
@@ -490,7 +601,12 @@ function assistantPlaceholder(label) {
   article.dataset.placeholder = "true";
   const head = el("div", null, "msg-head");
   head.append(stateBadge("running", label || "查询中"));
-  article.append(head, el("p", "正在查询，结果会显示在这里。", "hint"));
+  const hint = el("p", "正在查询，结果会显示在这里。", "hint");
+  const candidate = el("div", null, "msg-body");
+  candidate.dataset.answerCandidate = "";
+  candidate.hidden = true;
+  article.append(head, hint, candidate);
+  streamViews.set(article, { hint, candidate, answerId: null, activity: null });
   return article;
 }
 
@@ -742,23 +858,31 @@ async function loadTrips() {
   renderTrips();
 }
 
-async function openSavedTrip(tripId) {
+async function openSavedTrip(tripId, { expectedRevision, bind = true } = {}) {
   const ownerConversation = currentConversationId();
   const version = await api(`/trips/${encodeURIComponent(tripId)}`);
   if (ownerConversation !== currentConversationId() || $("app").hidden) return;
+  if (expectedRevision !== undefined && version.revision !== expectedRevision) {
+    throw new Error("行程版本已变化，请返回会话刷新后再打开。");
+  }
   state.openTrip = version;
-  state.pendingTripRef = { trip_id: version.trip_id, revision: version.revision };
-  renderTripView(version);
+  state.pendingTripRef = bind ? { trip_id: version.trip_id, revision: version.revision } : null;
+  renderTripView(version, { showBind: !bind });
   $("app").classList.remove("sidebar-open");
   $("toggle-sidebar").setAttribute("aria-expanded", "false");
 }
 
-function renderTripView(version) {
+function renderTripView(version, { showBind = false } = {}) {
   const view = $("trip-view");
   view.hidden = false;
   view.replaceChildren();
   const head = el("div", null, "trip-view-head");
   head.append(el("h2", `已保存行程 r${version.revision}`));
+  if (showBind) head.append(button("继续讨论此行程", () => {
+    state.pendingTripRef = { trip_id: version.trip_id, revision: version.revision };
+    renderTripView(version);
+    $("input").focus();
+  }));
   head.append(button("收起", () => {
     view.hidden = true;
     view.replaceChildren();
@@ -854,13 +978,37 @@ async function enterApp() {
   state.schema = await api("/ui/reply-schema").catch(() => null);
   await loadConversations();
   await loadTrips().catch(() => { state.trips = []; renderTrips(); });
-  const remembered = navigation?.owner || localStorage.getItem("travel.conversation");
+  const link = new URLSearchParams(location.search);
+  const linkedChat = link.get("conversation");
+  if (linkedChat && !state.conversations.some(item => item.id === linkedChat)) {
+    try {
+      state.conversations.push(await api("/conversations/" + encodeURIComponent(linkedChat)));
+      renderConversations();
+    } catch (error) {
+      showEmpty();
+      reportError(error);
+      return;
+    }
+  }
+  const remembered = linkedChat || navigation?.owner || localStorage.getItem("travel.conversation");
   const target = state.conversations.find((item) => item.id === remembered) || state.conversations[0];
   if (target) await selectConversation(target.id);
   else showEmpty();
+  if (link.get("trip")) {
+    const expectedRevision = Number(link.get("revision"));
+    if (Number.isSafeInteger(expectedRevision) && expectedRevision > 0) {
+      await openSavedTrip(link.get("trip"), { expectedRevision, bind: false }).catch(reportError);
+    }
+  }
+  const tool = link.get("tool");
+  if (["rail", "flight", "hotel", "map", "itinerary"].includes(tool)) {
+    const { openTask } = await import("./tasks/task-home.js");
+    await openTask(tool, $("input"));
+  }
   try {
     if (!savedNavigation || savedNavigation !== sessionStorage.getItem(navigationKey)) return;
     sessionStorage.removeItem(navigationKey);
+    if (linkedChat || link.has("trip") || link.has("tool")) return;
     if (navigation?.owner === currentConversationId()) {
       $("input").value = navigation.composer || "";
       state.pendingTripRef = navigation.tripRef || null;
@@ -903,7 +1051,9 @@ async function selectConversation(id) {
   if (!conversation) { showEmpty(); return; }
   closeStream();
   state.running = false;
+  state.stopping = false;
   state.activeRun = null;
+  state.placeholder = null;
   updateComposer();
   const previous = currentConversationId();
   if (previous && previous !== id) {
@@ -948,7 +1098,17 @@ async function selectConversation(id) {
     refreshConditions(id),
   ]);
   if (state.conversation?.id !== id) return;
-  renderHistory(messages.items || [], runs.items || []);
+  const historyRuns = runs.items || [];
+  const latest = historyRuns[0];
+  if (latest?.state === "running") {
+    const snapshot = await api("/runs/" + encodeURIComponent(latest.run_id)).catch(error => {
+      if (state.conversation?.id === id) throw error;
+    });
+    if (state.conversation?.id !== id) return;
+    if (snapshot?.run_id !== latest.run_id) throw new Error("查询状态暂不可读取。");
+    historyRuns[0] = { ...latest, ...snapshot };
+  }
+  renderHistory(messages.items || [], historyRuns);
   syncSuggestionStates({ suggestion_states: state.suggestionStates });
   refreshChoicePrompts();
   if (log.children.length) $("empty").hidden = true;
@@ -1069,54 +1229,131 @@ function updateComposer() {
   $("trip-conditions-fields").disabled = state.running || state.formVersion === null;
   $("send").disabled = state.running;
   $("stop").hidden = !state.running;
+  $("stop").disabled = state.stopping;
 }
 
 function closeStream() {
-  state.streamDone = false;
-  if (state.source) {
-    state.source.close();
-    state.source = null;
-  }
+  clearTimeout(state.reconnectTimer);
+  state.reconnectTimer = null;
+  state.recovery = null;
+  const source = state.source;
+  state.source = null;
+  source?.close();
 }
 
 function connect(runId, after, placeholder) {
   closeStream();
   state.activeRun = runId;
-  state.lastSeq = after || 0;
-  state.streamDone = false;
-  state.placeholder = placeholder || null;
+  state.lastSeq = after;
+  state.placeholder = placeholder;
+  const owner = state.me?.id;
+  const conversation = currentConversationId();
   const source = new EventSource(`${API}/runs/${encodeURIComponent(runId)}/events?after_seq=${state.lastSeq}`);
   state.source = source;
+  const current = () => state.source === source && state.activeRun === runId &&
+    state.me?.id === owner && currentConversationId() === conversation;
   for (const type of EVENT_TYPES) {
     source.addEventListener(type, (event) => {
-      if (state.source === source && state.activeRun === runId) onEvent(runId, type, event);
+      if (current()) onEvent(runId, type, event);
     });
   }
+  source.onopen = () => {
+    if (current() && !state.stopping) setStatus("查询中，可停止。");
+  };
   source.onerror = () => {
-    if (state.source !== source || state.activeRun !== runId || state.streamDone) return;
-    setStatus("连接中断，正在自动重连；已收到的内容不会重复。");
+    if (current()) return recoverRun(runId);
   };
 }
 
-function onEvent(runId, type, event) {
-  let payload;
-  try { payload = JSON.parse(event.data); } catch { return; }
-  if (typeof payload.seq === "number") {
-    if (payload.seq <= state.lastSeq) return;
-    state.lastSeq = payload.seq;
-  }
-  const data = payload.payload || {};
-  if (type === "run.started") {
-    setStatus("查询中，可停止。");
-  } else if (type === "tool.started") {
-    setStatus("正在查询旅行信息…");
-  } else if (type === "tool.finished") {
-    setStatus("查询中，可停止。");
-  }
-  if (!TERMINAL.has(type)) return;
-  state.streamDone = true;
+async function recoverRun(runId) {
+  if (!state.running || state.activeRun !== runId || state.recovery) return;
   closeStream();
-  finishRun(runId, type.slice(4), data.result, data.can_regenerate);
+  const recovery = { owner: state.me?.id, conversation: currentConversationId() };
+  state.recovery = recovery;
+  const current = () => state.recovery === recovery && state.activeRun === runId &&
+    state.me?.id === recovery.owner && currentConversationId() === recovery.conversation;
+  if (!state.stopping) setStatus("连接中断，正在核对上一轮状态…");
+  try {
+    const snapshot = await api("/runs/" + encodeURIComponent(runId));
+    if (!current()) return;
+    if (snapshot?.run_id !== runId) throw new Error("查询状态暂不可读取。");
+    if (snapshot.state === "running") {
+      connect(runId, state.lastSeq, state.placeholder);
+    } else if (TERMINAL.has("run." + snapshot.state)) {
+      finishRun(runId, snapshot.state, snapshot.result, snapshot.can_regenerate);
+    } else {
+      throw new Error("查询状态暂不可读取。");
+    }
+  } catch (error) {
+    if (!current()) return;
+    if (error.status === 401) {
+      reportError(error);
+    } else if ([403, 404, 410].includes(error.status)) {
+      closeStream();
+      state.placeholder?.remove();
+      state.placeholder = null;
+      state.activeRun = null;
+      state.running = false;
+      state.stopping = false;
+      updateComposer();
+      reportError(error);
+    } else {
+      state.recovery = null;
+      if (!state.stopping) setStatus("暂时无法恢复连接，正在重试…");
+      state.reconnectTimer = setTimeout(() => {
+        state.reconnectTimer = null;
+        if (!state.source) recoverRun(runId);
+      }, 1500);
+    }
+  }
+}
+
+function onEvent(runId, type, event) {
+  let packet;
+  try { packet = JSON.parse(event.data); } catch { return; }
+  if (packet?.run_id !== runId || packet.type !== type ||
+      !Number.isSafeInteger(packet.seq) || packet.seq <= state.lastSeq) return;
+  state.lastSeq = packet.seq;
+  const data = packet.payload || {};
+  if (TERMINAL.has(type)) {
+    finishRun(runId, type.slice(4), data.result, data.can_regenerate);
+    return;
+  }
+
+  const view = streamViews.get(state.placeholder);
+  const stick = nearBottom();
+  if (view && (type === "tool.started" || type === "tool.finished")) {
+    if (!view.activity) {
+      view.activity = createToolActivity();
+    }
+    updateToolActivity(view.activity, data, type === "tool.started");
+    if (view.activity.calls.size && !view.activity.panel.isConnected) {
+      state.placeholder.insertBefore(view.activity.panel, view.hint);
+      setActivityOpen(view.activity, true);
+    }
+  } else if (view && type === "answer.started" && data.mode === "stream" &&
+             typeof data.answer_id === "string" && data.answer_id && view.answerId !== data.answer_id) {
+    view.answerId = data.answer_id;
+    view.candidate.textContent = "";
+    view.candidate.hidden = true;
+    view.hint.textContent = "正在生成回答…";
+  } else if (view?.answerId && view.answerId === data.answer_id) {
+    if (type === "answer.delta" && typeof data.delta === "string" && data.delta) {
+      view.candidate.textContent += data.delta;
+      view.candidate.hidden = false;
+      view.hint.textContent = "正在生成 · 正文待核对";
+    } else if (type === "answer.reset") {
+      view.answerId = null;
+      view.candidate.textContent = "";
+      view.candidate.hidden = true;
+      view.hint.textContent = "正在核对，结果会显示在这里。";
+    }
+  }
+  if (stick) scrollToBottom(true);
+  if (state.stopping) return;
+  if (type === "tool.started") setStatus("正在查询旅行信息…");
+  if (type === "model.started") setStatus("正在生成回答…");
+  if (["run.started", "tool.finished", "model.responded"].includes(type)) setStatus("查询中，可停止。");
 }
 
 function fallbackText(runState, canRegenerate = true) {
@@ -1131,10 +1368,12 @@ function fallbackText(runState, canRegenerate = true) {
 }
 
 function finishRun(runId, runState, result, canRegenerate) {
+  closeStream();
   const text = (result && result.assistant_text) || fallbackText(runState, canRegenerate);
-  const node = assistantNode({ text, run: { run_id: runId, state: runState, result, can_regenerate: canRegenerate }, runState });
   const stick = nearBottom();
   const placeholder = state.placeholder;
+  const node = assistantNode({ text, run: { run_id: runId, state: runState, result, can_regenerate: canRegenerate },
+    runState, liveActivity: streamViews.get(placeholder)?.activity });
   state.placeholder = null;
   if (placeholder && placeholder.isConnected) placeholder.replaceWith(node);
   else log.append(node);
@@ -1148,6 +1387,7 @@ function finishRun(runId, runState, result, canRegenerate) {
     interrupted: "已中断。",
   }[runState] || "");
   state.running = false;
+  state.stopping = false;
   state.activeRun = null;
   updateComposer();
   if (state.conversation) refreshConditions(state.conversation.id).catch(reportError);
@@ -1347,15 +1587,17 @@ async function regenerate(runId, requestId = crypto.randomUUID()) {
 
 async function stop() {
   const runId = state.activeRun;
-  if (!runId) return;
-  $("stop").disabled = true;
+  if (!runId || state.stopping) return;
+  state.stopping = true;
+  updateComposer();
   setStatus("正在停止…");
   try {
     await api(`/runs/${encodeURIComponent(runId)}/cancel`, { method: "POST" });
   } catch (error) {
-    if (state.activeRun === runId) setStatus("停止失败：" + error.message);
-  } finally {
-    $("stop").disabled = false;
+    if (state.activeRun !== runId) return;
+    state.stopping = false;
+    updateComposer();
+    setStatus("停止失败：" + error.message);
   }
 }
 
@@ -1451,7 +1693,9 @@ async function deleteConversation(conversation) {
       state.conversation = null;
       clearRetry();
       state.running = false;
+      state.stopping = false;
       state.activeRun = null;
+      state.placeholder = null;
       log.replaceChildren();
       localStorage.removeItem("travel.conversation");
       updateComposer();
@@ -1558,10 +1802,7 @@ function bindEvents() {
   });
 
   window.addEventListener("online", () => {
-    if (state.activeRun && !state.streamDone) {
-      setStatus("网络已恢复，正在续传进度…");
-      connect(state.activeRun, state.lastSeq, state.placeholder);
-    }
+    if (state.activeRun && !state.source) recoverRun(state.activeRun);
   });
 }
 

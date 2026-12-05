@@ -510,7 +510,7 @@ class ReplyComposer:
                        provider_log, discoveries):
         """Package verified query facts and typed controls. compose() selects the final prose."""
         from .chat_choices import displayed_choices
-        from .knowledge import PLACE_NAME
+        from .knowledge import NAME as KB_NAME, PLACE_NAME
         from .notice_verification import NAME as NOTICE_NAME
         from .protocol import reply
         from .runtime import delivery_gap, partial_from_observations
@@ -520,6 +520,12 @@ class ReplyComposer:
         result = task_state.link_choice(displayed_choices(run_id, result))
         trace = result.get("trace", {})
         tools = trace.get("tools", [])
+        cited_read = (result.get("_composed_source") in {"agent", "agent_repaired"}
+                      and trace.get("answer_delivery", {}).get("accepted_final_text")
+                      and any(row.get("name") in {KB_NAME, "web_fetch"} and row.get("status") == "PASS"
+                              and not row.get("memory_scope_stale")
+                              and row.get("observation_evidence_id") in result.get("evidence_ids", ())
+                              for row in tools))
         if trace.get("stop_reason") not in HARD_STOPS:
             from .compound_delivery import transport_packet
             packet = transport_packet(self, result, task_state)
@@ -542,11 +548,13 @@ class ReplyComposer:
             return result
         if task_state.composite and (missing := task_state.clarification()):
             field, inquiry = missing
-            text = partial_from_observations(tools, ending=inquiry)
-            evidence = [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")]
-            packet = reply(run_id, "needs_input", text, "clarification", trace, evidence_ids=evidence)
+            text = ("\n".join(dict.fromkeys((result["assistant_text"], inquiry))) if cited_read else
+                    partial_from_observations(tools, ending=inquiry))
+            evidence = (result["evidence_ids"] if cited_read else
+                        [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")])
+            packet = reply(run_id, "needs_input", text, "clarification", trace, result["uncertainties"], evidence)
             packet["result"]["field"] = field
-            packet["_composed_source"] = "verified_fallback"
+            packet["_composed_source"] = result["_composed_source"] if cited_read else "verified_fallback"
             return packet
         if trace.get("stop_reason") in {"cancelled", "deadline_exceeded", "budget_exhausted"}:
             return result
@@ -664,9 +672,15 @@ class ReplyComposer:
                                   (row.get("observed") or row.get("status") == "FAIL") for row in tools)
             missing = [goal.deliverable for goal in incomplete if goal.status != "partial"
                        and not (goal.capability_ids == ["notice.verify"] and notice_reported)]
+            suffix = "这次没查到可用结果：" + "、".join(missing) + "。" if missing else ""
+            if cited_read:
+                if incomplete and result["state"] == "completed":
+                    result["state"] = "partial"
+                if suffix:
+                    result["assistant_text"] += "\n" + suffix
+                return result
             if incomplete or rendered:
                 gap = delivery_gap(trace.get("answer_guard"), rendered)
-                suffix = "这次没查到可用结果：" + "、".join(missing) + "。" if missing else ""
                 text = "\n".join(part for part in (rendered, gap, suffix) if part)
                 evidence = [row["observation_evidence_id"] for row in tools if row.get("observation_evidence_id")]
                 state = "partial" if incomplete else result["state"]

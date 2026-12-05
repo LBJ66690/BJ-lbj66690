@@ -1,16 +1,18 @@
 """Single chat decision loop with observed, bounded, read-only tool execution."""
 import asyncio
 import hashlib
+import itertools
 import json
 import re
 import time
 from jsonschema import Draft202012Validator
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime, timezone
 from uuid import uuid4
 from urllib.parse import urlsplit
 
-from backend.tools.model_probe import ProbeError, _check_observation, build_catalog, inspect_tool_call, model_input_schema
+from backend.tools.model_probe import (ProbeError, _check_observation, _question_urls, build_catalog,
+                                       inspect_tool_call, model_input_schema)
 from travel_evidence_reader import PublicOriginalReader
 from .url_policy import (FETCH, FETCH_SPEC, UrlSources, normalize_url, search_result_read_requested,
                          web_read_declined)
@@ -18,7 +20,9 @@ from backend.tools.registry import MCPRegistryError, PROVIDER_TRACE
 from .observations import ObservationStore, READ_OBSERVATION, READ_OBSERVATION_SPEC
 from .history_recall import HISTORY_SPEC, READ_HISTORY, HistoryRecall
 from .history_summary import prepare_history_summary
-from .query_cache import QueryCache, ToolErrorHistory, query_fingerprint
+from .parallel_reads import PreparedRead, execute_independent_reads
+from .query_cache import (SESSION_TTL, BatchReadResult, QueryCache, ToolErrorHistory, cacheable_read, query_fingerprint,
+                          session_fingerprint)
 from backend.skills.registry import RegistryError, load_runtime_registry
 from backend.skills.runtime import CAPABILITY_NAMES, READ, READ_SPEC, read_skill, skill_index
 from backend.agent.task_state import CAPABILITIES, REGISTER, empty_goal_result, notice_gap_reason
@@ -35,7 +39,8 @@ from .airport_arguments import normalize_airport
 from .chat_choices import with_place_choice
 from .context import lookup_promise
 from .reply_composer import ReplyComposer
-from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE
+from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE, TOOL as KB_TOOL
+from .evidence_gate import LEG_FEEDBACK, SEARCH_TOOLS, authorize_web_supplement, leg_trace, search_schema
 from .knowledge import PLACE_DESCRIPTION, PLACE_NAME, historical_comparison
 from . import saved_trip
 from . import map_places
@@ -52,7 +57,7 @@ from .protocol import (
 from .quotes import DESCRIPTIONS as QUOTE_DESCRIPTIONS, QUOTE_SERVICE
 from .transport import (DESCRIPTIONS, RAIL_TICKETS, has_numeric_door_to_door_total, public_transport_intent,
                         rail_intent, rail_only_intent, requested_adults, transport_comparison_intent)
-from .journey import location, parse_route
+from .journey import location, parse_route, route_point
 
 PLACE_CHOICE_INSTRUCTIONS = (
     "需要游客点击选择本轮地点目录返回的地点或出入口时，使用 kind=clarification，"
@@ -66,6 +71,8 @@ MAX_SKILL_READS = 2
 APPLY_MEMORY_PATCH = "apply_memory_patch"
 WEB_SEARCH_TOOLS = {"web_search", "search_travel_sources"}
 PARAMETER_REPAIR_LIMIT = 1
+KB_EXECUTION_FAILURES = {"knowledge_lookup_failed", "invalid_response", "provider_error",
+                         "timeout", "transport", "protocol", "unbound"}
 DATE_FIELDS = {RAIL_TICKETS: "date", "weather_forecast": "date", "search_flights": "depart_date",
                "hotel_search": "check_in", NOTICE_NAME: "target_date", "family_fare": "date"}
 PARAMETER_ERRORS = {
@@ -148,12 +155,37 @@ def valid_calendar_date(value):
 
 
 TOOL_PURPOSES = {
-    "web_search": "上网核实一般事实、行政区或省会并返回来源链接。查询词需为字符串数组。",
+    "web_search": "网络查找来源线索，用于本地缺项或游客明确委托。查询词为字符串数组，leg 仅供本地准入。",
     "web_fetch": "读取用户或本轮及会话内已登记的公开 HTTPS 原文。搜索摘要只是待核对的线索。",
-    "search_travel_sources": "寻找某地的景点、旅游介绍或攻略线索。主题填单一地名，避免额外过滤。",
+    "search_travel_sources": "查找本地资料缺项或游客明确要求联网的旅游线索。聚焦缺项，leg 仅供本地准入。",
     "resolve_airports": "机场三字码与机场实体解析。用简短拉丁文地名或机场名。",
     "search_flights": "查指定日期的真实航班号和票价。飞常准价格按单人、不含税费，不能当作多人总价。只查询，不订票。",
 }
+
+
+def corrected_date(name, arguments, bound):
+    field = DATE_FIELDS.get(name)
+    dates = bound.get("corrected_dates", ())
+    return field if field and len(dates) == 1 and arguments.get(field) != dates[0] else None
+
+
+def independent_read_input(tool, arguments, directory):
+    if not Draft202012Validator(tool["input_schema"]).is_valid(arguments):
+        return False
+    name, service = tool["original_name"], tool["service_id"]
+    if (name, service) == (KB_NAME, KB_SERVICE):
+        return bool(arguments["query"].strip())
+    if (name, service) == ("weather_forecast", "open-meteo") and "provider_schema" in tool:
+        place = arguments["place"]
+        return valid_calendar_date(arguments["date"]) and (
+            len(directory.resolve(place)) == 1 or len(directory.resolve(place, kind="poi")) == 1)
+    if (name, service) == ("route", "osm") and "provider_schema" in tool:
+        endpoints = [directory.resolve(arguments[key]) for key in ("origin", "destination")]
+        if any(len(matches) != 1 for matches in endpoints):
+            return False
+        points = [route_point(directory, matches[0]) for matches in endpoints]
+        return all(points) and points[0].id != points[1].id
+    return False
 
 
 def digest(data):
@@ -260,17 +292,56 @@ def with_quote_source(text, tools):
     return text
 
 
-def with_knowledge_source(text, tools, *, reused_notes=()):
+def knowledge_references(hits):
+    references = {}
+    for hit in hits:
+        if url := hit.get("source_url"):
+            references.setdefault(url, hit.get("title") or "游客原帖")
+    return [f"{title} {url}" for url, title in list(references.items())[:3]]
+
+
+def model_read_observations(turn_messages):
+    for message in turn_messages:
+        if message["role"] != "tool":
+            continue
+        try:
+            packet = json.loads(message["content"])
+        except (TypeError, ValueError):
+            continue
+        if isinstance(packet, dict) and isinstance(packet.get("data"), dict):
+            yield packet
+
+
+def read_knowledge_hits(packets):
+    hits = {}
+    for packet in packets:
+        if packet.get("tool") == KB_NAME:
+            for hit in packet["data"].get("hits", ()):
+                if source := hit.get("source_url"):
+                    hits.setdefault((hit.get("chunk_id"), source), hit)
+    return list(hits.values())
+
+
+def with_knowledge_source(text, tools, *, evidence_ids, read_hits=None, reused_notes=()):
     searched = [row["observed"] for row in tools if row.get("name") == KB_NAME and row.get("status") == "PASS"]
-    hits = [hit for row in searched for hit in row["hits"]]
+    hits = read_hits if read_hits is not None else [
+        hit for row in tools if row.get("name") == KB_NAME and row.get("status") == "PASS"
+        and row.get("observation_evidence_id") in evidence_ids for hit in row["observed"]["hits"]]
     for note in reused_notes:
         if note["source_url"] not in text:
             text += "\n\n沿用的游客原帖：" + note["source_url"]
     if hits and not any(hit["source_url"] in text for hit in hits):
-        text += "\n\n贵州知识库收录的游客原帖：" + hits[0]["source_url"]
-    if searched and not hits:
+        text += "\n\n检索到的参考资料：\n" + "\n".join(knowledge_references(hits))
+    if searched and not any(row["hits"] for row in searched):
         text += "\n\n团队知识库未找到适用证据。"
     return text
+
+
+MEMORY_WRITE_CLAIM = re.compile(
+    r"会话条件(?:已|已经)更新|(?:已|已经)(?:写入|保存到)会话|已更新(?:预算|人数|入口)记录"
+    r"|(?:已经|已)(?:替你|为你|给你|帮你)?(?:记住|记下|记录|存入|写入|保存)(?:了|到|在|[。！？！，、]|$)"
+     r"|(?:^|[。！？\n，])(?:我)?(?:已经|已)(?:更新|记录|保存)(?:了|[。！]|$)")
+MEMORY_WRITE_NOTICE = "本轮会话条件未更新，原话已保留。"
 
 
 ANSWER_FACT_GAPS = {
@@ -281,6 +352,8 @@ ANSWER_FACT_GAPS = {
     "per_person_vehicle_quote": "打车费用指整车预估区间，不按人数乘算。",
     "unverified_transit_duration": "公交或地铁耗时待核实。地图估时仅适用于所列出行方式。",
     "unverified_execution_claim": "本轮没有可确认的预订、付款或行程保存回执。",
+    "unverified_research_url": "资料链接未通过核对，仍可查看有出处的参考资料。",
+    "unverified_original_claim": "目前只有搜索线索，网页原文仍待核实。",
     "memory_patch_invalid": "本轮会话条件没有更新，请核对要改的条件。",
     "memory_evidence_conflict": "已有结果不适用于拟更新的条件，本轮条件没有更新。",
     "memory_choice_conflict": "本轮会话条件未更新，原话已保留。",
@@ -512,7 +585,7 @@ def notice_delivery_text(report, directory):
     return text
 
 
-def partial_from_observations(tools, *, ending="其余内容本轮未能完成核对。"):
+def partial_from_observations(tools, *, ending="其余内容本轮未能完成核对。", quote_web=False):
     lines = []
     for result in tools:
         if result.get("memory_scope_stale"):
@@ -537,15 +610,12 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
             lines.append(f"{data['date']} {data['location']}预报 {low}–{high} ℃，"
                          f"最大降雨概率 {data['rain_probability_pct']}%。{coverage}来源 Open-Meteo。")
         elif result["name"] == KB_NAME:
-            hit = next((h for h in data.get("hits", ()) if h.get("excerpt") and h.get("source_url")), None)
-            if hit:
-                source = f'贵州知识库收录的游记《{hit["title"]}》' if hit.get("title") else "贵州知识库收录的游客经验"
-                line = f'{source}摘录：“{hit["excerpt"]}”\n原文：{hit["source_url"]}'
-                if line not in lines:
-                    lines.append(line)
+            references = knowledge_references(data.get("hits", ()))
+            if references:
+                lines.extend(("查到了贵州知识库的参考资料，本轮未完成综合分析。", *references))
             if data.get("freshness_notice") and data["freshness_notice"] not in lines:
                 lines.append(data["freshness_notice"])
-            if not hit:
+            if not references:
                 lines.append(data.get("reason") or "贵州知识库未找到相关资料。")
         elif result["name"] == PLACE_NAME and data.get("status") == "resolved" and len(data["matches"]) == 1:
             place = data["matches"][0]
@@ -711,20 +781,40 @@ def partial_from_observations(tools, *, ending="其余内容本轮未能完成�
             lines.append(notice_delivery_text(data, public_catalog()))
         elif result["name"] == "web_fetch":
             for source in data.get("sources", ()):
-                excerpt = " ".join(" ".join(source["excerpts"]).split())[:360]
-                lines.append(f"网页原文摘录：「{excerpt}」\n原文地址：{source['url']}")
+                if quote_web:
+                    excerpt = " ".join(" ".join(source["excerpts"]).split())[:360]
+                    lines.append(f"网页原文摘录：「{excerpt}」\n原文地址：{source['url']}")
+                else:
+                    lines.extend(("已读到网页原文，本轮未完成综合分析。",
+                                  f"{source.get('title') or '网页原文'} {source['url']}"))
         elif result["name"] in WEB_SEARCH_TOOLS:
             for item in data.get("sources", [])[:2]:
                 lines.append(f"查询到的网页线索：{item.get('title') or '候选网页'} {item['url']}")
     return "\n".join([*dict.fromkeys(lines), ending])
 
 
-def web_verification_reply(question, run_id, state, trace, uncertainties):
+def web_verification_reply(question, run_id, state, trace, uncertainties, *, accepted_final=None, search_leads=()):
     """Deliver the fetched originals and keep search leads out of fact citations."""
-    tools = [row for row in trace["tools"] if row.get("status") == "PASS"]
+    tools = [row for row in trace["tools"] if row.get("status") == "PASS" and not row.get("memory_scope_stale")]
     originals = [row for row in tools if row.get("name") == "web_fetch" and row.get("observation_evidence_id")]
     searches = [row for row in tools if row.get("name") in WEB_SEARCH_TOOLS]
     explicit_read = search_result_read_requested(question)
+    quote_web = bool(re.search(r"(?:给我|贴出|引用|摘录|逐字)[^。！？]{0,8}原文", question))
+    read_requested = explicit_read or bool(re.search(r"(?:读取|打开|查看|阅读)[^，。！？]{0,30}(?:网页)?原文", question))
+    preserve_accepted = False
+    if accepted_final and originals:
+        bodies = {source["url"]: " ".join(source["excerpts"])
+                  for row in originals for source in row["observed"].get("sources", ())}
+        copied_conflicting_summary = any(
+            len(excerpt) >= 6 and excerpt in accepted_final and excerpt not in bodies.get(item.get("url"), "")
+            for item in search_leads
+            if item.get("url") in bodies and isinstance(excerpt := item.get("excerpt"), str))
+        placeholder = accepted_final.strip().rstrip("。！!") in {"查到了", "已核对", "已找到", "查完了"}
+        preserve_accepted = not copied_conflicting_summary and not placeholder
+        if preserve_accepted and not quote_web:
+            if not any(row["observed"].get("read_failures") for row in originals):
+                return None
+    quote_web = quote_web or read_requested
     if not originals and not explicit_read and any(
             online_notice_original(item) for row in tools if row.get("name") == NOTICE_NAME
             for item in row["observed"].get("evidence", ())):
@@ -735,14 +825,18 @@ def web_verification_reply(question, run_id, state, trace, uncertainties):
         return None
     facts = [row for row in tools if row.get("name") not in WEB_SEARCH_TOOLS and row.get("observation_evidence_id")]
     if originals:
-        if state == "needs_input":
+        if state == "needs_input" or not quote_web:
             state = "partial"
         read_failed = any(row["observed"].get("read_failures") for row in originals)
         if read_failed:
             state = "partial"
             uncertainties = [*uncertainties, "web_original_partial"]
         ending = "部分网页未读到原文，相关结论待核实。" if read_failed else ""
-        text = partial_from_observations(facts, ending=ending).strip()
+        if preserve_accepted:
+            references = partial_from_observations(originals, ending=ending, quote_web=True).strip() if quote_web else ending
+            text = "\n".join(filter(None, (accepted_final, references)))
+        else:
+            text = partial_from_observations(facts, ending=ending, quote_web=quote_web).strip()
     else:
         state = "partial"
         text = partial_from_observations(tools, ending="本轮未读到网页原文，相关结论待核实。").strip()
@@ -839,11 +933,16 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     budget=None, no_progress_limit=DEFAULT_NO_PROGRESS_LIMIT, permission_scope=None,
                     observation_sanitizer=None, free_chat=False, prepare_form=None, draft_action=None, edit_action=None,
                     text_only=False, evidence_mode="live", composer=None, allowed_tool_aliases=None,
-                    reference_documents=(), memory_session=None, on_memory_change=None):
+                    reference_documents=(), memory_session=None, on_memory_change=None,
+                    session_reads=None, session_read_versions=None, session_weather_scope=None, answer_stream=None):
     async def event(name, data):
         if emit is not None:
             await emit(name, data)
 
+    original_question = question
+    session_read_versions = session_read_versions or {}
+    if not free_chat or not permission_scope or len(permission_scope) != 3 or not observation_sanitizer:
+        session_reads = None
     if bound is None:
         bound = {}
     if composer is None:
@@ -862,7 +961,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     if bound:
         messages[0]["content"] += "\n已确认的任务条件（方向、人数、日期和报价口径均按此读取）：" + json.dumps(bound, ensure_ascii=False)
     user_text = current_user_text if current_user_text is not None else question
-    skip_web_read = text_only or web_read_declined(user_text)
+    skip_web_read = text_only or web_read_declined(user_text) or evidence_mode == "offline"
     web_sources = UrlSources("" if skip_web_read else user_text, run_id, conversation_id,
                              (memory_state or {}).get("url_provenance", ()))
     tools = build_catalog(catalog)
@@ -874,6 +973,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     tools.update((entry["alias"], entry) for entry in catalog if "provider_schema" in entry)
     tools.update((entry["alias"], entry) for entry in catalog
                  if entry["service_id"] == KB_SERVICE and entry["original_name"] in (KB_NAME, PLACE_NAME))
+    kb_unavailable = free_chat and KB_NAME not in tools and any(
+        tool["original_name"] in SEARCH_TOOLS for tool in tools.values())
+    if kb_unavailable:
+        tools[KB_NAME] = KB_TOOL
     if saved_trip.TOOL in catalog:
         tools[saved_trip.NAME] = saved_trip.TOOL
     tools.update((entry["alias"], entry) for entry in catalog
@@ -1042,14 +1145,16 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             messages[0]["content"] += (
                 "\n有多步、跨轮续办或依赖时，可用 register_goals 登记目标。"
                 "简单问答和单项查询无需登记。当游客要求取消、继续或替换现有目标时，使用 goal_updates 及服务端给出的目标 ID。"
-                "depends_on 仅列出必须读到结果的前置事项。上游返回所需地点或条件后，直接用它查询下游。各项可分别引用各自的来源。"
-                "只缺游客输入的事项填写 missing_input，先完成其余可办事项。简单的单项查询直接用工具。"
+                "有适用回执就沿用。输入齐全、互相独立的只读查询可以同批发起。"
+                "depends_on 列出必须先取得的结果，回读后再查下游。"
+                "缺游客输入的事项填写 missing_input，先完成其余可办事项。"
                 "需要供应商确认时仍走表单；表单就绪只表示可以确认。"
                 "按游客要求的粒度作答；一条合适的结果已经足够时不用换说法反复查。游客请你挑选时可从结果里推荐一个。"
                 "可办事项已有足够依据后直接交付，用实际回执回答已办的事项，并点明缺什么。")
             if goal_options:
                 previous_goals = [{"goal_id": g["goal_id"], "capability": g["capability_ids"][0], "status": g["status"],
-                                   "missing": g["missing_slots"]} for g in goal_options["goals"]]
+                                   "missing": g["missing_slots"], "source_message_id": g.get("source_message_id")}
+                                  for g in goal_options["goals"]]
                 previous_task_instructions = (
                     "\n当前旅行的上一轮任务：" + json.dumps(previous_goals, ensure_ascii=False)
                     + "。由你判断是否继续、取消或替换；只有游客要求后续执行时才恢复相应目标。")
@@ -1103,8 +1208,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     history_store = getattr(composer, "history_store", None)
     history_recall = None
     if history_store is not None:
-        history_recall = HistoryRecall(history_store, deadline=budget.deadline if budget else None,
-                                       cancelled=(lambda: bool(budget.stop_reason)) if budget else None)
+        history_recall = HistoryRecall(history_store, cancelled=(lambda: bool(budget.stop_reason)) if budget else None)
         tools[READ_HISTORY] = HISTORY_SPEC
         purposes[READ_HISTORY] = HISTORY_SPEC["description"]
         local_tools.add(READ_HISTORY)
@@ -1127,6 +1231,37 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     repair_counts = {}
     exhausted_repairs = set()
 
+    leg_repairs = {}
+
+    def offered_schema(tool):
+        schema = model_input_schema(tool)
+        if free_chat and tool["original_name"] in SEARCH_TOOLS:
+            return search_schema(schema)
+        if session_reads is not None and tool["original_name"] in session_read_versions:
+            return {**schema, "properties": {**schema["properties"], "reuse_recent": {
+                "type": "boolean", "description": "允许用近期同条件证据填 true。游客明确要求重新查询填 false。",
+            }}}
+        return schema
+
+    def session_key(capability, tool, arguments):
+        name = tool["original_name"]
+        if (session_reads is None or name not in session_read_versions or not independent_read_input(tool, arguments, directory)
+                or (name == "route" and selected_route)):
+            return None
+        effective = arguments
+        if name == "weather_forecast":
+            if session_weather_scope is None:
+                return None
+            try:
+                effective = session_weather_scope(arguments)
+            except MCPRegistryError:
+                return None
+        owner, conversation, _ = permission_scope
+        return session_fingerprint(capability, tool, effective, bound, owner=owner, conversation=conversation,
+                                   trip_context=composer.state.get("trip_context_id"),
+                                   data_version=session_read_versions[name],
+                                   question=original_question if name == KB_NAME else None)
+
     def native_specs():
         aliases = list(tools)
         # Keep the deliverable tool easy for the model to find without forcing its use.
@@ -1136,7 +1271,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         return [{"type": "function", "function": {"name": alias,
                  "description": (purposes[tools[alias]["original_name"]] if memory_session is not None else
                                  purposes[tools[alias]["original_name"]] + "\n" + tools[alias]["description"]),
-                 "parameters": model_input_schema(tools[alias])}}
+                 "parameters": offered_schema(tools[alias])}}
                 for alias in aliases if alias in visible and local_available(alias) and alias not in exhausted_repairs
                 and (allowed_tool_aliases is None or alias in allowed_tool_aliases)
                 and (task_state is None or task_state.permits(tools[alias]["original_name"]))]
@@ -1286,12 +1421,19 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                   "回读后向游客说明名称和真实地址，再由游客选点。只打开空白地图可以使用地图表单。"
                                   "核对景区与入口的目录归属时使用 resolve_guizhou_place。")
     if KB_NAME in tools:
-        messages[0]["content"] += ("\n用户要查询新的团队知识、历史亲历或景区体验时，使用团队资料检索。"
-                                   "引用时说明是游客经验，不能用它保证当天开放、价格或班次。"
-                                   "若用户仅要求查团队资料且未命中，说明没找到及原因。"
-                                   "问某位游客时，找细节吻合的单篇游记，只复述这篇的经过，"
-                                   "避免把其他游客的不同经历拼到同一个人身上，并引用该篇的 source_url。"
-                                   "仅查知识库时按用户问的细节简洁作答，资料没有给的内容不补写，不追问无关信息。")
+        if free_chat:
+            messages[0]["content"] += (
+                "\n贵州景点、玩法和游客体验需要新资料时先查本地库。按对象、入口、时间和来源判断已读证据。"
+                "充分就直接答；部分满足则保留已知，只通过一个普通搜索补缺项；没有有效资料也可补查。"
+                "查询明显不合适可以改写一次，按需分页。leg 提供 partial/insufficient、已读 observation_id 和具体缺项。"
+                "明确联网用 explicit_web，引用本轮或已恢复任务的真实用户原话；只查本地或禁网时不联网。"
+                "天气、距离、班次等走专用工具。公告优先适用的本地官方原文；搜索摘要只作线索。"
+                "历史经验不证明当前规则；冲突保留不同来源，网络失败仍交付已知内容并指出缺项。"
+            )
+            if memory_session is not None:
+                messages[0]["content"] += "\n本轮可引用的用户消息 ID=" + memory_session.source_message_id
+        messages[0]["content"] += (
+            "\n同一游客的经过须来自同一原帖，引用 source_url。仅查本地而未命中时，说明缺项及原因。")
         if historical_only:
             messages[0]["content"] += ("\n这轮在问能否用一条旧记录推断今天的情况。先查询旧记录并给原帖，"
                                        "再说明团队资料能证实的历史事实和今天仍待核实的事实，无需追问。")
@@ -1321,11 +1463,39 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     await event("stage.changed", {"stage": "model", "prompt_sha256": prompt_hash})
 
     observation_store = ObservationStore(run_id, trace, sanitize=observation_sanitizer)
+    kb_receipts = {}
+
+    async def leg_user_sources(leg):
+        if not isinstance(leg, dict) or leg.get("mode") != "explicit_web" or memory_session is None:
+            return {}
+        message_id = leg.get("source_message_id")
+        if not isinstance(message_id, str):
+            return {}
+        if message_id == memory_session.source_message_id:
+            return {message_id: memory_session.source_text}
+        if history_store is None or task_state is None or not any(
+            goal.source_message_id == message_id and goal.status not in {"satisfied", "cancelled"}
+            and goal.blocked_reason != "dependency_cancelled"
+            and {"knowledge.search", "notice.verify"}.intersection(goal.capability_ids)
+            for goal in task_state.goals.values()
+        ):
+            return {}
+        rows = await asyncio.to_thread(history_store.exact, [message_id])
+        return {row["id"]: row["content"] for row in rows if row["role"] == "user"}
+
+    def kb_attempt_receipt(call_id, arguments, reason, status, tool_trace):
+        data = {"hits": [], "reason": reason, "query": arguments["query"]}
+        receipt = observation_store.accept(KB_NAME, call_id, data, arguments, bound, status)
+        observation_id = tool_trace["observation_id"] = receipt["observation_id"]
+        kb_receipts[observation_id] = observation_store.records[observation_id]
+        tool_trace["observed"] = {"hits": [], "reason": reason}
+        return receipt
     selected_candidate = composer.state.get("selected_query_result") or {}
     selected_route = selected_candidate.get("map_route")
     historical_evidence = composer.historical_evidence()
     attempted, call_ids, evidence = set(), set(), set(historical_evidence)
     observations, errors, repair = [], [], False
+    stream_disabled = False
     validation_errors = {}
     successful_tools = set()
     successful_reads = QueryCache()
@@ -1343,10 +1513,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         re.search(r"怎么(?:走|去|到)|如何(?:走|去|到)|路线|驾车|步行", question)
     )
     # Rail, flight and both first legs must fit before the final answer.
-    max_steps = (budget.max_model_requests if budget else None) or (
-        6 if transport_comparison_intent(question) else MAX_STEPS)
-    max_tools = (budget.max_logical_tool_calls if budget else None)
-    max_tools = MAX_TOOLS if max_tools is None else max_tools
+    fallback_steps = 6 if not free_chat and transport_comparison_intent(question) else MAX_STEPS
     effective_max = getattr(runtime, "effective_max_tokens", None)
     model_tokens = effective_max(1600) if effective_max is not None else 1600
     progress = DecisionProgress(task_state, visible, no_progress_limit)
@@ -1387,6 +1554,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if on_memory_change is not None and (outcome["applied_fields"] or outcome.get("scope_changed")):
             revoked.update(on_memory_change(outcome) or ())
             if outcome.get("scope_changed"):
+                kb_receipts.clear()
                 revoked.update(evidence)
                 restored = composer.historical_evidence()
                 historical_evidence.clear()
@@ -1408,7 +1576,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 if task_state is not None and free_chat and REGISTER in tools:
                     tools[REGISTER] = task_state.registration(allowed, allow_new=True)
                 if history_store is not None:
-                    history_recall = HistoryRecall(history_store, deadline=budget.deadline if budget else None,
+                    history_recall = HistoryRecall(history_store,
                                                   cancelled=(lambda: bool(budget.stop_reason)) if budget else None)
                 historical_evidence.update(restored)
                 evidence.update(restored)
@@ -1423,7 +1591,15 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         return {"status": "ok", **outcome, "confirmed": memory.slot_values(memory_session.state),
                 "invalidated_evidence_ids": sorted(revoked)}
 
-    for step in range(max_steps):
+    for step in itertools.count():
+        max_steps = budget.max_model_requests if budget and budget.max_model_requests is not None else fallback_steps
+        if budget and budget.profile == "planner" and max_steps == 6:
+            # Keep the original planner decision-loop bound. Its HTTP retries
+            # still use the same capped counter and reserved final request.
+            max_steps = min(max_steps, MAX_STEPS)
+        max_tools = budget.max_logical_tool_calls if budget and budget.max_logical_tool_calls is not None else MAX_TOOLS
+        if step >= max_steps:
+            break
         if budget is not None and budget.stop_reason:
             trace["stop_reason"] = budget.stop_reason
             break
@@ -1534,6 +1710,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         turn_messages, history_info, fits = manager.pack(
             current_messages, specs, model_tokens, core_tokens=composer.core_tokens)
         if fits and history_store is not None and history_info.get("history_boundary_ids"):
+            base_messages, base_specs = current_messages, specs
+            base_choice, base_offered, base_allow = choice_mode, offered.copy(), allow_tools
             # Only an overflowing conversation needs the history schema or a maintenance call.
             history_allowed = (allowed_tool_aliases is None or READ_HISTORY in allowed_tool_aliases)
             if (history_allowed and READ_HISTORY not in exhausted_repairs and not repair and not forced
@@ -1561,12 +1739,42 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                      "\n剩余预算只够最终答复。按已知信息回答并说明缺项。"}, *current_messages[1:]]
             turn_messages, history_info, fits = manager.pack(
                 current_messages, specs, model_tokens, core_tokens=composer.core_tokens)
+            if not fits and READ_HISTORY in offered and READ_HISTORY not in base_offered:
+                # The optional history reader must not crowd out the valid active exchange.
+                specs, offered, choice_mode, allow_tools = base_specs, base_offered, base_choice, base_allow
+                if allow_tools and budget is not None and not budget.can_model(model_tokens):
+                    specs, offered, choice_mode, allow_tools = [], {}, None, False
+                turn_messages, history_info, fits = manager.pack(
+                    base_messages, specs, model_tokens, core_tokens=composer.core_tokens)
+        if not fits and free_chat and allow_tools and observations and choice_mode == "auto":
+            # This round has usable information. Spend the original reserve on it
+            # before broad tool schemas displace the active evidence.
+            keep = {READ_OBSERVATION, READ_HISTORY, APPLY_MEMORY_PATCH, REGISTER, DISCOVER}
+            if successful_tools.intersection({KB_NAME, *SEARCH_TOOLS, FETCH}):
+                keep.update({*SEARCH_TOOLS, FETCH})
+            if task_state is not None:
+                keep.update(entry["tool"] for entry in task_state.actionable(goal_entries))
+            reduced = [spec for spec in specs if spec["function"]["name"] in keep]
+            if len(reduced) < len(specs):
+                for spec_group in (reduced, []):
+                    compact_allowed = {spec["function"]["name"]: spec["function"]["parameters"] for spec in spec_group}
+                    note = ("当前窗口缩小了工具范围。此轮只可使用：" + "、".join(compact_allowed)
+                            if compact_allowed else "当前窗口只够交付正文。根据已有证据回答并说明缺项。")
+                    compact = [{**current_messages[0], "content": current_messages[0]["content"] + "\n" + note},
+                               *current_messages[1:]]
+                    turn_messages, history_info, fits = manager.pack(
+                        compact, spec_group, model_tokens, core_tokens=composer.core_tokens)
+                    if fits:
+                        specs, offered, allow_tools = spec_group, compact_allowed, bool(spec_group)
+                        choice_mode = "auto" if allow_tools else None
+                        history_info["reduced_tool_schema_count"] = len(compact_allowed)
+                        break
         if not fits:
             trace["stop_reason"] = "context_limit"
             detail = "本轮问题、必要资料和已有工具回执合计超过可用上下文，请缩小问题范围后继续。"
             text = partial_from_observations(trace["tools"], ending=detail) if observations else detail
             return reply(run_id, "partial", text, "answer", trace, ["context_limit"], observations)
-        readback = [message["tool_call_id"] for message in messages if message["role"] == "tool"]
+        readback = [message["tool_call_id"] for message in turn_messages if message["role"] == "tool"]
         message = None
         model_policy = RetryPolicy(read_only=True)
         for attempt in range(1, 2 if repair else model_policy.max_attempts + 1):
@@ -1589,11 +1797,23 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             try:
                 if check_running:
                     await check_running()
+                stream_options = {}
+                if answer_stream is not None:
+                    await answer_stream.reset("retry" if attempt > 1 else "repair" if repair else "tool_call")
+                    if not stream_disabled:
+                        visible_candidate = (not allow_tools and draft_attempt_step is None
+                                             and edit_attempt_step is None and not form_prepared
+                                             and not (memory_session and memory_session.payloads))
+                        stream_options["on_delta"] = answer_stream.begin(step=step + 1, attempt=attempt,
+                                                                         visible=visible_candidate)
+                        record["stream_mode"] = "candidate" if visible_candidate else "buffered_tool_or_workflow"
+                    else:
+                        record["stream_mode"] = "non_stream_fallback"
                 with retry_chain(), model_dispatch_scope(final=not allow_tools, retry=attempt > 1):
                     status, payload = await runtime.turn(
                         turn_messages, max_tokens=1600, tools=specs if specs and not repair else None,
                         tool_choice=None if repair else choice_mode,
-                        response_format=requested_format,
+                        response_format=requested_format, **stream_options,
                     )
                 record["http_status"] = status
                 if status != 200:
@@ -1602,6 +1822,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     record["error"] = diagnostic.get("code", "model_http")
                     record["request_id"] = diagnostic.get("request_id")
                     record["retry_after"] = diagnostic.get("retry_after")
+                    if (record["error"] == "unsupported_stream" and stream_options and attempt == 1 and not repair):
+                        stream_disabled = True
+                        record["stream_fallback_reason"] = "provider_rejected_stream"
+                        continue
                     if (record["error"] == "unsupported_response_format"
                             and requested_format is MEMORY_RESPONSE_FORMAT and attempt == 1):
                         strict_format_rejected = True
@@ -1615,8 +1839,17 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     record.update(id=payload.get("id"), model=payload.get("model"),
                                   usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
                     composer.context_manager.observe_usage(record["usage"], history_info["input_token_estimate"])
-                    message = answer
                     calls = answer.get("tool_calls")
+                    if answer_stream is not None:
+                        if stream_options and payload.get("_stream_mode") != "stream":
+                            record["stream_mode"] = "buffered_response"
+                        if calls:
+                            await answer_stream.reset("tool_call")
+                        elif record["finish_reason"] != "stop":
+                            await answer_stream.reset("invalid")
+                        else:
+                            await answer_stream.flush()
+                    message = answer
                     if (record["finish_reason"] == "tool_calls" or calls is not None and calls != []) and (
                             record["finish_reason"] != "length"):
                         # Retain parsed arguments locally. The event and stored decision
@@ -1643,6 +1876,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 record["elapsed_ms"] = round((time.monotonic() - started)*1000)
                 await event("model.responded", record.copy())
             decision = model_policy.decide(retry_code, attempt, record.get("retry_after"))
+            if answer_stream is not None:
+                await answer_stream.reset("retry" if decision.retryable else "aborted")
             record["retry_policy"] = asdict(decision)
             if repair or not decision.retryable:
                 break
@@ -1703,6 +1938,63 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 for i, (call, check) in enumerate(zip(native_calls, checks))
             )
             memory_batch_blocked = invalid_memory_order or register_out_of_order
+            parallel_outcomes = {}
+            logical_reserved = set()
+            read_only_batch = free_chat and len(native_calls) > 1 and all(
+                tools.get(row["function"]["name"], {}).get("original_name") in SESSION_TTL for row in native_calls)
+            batch_reads = {}
+            if free_chat and task_state is not None and task_state.source_message_id and 2 <= len(calls) <= 3:
+                prepared = []
+                for call, check in zip(native_calls, checks):
+                    alias = call["function"]["name"]
+                    tool = tools.get(alias) if alias in offered else None
+                    capability = goal_capabilities.get(alias)
+                    goal = task_state.goals.get(capability)
+                    if (tool is None or check.structure.get("error") or alias in exhausted_repairs
+                            or goal is None or goal.source_message_id != task_state.source_message_id
+                            or goal.depends_on or not task_state.ready(goal)):
+                        break
+                    name = tool["original_name"]
+                    if (name in local_tools or not task_state.permits(name, seen_goals=seen_goals)
+                            or (name == KB_NAME and kb_unavailable) or (name == "route" and selected_route)):
+                        break
+                    arguments = dict(check.require_arguments())
+                    # A model-directed reuse or refresh must first go through the cache-aware serial path.
+                    if "reuse_recent" in arguments:
+                        break
+                    if field := corrected_date(name, arguments, bound):
+                        arguments[field] = bound["corrected_dates"][0]
+                    if not independent_read_input(tool, arguments, directory):
+                        break
+                    try:
+                        task_state.ticket(name, arguments)
+                        if name == "weather_forecast" and (precheck := getattr(type(registry), "check_weather_input", None)):
+                            precheck(registry, arguments)
+                    except MCPRegistryError:
+                        break
+                    query_id = query_fingerprint(capability_by_alias.get(alias, name), tool, arguments, bound,
+                                                 permission_scope or (conversation_id, run_id))
+                    prepared.append(PreparedRead(call["id"], alias, name, arguments, query_id,
+                                                 digest(tool["input_schema"])))
+                # One read per explicitly declared independent goal. Mixed, dependent,
+                # ambiguous and duplicate batches continue through the original serial path.
+                if (len(prepared) == len(calls) and len({row.name for row in prepared}) == len(calls)
+                        and len(attempted) + len(prepared) <= max_tools
+                        and not any(row.query_id in attempted for row in prepared)):
+                    if check_running:
+                        await check_running()
+                    try:
+                        if budget is not None:
+                            for row in prepared:
+                                budget.reserve("logical_tool")
+                                logical_reserved.add(row.call_id)
+                    except DispatchLimit:
+                        # The serial path still supplies the original per-call errors.
+                        prepared = []
+                    if prepared and not any(row.query_id in successful_reads.entries for row in prepared):
+                        trace.setdefault("parallel_reads", []).append([row.call_id for row in prepared])
+                        parallel_outcomes = await execute_independent_reads(prepared, registry, event,
+                                                                           check_running, budget)
             for call, check in zip(native_calls, checks):
                 call_id = call["id"]
                 call_ids.add(call_id)
@@ -1711,7 +2003,18 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 original = tool["original_name"] if tool is not None else None
                 tool_trace = {"step": step + 1, "id": call_id, "alias": alias if tool is not None else None}
                 started = time.monotonic()
-                arguments, query_id, notice_key = check.arguments or {}, None, None
+                parallel_outcome = parallel_outcomes.get(call_id)
+                arguments, query_id, notice_key = dict(check.arguments or {}), None, None
+                batch_key = batch_read = None
+                read_dispatched = False
+                reuse_recent = arguments.pop("reuse_recent", None) if original in session_read_versions else None
+                is_leg_search = free_chat and original in SEARCH_TOOLS
+                leg_attempt = None
+                if is_leg_search:
+                    leg_attempt = tool_trace["leg"] = leg_trace(
+                        arguments.get("leg"), readback, tool["service_id"], observation_sanitizer)
+                    tool_trace["name"] = original
+                kb_executed = False
                 provider_rows = PROVIDER_TRACE.get()
                 provider_start = len(provider_rows) if provider_rows is not None else 0
                 try:
@@ -1732,8 +2035,25 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     if task_state is not None and not task_state.permits(original, seen_goals=seen_goals):
                         tool_trace["name"] = original
                         raise ProbeError("goal_blocked", "tool")
-                    if budget is not None:
+                    if original == KB_NAME:
+                        tool_trace["name"] = original
+                    if is_leg_search:
+                        if leg_repairs.get(alias, 0) > PARAMETER_REPAIR_LIMIT:
+                            raise ProbeError("parameter_repair_exhausted", "arguments")
+                        if check_running:
+                            await check_running()
+                        leg = arguments.get("leg")
+                        web_allowed = not skip_web_read
+                        sources = await leg_user_sources(leg) if web_allowed else {}
+                        authorize_web_supplement(leg, records=kb_receipts, readback_ids=readback,
+                                                 user_sources=sources, web_allowed=web_allowed)
+                        arguments = {key: value for key, value in arguments.items() if key != "leg"}
+                        if not Draft202012Validator(model_input_schema(tool)).is_valid(arguments):
+                            raise ProbeError("invalid_arguments", "arguments")
+                    if budget is not None and call_id not in logical_reserved:
                         budget.reserve(f"local.{original}" if original in local_tools else "logical_tool")
+                    if leg_attempt is not None:
+                        leg_attempt["decision"] = "allowed"
                     if original in local_tools:
                         tool_trace["name"] = original
                         if original == APPLY_MEMORY_PATCH:
@@ -1879,6 +2199,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             data = task_state.register(goals, allowed=allowed if free_chat else None,
                                                        previous=resume, updates=updates,
                                                        available_refs=evidence if memory_session is not None else None)
+                            if budget is not None and (tier := task_state.workload_tier(allowed)):
+                                budget.admit(profile=tier, reason="validated_goals")
                             invalidated = set(data.get("invalidated_evidence", ()))
                             evidence.difference_update(invalidated)
                             historical_evidence.difference_update(invalidated)
@@ -1924,11 +2246,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             arguments.pop("target_date", None)
                         tool_trace["argument_repair"] = "catalog_public_transfer_parameters"
                         call["function"]["arguments"] = json.dumps(arguments, ensure_ascii=False)
-                    if (field := DATE_FIELDS.get(original)) and len(bound.get("corrected_dates", ())) == 1:
-                        latest_date = bound["corrected_dates"][0]
-                        if arguments.get(field) != latest_date:
-                            arguments[field] = latest_date
-                            tool_trace["argument_repair"] = "confirmed_date_correction"
+                    if field := corrected_date(original, arguments, bound):
+                        arguments[field] = bound["corrected_dates"][0]
+                        tool_trace["argument_repair"] = "confirmed_date_correction"
                     if original == "resolve_airports":
                         arguments["query"] = normalize_airport(arguments.get("query"), directory)
                     if original == "search_flights":
@@ -1971,7 +2291,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     query_id = query_fingerprint(capability, tool, lookup, bound,
                                                  permission_scope or (conversation_id, run_id))
                     ticket = task_state.ticket(original, arguments) if task_state is not None else None
-                    if original == "route" and selected_route_matches(selected_route, arguments, directory):
+                    if (original == "route" and reuse_recent is not False
+                            and selected_route_matches(selected_route, arguments, directory)):
                         remembered = {"status": "ok", "data_mode": "snapshot", "data": selected_route,
                                       "evidence_id": selected_candidate["evidence_ids"][0]}
                         if task_state is not None and ticket is not None:
@@ -1985,8 +2306,16 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         trace["tools"].append(tool_trace)
                         await event("tool.finished", tool_trace)
                         continue
+                    if read_only_batch and independent_read_input(tool, arguments, directory):
+                        batch_key = query_id
+                        batch_read = batch_reads.get(batch_key)
+                        if reuse_recent is False and batch_read and batch_read.from_session_cache:
+                            batch_read = None
+                    if reuse_recent is False and batch_read is None:
+                        successful_reads.entries.pop(query_id, None)
+                        attempted.discard(query_id)
                     cached_before = query_id in successful_reads.entries
-                    cached = successful_reads.get(query_id)
+                    cached = successful_reads.get(query_id) if batch_read is None else None
                     if cached is not None:
                         if task_state is not None and ticket is not None:
                             task_state.observe(original, json.loads(cached.body), ticket=ticket)
@@ -1999,24 +2328,27 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         continue
                     if cached_before:
                         attempted.discard(query_id)
-                    if query_id in attempted:
+                    if query_id in attempted and batch_read is None:
                         raise ProbeError("duplicate_call", "tool")
                     if original == "resolve_airports" and "search_flights" not in successful_tools:
                         resolution_count = sum(row.get("name") == "resolve_airports"
                                                for row in trace["tools"])
                         if resolution_count >= 2 or len(attempted) >= max_tools - 1:
                             raise ProbeError("airport_lookup_budget", "tool")
-                    if len(attempted) >= max_tools:
+                    if len(attempted) >= max_tools and batch_read is None:
                         raise ProbeError("tool_budget", "tool")
                     attempted.add(query_id)
-                    call["function"]["arguments"] = json.dumps(arguments, ensure_ascii=False)
+                    if not is_leg_search:
+                        replay_arguments = {**arguments, "reuse_recent": reuse_recent} if reuse_recent is not None else arguments
+                        call["function"]["arguments"] = json.dumps(replay_arguments, ensure_ascii=False)
                     tool_trace.update(name=tool["original_name"], schema_sha256=digest(tool["input_schema"]),
                                       arguments_sha256=digest(arguments), query_fingerprint=query_id)
                     if original == "search_flights":
                         keys = ("origin", "destination", "depart_date", "currency", "adults", "max_results", "cabin", "nonstop")
                         tool_trace["flight_query"] = {key: arguments[key] for key in keys if key in arguments}
-                    await event("tool.started", {"tool": tool["original_name"], "call_id": call_id,
-                                                 "schema_sha256": tool_trace["schema_sha256"]})
+                    if parallel_outcome is None:
+                        await event("tool.started", {"tool": tool["original_name"], "call_id": call_id,
+                                                     "schema_sha256": tool_trace["schema_sha256"]})
                     if original == NOTICE_NAME:
                         tool_trace["notice_query"] = {key: val for key, val in arguments.items() if key != "known_urls"}
                     cap = capability_by_alias.get(alias)
@@ -2026,23 +2358,76 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         tool_trace["skill_readback_ids"] = [
                             row["tool_call_id"] for row in skill_reads if row["tool_call_id"] in readback
                             and cap in skill_capabilities[row["skill_id"]]]
-                    if original == FETCH:
+                    cache_key = session_key(capability, tool, arguments)
+                    cached_read = None
+                    if cache_key and reuse_recent is True and batch_read is None:
+                        if check_running:
+                            await check_running()
+                        if budget is not None and budget.stop_reason:
+                            raise DispatchLimit(budget.stop_reason)
+                        cached_read = session_reads.get(cache_key)
+                        if cached_read is not None:
+                            try:
+                                cached_data = cached_read.data()
+                                if not cacheable_read(original, cached_data):
+                                    raise ValueError("stale_cached_data")
+                            except (AttributeError, TypeError, ValueError):
+                                session_reads.discard(cache_key)
+                                cached_read = None
+                    received_at = None
+                    if batch_read is not None:
+                        data, received_at = batch_read.data, batch_read.received_at
+                        tool_trace["cache_reuse"] = {"cache_layer": "batch", "cache_hit": True,
+                                                     "source_tool_call_id": batch_read.call_id}
+                        if received_at is not None:
+                            tool_trace["cache_reuse"]["received_at"] = received_at.isoformat()
+                        trace["query_cache_hits"] += 1
+                        if batch_read.error is not None:
+                            raise ProbeError(batch_read.error, "tool_execution")
+                    elif cached_read is not None:
+                        data = cached_data
+                        received_at = cached_read.received_at
+                        trace["query_cache_hits"] += 1
+                        tool_trace["cache_reuse"] = cached_read.trace(hit=True)
+                    elif original == FETCH:
                         data = await read_web_originals(arguments["urls"], web_sources, call_id, check_running)
                         tool_trace["observed"] = {"sources": data["results"], "read_failures": data["read_failures"]}
                         trace["url_provenance"] = web_sources.new_records()
                     else:
-                        data = await registry.call(alias, arguments)
+                        if original == KB_NAME and kb_unavailable:
+                            raise ProbeError("knowledge_not_configured", "tool_execution")
+                        kb_executed = original == KB_NAME
+                        read_dispatched = True
+                        if parallel_outcome is None:
+                            try:
+                                data = await registry.call(alias, arguments)
+                            except (OSError, RuntimeError):
+                                if not kb_executed:
+                                    raise
+                                raise ProbeError("knowledge_lookup_failed", "tool_execution") from None
+                        else:
+                            if provider_rows is not None:
+                                provider_rows.extend(parallel_outcome.attempts)
+                            if parallel_outcome.error is not None:
+                                raise parallel_outcome.error
+                            data = parallel_outcome.data
+                        if cache_key or batch_key:
+                            received_at = (parallel_outcome.received_at if parallel_outcome else
+                                           datetime.now(timezone.utc))
                     if check_running:
                         await check_running()
-                    if budget is not None and budget.stop_reason == "deadline_exceeded":
+                    if parallel_outcome is None and budget is not None and budget.stop_reason == "deadline_exceeded":
                         raise TimeoutError()
                     if original == KB_NAME:
+                        if (not isinstance(data, dict) or not isinstance(data.get("hits"), list)
+                                or not all(isinstance(hit, dict) for hit in data["hits"])):
+                            raise ProbeError("invalid_response", "tool_execution")
                         fields = ("corpus_version", "upstream_commit", "index_version",
                                   "retrieval_mode", "vector_index_version", "candidate_count", "reason",
                                   "historical_only", "freshness_notice")
-                        tool_trace["observed"] = {key: data[key] for key in fields}
+                        tool_trace["observed"] = {key: data[key] for key in fields if key in data}
                         tool_trace["observed"]["hits"] = [
-                            {**{key: hit[key] for key in ("doc_id", "chunk_id", "source_url", "source_type")},
+                            {**{key: hit[key] for key in ("doc_id", "chunk_id", "source_url", "source_type") if key in hit},
                              "title": str(hit.get("title") or "")[:100],
                              "excerpt": str(hit.get("excerpt") or "")[:240],
                              "material": {key: value for key, value in hit.get("material", {}).items() if key != "text"}}
@@ -2059,6 +2444,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     elif original not in DESCRIPTIONS and "provider_schema" not in tool:
                         _check_observation(original, data)
                         body = data.get("result", data)
+                        if leg_attempt is not None and isinstance(body.get("attempts"), list):
+                            attempts = [row for row in body["attempts"] if isinstance(row, dict)
+                                        and row.get("reason") != "missing_api_key"]
+                            leg_attempt["providers"] = [row.get("provider") for row in attempts]
                         field = {"resolve_airports": "airports", "search_flights": "flights",
                                  "search_travel_sources": "sources", "web_search": "results",
                                  "web_fetch": "results"}[original]
@@ -2139,8 +2528,19 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     elif ((original == PLACE_NAME and data["status"] == "ambiguous") or
                           (original == "taxi_points" and data.get("kind") == "taxi_clarification")):
                         status = "ambiguous"
-                    observation = observation_store.accept(original, call_id, data, lookup, bound, status)
+                    observation = observation_store.accept(original, call_id, data, lookup, bound, status,
+                                                           reuse=tool_trace.get("cache_reuse"))
+                    if batch_key and batch_read is None:
+                        batch_data = {key: value for key, value in data.items() if key != "provider_calls"}
+                        batch_reads[batch_key] = BatchReadResult(
+                            call_id, batch_data, None, received_at, from_session_cache=cached_read is not None)
+                    if cache_key and batch_read is None and cached_read is None and observation.get("status") == "ok":
+                        safe_data = observation_sanitizer(data)
+                        if safe_data == data:
+                            session_reads.store(cache_key, original, safe_data, received_at=received_at)
                     observation_id = tool_trace["observation_id"] = observation["observation_id"]
+                    if original == KB_NAME:
+                        kb_receipts[observation_id] = observation_store.records[observation_id]
                     if observation.get("next_cursor"):
                         visible.add(READ_OBSERVATION)
                         trace["exposed_tools"][READ_OBSERVATION] = READ_OBSERVATION
@@ -2169,6 +2569,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                                                                 memory_session is not None)):
                         memory_batch_blocked = True
                     reason = getattr(error, "reason", None) or error.code
+                    if batch_key and read_dispatched and reason not in HARD_STOPS and reason not in PARAMETER_ERRORS:
+                        batch_reads[batch_key] = BatchReadResult(call_id, None, reason, None)
                     if reason in HARD_STOPS:
                         trace["stop_reason"] = reason
                     if task_state and notice_key is None:
@@ -2179,7 +2581,23 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     observation = {"status": "error", "code": reason}
                     if "error" in check.structure:
                         observation["reason"] = check.structure["reason"]
-                    if free_chat and tool and reason in PARAMETER_ERRORS:
+                    if original == KB_NAME and (reason == "knowledge_not_configured"
+                                                or kb_executed and reason in KB_EXECUTION_FAILURES):
+                        status = "unavailable" if reason in {"knowledge_not_configured", "unbound"} else "failed"
+                        observation = kb_attempt_receipt(call_id, arguments, reason, status, tool_trace)
+                    if leg_attempt is not None:
+                        leg_attempt["error"] = reason
+                    if is_leg_search and (reason in LEG_FEEDBACK or reason in PARAMETER_ERRORS) and (
+                        leg_attempt["decision"] == "rejected"
+                    ):
+                        count = leg_repairs.get(alias, 0) + 1
+                        leg_repairs[alias] = count
+                        feedback = LEG_FEEDBACK.get(reason) or LEG_FEEDBACK["leg_invalid_shape"]
+                        observation["feedback"] = {"instruction": feedback,
+                                                   "remaining_repairs": max(0, PARAMETER_REPAIR_LIMIT - count + 1)}
+                        if count > PARAMETER_REPAIR_LIMIT:
+                            exhausted_repairs.add(alias)
+                    elif free_chat and tool and reason in PARAMETER_ERRORS:
                         # Keep a changed call available within the existing turn budget.
                         # The model sees the actual failure alongside its previous observations.
                         feedback = parameter_feedback(offered[alias], arguments, reason, original, bound)
@@ -2221,15 +2639,21 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         tool_trace["provider_calls"] = error.provider_calls
                 attempts = provider_rows[provider_start:] if provider_rows is not None else []
                 if not attempts:
-                    attempts = tool_trace.get("provider_calls") or tool_trace.get("observed", {}).get("provider_calls", ())
+                    attempts = (parallel_outcome.attempts if parallel_outcome else None
+                                ) or tool_trace.get("provider_calls") or tool_trace.get("observed", {}).get("provider_calls", ())
+                if leg_attempt is not None:
+                    if "providers" in leg_attempt:
+                        leg_attempt["external_requests"] = len(leg_attempt["providers"])
+                    else:
+                        leg_attempt["external_requests"] = sum(bool(row.get("dispatched")) for row in attempts)
                 error_history.provider_attempts(original, call_id, attempts)
                 raw = json.dumps(observation, ensure_ascii=False, separators=(",", ":"))
                 if (tool_trace.get("status") == "PASS" and observation.get("status") == "ok"
                         and (original != NOTICE_NAME or tool_trace["observed"]["claim"]["status"] in {"confirmed", "contradicted"})):
                     cached = successful_reads.store(query_id, original, raw, call_id)
                     tool_trace["cache"] = cached.trace()
-                tool_trace.update(readback_sha256=hashlib.sha256(raw.encode()).hexdigest(),
-                                  elapsed_ms=round((time.monotonic()-started)*1000))
+                elapsed = parallel_outcome.elapsed_ms if parallel_outcome else round((time.monotonic()-started)*1000)
+                tool_trace.update(readback_sha256=hashlib.sha256(raw.encode()).hexdigest(), elapsed_ms=elapsed)
                 trace["tools"].append(tool_trace)
                 messages.append({"role": "tool", "tool_call_id": call_id, "content": raw,
                                  **({"name": alias} if tool is not None else {})})
@@ -2277,7 +2701,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             trace["answer_delivery"]["repair_reason"] = record["format_error"]
             previous = message.get("content")
             if isinstance(previous, str) and previous.strip():
-                messages.append({"role": "assistant", "content": previous[:FINAL_TEXT_LIMIT]})
+                safe_previous = previous[:FINAL_TEXT_LIMIT].encode("utf-8", "backslashreplace").decode("utf-8")
+                messages.append({"role": "assistant", "content": safe_previous})
             instruction = final_repair_instruction(evidence_aliases or evidence, instructions=final_instructions)
             if free_chat:
                 instruction += "\n" + PLACE_CHOICE_INSTRUCTIONS
@@ -2288,10 +2713,42 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         place_choices = [place_options[key] for key in final.get("place_option_ids", ())]
         if place_choices:
             verified_choice_options = place_choices
+        cited = set(final["evidence_ids"])
+        read_packets = list(model_read_observations(turn_messages))
+        cited_packets = [packet for packet in read_packets if packet.get("evidence_id") in cited]
+        reused_notes = [note for note in composer.state.get("previous_traveler_notes", ())
+                        if note["evidence_id"] in cited]
         issues = validate_supported_claims(
             final, [row for row in trace["tools"] if not row.get("memory_scope_stale")],
             question, successful_tools, free_chat=free_chat,
             historical_evidence=historical_evidence, selected_candidate=selected_candidate, selected_route=selected_route)
+        if SEARCH_TOOLS.intersection(successful_tools):
+            has_original = any(
+                packet.get("tool") == FETCH and packet["data"].get("results")
+                or packet.get("tool") == NOTICE_NAME
+                and packet["data"].get("claim", {}).get("status") in {"confirmed", "contradicted"}
+                for packet in cited_packets)
+            claims_verified = re.search(
+                r"官方(?:原文|网页|公告)(?:已|已经)(?:核实|确认)|(?:已|已经)(?:读到|核实|核对)(?:了)?官方(?:原文|公告)",
+                final["text"])
+            if claims_verified and not has_original:
+                issues.append({"code": "unverified_original_claim", "field": "citation_scope",
+                               "detail": "当前只有搜索线索。去掉声称已核实原文的表述，保留已有可支持的结论。"})
+        if KB_NAME in successful_tools or FETCH in successful_tools or reused_notes:
+            supplied_urls = set(_question_urls(user_text))
+            supplied_urls.update(note["source_url"] for note in reused_notes)
+            supplied_urls.update(url for packet in cited_packets for ref in packet.get("source_refs", ())
+                                 if (url := ref.get("source_url") or ref.get("url")))
+            if unknown_links := set(_question_urls(final["text"])) - supplied_urls:
+                issues.append({"code": "unverified_research_url", "field": "source_url",
+                               "detail": "删除未回读的链接。使用实际已引用的原文 URL 与证据 ID。",
+                               "count": len(unknown_links)})
+        # Final-only memory extraction cannot have authorized an earlier tool.
+        # Calls already made under staged memory and typed business results stay conservative.
+        independent_memory = (memory_session is not None and not memory_session.payloads
+                              and edit_packet is None and draft_packet is None and not form_prepared
+                              and not place_choices and final["kind"] in {"answer", "partial"}
+                              and not MEMORY_WRITE_CLAIM.search(final["text"]))
         if "memory_patch" in final:
             proposed_patch = final.pop("memory_patch")
             available = {key: tool for key, tool in goal_entries.items() if tool["alias"] in offered}
@@ -2302,8 +2759,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     await check_running()
                 outcome = await apply_turn_memory(proposed_patch, "final")
                 if outcome["status"] == "error":
-                    issues.append({"code": "memory_patch_invalid", "field": "memory_patch",
-                                   "detail": outcome["feedback"]})
+                    if independent_memory:
+                        trace["memory_commit"] = {"status": "rejected", "code": outcome["feedback"]["code"]}
+                        final["text"] += "\n\n" + MEMORY_WRITE_NOTICE
+                    else:
+                        issues.append({"code": "memory_patch_invalid", "field": "memory_patch",
+                                       "detail": outcome["feedback"]})
                 elif outcome.get("draft_withdrawn"):
                     issues.append({"code": "draft_withdrawn", "field": "itinerary",
                                    "detail": "已按游客原话更新条件。基于旧条件生成的卡片已撤回。"
@@ -2317,8 +2778,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             issues.append({"code": "memory_choice_conflict", "field": field, "expected": value,
                            "detail": "本轮原话已明确更正为该入口。保留这个入口并继续，不要让用户再选同一景区入口。"})
         if (memory_session is not None and not memory_session.payloads
-                and re.search(r"会话条件(?:已|已经)更新|(?:已|已经)(?:写入|保存到)会话|已更新(?:预算|人数|入口)记录",
-                              final["text"])):
+                and MEMORY_WRITE_CLAIM.search(final["text"])):
             issues.append({"code": "memory_patch_invalid", "field": "memory_patch",
                            "detail": {"code": "unverified_memory_commit"}})
         if issues:
@@ -2337,6 +2797,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             if any(issue.get("code") in {"memory_patch_invalid", "memory_evidence_conflict", "memory_choice_conflict"} for issue in issues):
                 trace["memory_patch_rejected"] = True
             break
+        if independent_memory and memory_session.payloads:
+            delivery["memory_write_required"] = False
         delivery["accepted_final_text"] = final["text"]
         if edit_packet is not None:
             if edit_packet["state"] != "needs_input" or final["kind"] == "clarification":
@@ -2471,9 +2933,24 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             continue
         if notice_only and (named_notice_route or final["kind"] != "clarification"):
             return reply(run_id, "partial", "待核实，本轮没有可用的公告原文核验结果。", "answer", trace, errors)
-        web_result = web_verification_reply(question, run_id, state, trace, list(dict.fromkeys(errors)))
+        search_leads = []
+        for observation in read_packets:
+            if observation.get("tool") in SEARCH_TOOLS:
+                source_data = observation["data"].get("result", observation["data"])
+                search_leads.extend(source_data.get("sources", source_data.get("results", ())))
+        web_result = web_verification_reply(question, run_id, state, trace, list(dict.fromkeys(errors)),
+                                            accepted_final=final["text"], search_leads=search_leads)
+        local_synthesis = any(packet.get("tool") == KB_NAME for packet in cited_packets)
         if web_result is not None:
-            return web_result
+            if (local_synthesis and "web_original_unverified" in web_result["uncertainties"]
+                    and not any(lead.get("excerpt") and lead["excerpt"] in final["text"] for lead in search_leads)):
+                state = "partial"
+                errors.append("web_original_unverified")
+                final["text"] += "\n本轮未读到网页原文，相关结论待核实。"
+            else:
+                if web_result["assistant_text"].startswith(final["text"]):
+                    web_result["_composed_source"] = "agent_repaired" if repair else "agent"
+                return web_result
         recovered = (
             final["kind"] != "clarification"
             and any(row.get("recovered_by_tool_call_id") for row in error_history.rows)
@@ -2491,9 +2968,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         text = with_search_source(final["text"], valid_rows)
         text = with_notice_source(text, valid_rows)
         text = with_quote_source(text, valid_rows)
-        reused_notes = [note for note in composer.state.get("previous_traveler_notes", ())
-                        if note["evidence_id"] in final["evidence_ids"]]
-        text = with_knowledge_source(text, valid_rows, reused_notes=reused_notes)
+        read_hits = read_knowledge_hits(cited_packets)
+        text = with_knowledge_source(text, valid_rows, evidence_ids=final["evidence_ids"],
+                                     read_hits=read_hits, reused_notes=reused_notes)
         packet = reply(run_id, state, text, kind, trace,
                        list(dict.fromkeys(final["uncertainties"] + errors)), final["evidence_ids"])
         packet["_composed_source"] = "agent_repaired" if repair else "agent"
@@ -2508,6 +2985,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                      "answer", trace, errors, observations)
     if failed_claim and trace.get("stop_reason") not in {"cancelled", "deadline_exceeded"}:
         trace["answer_guard"] = failed_claim
+        web_result = web_verification_reply(question, run_id, "partial", trace, [*errors, failed_claim])
+        if web_result is not None and edit_packet is None and draft_packet is None:
+            web_result["_composed_source"] = "verified_fallback"
+            return web_result
         facts = partial_from_observations(trace["tools"], ending="").strip()
         fallback_refs = observations
         if failed_claim == "inconsistent_historical_route" and selected_route:

@@ -2,17 +2,19 @@
 
 真实模型 + 受控工具。业务时钟为 2026-12-03 12:00（上海时间）。每版延续自己的真实回答，初始测试账号和 SQLite 相互隔离。原题、gold、工具模式、预检和累计预算见 [病例清单](cases/manifest.json)。
 
-| 槽位 | 病例 | 冻结 V1 | 阶段 V2 | 定向复测 |
-| --- | --- | --- | --- | --- |
-| T01 | GZ-MULTI-TURN-002 | FAIL | FAIL | PASS |
-| T02 | M01 | FAIL | PASS | NOT_RUN |
-| T03 | GZ-TOOL-DECISION-008 | FAIL | PASS | NOT_RUN |
-| T04 | GZ-MULTI-TURN-008 | FAIL | FAIL | FAIL（带原文的存储与后续读取通过） |
-| T05 | GZ-MULTI-TURN-012 | BLOCKED | BLOCKED | NOT_RUN |
-| T06 | GZ-COMPLEX-SCENARIOS-001 | FAIL | PASS | NOT_RUN |
-| T07 | GZ-COMPLEX-SCENARIOS-016 | PASS | PASS | NOT_RUN |
-| T08 | GZ-UNDERSTANDING-006 | NOT_RUN | NOT_RUN | NOT_RUN |
-| T09 | KB-DEMO-02 | NOT_RUN | NOT_RUN | NOT_RUN |
+| 槽位 | 病例 | 冻结 V1 | 阶段 V2 | 定向复测 | 最终 V2 真模型 | ModelArts HTTP／耗时（V1、V2、复测） |
+| --- | --- | --- | --- | --- | --- | --- |
+| T01 | GZ-MULTI-TURN-002 | FAIL | FAIL | PASS | NOT_RUN。06A/B 更改模型传输和终稿链，07C 更改同轮预算。 | 4／77.183 秒，5／64.696 秒，6／93.100 秒 |
+| T02 | M01 | FAIL | PASS | NOT_RUN | NOT_RUN。摘要、原文回查和终答使用调整后的同轮预算与模型链。 | 1／18.436 秒，3／57.145 秒 |
+| T03 | GZ-TOOL-DECISION-008 | FAIL | PASS | NOT_RUN | NOT_RUN。05–07 调整证据、终稿与预算，73% 决策有原回执和离线保护。 | 2／10.684 秒，2／16.288 秒 |
+| T04 | GZ-MULTI-TURN-008 | FAIL | FAIL | FAIL（西门存储和回查通过） | NOT_RUN。录制和注入回放通过，最终模型能否一次确认西门并正常交付仍待实测。 | 6／121.543 秒，6／113.686 秒，5／151.515 秒 |
+| T05 | GZ-MULTI-TURN-012 | BLOCKED | BLOCKED | NOT_RUN | NOT_RUN。阶段因连接超时无可评分答复，双入口和指定站点改动有离线保护。 | 6／50.791 秒，6／50.719 秒 |
+| T06 | GZ-COMPLEX-SCENARIOS-001 | FAIL（53.85） | PASS（80.00） | NOT_RUN | NOT_RUN。04 后新增记忆和证据保护，并调整传输和预算。 | 11／431.426 秒，9／329.205 秒 |
+| T07 | GZ-COMPLEX-SCENARIOS-016 | PASS（80.00） | PASS（89.23） | NOT_RUN | NOT_RUN。阶段实测文字保留了锁定安排，正式锁定与导出用原接口离线复核。 | 9／219.710 秒，8／319.038 秒 |
+| T08 | GZ-UNDERSTANDING-006 | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN。仅有真实 Demo 本地语料充分命中的覆盖预检。 | 0／—，0／— |
+| T09 | KB-DEMO-02 | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN。覆盖预检部分命中，桥名仍为冻结缺项。 | 0／—，0／— |
+
+T01 和 T03 沿用原记录中的定性判定，无加权分可引用。T06 的 V2 阶段得分为 80，第四轮缺答仍记为未满足的阶段检查点。T07 的 V1 已通过，计入保护项。按计划 §13.11，最终 V2 真模型可计入的通过证据为 0/9。所有实测的真实供应商 HTTP 为 0，T03 两版分别使用一次受控天气回执。[V2 最终验收](progress.md#v2-最终验收与发布判定2026-12-05)
 
 ## T01 三轮指代
 

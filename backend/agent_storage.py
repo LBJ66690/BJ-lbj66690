@@ -962,6 +962,7 @@ def _public_result(encoded):
     if isinstance(result, dict):
         result.pop("_observation_archive", None)
         result.pop("_history_only_message_id", None)
+        result.pop("_assistant_message_id", None)
         result.pop("_choice_task", None)
     return result
 
@@ -1058,6 +1059,9 @@ def place_choice_context(repo, owner, conversation, source_id, active_task, at):
 def _run_task_fields(row):
     options = json.loads(row["request_options"] or "{}")
     fields = {}
+    scope = (options.get("_turn_input") or {}).get("state", {}).get("trip_context_id")
+    if isinstance(scope, int):
+        fields["trip_context_id"] = scope
     if options.get("choice_action") or (options.get("task_request") or {}).get("task_type") in structured_tasks.CONFIRMED_QUERY_TASKS:
         fields["can_regenerate"] = False
     if sid := options.get("suggestion_id"):
@@ -1069,16 +1073,23 @@ def _run_task_fields(row):
     return fields
 
 
-def runs(repo, owner, conversation, limit=20):
+def runs(repo, owner, conversation, limit=20, *, client_request_id=None):
     with repo.connection() as db:
         _check_conversation(db, owner, conversation)
+        request_filter = "" if client_request_id is None else "AND client_request_id=?"
+        parameters = (owner, conversation) if client_request_id is None else (owner, conversation, client_request_id)
         rows = db.execute("""
-            SELECT id, message_id, state, created_at, result_json, request_options, client_request_id FROM runs
+            SELECT id, message_id, state, created_at, result_json, request_options, client_request_id,
+                   COALESCE(json_extract(result_json, '$._assistant_message_id'),
+                            json_extract(result_json, '$._history_only_message_id')) AS assistant_message_id
+            FROM runs
             WHERE owner_id=? AND conversation_id=?
+        """ + request_filter + """
             ORDER BY created_at DESC, rowid DESC LIMIT ?
-        """, (owner, conversation, limit)).fetchall()
+        """, (*parameters, limit)).fetchall()
     return {"items": [{**_run_task_fields(row), "run_id": row["id"], "message_id": row["message_id"], "state": row["state"],
                        "created_at": row["created_at"],
+                       **({"assistant_message_id": row["assistant_message_id"]} if row["assistant_message_id"] else {}),
                        "result": _public_result(row["result_json"])}
                       for row in rows]}
 
@@ -1088,6 +1099,8 @@ def event(repo, owner, run_id, event_type, payload):
         if db.execute("SELECT 1 FROM runs WHERE owner_id=? AND id=? AND state='running'",
                       (owner, run_id)).fetchone():
             _event(db, run_id, event_type, payload)
+            return True
+    return False
 
 
 def _owned_run(db, owner, run_id):
@@ -1186,29 +1199,48 @@ def _commit_memory_patches(repo, db, row, options, patches, result):
     return None
 
 
-def _memory_commit_rejected(result, code):
+def _memory_commit_rejected(result, code, *, preserve_reply=False):
     notice = "本轮会话条件未更新，原话已保留。"
-    result.update(state="partial", assistant_text=notice, result={"kind": "answer"})
+    if preserve_reply:
+        result["assistant_text"] += "\n\n" + notice
+    else:
+        result.update(state="partial", assistant_text=notice, result={"kind": "answer"})
+        result.pop("sources", None)
     result["uncertainties"] = list(dict.fromkeys([*result.get("uncertainties", ()), code]))
     trace = result.setdefault("trace", {})
     trace["memory_commit"] = {"status": "rejected", "code": code}
     if delivery := trace.get("answer_delivery"):
-        delivery.update(delivered_text=notice, source="workflow", rewrite_reason=code)
+        delivery.update(delivered_text=result["assistant_text"], rewrite_reason=code)
+        if not preserve_reply:
+            delivery["source"] = "workflow"
 
 
-def finish(repo, owner, run_id, state, result=None):
+def _reset_active_answer(db, run_id, reason):
+    latest = db.execute("""SELECT type, payload FROM run_events WHERE run_id=?
+        AND type IN ('answer.started', 'answer.reset') ORDER BY seq DESC LIMIT 1""", (run_id,)).fetchone()
+    if latest and latest["type"] == "answer.started":
+        answer_id = json.loads(latest["payload"]).get("answer_id")
+        if isinstance(answer_id, str):
+            _event(db, run_id, "answer.reset", {"answer_id": answer_id, "reason": reason})
+
+
+def finish(repo, owner, run_id, state, result=None, *, elapsed_ms=None):
     with repo.transaction() as db:
         row = _owned_run(db, owner, run_id)
         if row["state"] != "running":
             return row["state"]
         options = json.loads(row["request_options"] or "{}")
         memory_patches = result.pop("_memory_patches", None) if isinstance(result, dict) else None
+        preserve_reply = (isinstance(result, dict) and result.pop("_memory_requires_commit", True) is False
+                          and result.get("result", {}).get("kind") == "answer")
         memory_commit_ok = True
         if memory_patches and state in {"completed", "needs_input", "partial"}:
             if issue := _commit_memory_patches(repo, db, row, options, memory_patches, result):
-                _memory_commit_rejected(result, issue)
+                _memory_commit_rejected(result, issue, preserve_reply=preserve_reply)
                 memory_commit_ok = False
-                state = "partial"
+                state = result["state"]
+                if not preserve_reply:
+                    _reset_active_answer(db, run_id, "invalid")
         revision_flow = result.pop("_revision_flow",None) if isinstance(result,dict) else None
         travel_query = result.pop("_travel_query", None) if isinstance(result, dict) else None
         waiting_choice = result.pop("_waiting_choice", None) if isinstance(result, dict) else None
@@ -1221,6 +1253,8 @@ def finish(repo, owner, run_id, state, result=None):
         if task_state and waiting_choice and waiting_choice["task"] == PLACE_NAME:
             stored = {**stored, "_choice_task": task_state}
         assistant_id = "m_" + uuid4().hex if result and result.get("assistant_text") else None
+        if assistant_id:
+            stored = {**stored, "_assistant_message_id": assistant_id}
         if assistant_id and row["memory_version"] is None and options.get("_regenerated_from"):
             stored = {**stored, "_history_only_message_id": assistant_id}
         db.execute("UPDATE runs SET state=?, result_json=? WHERE owner_id=? AND id=?",
@@ -1314,7 +1348,11 @@ def finish(repo, owner, run_id, state, result=None):
         if options.get("choice_action") or (options.get("task_request") or {}).get("task_type") in structured_tasks.CONFIRMED_QUERY_TASKS:
             terminal["can_regenerate"] = False
         if state == "cancelled":
+            _reset_active_answer(db, run_id, "aborted")
             terminal["trace"] = _cancel_trace(db, run_id)
+        if elapsed_ms is not None:
+            _event(db, run_id, "run.finished", {"run_id": run_id, "observed_at": now(),
+                                                "status": state, "elapsed_ms": elapsed_ms})
         _event(db, run_id, "run." + state, terminal)
         return state
 
@@ -1323,12 +1361,44 @@ def interrupt_running(repo):
     with repo.transaction() as db:
         for row in db.execute("SELECT id FROM runs WHERE state='running'").fetchall():
             db.execute("UPDATE runs SET state='interrupted' WHERE id=?", (row["id"],))
+            _reset_active_answer(db, row["id"], "aborted")
             _event(db, row["id"], "run.interrupted", {})
 
 
 def is_running(repo, owner, run_id):
     with repo.connection() as db:
         return _owned_run(db, owner, run_id)["state"] == "running"
+
+
+_PUBLIC_RUN_EVENT_FIELDS = {
+    "run.started": (),
+    "model.started": ("step", "attempt"),
+    "model.responded": ("step", "attempt", "elapsed_ms"),
+    "tool.started": ("call_id", "tool", "name"),
+    "tool.finished": ("id", "tool", "name", "status", "elapsed_ms", "cache_reuse"),
+    "answer.started": ("answer_id", "step", "attempt", "mode"),
+    "answer.delta": ("answer_id", "delta"),
+    "answer.reset": ("answer_id", "reason"),
+}
+_TERMINAL_EVENTS = {"run." + state for state in ("completed", "partial", "needs_input", "failed", "cancelled", "interrupted")}
+_PUBLIC_TERMINAL_RESULT = {"schema_version", "run_id", "state", "assistant_text", "result", "evidence_ids",
+                           "uncertainties", "tool_activity", "sources"}
+
+
+def public_run_event(event):
+    kind, payload = event["type"], event["payload"]
+    if kind in _TERMINAL_EVENTS:
+        visible = {key: payload[key] for key in ("can_regenerate",) if key in payload}
+        if isinstance(result := payload.get("result"), dict):
+            visible["result"] = {key: value for key, value in result.items() if key in _PUBLIC_TERMINAL_RESULT}
+    elif kind in _PUBLIC_RUN_EVENT_FIELDS:
+        visible = {key: payload[key] for key in _PUBLIC_RUN_EVENT_FIELDS[kind] if key in payload}
+        if isinstance(cache := visible.get("cache_reuse"), dict):
+            visible["cache_reuse"] = {key: cache[key] for key in ("cache_layer", "cache_hit", "received_at")
+                                      if key in cache}
+    else:
+        return None
+    return {**event, "payload": visible}
 
 
 def run_snapshot(repo, owner, run_id, after=0):
@@ -1339,6 +1409,7 @@ def run_snapshot(repo, owner, run_id, after=0):
             WHERE run_id=? AND seq>? ORDER BY seq
         """, (run_id, after)).fetchall()
     return ({**_run_task_fields(row), "run_id": run_id, "state": row["state"], "message_id": row["message_id"],
+             "conversation_id": row["conversation_id"],
              "result": _public_result(row["result_json"])},
             [{**dict(event), "run_id": run_id, "payload": json.loads(event["payload"])} for event in events])
 

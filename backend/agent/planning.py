@@ -15,6 +15,7 @@ from backend.agent.dates import clock, date_spans
 from backend.agent.notice_verification import NoticeVerifier
 from backend.agent.memory import NUMBER, duration_text, number
 from backend.agent.planning_logistics import DailyLogistics, travel_area, xiaoqikong_slot
+from backend.dispatch_budget import ACTIVE_BUDGET
 from backend.agent.protocol import reply
 from backend.tools.registry import MCPRegistryError
 from travel_catalog import public_catalog
@@ -508,7 +509,7 @@ class TripPlanner:
                 return self.catalog.get(point), departure, 30
         return None
 
-    def written_deadline(self, text, values):
+    def written_deadline(self, text, values, *, reference=None):
         for clause in re.split(r"[，。！？；\n]",text):
             if not re.search(r"必须(?:先)?到|最晚(?:要)?到|之前到|前(?:要|须|必须)到|前抵达",clause):
                 continue
@@ -523,7 +524,7 @@ class TripPlanner:
             if hour < 12 and re.search(r"下午|晚上|傍晚",clause):
                 hour += 12
             last_day = (date.fromisoformat(values["start_date"])+timedelta(days=values["days"]-1)).isoformat()
-            dates = date_spans(clause, now=self.clock())
+            dates = date_spans(clause, now=reference or self.clock())
             if len(dates) > 1 or dates and dates[0].start != dates[0].end:
                 return None
             day = dates[0].start.isoformat() if dates else last_day
@@ -699,9 +700,9 @@ class TripPlanner:
                                                days=[i+1,i+2]))
                     break
 
-    async def draft(self, token, owner, text, prior, form, trace, effort=None, *, proposal=None, form_sources=None):
+    async def draft(self, token, owner, text, prior, form, trace, effort=None, *, proposal=None, form_sources=None,
+                    return_recorded_at=None, retracted_conditions=frozenset()):
         now = self.clock()
-        booked = self.booked_return(text, prior, form, now)
         spans = date_spans(text, now=now) if form_sources is None else ()
         explicit_dates = {day.isoformat() for span in spans for day in (span.start, span.end)}
         duration = re.search(rf"({NUMBER})\s*(?:个)?天", duration_text(text)) if form_sources is None else None
@@ -751,13 +752,32 @@ class TripPlanner:
                 raise PlanInput("start_date",
                                 "还没有可核实的出发日期。可以先保留相对日草案，需要生成卡片时再确认实际日期。",
                                 code="unconfirmed_plan_date")
+        if form_sources is None:
+            booked = self.booked_return(text, prior, form, now)
+            return_constraint = chosen.get("return_constraint")
+            constraints = " ".join(str(chosen[key]) for key in ("origin", "pace", "return_constraint")
+                                   if chosen.get(key))
+            history = " ".join(row["content"] for row in prior[-6:] if row["role"] == "user")
+            context = " ".join(part for part in (text, "" if return_constraint else history, constraints) if part)
+            origin_context = return_context = context
+            return_reference = now
+        else:
+            # Use the live trip state as evidence for transport conditions in chat.
+            for field in retracted_conditions:
+                chosen.pop(field, None)
+            source_form = {field: value for field, value in (form or {}).items() if field in form_sources}
+            return_constraint = source_form.get("return_constraint")
+            if return_constraint is None:
+                chosen.pop("return_constraint", None)
+            else:
+                chosen["return_constraint"] = return_constraint
+            return_context = "" if "return_constraint" in retracted_conditions else return_constraint or text
+            return_reference = (datetime.fromisoformat(return_recorded_at).astimezone(BEIJING)
+                                if return_constraint and return_recorded_at else now)
+            booked = self.booked_return(return_context, (), None, return_reference)
+            origin_context = "" if "origin" in retracted_conditions else source_form.get("origin") or text
+            context = text
         preference_text = " ".join(str(chosen.get(key) or "") for key in ("origin", "pace"))
-        constraints = " ".join(part for part in (preference_text, chosen.get("return_constraint")) if part)
-        context = text + " " + " ".join(r["content"] for r in prior[-6:] if r["role"] == "user")
-        if chosen.get("return_constraint"):
-            context = text + " " + constraints
-        elif constraints:
-            context += " " + constraints
         visit_text = text if form_sources is None else ""
         if not isinstance(chosen.get("destination"), str) or not chosen["destination"].strip():
             named = {name for point in candidates.values() for name in location_terms(point)
@@ -792,20 +812,18 @@ class TripPlanner:
         if fallback and plans is not None:
             self.order_libo_visits(plans, context, trace)
         weather, weather_evidence = ([], {})
-        if plans is not None and proposal is None and re.search(r"天气|下雨|降雨|雨天", text) and re.search(r"室内|户外|户外活动", text):
-            weather, weather_evidence = await self.planning_weather(owner, plans, values["start_date"], trace)
-        origin = self.named_transport(selected.get("origin_id"), context)
-        returning = self.named_transport(selected.get("return_id"), context)
+        origin = self.named_transport(selected.get("origin_id"), origin_context)
+        returning = self.named_transport(selected.get("return_id"), return_context)
         arrangement = None
         hard_return = booked
         raw_return = selected.get("return_at")
-        deadline = re.search(r"必须(?:先)?到|最晚(?:要)?到|之前到|前(?:要|须|必须)到|前抵达", context)
+        deadline = re.search(r"必须(?:先)?到|最晚(?:要)?到|之前到|前(?:要|须|必须)到|前抵达", return_context)
         if booked:
             station, departure, _ = booked
             arrangement = {"kind": "rail" if station.kind == "station" else "flight",
                            "fields": {"purpose": "return", "departure_at": departure, "from_label": station.label}}
         elif deadline:
-            hard_return = self.written_deadline(context, values)
+            hard_return = self.written_deadline(return_context, values, reference=return_reference)
             if hard_return is None and returning and isinstance(raw_return, str):
                 try:
                     depart = datetime.fromisoformat(raw_return)
@@ -815,6 +833,10 @@ class TripPlanner:
                     hard_return = (returning, depart.astimezone(BEIJING).isoformat(), 0)
         if deadline and hard_return is None:
             raise PlanInput("return_at", "这趟最晚要几点到哪一站？我需要先把返程时间留出来。")
+        if budget := ACTIVE_BUDGET.get():
+            budget.admit(profile="planner", reason="validated_itinerary")
+        if plans is not None and proposal is None and re.search(r"天气|下雨|降雨|雨天", text) and re.search(r"室内|户外|户外活动", text):
+            weather, weather_evidence = await self.planning_weather(owner, plans, values["start_date"], trace)
         provenance = {}
         if form_sources is not None:
             for field in values:

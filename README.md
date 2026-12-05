@@ -4,11 +4,23 @@
 
 ## 本地启动
 
-双击项目根目录的 [Open-Project.cmd](Open-Project.cmd)，服务就绪后会打开 `http://127.0.0.1:8760/`。启动入口复用 [start-demo.ps1](scripts/start-demo.ps1)，依赖本机已有 Python 环境及 MCP 配置。配置模板见 [.env.example](.env.example) 和 [.mcp.example.json](.mcp.example.json)。演示数据默认写入 `.phase2-local/demo/`。
+构建前端后，双击项目根目录的 [Open-Project.cmd](Open-Project.cmd)。本地服务就绪后会从 `http://127.0.0.1:8761/` 打开 React 聊天。启动入口复用 [start-demo.ps1](scripts/start-demo.ps1)，依赖本机已有 Python 环境及 MCP 配置。配置模板见 [.env.example](.env.example) 和 [.mcp.example.json](.mcp.example.json)。V2 本地数据默认写入 `.phase2-local/v2/`。
 
-如果端口被占用，可在 PowerShell 中运行 `./Open-Project.cmd -Port 8761`。只启动服务而不打开浏览器，可运行 `./Open-Project.cmd -NoBrowser`。关闭窗口或按 `Ctrl+C` 会停止当前服务。
+如果端口被占用，可在 PowerShell 中运行 `./Open-Project.cmd -Port 8762`。只启动服务可运行 `./Open-Project.cmd -NoBrowser`。关闭窗口或按 `Ctrl+C` 会停止当前服务。
 
 正式聊天默认使用 ModelArts MaaS `deepseek-v4.1-flash-1017`，默认思考档为 `max`。本地页面提交问题时可能调用真实模型和供应商。
+
+### 构建 React 前端
+
+首次构建或更新前端依赖时，在 PowerShell 执行以下命令。React 和旧版聊天使用同一个本地服务、账号、会话和数据目录。
+
+```powershell
+npm --prefix frontend/react-app ci
+npm --prefix frontend/react-app run typecheck
+npm --prefix frontend/react-app run build
+```
+
+从聊天底部的「旅行工具」打开铁路、航班、酒店、地图和行程工作台。旧版可访问 [旧版聊天](http://127.0.0.1:8761/chat/legacy)，带有会话或工作台参数的旧书签仍指向旧入口。阶段范围和离线验收见 [V2 进度](docs/v2/progress.md) 和 [React 接口记录](docs/v2/frontend-06.md)。
 
 ## 进度与验收
 

@@ -129,6 +129,20 @@ class MemoryThroughChat(unittest.TestCase):
         self.assertEqual(trace["memory_commit"]["changed_fields"], ["destination"])
         self.assertTrue(trace["memory_patch"][-1]["duplicate"])
 
+    def test_rejected_optional_memory_keeps_independent_final_without_repair(self):
+        case = deepcopy(case_fixture("GZ-MULTI-TURN-008"))
+        case["conversation"] = case["conversation"][1:2]
+        prose = "确认单写的是西门，接驳时刻仍待核实。"
+
+        def script(body, snapshot, bodies):
+            return self.final(prose, self.patch_from(snapshot, "梵净山西门", "不存在的原话"))
+
+        state, results, bodies, _ = self.run_case(case, script)
+        self.assertNotIn("destination", state["slots"])
+        self.assertEqual(len(bodies), 1)
+        self.assertTrue(results[0]["assistant_text"].startswith(prose))
+        self.assertEqual(results[0]["trace"]["memory_commit"]["status"], "rejected")
+
     def test_final_repair_rejects_forged_quote_without_extra_tool_call(self):
         case = deepcopy(case_fixture("GZ-MULTI-TURN-008"))
         case["conversation"] = case["conversation"][1:2]
@@ -145,6 +159,23 @@ class MemoryThroughChat(unittest.TestCase):
         self.assertEqual(len(bodies), 2)
         self.assertNotIn("已经更新", results[0]["assistant_text"])
         self.assertTrue(results[0]["trace"]["memory_patch_rejected"])
+
+    def test_rejected_memory_does_not_allow_an_embedded_save_claim(self):
+        case = deepcopy(case_fixture("GZ-MULTI-TURN-008"))
+        case["conversation"] = case["conversation"][1:2]
+
+        def script(body, snapshot, bodies):
+            invalid = self.patch_from(snapshot, "梵净山西门", "不在消息中的原话")
+            if len(bodies) == 1:
+                return self.final("好的，西门我已经替你记住了。接驳时刻仍待核实。", invalid)
+            self.assertFalse(body.get("tools"))
+            return self.final("确认单写的是西门。接驳时刻仍待核实，本轮会话条件未更新。")
+
+        state, results, bodies, _ = self.run_case(case, script)
+        self.assertNotIn("destination", state["slots"])
+        self.assertEqual(len(bodies), 2)
+        self.assertIn("接驳时刻仍待核实", results[0]["assistant_text"])
+        self.assertNotIn("替你记住了", results[0]["assistant_text"])
 
     def test_oversized_batch_runs_no_tools_and_allows_one_grounded_final(self):
         case = deepcopy(case_fixture("GZ-MULTI-TURN-008"))

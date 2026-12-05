@@ -1,4 +1,4 @@
-export function mapFrame(canvas, status, config, onPick, onResults, onSelected, onClick, initialPlaces = []) {
+export function mapFrame(canvas, status, config, onPick, onResults, onSelected, onClick, initialPlaces = [], loadAccess = null) {
   if (!config?.enabled) {
     status.textContent = "未配置高德网页地图。仍可使用地点目录。";
     return {update() {}, destroy() {}};
@@ -14,6 +14,7 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
   let iframe, timer, access, ready = false, configured = false, disposed = false;
   let previousSelection = "";
   let state = {type: "map-state", revision: 0, origin: null, destination: null, active_point_id: null};
+  let route = null;
 
   let requestId, awaiting = false, places = [];
   function clearResults() {
@@ -104,6 +105,10 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
     iframe?.contentWindow?.postMessage(message, mapOrigin);
   }
 
+  function postRoute() {
+    post({type:"map-route", revision:state.revision, coordinates:route});
+  }
+
   window.addEventListener("message", event => {
     if (!iframe || event.source !== iframe.contentWindow || event.origin !== mapOrigin) return;
     const message = event.data;
@@ -127,6 +132,7 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
       clearTimeout(timer);
       status.textContent = "高德地图 · 可拖动、滚轮缩放，点击地图选择上下车位置";
       post(state);
+      if (route) postRoute();
       if (initialPlaces.length) {
         requestId = crypto.randomUUID();
         places = initialPlaces;
@@ -140,6 +146,8 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
     } else if (count === 1 && message.type === "marker-failed" && ready) {
       status.textContent = "地点标记暂时无法显示。可以重新加载地图。";
       retry.hidden = false;
+    } else if (count === 1 && message.type === "route-failed" && ready) {
+      status.textContent = "路线轨迹暂时无法显示。可查看已取得的距离和估时。";
     } else if (ready && count === 3 && message.type === "marker-click" &&
         message.revision === state.revision && typeof message.point_id === "string" &&
         message.point_id.length <= 100 && [state.origin?.point_id, state.destination?.point_id].includes(message.point_id)) {
@@ -153,9 +161,12 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
     retry.hidden = true;
     status.textContent = "正在加载高德地图…";
     try {
-      const response = await fetch("/api/v2/chat/map-frame", {signal: lifecycle.signal, cache: "no-store"});
-      if (!response.ok) throw new Error("Map access unavailable");
-      access = await response.json();
+      if (loadAccess) access = await loadAccess(lifecycle.signal);
+      else {
+        const response = await fetch("/api/v2/chat/map-frame", {signal: lifecycle.signal, cache: "no-store"});
+        if (!response.ok) throw new Error("Map access unavailable");
+        access = await response.json();
+      }
       if (disposed) return;
       iframe = document.createElement("iframe");
       iframe.title = "高德旅行地图";
@@ -174,13 +185,20 @@ export function mapFrame(canvas, status, config, onPick, onResults, onSelected, 
   load();
   return {
     sendSearchRequest, resetSearch, selectPlace, cancelClick,
-    update(selection) {
+    update(selection, coordinates = null) {
       const serialized = JSON.stringify(selection);
-      if (serialized === previousSelection) return;
-      previousSelection = serialized;
-      const {origin, destination, active_point_id} = selection;
-      state = {type: "map-state", revision: state.revision + 1, origin, destination, active_point_id};
-      if (ready) post(state);
+      const selectionChanged = serialized !== previousSelection;
+      const routeChanged = route !== coordinates;
+      route = coordinates;
+      if (selectionChanged) {
+        previousSelection = serialized;
+        const {origin, destination, active_point_id} = selection;
+        state = {type: "map-state", revision: state.revision + 1, origin, destination, active_point_id};
+      }
+      if (ready) {
+        if (selectionChanged) post(state);
+        if (routeChanged || (route && selectionChanged)) postRoute();
+      }
     },
     destroy() {
       disposed = true;

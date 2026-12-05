@@ -1,6 +1,8 @@
 """Test model-authored plans through the authenticated chat API."""
+from datetime import timedelta
 import json
 import unittest
+from unittest.mock import patch
 
 from benchmark.test_product import case_fixture
 from tests.travel_agent.repair import test_r11_plan as fixtures
@@ -268,3 +270,101 @@ class PlanningChat(unittest.TestCase):
         feedback = json.loads(self.models[-1][0][-1]["content"])["planning_feedback"]
         self.assertEqual(feedback["code"], "locked_trip_requires_edit")
         self.assertEqual(self.draft_counts(), initial)
+
+    def test_corrected_return_supersedes_old_booked_train_in_chat_history(self):
+        old = "12月6日23:00从贵阳北站返程的高铁已订"
+        corrected = "12月6日18:00前必须到贵阳北站"
+        self.script = iter([
+            self.memory_patch([("return_constraint", old, old, "explicit_statement")]),
+            "我按你说的返程先讨论。",
+            self.memory_patch([("return_constraint", corrected, corrected, "explicit_correction")]),
+            "这次先按新的到站时间。",
+        ])
+        self.ask(old + "。")
+        self.ask("原票已经改签，先按新的要求，" + corrected + "。")
+        proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 2, "adults": 2,
+                    "plans": [["jiaxiulou"], ["qingyan"]]}
+        self.script = iter([
+            self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement")],
+                              then=("propose_trip_draft", proposal)),
+            "这份草案保留新的到站要求。",
+        ])
+        result = self.ask("12月5日出发，两人在贵阳玩两天，请给我一张行程卡。")
+        self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])
+        card = result["result"]
+        self.assertEqual(card["timeline"]["result"]["locked_items"], [])
+        self.assertEqual(card["return_deadline"], "2026-12-06T18:00:00+08:00")
+
+    def test_retracted_return_is_not_restored_from_prior_booked_train(self):
+        old = "12月6日23:00从贵阳北站返程的高铁已订"
+        cancel = "原来的返程安排取消"
+        self.script = iter([
+            self.memory_patch([("return_constraint", old, old, "explicit_statement")]),
+            "先保留你提到的返程要求。",
+        ])
+        self.ask(old + "。")
+
+        def retract(messages):
+            scope, _ = json.JSONDecoder().raw_decode(messages[0]["content"].split("下列范围由服务端绑定：", 1)[1])
+            return ("apply_memory_patch", {"base_version": scope["base_version"], "operations": [{
+                "op": "retract", "field": "return_constraint", "source_message_id": scope["source_message_id"],
+                "quote": cancel, "semantic_status": "explicit_retraction"}]})
+
+        self.script = iter([retract, "原来的返程安排已经取消。"])
+        self.ask(cancel + "，先不考虑返程时间。")
+        proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 2, "adults": 2,
+                    "plans": [["jiaxiulou"], ["qingyan"]]}
+        self.script = iter([
+            self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement")],
+                              then=("propose_trip_draft", proposal)),
+            "这份两日草案只排游览。",
+        ])
+        result = self.ask("12月5日出发，两人在贵阳玩两天，请给我一张行程卡。")
+        self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])
+        card = result["result"]
+        self.assertEqual(card["timeline"]["result"]["locked_items"], [])
+        self.assertNotIn("return_deadline", card)
+
+    def test_same_turn_origin_correction_does_not_route_from_old_station(self):
+        self.script = iter([
+            self.memory_patch([("origin", "贵阳北站", "贵阳北站出发", "explicit_statement")]),
+            "先记下贵阳北站。",
+        ])
+        self.ask("从贵阳北站出发。")
+        proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 1, "adults": 2,
+                    "origin": "贵阳东站", "origin_id": "guiyang-north", "plans": [["jiaxiulou"]]}
+        self.script = iter([
+            self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement"),
+                               ("origin", "贵阳东站", "从贵阳东站出发", "explicit_correction")],
+                              then=("propose_trip_draft", proposal)),
+            "按贵阳东站为出发地安排一日游。",
+        ])
+        result = self.ask("把贵阳北站取消，改从贵阳东站出发。两人12月5日出发，给一张行程卡。")
+        self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])
+        leg = result["result"]["timeline"]["result"]["days"][0]["stops"][0]["incoming_leg"]
+        self.assertNotEqual(leg["from_id"], "guiyang-north")
+        with self.app.state.chat.repo.connection() as db:
+            saved = json.loads(db.execute("SELECT payload_json FROM planning_drafts").fetchone()[0])
+        self.assertEqual(saved["fields"]["origin"], "贵阳东站")
+
+    def test_active_booked_return_keeps_relative_date_from_its_source_turn(self):
+        booked = "后天23:00从贵阳北站返程的高铁已订"
+        self.script = iter([
+            self.memory_patch([("return_constraint", booked, booked, "explicit_statement")]),
+            "先保留你已订的返程。",
+        ])
+        source_time = self.now - timedelta(days=1)
+        with patch("backend.agent_storage.travel_clock", return_value=source_time):
+            self.ask(booked + "。")
+        proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 1,
+                    "adults": 2, "plans": [["jiaxiulou"]]}
+        self.script = iter([
+            self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement")],
+                              then=("propose_trip_draft", proposal)),
+            "返程保持23:00从贵阳北站出发。",
+        ])
+        result = self.ask("12月5日出发，两人在贵阳玩一天，请给我一张行程卡。")
+        self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])
+        timeline = result["result"]["timeline"]["result"]
+        self.assertEqual(timeline["locked_items"][0]["departure_at"], "2026-12-05T23:00:00+08:00")
+        self.assertEqual(timeline["return_leg"]["to_id"], "guiyang-north")

@@ -5,6 +5,7 @@ const markerCache = new Map();
 const endpoints = ["origin", "destination"];
 let map, sdk, initialized = false, closed = false, revision = 0, visibleKey = "";
 let markers = [];
+let routeLine, routeGeneration = 0, routeKey = "", endpointKey = "";
 
 function exact(data, fields) {
   return data && typeof data === "object" && Object.keys(data).length === fields.length &&
@@ -113,22 +114,58 @@ function pickCoordinate(event) {
   });
 }
 
+function convertBatch(positions) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(reject, 7000);
+    sdk.convertFrom(positions, "gps", (status, result) => {
+      clearTimeout(timer);
+      if (status === "complete" && result?.locations?.length === positions.length) resolve(result.locations);
+      else reject();
+    });
+  });
+}
+
 function convert(point) {
   const position = [point.longitude, point.latitude];
   if (point.coordinate_system === "GCJ02") return position;
   const key = position.join(",");
   if (markerCache.has(key)) return markerCache.get(key);
-  const pending = new Promise((resolve, reject) => {
-    const timer = setTimeout(reject, 7000);
-    sdk.convertFrom([position], "gps", (status, result) => {
-      clearTimeout(timer);
-      if (status === "complete" && result?.locations?.length === 1) resolve(result.locations[0]);
-      else reject();
-    });
-  });
+  const pending = convertBatch([position]).then(([converted]) => converted);
   markerCache.set(key, pending);
   pending.catch(() => markerCache.delete(key));
   return pending;
+}
+
+function clearRoute() {
+  routeGeneration++;
+  if (routeLine) map.remove(routeLine);
+  routeLine = null;
+  routeKey = "";
+}
+
+async function drawRoute(coordinates) {
+  const key = coordinates ? JSON.stringify(coordinates) : "";
+  if (key === routeKey) return;
+  clearRoute();
+  if (!coordinates) return;
+  routeKey = key;
+  const generation = routeGeneration;
+  const path = [];
+  try {
+    // AMap accepts at most 40 WGS84 coordinates per conversion.
+    for (let index = 0; index < coordinates.length; index += 40) {
+      path.push(...await convertBatch(coordinates.slice(index, index + 40)));
+      if (closed || generation !== routeGeneration) return;
+    }
+    routeLine = new sdk.Polyline({path, strokeColor:"#245e49", strokeWeight:5});
+    map.add(routeLine);
+    map.setFitView([...markers, routeLine], false, [44, 44, 44, 44], 15);
+  } catch {
+    if (!closed && generation === routeGeneration) {
+      clearRoute();
+      emit("route-failed");
+    }
+  }
 }
 
 async function render(state) {
@@ -268,12 +305,25 @@ window.addEventListener("message", event => {
       (data.active_point_id === null || endpoints.some(side => data[side]?.point_id === data.active_point_id)) &&
       new TextEncoder().encode(JSON.stringify(data)).length <= 2048) {
     revision = data.revision;
+    const nextKey = JSON.stringify([data.origin, data.destination]);
+    if (nextKey !== endpointKey) {
+      clearRoute();
+      endpointKey = nextKey;
+    }
     render(data).catch(() => { if (revision === data.revision) emit("marker-failed"); });
+  } else if (map && revision > 0 && exact(data, ["type", "revision", "coordinates"]) &&
+      data.type === "map-route" && data.revision === revision) {
+    const points = data.coordinates;
+    if (points === null || (Array.isArray(points) && points.length >= 2 && points.length <= 5000 &&
+        points.every(point => Array.isArray(point) && point.length === 2 &&
+          Number.isFinite(point[0]) && Math.abs(point[0]) <= 180 &&
+          Number.isFinite(point[1]) && Math.abs(point[1]) <= 90))) void drawRoute(points);
   }
 }, {signal: lifetime.signal});
 
 window.addEventListener("pagehide", () => {
   closed = true;
+  clearRoute();
   clearSearch();
   clearClick();
   lifetime.abort();

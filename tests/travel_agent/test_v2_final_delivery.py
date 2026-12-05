@@ -30,6 +30,60 @@ class FinalDelivery(IsolatedAsyncioTestCase):
                   "result": {"kind": "answer"}, "trace": {"tools": [row]}}
         self.assertEqual(composer.compose(packet, None)["assistant_text"], text)
 
+    def test_knowledge_preserves_valid_composite_answer_and_reports_missing_goals(self):
+        from types import SimpleNamespace
+
+        from backend.agent.knowledge import NAME
+        from backend.agent.protocol import reply
+
+        model_text = "建议下午少走一级台阶较多的路，给同行老人留出体力。"
+        composer = ReplyComposer("问游客经验和明天气温", [], {})
+        row = {"name": NAME, "status": "PASS", "observation_evidence_id": "e1",
+               "observed": {"hits": [{"title": "游记", "excerpt": "一段仅供参考的游客原话",
+                                      "source_url": "https://example.org/note"}]}}
+        trace = {"tools": [row], "answer_delivery": {"accepted_final_text": model_text}}
+        packet = reply("run", "partial", model_text, "answer", trace, ["timeout"], ["e1"])
+        packet["_composed_source"] = "agent"
+        tasks = SimpleNamespace(composite=True, link_choice=lambda value: value, clarification=lambda: None,
+                                goals={"weather": SimpleNamespace(status="failed", deliverable="明天气温",
+                                                                  capability_ids=["weather.forecast"])})
+        result = composer.query_delivery(packet, tasks, question="问游客经验和明天气温", query={},
+                                         map_parameters=None, bound={}, quotes={}, provider_log=[], discoveries=[])
+        self.assertIn(model_text, result["assistant_text"])
+        self.assertIn("明天气温", result["assistant_text"])
+        self.assertNotIn("一段仅供参考", result["assistant_text"])
+        self.assertEqual(result["state"], "partial")
+
+    def test_knowledge_links_do_not_attribute_an_answer_to_the_first_hit(self):
+        from backend.agent.knowledge import NAME
+        from backend.agent.runtime import partial_from_observations, with_knowledge_source
+
+        hits = [{"title": "原帖甲", "source_url": "https://example.org/a", "excerpt": "需要综合的完整原话"},
+                {"title": "原帖乙", "source_url": "https://example.org/b", "excerpt": "另一段完整原话"}]
+        rows = [{"name": NAME, "status": "PASS", "observation_evidence_id": "e1", "observed": {"hits": hits}}]
+        self.assertEqual(with_knowledge_source("建议早点出发。", rows, evidence_ids=[]), "建议早点出发。")
+        linked = with_knowledge_source("建议早点出发。", rows, evidence_ids=["e1"])
+        self.assertIn("检索到的参考资料", linked)
+        self.assertTrue(all(hit["source_url"] in linked for hit in hits))
+        cited = with_knowledge_source("经验来源 https://example.org/b", rows, evidence_ids=["e1"])
+        self.assertNotIn("https://example.org/a", cited)
+        fallback = partial_from_observations(rows)
+        self.assertIn("未完成综合分析", fallback)
+        self.assertIn("原帖甲", fallback)
+        self.assertNotIn(hits[0]["excerpt"], fallback)
+
+    def test_ordinary_website_read_preserves_the_verified_answer(self):
+        from backend.agent.runtime import web_verification_reply
+
+        row = {"name": "web_fetch", "status": "PASS", "observation_evidence_id": "e1",
+               "observed": {"sources": [{"url": "https://example.org/page", "excerpts": ["网站里的完整段落"]}]}}
+        trace = {"tools": [row]}
+        self.assertIsNone(web_verification_reply("比较这两种安排", "run", "completed", trace, [],
+                                                 accepted_final="周一先去资料馆。"))
+        fallback = web_verification_reply("比较这两种安排", "run", "completed", trace, [])
+        self.assertIn("https://example.org/page", fallback["assistant_text"])
+        self.assertNotIn("网站里的完整段落", fallback["assistant_text"])
+
     def test_explicit_forecast_placeholder_delivers_the_verified_fact(self):
         composer = ReplyComposer("天气和安排怎么取舍？", [], {})
         advice = "户外行程可安排得灵活一些。"

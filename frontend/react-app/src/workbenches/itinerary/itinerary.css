@@ -1,0 +1,141 @@
+.itinerary-workbench {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  max-inline-size: 88rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.itinerary-workbench h1, .itinerary-workbench h2, .itinerary-workbench h3,
+.itinerary-workbench h4, .itinerary-workbench p, .itinerary-workbench dl {
+  margin-block: 0 .5rem;
+}
+.itinerary-workbench h1 { font-size: clamp(1.55rem, 4vw, 2.1rem); }
+.itinerary-workbench h2 { font-size: 1.16rem; }
+.itinerary-workbench h3, .itinerary-workbench h4 { font-size: 1rem; }
+.itinerary-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.itinerary-section {
+  min-width: 0;
+  border: 1px solid var(--trip-border);
+  border-radius: var(--trip-radius);
+  padding: .9rem;
+  background: var(--trip-panel);
+}
+.itinerary-workbench summary {
+  min-height: 2.2rem;
+  line-height: 2.2rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.itinerary-layout {
+  display: grid;
+  grid-template-columns: minmax(6rem, .7fr) minmax(0, 3fr) minmax(12rem, 1.7fr);
+  align-items: start;
+  gap: .8rem;
+}
+.itinerary-days, .itinerary-details, .itinerary-condition-form, .itinerary-edit {
+  display: grid;
+  gap: .65rem;
+}
+.itinerary-days button { display: grid; text-align: left; }
+.itinerary-days button[aria-pressed="true"] {
+  border-color: var(--trip-accent);
+  background: var(--trip-accent-soft);
+  color: var(--trip-accent);
+}
+.itinerary-days small, .itinerary-condition-form small, .itinerary-detail { color: var(--trip-muted); }
+.itinerary-conditions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: .65rem;
+}
+.itinerary-workbench label { display: grid; align-content: start; gap: .3rem; min-width: 0; }
+.itinerary-workbench input:not([type="checkbox"]), .itinerary-workbench select, .itinerary-workbench textarea {
+  min-height: 2.65rem;
+  width: 100%;
+  min-width: 0;
+  padding: .55rem;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--trip-border);
+  border-radius: var(--trip-radius);
+  background: var(--trip-panel-raised);
+}
+.itinerary-workbench textarea { resize: vertical; }
+.itinerary-workbench button {
+  max-width: 100%;
+  min-height: 2.65rem;
+  padding: .45rem .75rem;
+  font: inherit;
+  border: 1px solid var(--trip-border);
+  border-radius: var(--trip-radius);
+  background: var(--trip-panel-raised);
+  color: var(--trip-text);
+  cursor: pointer;
+}
+.itinerary-workbench button.itinerary-primary {
+  background: var(--trip-accent);
+  border-color: var(--trip-accent);
+  color: var(--trip-accent-ink);
+}
+.itinerary-workbench button:disabled { opacity: .55; cursor: default; }
+.itinerary-workbench a { color: var(--trip-accent); }
+.itinerary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .8rem;
+}
+.itinerary-timeline { display: grid; gap: .65rem; margin: .75rem 0; padding: 0; list-style: none; }
+.itinerary-activity {
+  border-inline-start: .2rem solid var(--trip-accent);
+  padding: .45rem .65rem;
+  background: var(--trip-secondary-bg);
+  border-radius: var(--trip-radius);
+  margin-block: .45rem;
+}
+.itinerary-activity p:last-child { margin-bottom: 0; }
+.itinerary-flag {
+  display: inline-block;
+  margin-inline-start: .2rem;
+  padding: .05rem .35rem;
+  border: 1px solid var(--trip-border);
+  border-radius: 3px;
+  color: var(--trip-muted);
+  font-size: .78rem;
+}
+.itinerary-facts { display: grid; grid-template-columns: auto 1fr; gap: .3rem .65rem; }
+.itinerary-facts dd { margin: 0; }
+.itinerary-alert { color: var(--trip-danger); }
+.itinerary-workbench .itinerary-check {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: .55rem;
+  margin: .4rem 0;
+}
+.itinerary-edit { justify-items: start; margin-block: .85rem; }
+.itinerary-edit label { width: min(100%, 35rem); }
+
+@media (max-width: 900px) {
+  .itinerary-layout { grid-template-columns: minmax(5.5rem, .55fr) minmax(0, 4fr); }
+  .itinerary-details { grid-column: 2; }
+}
+@media (max-width: 570px) {
+  .itinerary-layout { grid-template-columns: minmax(0, 1fr); }
+  .itinerary-details { grid-column: auto; }
+  .itinerary-days {
+    display: flex;
+    overflow-x: auto;
+    padding-block: .22rem;
+  }
+  .itinerary-days button { flex: 0 0 auto; }
+}

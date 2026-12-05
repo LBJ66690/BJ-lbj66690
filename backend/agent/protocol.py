@@ -95,6 +95,10 @@ def decode_final(text, known_evidence, *, fallback_question=None, place_options=
         raise ValueError("empty_final")
     block = re.fullmatch(r"\s*```(?:json)?\s*(.*?)\s*```\s*", text, re.DOTALL | re.IGNORECASE)
     item = json.loads(block.group(1) if block else text, object_pairs_hook=_unique_object)
+    try:
+        json.dumps(item, ensure_ascii=False).encode("utf-8")
+    except UnicodeError:
+        raise ValueError("invalid_final_text") from None
     has_patch = allow_memory_patch and isinstance(item, dict) and "memory_patch" in item
     patch = item.pop("memory_patch") if has_patch else None
     if isinstance(item, dict) and "place_option_ids" in item and place_options is not None:

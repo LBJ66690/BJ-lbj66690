@@ -1,0 +1,144 @@
+.query-workbench {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--trip-text);
+  background: var(--trip-bg);
+}
+
+.query-workbench *, .query-workbench *::before, .query-workbench *::after { box-sizing: border-box; }
+.query-workbench :focus-visible { outline: 2px solid var(--trip-focus); outline-offset: 3px; }
+
+.query-workbench__header, .query-workbench__body {
+  width: min(1160px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+.query-workbench__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: clamp(18px, 4vw, 38px) 16px;
+}
+
+.query-workbench__header h2 { font-size: clamp(1.4rem, 2.6vw, 2.15rem); margin: 0 0 8px; }
+.query-workbench__header p, .query-provider { color: var(--trip-muted); margin: 0; }
+.query-workbench__header button { white-space: nowrap; }
+.query-workbench__body { padding-bottom: 32px; }
+
+.query-workbench input, .query-workbench select, .query-workbench textarea, .query-workbench button {
+  color: inherit;
+  background: var(--trip-panel-raised);
+  border: 1px solid var(--trip-border);
+  border-radius: var(--trip-radius);
+  font: inherit;
+  min-width: 0;
+}
+
+.query-workbench input:not([type="checkbox"]), .query-workbench select, .query-workbench textarea { width: 100%; }
+.query-workbench input, .query-workbench select, .query-workbench textarea { padding: 8px 10px; }
+.query-workbench button { padding: 8px 14px; cursor: pointer; }
+.query-workbench :is(select, input:not([type="checkbox"]), button) { min-height: 44px; }
+.query-workbench button:hover:not(:disabled) { border-color: var(--trip-accent); }
+.query-workbench button:disabled, .query-form fieldset:disabled { opacity: .6; cursor: not-allowed; }
+.query-workbench .query-primary { background: var(--trip-accent); color: var(--trip-accent-ink); border-color: var(--trip-accent); }
+.query-workbench .query-primary:hover:not(:disabled) { background: var(--trip-accent-hover); }
+
+.query-form fieldset, .query-candidate, .query-followup, .query-hotel__details {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--trip-border);
+  border-radius: var(--trip-radius);
+  background: var(--trip-panel);
+}
+
+.query-form legend { font-weight: 650; padding-inline: 6px; }
+.query-field, .query-followup { display: grid; gap: 6px; min-width: 0; }
+.query-field > label, .query-field > span, .query-followup > label { font-size: .9rem; font-weight: 650; }
+.query-field small { color: var(--trip-muted); font-size: .76rem; overflow-wrap: anywhere; }
+.query-field small.query-field__error { color: var(--trip-danger); }
+.query-form [aria-invalid="true"] { border-color: var(--trip-danger); }
+.query-form__grid, .query-endpoints, .query-endpoint { display: grid; gap: 12px; }
+.query-form__grid { grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); margin-block: 10px; }
+.query-endpoints { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; }
+.query-endpoint { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.query-workbench .query-swap { margin-top: 24px; width: 44px; padding-inline: 0; font-size: 1.25rem; }
+.query-form details { margin-block: 10px; color: var(--trip-muted); }
+.query-form details summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+.query-form__submit { display: flex; justify-content: flex-end; margin-top: 12px; }
+.query-form__nights strong { align-self: start; padding: 8px 0; }
+
+.query-run-status, .query-notice, .query-answer { overflow-wrap: anywhere; margin: 14px 0; }
+.query-run-status, .query-notice p { color: var(--trip-muted); }
+.query-run-status button, .query-notice button { margin-inline-start: 8px; margin-block: 4px; }
+.query-notice { padding: 8px 12px; background: var(--trip-secondary-bg); border-radius: var(--trip-radius); }
+.query-notice[role="alert"] { color: var(--trip-danger); }
+.query-answer { line-height: 1.65; }
+.query-candidates__heading { margin-block: 20px 14px; }
+.query-candidates__heading h2 { margin: 0 0 5px; font-size: 1.23rem; }
+.query-candidates__heading p { font-size: .9rem; color: var(--trip-muted); margin: 6px 0 0; }
+
+.query-filters, .query-actions {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.query-filters { margin-bottom: 12px; align-items: end; }
+.query-filters label { display: grid; gap: 4px; font-size: .85rem; min-width: 0; }
+.query-filters .query-check { display: flex; align-items: center; align-self: stretch; margin-top: 12px; gap: 5px; }
+.query-list { display: grid; gap: 10px; min-width: 0; }
+.query-candidate { display: grid; justify-items: start; gap: 10px; overflow-wrap: anywhere; }
+.query-candidate h3, .query-hotel__details h3 { margin: 0; font-size: 1.15rem; }
+.query-candidate p, .query-hotel__details p { margin: 0; }
+.query-candidate .query-actions, .query-hotel__details .query-actions { margin-top: 3px; }
+.query-journey { display: grid; grid-template-columns: minmax(0, 1fr) minmax(50px, .7fr) minmax(0, 1fr); width: min(100%, 550px); gap: 8px; }
+.query-journey > div { display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.query-journey time { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.query-journey span { color: var(--trip-muted); }
+.query-journey .query-duration { align-items: center; text-align: center; font-size: .85rem; }
+.query-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; }
+.query-facts div { min-width: 0; }
+.query-facts dt { color: var(--trip-muted); font-size: .83rem; }
+.query-facts dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.query-hotel-results { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 12px; }
+.query-hotel__details { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.query-hotel__fact { color: var(--trip-muted); font-size: .86rem; }
+.query-hotel__inline { display: none; }
+.query-followup { margin-top: 14px; }
+
+@media (min-width: 960px) {
+  :is(.query-workbench--rail, .query-workbench--flight) .query-candidate {
+    grid-template-columns: minmax(80px, .4fr) minmax(260px, 1.6fr) minmax(185px, 1fr);
+    align-items: center;
+  }
+  :is(.query-workbench--rail, .query-workbench--flight) .query-candidate h3 { grid-column: 1; }
+  :is(.query-workbench--rail, .query-workbench--flight) .query-candidate .query-journey { grid-column: 2; grid-row: 1; }
+  :is(.query-workbench--rail, .query-workbench--flight) .query-candidate .query-facts { grid-column: 3; grid-row: 1; }
+  :is(.query-workbench--rail, .query-workbench--flight) .query-candidate .query-provider { grid-column: 1 / -1; }
+  :is(.query-workbench--rail, .query-workbench--flight) .query-candidate .query-actions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .query-endpoint { grid-template-columns: minmax(0, 1fr); }
+  .query-hotel-results { grid-template-columns: minmax(0, 1fr); }
+  .query-hotel__details { display: none; }
+  .query-hotel__inline {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid var(--trip-border);
+  }
+}
+
+@media (max-width: 380px) {
+  .query-workbench__header { flex-wrap: wrap; gap: 10px; }
+  .query-endpoints { gap: 6px; }
+}

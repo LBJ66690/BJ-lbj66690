@@ -34,6 +34,33 @@ class Policy(unittest.IsolatedAsyncioTestCase):
         question = f"请查官方公告，{subject}{DAY}{words}？" + " ".join(urls)
         return await verifier.verify({"subject":subject,"target_date":DAY},question)
 
+    async def test_default_chat_research_reads_applicable_local_official_material_before_network(self):
+        url = "https://www.libo.gov.cn/notice"
+        line = "荔波站始发至终点小七孔东门，末班车运营时间18:00。"
+        doc = original("2026年12月1日至2026年12月31日执行：" + line, url)
+        verifier = NoticeVerifier([], self.call, official=corpus(doc), prefer_official=True)
+        reader = AsyncMock(return_value=ToolResult("empty"))
+        with patch("backend.agent.policy_research.PublicOriginalReader", return_value=reader):
+            question = f"荔波站到小七孔东门的公共交通接驳班次公告 {url}"
+            report = await verifier.verify({"subject":"荔波站"}, question)
+            reader.assert_not_awaited()
+            self.assertEqual(report["claim"]["status"], "unconfirmed")
+            self.assertIn(line, report["evidence"][0]["excerpt"])
+            await verifier.verify({"subject":"荔波站"}, question + " 请联网刷新")
+            reader.assert_awaited_once_with(url)
+        self.call.assert_not_awaited()
+
+    async def test_fresh_official_snapshot_remains_unconfirmed_for_dated_claim(self):
+        doc = original("甲秀楼2026年12月1日至2026年12月31日正常开放。")
+        reader = AsyncMock(return_value=ToolResult("empty"))
+        with patch("backend.agent.notice_verification.PublicOriginalReader", return_value=reader):
+            verifier = NoticeVerifier([], self.call, official=corpus(doc), evidence_mode="cache_first")
+            report = await self.dated(verifier)
+        reader.assert_awaited_once_with(URL)
+        self.assertEqual(report["claim"]["status"], "unconfirmed")
+        self.assertIsNone(report["claim"]["value"])
+        self.assertTrue(report["evidence"])
+
     async def test_t06_04(self):
         old = original("甲秀楼2025年12月1日至2025年12月31日正常开放。")
         reader = AsyncMock(return_value=ToolResult("timeout"))

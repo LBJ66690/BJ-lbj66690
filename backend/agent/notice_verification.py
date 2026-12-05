@@ -19,7 +19,8 @@ SERVICE = "travel-evidence"
 DESCRIPTION = (
     "核对贵州官方旅行规则，读取公告原文和来源。没有给出某日时查询公开规则并保持当前适用性待核实。"
     "subject 填用户说的景点、场馆或车站名称；用户明确问某日才填 target_date，direction 填具体方向。"
-    "有用户给出的具体链接时传 known_urls，否则搜索。只在用户明确说用 Parallel 时才选 parallel。"
+    "优先核对适用的本地官方原文，证据不足或用户明确要求在线刷新时核对权威网站。"
+    "有用户给出的具体链接时传 known_urls。只在用户明确说用 Parallel 时才选 parallel。"
     "结果 claim 是服务端的核验结论，evidence 中短摘及段落结构来自真实原文。"
 )
 SCHEMA = {
@@ -69,6 +70,13 @@ def local_notice_intent(question):
 def explicitly_parallel(question):
     denied = re.search(r"(?:不要|别|禁止|不|切勿)\s*(?:用|使用|通过|选择)?\s*Parallel\b", question, re.I)
     return bool(not denied and re.search(r"(?:用|使用|通过|选择)\s*Parallel\b", question, re.I))
+
+
+def live_refresh_requested(question):
+    return explicitly_parallel(question) or bool(re.search(
+        r"重查|刷新|重新|最新|(?:请|要|用|帮我|再)\s*(?:在线|联网|上网)|(?:在线|联网|上网)\s*(?:查|核|搜)",
+        question,
+    ))
 
 
 def discovery_services(question):
@@ -221,7 +229,8 @@ def select_notice_scope(directory, question, scopes, arguments):
 
 
 class NoticeVerifier:
-    def __init__(self, catalog, limited_call, *, cache=None, owner=None, official=None, evidence_mode="live", corpus_status=None):
+    def __init__(self, catalog, limited_call, *, cache=None, owner=None, official=None, evidence_mode="live",
+                 corpus_status=None, prefer_official=False):
         self.catalog = public_catalog()
         self.tools = {t["original_name"]: t for t in catalog
                       if (t["service_id"], t["original_name"]) in {
@@ -234,6 +243,7 @@ class NoticeVerifier:
         if evidence_mode not in {"live", "cache_first", "offline"}:
             raise ValueError("Invalid evidence mode")
         self.evidence_mode = evidence_mode
+        self.prefer_official = prefer_official
         self.corpus_status = corpus_status or ("ready" if official is not None else "not_configured")
         self.official = official
         self.session = uuid4().hex
@@ -244,7 +254,8 @@ class NoticeVerifier:
     def prefer_local(self, question, documents, applicable):
         if self.evidence_mode == "offline":
             return True
-        if self.evidence_mode != "cache_first" or re.search(r"重查|刷新|重新|最新", question) or not documents:
+        if (not (self.prefer_official or self.evidence_mode == "cache_first")
+                or live_refresh_requested(question) or not documents):
             return False
         now = clock()
         for doc in documents:
@@ -446,14 +457,14 @@ class NoticeVerifier:
                 historical["claim"]["uncertainties"].append("部分指定原文没有本地快照，无法完成离线对照核验。")
             if self.evidence_mode == "offline" or (
                     complete and self.prefer_local(question, documents, applicable)
-                    and historical["claim"]["status"] != "conflicted"):
+                    and historical["claim"]["status"] in {"confirmed", "contradicted"}):
                 return self.source_report(historical, documents)
         reader = PublicOriginalReader(hosts, clock=clock, enabled=True, structured=True)
         service = EvidenceService(self.catalog, clock=clock, reader=reader, search=search if hosts else None,
                                   parallel_search=parallel_search if hosts else None, parallel_fetch=parallel_fetch,
                                   extractor=scoped_facts, cache=self.cache if provider == "default" else None,
                                   allow_cached=bool(self.evidence_mode == "cache_first" and self.cache and provider == "default"
-                                                    and not re.search(r"重查|刷新|重新|最新", question)),
+                                                    and not live_refresh_requested(question)),
                                   cache_applicable=applicable, timeout=40, max_reads=2)
         result = await service.verify_claim(entity.id, kind, target, line_direction=direction,
                                           known_urls=selected, provider=provider, owner=self.owner,

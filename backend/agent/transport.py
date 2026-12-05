@@ -437,6 +437,28 @@ class TransportCalls:
                 "note": "仅为列车段查询，车站接驳、进出站和候车缓冲、目的地末段及末班需分别核实。",
                 "station_basis": basis}
 
+    def weather_input(self, arguments):
+        try:
+            target = date.fromisoformat(arguments["date"])
+        except ValueError:
+            raise MCPRegistryError("invalid_arguments") from None
+        spans = date_spans(self.question, now=self.clock())
+        if not spans and re.search(r"刚才|接着|那|户外.*调整", self.question):
+            spans = date_spans(self.weather_reference, now=self.clock())
+        if len(spans) == 1 and spans[0].start == spans[0].end:
+            target = spans[0].start
+        elif spans and not any(span.includes(target) for span in spans):
+            raise MCPRegistryError("unverified_target_date")
+        if not 0 <= (target - self.clock().date()).days < 16:
+            raise MCPRegistryError("out_of_window")
+        point = self.weather_point(arguments["place"])
+        cities = self.directory.resolve(arguments["place"].strip(), kind="city")
+        city_reference = (point.id == "jiaxiu-entry" and len(cities) == 1 and cities[0].id == "guiyang")
+        label = "贵阳市区" if city_reference else point.label
+        coverage = ("甲秀楼附近参考点的预报网格" if city_reference
+                    else point.weather_area or f"{point.label}坐标周边")
+        return point, target, label, coverage
+
     async def call(self, tool, arguments, *, model_route=False):
         if not Draft202012Validator(tool["input_schema"]).is_valid(arguments):
             raise MCPRegistryError("invalid_arguments")
@@ -450,30 +472,12 @@ class TransportCalls:
         if tool["original_name"] == "search_flights":
             return await self.flight(tool, arguments)
         if tool["original_name"] == "weather_forecast":
-            try:
-                target = date.fromisoformat(arguments["date"])
-            except ValueError:
-                raise MCPRegistryError("invalid_arguments") from None
-            spans = date_spans(self.question, now=self.clock())
-            if not spans and re.search(r"刚才|接着|那|户外.*调整", self.question):
-                spans = date_spans(self.weather_reference, now=self.clock())
-            if len(spans) == 1 and spans[0].start == spans[0].end:
-                target = spans[0].start
-            elif spans and not any(span.includes(target) for span in spans):
-                raise MCPRegistryError("unverified_target_date")
-            if not 0 <= (target - self.clock().date()).days < 16:
-                raise MCPRegistryError("out_of_window")
-            point = self.weather_point(arguments["place"])
+            point, target, label, coverage = self.weather_input(arguments)
             result = await WeatherAdapter(self.directory, invoke, self.clock, mode="live").query(
                 point.id, target.isoformat()
             )
             if result.status != "success":
                 raise MCPRegistryError(result.reason or result.status)
-            cities = self.directory.resolve(arguments["place"].strip(), kind="city")
-            city_reference = (point.id == "jiaxiu-entry" and len(cities) == 1 and cities[0].id == "guiyang")
-            label = "贵阳市区" if city_reference else point.label
-            coverage = ("甲秀楼附近参考点的预报网格" if city_reference
-                        else point.weather_area or f"{point.label}坐标周边")
             return {"location": label, "date": target.isoformat(), "coverage": coverage, **result.data}
 
         def resolve_endpoint(bound_point, label):

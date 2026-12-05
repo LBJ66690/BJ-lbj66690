@@ -11,9 +11,8 @@ from urllib.parse import parse_qs, quote as urlquote, urlsplit
 import httpx2
 from jsonschema import Draft202012Validator
 
-from backend.dispatch_budget import DispatchLimit, bounded_timeout, dispatch
+from backend.dispatch_budget import ACTIVE_BUDGET, DispatchLimit, bounded_timeout, dispatch
 from backend.tools.registry import MCPRegistryError
-from .chat_conditions import dining_intent, hotel_intent
 from .journey import parse_route
 
 from travel_candidate_context import CandidateScope, ChoiceError
@@ -37,17 +36,6 @@ CANDIDATE_PROVIDERS = {
     "rollinggo": {"searchHotels", "getHotelDetail"},
     "osm": {"find_nearby_pois"},
 }
-QUOTE_INTENT = re.compile(
-    r"打车|网约车|出租车|专车|房价|门票|票价|免票|免费|学生票|儿童票|老人票|"
-    r"观光车|景交|扶梯|身高|费用|花费|多少钱|合计|预算|上下车点|上车点|整车|预估价|报价|"
-    r"吃饭|晚饭|午饭|早饭|餐饮|餐厅|餐馆|小吃|吃什么|吃啥|宵夜|夜宵|饭店|馆子|附近吃|营业时间|打烊|开门|"
-    r"上下车(?:位置|地点)")
-
-
-def quote_intent(question):
-    return hotel_intent(question) or dining_intent(question) or bool(QUOTE_INTENT.search(question))
-
-
 QUOTE_ENDPOINTS = {"rollinggo": "https://mcp.rollinggo.cn/mcp",
                    "amap-taxi": "https://mcp.amap.com/rest/amap_car/dev/mcp"}
 
@@ -238,6 +226,8 @@ class QuoteCalls:
         alias = self.aliases.get((service, name))
         if alias is None:
             raise ProviderFailure("unbound", service)
+        if service in {"rollinggo", "amap-taxi"} and (budget := ACTIVE_BUDGET.get()):
+            budget.admit(reason="bound_quote_provider", quote=True)
         started = clock_time.monotonic()
         try:
             async with self.limits.get(service, nullcontext()):
@@ -581,6 +571,8 @@ class QuoteCalls:
         key = self.settings.get("AMAP_KEY") if self.settings else setting("AMAP_KEY")
         if not key:
             raise ProviderFailure("unbound", "amap_key")
+        if budget := ACTIVE_BUDGET.get():
+            budget.admit(reason="bound_dining_provider", quote=True)
         latitude, longitude = gcj02(anchor["latitude"], anchor["longitude"])
         started = clock_time.monotonic()
         try:

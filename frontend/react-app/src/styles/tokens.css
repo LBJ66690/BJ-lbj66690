@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light dark;
+  --trip-bg: light-dark(#f6f4ee, #171e1a);
+  --trip-panel: light-dark(#fffefa, #202923);
+  --trip-panel-raised: light-dark(#ffffff, #29342c);
+  --trip-secondary-bg: light-dark(#edf0e9, #303c34);
+  --trip-text: light-dark(#222c27, #f0f3ee);
+  --trip-muted: light-dark(#53635a, #b7c6bd);
+  --trip-border: light-dark(#d6ddd3, #44554b);
+  --trip-accent: light-dark(#245e49, #97d7bc);
+  --trip-accent-hover: light-dark(#1b4c3a, #b4e6d1);
+  --trip-accent-soft: light-dark(#deece3, #2c4438);
+  --trip-accent-ink: light-dark(#fffefa, #172c21);
+  --trip-focus: light-dark(#35684f, #a6e3c8);
+  --trip-danger: light-dark(#a43831, #ffb2a8);
+  --trip-shadow: 0 12px 32px light-dark(rgb(34 44 39 / 10%), rgb(0 0 0 / 32%));
+  --trip-radius: 8px;
+  --trip-font: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+[data-theme="system"] { color-scheme: light dark; }

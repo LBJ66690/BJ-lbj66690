@@ -223,6 +223,17 @@ input, textarea {
 .badge.state-failed, .badge.state-cancelled, .badge.state-interrupted { background: #f6e4e4; color: var(--danger); border-color: #d8b3b3; }
 
 .msg-body { white-space: pre-wrap; }
+.tool-activity {
+  margin: 6px 0 10px;
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 10px;
+  color: var(--muted);
+  font-size: .86rem;
+}
+.tool-activity summary { cursor: pointer; }
+.tool-activity ul { margin: 6px 0 0; padding-inline-start: 1.4em; }
+.tool-activity li + li { margin-top: 4px; }
+.tool-activity p { margin: 2px 0; }
 .chat-map-places { max-height: 12rem; margin: .5rem 0; padding-left: 1.5rem; overflow-y: auto; }
 .chat-map-places li + li { margin-top: .4rem; }
 .chat-map-places small { display: block; }

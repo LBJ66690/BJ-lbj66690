@@ -1,0 +1,316 @@
+.react-chat {
+  --chat-content-width: 820px;
+  --chat-inline: clamp(16px, 4vw, 48px);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  position: relative;
+  color: var(--trip-text, #202d26);
+  background: var(--trip-bg, #fbfaf7);
+}
+
+.react-chat *, .react-chat *::before, .react-chat *::after { box-sizing: border-box; }
+.react-chat button, .react-chat textarea, .react-chat select { font: inherit; color: inherit; }
+.react-chat button { cursor: pointer; }
+.react-chat button:disabled { cursor: not-allowed; opacity: .54; }
+.react-chat :focus-visible { outline: 2px solid var(--trip-focus, #27765d); outline-offset: 3px; }
+.react-chat a { color: var(--trip-accent, #21634d); text-underline-offset: .2em; overflow-wrap: anywhere; }
+.react-chat button, .react-chat select { min-height: 44px; }
+
+.react-chat--with-header { grid-template-rows: auto minmax(0, 1fr) auto; }
+
+.react-chat__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px var(--chat-inline);
+  min-height: 62px;
+  border-bottom: 1px solid var(--trip-border, #e1e6df);
+  background: var(--trip-panel, #fff);
+}
+
+.react-chat__trip {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 48%;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--trip-muted, #54635b);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.react-chat__trip a, .react-chat__trip strong {
+  color: var(--trip-text, #202d26);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.react-chat__messages {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+  outline-offset: -4px;
+}
+
+.react-chat__transcript {
+  width: 100%;
+  max-width: calc(var(--chat-content-width) + 2 * var(--chat-inline));
+  margin-inline: auto;
+  padding: 32px var(--chat-inline) 36px;
+}
+
+.react-chat__welcome {
+  padding-top: clamp(24px, 12vh, 126px);
+  padding-bottom: 16px;
+}
+
+.react-chat__welcome h2 {
+  margin: 0;
+  color: var(--trip-text, #202d26);
+  font-weight: 700;
+  font-size: clamp(27px, 4vw, 42px);
+  line-height: 1.3;
+  letter-spacing: -.04em;
+}
+
+.react-chat__welcome > p {
+  margin: 12px 0 24px;
+  color: var(--trip-muted, #54635b);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.react-chat__examples {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+}
+.react-chat__examples button, .react-chat__result, .react-chat__qualifications {
+  color: var(--trip-text, #202d26);
+  background: var(--trip-panel, #fff);
+  border: 1px solid var(--trip-border, #e1e6df);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: left;
+}
+.react-chat__examples button:hover { border-color: var(--trip-accent, #21634d); }
+.react-chat__examples strong { display: block; font-size: 14px; margin-bottom: 5px; }
+.react-chat__examples span { display: block; font-size: 13px; line-height: 1.6; color: var(--trip-muted, #54635b); }
+.react-chat__loading { color: var(--trip-muted, #54635b); }
+.react-chat__more, .react-chat__jump button {
+  display: block;
+  margin: 0 auto 20px;
+  padding-inline: 16px;
+  background: var(--trip-panel, #fff);
+  border: 1px solid var(--trip-border, #e1e6df);
+  border-radius: 10px;
+}
+
+.react-chat__message {
+  margin-block: 0 28px;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.react-chat__message--user { max-width: min(88%, 680px); margin-inline-start: auto; width: fit-content; }
+.react-chat__message--assistant { padding-block: 0 3px; }
+.react-chat__user-body {
+  white-space: pre-wrap;
+  padding: 10px 16px;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--trip-accent-soft, #e6f0e9);
+  color: var(--trip-text, #202d26);
+}
+.react-chat__message-heading {
+  color: var(--trip-text, #202d26);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  margin-block-end: 10px;
+}
+.react-chat__assistant-sign {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--trip-accent-soft, #e6f0e9);
+  color: var(--trip-accent, #21634d);
+}
+.react-chat__pending-label { color: var(--trip-muted, #54635b); font-size: 13px; font-weight: 450; }
+.react-chat__candidate { white-space: pre-wrap; }
+.react-chat__markdown p, .react-chat__markdown ul, .react-chat__markdown ol { margin: 0 0 .8em; }
+.react-chat__markdown > :last-child { margin-block-end: 0; }
+.react-chat__markdown h1, .react-chat__markdown h2, .react-chat__markdown h3,
+.react-chat__markdown h4, .react-chat__markdown h5, .react-chat__markdown h6 {
+  margin: .9em 0 .4em;
+  font-size: 1.1em;
+  font-weight: 690;
+  line-height: 1.4;
+}
+.react-chat__markdown ul, .react-chat__markdown ol, .react-chat__result ul,
+.react-chat__qualifications ul, .react-chat__sources ul { padding-inline-start: 1.4em; }
+.react-chat__markdown blockquote {
+  border-inline-start: 3px solid var(--trip-border, #e1e6df);
+  margin-inline: 0;
+  padding-inline-start: 14px;
+  color: var(--trip-muted, #54635b);
+}
+.react-chat__markdown pre, .react-chat__table-wrap { overflow-x: auto; max-width: 100%; }
+.react-chat__markdown pre, .react-chat__markdown :not(pre) > code {
+  background: var(--trip-secondary-bg, #eef2ed);
+  border-radius: 8px;
+  padding: 2px 5px;
+}
+.react-chat__markdown pre { padding: 12px; }
+.react-chat__markdown code { font-size: .9em; }
+.react-chat__markdown table { border-collapse: collapse; }
+.react-chat__markdown :is(td,th) {
+  border: 1px solid var(--trip-border, #e1e6df);
+  padding: 8px 12px;
+  min-width: 120px;
+  text-align: start;
+  vertical-align: top;
+}
+.react-chat__markdown th { background: var(--trip-secondary-bg, #eef2ed); }
+.react-chat__message-actions { display: flex; flex-wrap: wrap; gap: 8px; color: var(--trip-muted, #54635b); font-size: 13px; }
+.react-chat__message--user .react-chat__message-actions { justify-content: flex-end; }
+.react-chat__message-actions button, .react-chat__editing button {
+  border: 0;
+  background: transparent;
+  padding: 0 6px;
+  text-underline-offset: .2em;
+}
+.react-chat__message-actions button:hover, .react-chat__editing button:hover { text-decoration: underline; }
+.react-chat__copy { display: inline-flex; gap: 6px; align-items: center; }
+.react-chat__activity { margin: 0 0 12px; border-inline-start: 2px solid var(--trip-border, #e1e6df); padding-inline-start: 12px; }
+.react-chat__activity summary, .react-chat__sources summary, .react-chat__disclosure summary {
+  cursor: pointer;
+  color: var(--trip-muted, #54635b);
+  font-size: 13px;
+  padding: 8px 2px;
+}
+.react-chat__activity ul { list-style: none; padding: 0; margin: 0 0 6px; }
+.react-chat__activity li { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-block: 5px; font-size: 13px; }
+.react-chat__activity li span:not(:first-child) { color: var(--trip-muted, #54635b); }
+.react-chat__sources, .react-chat__result, .react-chat__qualifications { margin-block-start: 12px; }
+.react-chat__result h3, .react-chat__qualifications h3 { margin: 0; font-size: 15px; }
+.react-chat__result p, .react-chat__qualifications ul { margin: 4px 0 0; }
+.react-chat__result a { display: inline-flex; align-items: center; min-height: 44px; }
+.react-chat__record { margin-block-start: 10px; border-block-start: 1px solid var(--trip-border, #e1e6df); padding-block-start: 8px; }
+.react-chat__record dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 6px 0 0; }
+.react-chat__record dl div { flex: 0 1 auto; }
+.react-chat__record dt { font-size: 13px; color: var(--trip-muted, #54635b); }
+.react-chat__record dd { margin: 0; }
+
+.react-chat__jump {
+  position: absolute;
+  z-index: 1;
+  right: var(--chat-inline);
+  bottom: clamp(165px, 24vh, 196px);
+}
+.react-chat__jump button { margin: 0; color: var(--trip-muted, #54635b); }
+
+.react-chat__composer-dock {
+  width: 100%;
+  padding: 0 var(--chat-inline) max(12px, env(safe-area-inset-bottom));
+  background: var(--trip-bg, #fbfaf7);
+}
+.react-chat__composer-inner { max-width: var(--chat-content-width); margin-inline: auto; }
+.react-chat__composer {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--trip-border, #e1e6df);
+  border-radius: 14px;
+  background: var(--trip-panel, #fff);
+  padding: 5px 12px 8px;
+}
+.react-chat__composer:focus-within { border-color: var(--trip-focus, #27765d); }
+.react-chat__composer-context, .react-chat__composer-actions, .react-chat__effort, .react-chat__editing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.react-chat__composer-context { align-items: flex-start; }
+.react-chat__disclosure summary { line-height: 1.65; min-height: 40px; }
+.react-chat__tool-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.react-chat__tool-links a { padding: 10px 8px; min-height: 44px; }
+.react-chat__condition-content { padding: 4px 8px; color: var(--trip-muted, #54635b); font-size: 13px; }
+.react-chat__composer-actions { justify-content: space-between; gap: 6px 14px; }
+.react-chat__effort { color: var(--trip-muted, #54635b); font-size: 13px; }
+.react-chat__effort select {
+  background: var(--trip-panel, #fff);
+  border: 1px solid var(--trip-border, #e1e6df);
+  border-radius: 8px;
+  padding: 0 6px;
+}
+.react-chat__editing, .react-chat__run-status, .react-chat__key-hint { color: var(--trip-muted, #54635b); font-size: 12px; }
+.react-chat__run-status { margin: 6px 0 0; min-height: 1em; }
+.react-chat__editing button { color: var(--trip-accent, #21634d); min-height: 32px; }
+.react-chat__input {
+  field-sizing: content;
+  width: 100%;
+  min-height: 60px;
+  max-height: min(9rem, 26dvh);
+  overflow-y: auto;
+  padding: 6px 2px;
+  resize: none;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.react-chat__input:focus-visible { outline: 0; }
+.react-chat__send, .react-chat__stop {
+  border: 1px solid transparent;
+  padding: 0 16px;
+  min-width: 70px;
+  border-radius: 8px;
+}
+.react-chat__send { background: var(--trip-accent, #21634d); color: var(--trip-accent-ink, #fff); }
+.react-chat__send:not(:disabled):hover { background: var(--trip-accent-hover, #174d3b); }
+.react-chat__stop { background: var(--trip-panel, #fff); border-color: var(--trip-danger, #a13734); color: var(--trip-danger, #a13734); }
+.react-chat__error { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--trip-danger, #a13734); margin-block: 5px; }
+.react-chat__error button { padding: 0 10px; border: 1px solid currentColor; border-radius: 8px; background: transparent; }
+.react-chat__sr-only { position: absolute; height: 1px; width: 1px; clip: rect(0, 0, 0, 0); overflow: hidden; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .react-chat__examples { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .react-chat__key-hint { display: none; }
+}
+@media (max-width: 480px) {
+  .react-chat { --chat-inline: 12px; }
+  .react-chat__header { min-height: 52px; }
+  .react-chat__trip { flex-basis: 42%; font-size: 12px; }
+  .react-chat__trip > span { display: none; }
+  .react-chat__transcript { padding-block-start: 22px; }
+  .react-chat__welcome { padding-top: 24px; }
+  .react-chat__examples { grid-template-columns: minmax(0,1fr); gap: 7px; }
+  .react-chat__examples button { padding: 9px 11px; }
+  .react-chat__examples strong { margin-block-end: 1px; }
+  .react-chat__message--user { max-width: 94%; }
+  .react-chat__jump { bottom: 162px; }
+}
+.react-chat__travel-fields {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 8px 12px; padding: 0; margin: 8px 0; border: 0; min-width: 0;
+}
+.react-chat__travel-fields label { display: grid; gap: 4px; min-width: 0; }
+.react-chat__travel-fields :is(input, select) {
+  width: 100%; min-width: 0; min-height: 44px; color: var(--trip-text); background: var(--trip-panel);
+  border: 1px solid var(--trip-border); border-radius: 8px; padding: 4px 8px; font: inherit;
+}
+.react-chat__association { padding: 0 12px; }

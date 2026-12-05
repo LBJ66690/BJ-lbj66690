@@ -301,6 +301,10 @@ async def read_policy(verifier, entity, question, known_urls, clock, *, route=No
 
     local_only = verifier.prefer_local(question, local, applicable) and (
         verifier.evidence_mode == "offline" or not known_urls or set(known_urls) <= {doc.url for doc in local})
+    if local_only and verifier.evidence_mode != "offline" and topic == "booking":
+        local_blocks = [{"excerpt": block["text"]} for document in local
+                        for _, block in select_blocks(document, question, entity, topic, route[2] if route else None)]
+        local_only = not booking_hours_conflict(local_blocks)
     if local_only:
         documents.extend(local)
         candidates.extend({"url": doc.url, "provider": "official_corpus"} for doc in documents)

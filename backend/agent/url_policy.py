@@ -19,11 +19,15 @@ NO_WEB_READ = re.compile(
     + OPEN_VERB + r"\s*(?:" + SEARCH_RESULT
     + r"|(?:这个|该|这些|任何|此)?\s*(?:网址|链接|网页|页面|https?://))"
 )
+NO_WEB_SEARCH = re.compile(
+    r"(?:不要|请勿|别|禁止|无需|不用|不必|不需要|不)\s*(?:再\s*)?(?:联网|上网|网络搜索|搜索网络)"
+    r"|(?:只|仅)\s*(?:用|看|查|参考|基于)?\s*(?:本地|团队|贵州)\s*(?:的)?\s*(?:知识库|资料)"
+)
 READ_SEARCH_RESULT = re.compile(OPEN_VERB + r"\s*" + SEARCH_RESULT)
 
 
 def web_read_declined(text):
-    return bool(NO_WEB_READ.search(text))
+    return bool(NO_WEB_READ.search(text) or NO_WEB_SEARCH.search(text))
 
 
 def search_result_read_requested(text):

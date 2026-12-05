@@ -28,10 +28,9 @@ def sanitize(value, secrets=()):
     if isinstance(value, (tuple, list)):
         return [sanitize(x, secrets) for x in value]
     if isinstance(value, str):
-        result = SECRET_QUERY.sub(r"\1[redacted]", BEARER.sub("Bearer [redacted]", value))
         for secret in secrets:
-            result = result.replace(secret, "[redacted]")
-        return result
+            value = value.replace(secret, "[redacted]")
+        return SECRET_QUERY.sub(r"\1[redacted]", BEARER.sub("Bearer [redacted]", value))
     return value
 
 
@@ -87,11 +86,17 @@ def attach_provider_hooks(client, journal, limit, *, mode, allow_tools, header_t
                    "provider_id": provider_id if re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", provider_id) else None}
         extensions["benchmark_response_headers"] = headers
         journal.add("response_headers", request_id=extensions["benchmark_call_id"], mode=mode, **headers)
+        if response.headers.get("content-type", "").partition(";")[0].strip().casefold() == "text/event-stream":
+            extensions["benchmark_record_stream"] = record_response
+            return
         await response.aread()
         try:
             payload = response.json()
         except ValueError:
             payload = {"invalid_json": True}
+        record_response(response, payload)
+
+    def record_response(response, payload):
         if isinstance(payload, dict):
             payload = {k: payload[k] for k in ("id","model","choices","usage","error","invalid_json") if k in payload}
         else:

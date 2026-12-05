@@ -11,7 +11,7 @@ from backend.dispatch_budget import ACTIVE_BUDGET, DispatchLimit
 
 _TRANSIENT = frozenset({
     "timeout", "rate_limited", "service_unavailable", "transport",
-    "connect_timeout", "first_byte_timeout", "total_timeout", "transport_error",
+    "connect_timeout", "first_byte_timeout", "total_timeout", "transport_error", "stream_incomplete",
 })
 _CHAIN = ContextVar("travel_retry_chain", default=False)
 _HTTP_CODES = {429: "rate_limited", 502: "service_unavailable",

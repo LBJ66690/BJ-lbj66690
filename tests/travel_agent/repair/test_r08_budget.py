@@ -80,7 +80,7 @@ class ChatBudget(unittest.TestCase):
         self.assertIn("喷水池酒店", packet["result"]["assistant_text"])
         self.assertIn("开放公告", packet["result"]["assistant_text"])
 
-    def test_t08_09_quote_retains_existing_wait_and_honors_earlier_deadline(self):
+    def test_t08_09_quote_uses_existing_wait_only_after_admission(self):
         from backend.agent.memory import empty_state
         from backend.agent_service import budget_for_turn
 
@@ -88,11 +88,14 @@ class ChatBudget(unittest.TestCase):
         question = "查明天贵阳市区两位成人一间房住一晚的酒店。"
         snapshot = {"state": empty_state()}
         budget = budget_for_turn(question, snapshot, queued_at=accepted)
+        self.assertEqual(budget.deadline, accepted + 120)
+        budget.admit(reason="bound_quote_provider", quote=True)
         self.assertEqual(budget.deadline, accepted + 240)
         self.assertEqual((budget.max_model_requests, budget.max_logical_tool_calls, budget.max_external_requests),
                          (6, 4, 6))
         earlier = accepted + 42
         short = budget_for_turn(question, snapshot, queued_at=accepted, deadline=earlier)
+        short.admit(reason="bound_quote_provider", quote=True)
         self.assertEqual(short.deadline, earlier)
 
     def test_t08_09_queue_consumes_deadline_without_dispatch(self):

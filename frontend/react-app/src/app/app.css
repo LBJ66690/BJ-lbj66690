@@ -1,0 +1,33 @@
+body { margin: 0; font-family: var(--trip-font); color: var(--trip-text); background: var(--trip-bg); }
+.auth-screen { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.auth-card { display: grid; gap: 16px; width: min(100%, 410px); padding: 32px;
+  background: var(--trip-panel); border: 1px solid var(--trip-border); border-radius: 12px; }
+.auth-card h1, .auth-card p { margin: 0; }
+.auth-card h1 { font-size: 2.15rem; line-height: 1.15; }
+.auth-card label { display: grid; gap: 6px; }
+.auth-card input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--trip-border);
+  color: inherit; background: var(--trip-bg); border-radius: 8px; }
+.auth-card button, .workspace-error button, .trip-detail button, .compat-actions button {
+  color: inherit; min-height: 42px; border: 1px solid var(--trip-border); border-radius: 8px;
+  background: var(--trip-panel); padding: 6px 12px; cursor: pointer;
+}
+.auth-card .primary-button { color: var(--trip-accent-ink); background: var(--trip-accent); }
+.workspace-error { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 8px 16px; border-bottom: 1px solid var(--trip-border); }
+.trip-detail, .travel-context { padding: 12px 16px; margin-bottom: 12px; border: 1px solid var(--trip-border);
+  border-radius: 10px; background: var(--trip-panel); }
+.trip-detail { width: min(100%, 820px); margin: 0 auto; }
+.trip-detail h2 { font-size: 1rem; margin: 0; }
+.trip-detail p { margin: 4px 0 8px; }
+.trip-detail button, .trip-detail a, .travel-context a { margin-right: 12px; }
+.travel-context dl { display: flex; gap: 8px 20px; flex-wrap: wrap; }
+.travel-context dl div { display: grid; gap: 2px; }
+.travel-context dd { margin: 0; }
+.compat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.workbench-space { min-width: 0; }
+.workbench-intro { width: min(100%, 580px); padding: clamp(16px, 6vw, 56px); }
+.workbench-intro button, .workbench-intro a { margin-inline-end: 12px; min-height: 44px; }
+.react-chat__suggestion { flex-basis: 100%; padding: 12px 16px; border: 1px solid var(--trip-border);
+  border-radius: var(--trip-radius); background: var(--trip-panel); }
+.react-chat__suggestion p { margin: 4px 0; }
+

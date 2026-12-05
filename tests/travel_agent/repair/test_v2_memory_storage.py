@@ -50,7 +50,14 @@ class GroundedMemoryStorage(unittest.TestCase):
 
     def test_spoofed_source_or_stale_cas_do_not_claim_saved(self):
         rid, mid, snap = self.start("wrong-source", "全团预算5000元。")
-        self.assertEqual(self.finish_with(rid, self.patch(snap["state"]["version"], "foreign", "foreign")), "partial")
+        self.assertEqual(agent_storage.finish(self.repo, self.owner, rid, "completed", {
+            "state": "completed", "assistant_text": "已记住全团预算。",
+            "result": {"kind": "answer"}, "trace": {},
+            "_memory_patches": [self.patch(snap["state"]["version"], "foreign", "foreign")],
+        }, elapsed_ms=20), "partial")
+        _, events = agent_storage.run_snapshot(self.repo, self.owner, rid)
+        self.assertEqual([(event["type"], event["payload"].get("status")) for event in events[-2:]],
+                         [("run.finished", "partial"), ("run.partial", None)])
         self.assertNotIn("budget_yuan", self.snapshot()["slots"])
         packet = agent_storage.runs(self.repo, self.owner, self.cid)["items"][0]["result"]
         self.assertIn("未更新", packet["assistant_text"])
@@ -62,6 +69,23 @@ class GroundedMemoryStorage(unittest.TestCase):
         self.assertNotIn("budget_yuan", self.snapshot()["slots"])
         packet = agent_storage.runs(self.repo, self.owner, self.cid)["items"][0]["result"]
         self.assertIn("未更新", packet["assistant_text"])
+
+    def test_stale_optional_write_keeps_independent_reply(self):
+        text = "全团预算5000元。"
+        rid, mid, snapshot = self.start("stale-plain", text)
+        version = snapshot["state"]["version"]
+        with self.repo.transaction() as db:
+            db.execute("UPDATE conversation_state SET version=version+1 WHERE conversation_id=?", (self.cid,))
+        self.assertEqual(agent_storage.finish(self.repo, self.owner, rid, "completed", {
+            "state": "completed", "assistant_text": "先比较往返和住宿两笔开销。",
+            "result": {"kind": "answer"}, "trace": {}, "_memory_requires_commit": False,
+            "_memory_patches": [self.patch(version, mid, text)],
+        }), "completed")
+        packet = agent_storage.runs(self.repo, self.owner, self.cid)["items"][0]["result"]
+        self.assertTrue(packet["assistant_text"].startswith("先比较往返和住宿两笔开销。"))
+        self.assertIn("未更新", packet["assistant_text"])
+        self.assertNotIn("_memory_requires_commit", packet)
+        self.assertNotIn("budget_yuan", self.snapshot()["slots"])
 
     def test_confirmed_form_edit_does_not_commit_interpretation_of_chat_text(self):
         form = {"form_version": 0, "changes": {"budget_yuan": 3500}}

@@ -263,3 +263,208 @@ T06、T07 仍为 NOT_RUN。按计划 §11.5，两题在 04A 和 04B 技术实现
 | T07 | V2 | PASS | 89.23 | 5 | 8 | 6 | 319.038 | 首日由商场改为甲秀楼、文昌阁，明确第二天已购的黄果树门票与第三天贵阳北 16:00 高铁不变。最后交付三日改前改后。前三轮重复询问商场取舍，终稿对原商场无门票的说法缺少依据。 |
 
 两道真实验收原题均只给相对日，T07 没有打开已保存行程。实际评分观察各版的文字安排和边界。行程卡落盘和保存后修改范围由前面的隔离离线测试验证。[逐轮实测对照](comparison.md) · [证据哈希与请求账本](cases/manifest.json)
+
+## 审查整改与 V2-05
+
+记忆和规划整改的离线专项通过。普通会话条件的写入被拒绝时，保留与该写入无关、已通过终稿校验的正文，并说明会话条件未更新。源消息、权限、版本和依赖检查继续生效。无依据的持久化声明仍须纠正。事务确定最终状态后，才把该状态写入 SSE 终态事件。自然语言规划用主模型维护的有效约束及原话日期锚点，覆盖改签、跨轮取消返程、同轮更正出发站。已有正式行程锁定项和手动表单仍走原校验。
+
+V2-05 接入本地证据门控。普通网络补查须引用本轮已回读的本地检索回执和具体缺项，或引用当前用户消息及有效续办任务中的明确联网原话。权限、无效参数、伪造回执和同批提前联网都离线验证过，供应商只收到其原业务参数。公告优先复用适用的本地官方资料，历史快照与在线核验的适用性分别交付。正常综合答复保留模型建议，仅连接实际回读的来源。显式摘录使用真实短摘，原文缺失时区分线索与待核实项。模型终稿故障时交付已有资料和未完成项。
+
+已复查 [冻结清单](cases/manifest.json) 的 T08 和 T09。本次环境回落到词法检索，使用同一个 `guizhou-v1` 语料快照，索引为 `06e825c92b2a9a7471207e7d`。T08 找到 `gz-trip-047-01`、`gz-review-changwangmian-03`，T09 找到 `gz-hx-add-001-01`，均与清单的原文来源一致。桥名仍是 T09 冻结缺项。两题真实模型对照为 NOT_RUN，离线回执验证与语料召回只计离线结果。
+
+## V2-06 React 前端准备
+
+完成 run reducer 和接口归属核对。7 项 Node 回归覆盖会话隔离、重连游标、候选正文撤回和并行工具终态对账。原页面继续服务。React 构建、截图、页面闭环、同源切换及真实正文 SSE 均为 NOT_RUN。详见 [接口与状态交接](frontend-06.md)。
+
+## V2-07 离线性能整改
+
+| 子项 | 状态 | 工作与验证 |
+| --- | --- | --- |
+| 07A | PASS（离线专项） | 主模型已登记且明确独立的天气、静态路线与知识库读取可同时执行。受限并行、供应商限流与共享预算保留。测试使用可控阻塞点验证实际重叠、依赖走串行、回执按模型原顺序归并、失败保留其他成功项和取消后清理。 |
+| 07B | PASS（已测范围） | 原 run 缓存之外，只在同一用户、会话、旅行范围和有效输入中复用近期只读数据。阶段专项覆盖 LRU、过期、隔离、真库跨轮新证据、同批同键一次实际读取、两个独立回执，以及同批先复用后明确刷新的实际重查。 |
+| 07C | 已验证部分整改 | 修正可选历史工具挤占已能发送的请求。已有真实观察后按当前目标和回读需要缩减工具列表，原上下文窗、终稿预留、重试次数与绝对截止时间沿用。预算预分类仍位于 `budget_for_turn`，包括规划、比较、目标数与报价相关判断。§10.6 的现有档位保持。在缺少同等硬上限下误分配/误扣的匹配轨迹前，预算选择器迁移待验证。 |
+| 07D | NOT_RUN（真流式） | 已验证现有 SSE 终态、取消及工具进度回放的受影响部分。首正文时间、增量合并写入与真实 SSE 页面闭环依赖 06A。 |
+| 07E | 已完成定向离线集成 | 已记录独立审查和复核。覆盖真实资料回读、伪造来源、同批刷新、预算与缓存。保留原九病例与原累计费用记录，整体产品验收待 06 真流式集成。 |
+
+### 最终定向回归
+
+以下 Python 模块由 `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest … -q` 执行，`PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`。
+
+| 模块 | 结果 |
+| --- | --- |
+| `tests.travel_agent.test_v2_memory_chat`、`test_v2_memory_storage`、`tests.travel_agent.test_v2_planning_chat`、`tests.travel_agent.test_v2_timed_plan`、`tests.travel_agent.m20.test_planning`、`tests.travel_agent.test_v2_final_delivery` | 55/55 PASS，退出 0 |
+| `test_v2_leg_gate`、`test_r06_policy`、`test_r07_sources`、`test_r07_delivery`、`test_r14_weather_knowledge` | 36/36 PASS，退出 0 |
+| `tests.travel_agent.test_v2_parallel_reads`、`tests.travel_agent.test_v2_session_reads`、`test_r14_multistep`、`test_r12_batch_budget`、`test_r09_retry` | 32/32 PASS，退出 0 |
+| `node --test frontend/react-app/tests/runReducer.test.mjs` | 7/7 PASS，退出 0 |
+| `test_r06_delivery`、`test_r09_cache`、`test_r11_stream` | 9/19 PASS，10 项既有 FAIL，退出 1。R06 公告交付和 R09 公告/铁路共 9 项在本轮前 V2 HEAD 只读复跑原样失败。R11 酒店任务提示一项在 V1 与 V2 原样失败。 |
+| `git diff --check` | PASS，退出 0 |
+
+独立审查复现并复核了伪持久化声明、可选历史工具挤占上下文、终稿伪造 URL、搜索摘要冒充核实原文，以及缓存命中后仍须执行明确刷新。最终独立复核的 20 项定向测试通过。专用公告的旧交付断言仍在上表保留。
+
+本次真实 ModelArts、供应商请求与正式行程写入均为 0，原累计为 89 次 ModelArts HTTP，两个额外复测名额均已使用。九病例清单及已验收记录沿用。
+
+## V2-06A/B 与 V2-07D 流式交付（2026-12-05）
+
+### V2-06A/B 正文和工具状态
+
+ModelArts 与 Radeon 沿用原主 Agent、预算及终稿协议。供应商传输接收原生 SSE，收齐各工具的 index、ID 和参数后交给原 Schema、权限、LEG 和依赖校验。推理字段只在模型回放内存中使用。仅在确定是可预览的终稿回合发布候选正文，允许工具选择或含已知业务写入的回合缓冲正文。供应商以普通 JSON 返回时当前回合按缓冲交付，明确拒绝流式时由现有重试和预算决定能否改用旧传输。聊天页按 run、answer 和调用 ID 处理增量、重连及实际工具结果。终态以持久化正文、卡片和真实工具摘要覆盖原气泡。
+
+独立审查发现的跨片短凭据、澄清与待核实文本中的短凭据、Bearer 部分匹配和孤立 Unicode 代理项均已修复并复核。孤立代理项走既有一次协议修复。取消、重启中断或采用修复终稿时撤销候选，晚到分片由存储事务拒绝。公开 SSE 只暴露必要进度和结果字段，完整评测 trace 不经 SSE 发送。
+
+### V2-07D 合并写入与续读
+
+受控 localhost 测试发送 84 段供应商正文，合并为 2 次持久化的 `answer.delta`。同一离线组中，从提交到读到首段正文，写入成功后唤醒机制测得 177 毫秒，故意漏发进程内通知并使用原 0.5 秒轮询时测得 627 毫秒。两者模型尝试至首段候选均为 19 毫秒。该数字只代表本机受控分片，不作线上时延估计。仍以 SQLite 的 seq 为准，进程内通知只唤醒读取。终态与重放都使用已持久化结果。评测记录改在真实流结束后取得合并响应，避免旧 HTTP hook 提前读完整个响应而影响首段计时。
+
+### 定向验收
+
+Python 使用 `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest`，`PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`。
+
+| 验证范围 | 状态及证据 |
+| --- | --- |
+| `test_v2_stream_chat`、`tests.travel_agent.test_v2_answer_stream`、`tests.travel_agent.test_v2_stream_transport`、`test_r02_transport`、`test_r09_retry`、`test_r12_batch_budget`、`test_r08_budget.DispatchTests`、`test_r09_errors.Backoff` | 47/47 PASS，退出 0。覆盖交错工具、分片解码、预算、取消、重启状态、候选修复、本机断线和轮询后备。 |
+| 记忆、规划、终稿、LEG、资料来源、会话缓存及并行读受影响专项 | 72/72 PASS，退出 0。 |
+| `node --test frontend/react-app/tests/runReducer.test.mjs`、`node tests/travel_agent/repair/r11_event_stream.cjs frontend/chat/chat.js --v2-stream` | reducer 7/7 PASS，页面回放 PASS，均退出 0。 |
+| 已安装 Chrome，`test_r13_reply_browser` | 2/2 PASS，退出 0。 |
+| `test_r11_stream` | 2/3，退出 1。旧酒店提示期望 `task_suggestion` 但得到 `answer`，冻结 V1 已复现。 |
+| 真实云端 ModelArts 流式兼容、React 页面切换及工作台闭环 | NOT_RUN。流式传输和交互已用离线分片经过正式入口，真实供应商行为与 React 06C–G 仍单独验收。 |
+
+本轮真实 ModelArts、供应商请求及正式行程写入均为 0。九病例和两个已用完的定向复测名额沿用，累计 ModelArts 请求仍为 89。07D 离线验证通过。07C 原预算预分类仍待迁移验证，07E 整体产品验收仍待 React 页面闭环。
+
+## V2-06C/D 会话侧栏和 React 聊天（2026-12-05）
+
+| 对应条款 | 落地范围 | 验收 |
+| --- | --- | --- |
+| §13.2 | React 19.3.1、React Router 7.18.7、TypeScript 5.9.3、Vite 8.4.1，Node 24.13.0 / npm 11.6.2。构建产物由现有服务在 `/chat/react` 和 `/chat/react/c/{id}` 同源提供。 | 锁定版本，以 `npm ci --offline` 复装，strict 类型检查与生产构建通过。 |
+| §13.5 | 左栏按上海时区和实际末条消息时间分组。支持标题搜索、加载更多、新建、改名和确认删除。移动抽屉支持 Escape 与焦点恢复。行程通过真实详情选择，用户点“继续讨论此行程”后提交实际 ID 和版本。 | 使用正式接口和独立临时 SQLite 验证，删除对话后行程仍可读取，切换会话后不会携带上一个行程。标题搜索范围为当前已加载条目。 |
+| §13.6、§13.9 | 聊天复用原消息、运行和 SSE 接口。断线先 GET run，对仍在运行的请求从已应用 seq 续接。候选正文与终稿同气泡，工具按调用 ID 显示。提交响应丢失时按原 client_request_id 查找运行。浏览历史保留滚动锚点，输入支持中文输入法和思考档。React Markdown 禁用原始 HTML，拒绝危险协议。 | 正式同源入口离线测试覆盖断线、重连、幂等、终稿覆盖、刷新、历史分页、不抢滚动、移动抽屉、主题和长表格溢出。 |
+| §13.10 | 留存冻结 V1 桌面和移动截图，以及 V2 的 1440×900、768×900、390×844 聊天和侧栏截图。 | 冻结 V1 SHA `a169de4a2668ed3de6827383d06f42fe8e3541a7`。本地截图位于工作区的 `v2-06cd-browser`。 |
+
+现有 `/api/v2` 路径继续提供原合同。会话列表加入可选 `order=activity`，运行列表加入可选 `client_request_id` 供权威对账，回复以持久化消息 ID 关联运行。旧历史没有此 ID 时用已有记录对齐。React 作为独立预览入口，完整结构化工作台、正式行程修改和导出通过原同会话入口继续操作。V2-06E–G 的页面迁移和默认入口切换待后续整体验收。
+
+独立审查发现跨标签页切换账号、提交回执覆盖新草稿、运行已不可访问仍锁定输入，以及交接旧工作台时静默绑定行程的问题。已增加会话变更同步、仅清除已确认的那条草稿、回查运行状态，以及只查看指定行程版本的交接。浏览器专项复验了换号后旧历史和草稿清除、丢失 POST 回执时恢复原运行且保留新草稿、明确绑定与跨会话隔离、旧工作台拒绝过期版本以及查看时不附带行程引用。
+
+| 命令 | 结果 |
+| --- | --- |
+| `npm --prefix frontend/react-app ci --no-fund --offline`、`npm --prefix frontend/react-app run typecheck`、`npm --prefix frontend/react-app run build` | 退出 0。Vite 报告 React Router 客户端模块指令提示，产物通过浏览器加载。 |
+| `npm --prefix frontend/react-app run test` | 15/15 PASS，退出 0。包括侧栏和聊天行为、SSE 游标、相同正文的运行归属。 |
+| `.venv/Scripts/python.exe -X utf8 -B -m unittest test_v2_react_browser.ReactBrowser -v` | 7/7 PASS，约 40 秒。修订旧工作台版本断言后，行程专项再次通过。 |
+| 同浏览器驱动，V1 目录执行 `test_v2_react_browser.FrozenV1Browser` | 1/1 PASS，冻结 V1 文档记录对应 SHA。 |
+| `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest test_v2_react_routes test_v2_stream_chat test_r13_reply_browser test_v2_memory_storage -q` | 23/23 PASS，入口、原 SSE、记忆和原浏览器保护通过。 |
+| `node tests/travel_agent/repair/r11_event_stream.cjs frontend/chat/chat.js --v2-stream` | PASS，旧页面流式回放通过。 |
+| `test_r11_stream` | 2/3，退出 1。旧酒店任务建议仍得到 `answer`，已在冻结 V1 复现。 |
+
+本轮浏览器使用真实本机 HTTP、Chrome、临时 SQLite 及受控回执。真实模型、真实供应商、正式行程写入均为 0。九病例与复测账目沿用，累计 89 次 ModelArts 请求。
+
+## V2-06E–G 五个 React 工作台和默认入口（2026-12-05）
+
+**离线验收 PASS。** Windows 启动入口 `Open-Project.cmd` 打开 `/`，五页全部通过验收后才将其切到 `/chat/react`。`/chat` 和 `/chat/legacy` 保留旧版和原书签。前端继续同源加载，缺少 React 构建产物时 Windows 启动命令明确退出。
+
+| 范围 | 结果 |
+| --- | --- |
+| 铁路、航班、酒店 | 使用原站点、机场、入住、儿童年龄、旅客数及报价合同。点击确认后带原表单凭据与会话版本提交，返回当前组候选及真实来源。选择和续问使用原 query_id/candidate_id。铁路用例丢弃成功的 POST 响应，页面按 client_request_id 读回已有运行，查询只提交一次。 |
+| 地图 | 确认并保存目录选点后获得路线，用同一查询与候选 ID 带入聊天。浏览器验证分离的签名 iframe、原点位、可用轨迹、缺轨迹时只显示端点、切换端点清理轨迹和并发保存版本保护。地图 SDK 与轨迹为受控回执。 |
+| 行程 | 主 Agent 给出草稿，现有规划器返回时间轴。保留零景点日、午休、连住和锁定返程。返回聊天再进工作台可读到同一草稿，期间无 POST。局部修改经过预览、显式确认和版本校验。分别模拟提交前、提交后丢失响应并刷新，页面先查同一幂等键的回执，后台仅一次提交生效，刷新和 HTML 路书均为 r2。 |
+| 会话、结果卡和来源 | 原 SSE 与恢复流程继续使用运行快照。结构化结果、建议、多候选、导出和复查留在真实历史。取消一条航班建议后，独立酒店建议仍可打开确认表单。聊天的手动对话模式、旅行条件编辑、同源旧书签和登录退出复验。相同账号下的另一会话访问运行被 UI 拒绝，另一账号访问原 run 返回 404。公开来源只投影有回执依据并可归属的标题、链接和适用时间。 |
+
+独立审查复现了旧草稿在重新打开工作台后消失，另发现旅行范围隔离和刷新后无法查局改回执的问题。修复后采用当前旅行范围查找运行和草稿，保留同一局改操作键以恢复回执，账号退出或改变时清理对应客户端数据。独立复核通过。同步补齐旧聊天的导出下载、复查卡、建议取消和手动对话模式。
+
+| 命令 | 状态 |
+| --- | --- |
+| `npm ci --offline --no-audit --no-fund`、`npm run typecheck`、`npm run build`、`npm test`（在 `frontend/react-app`） | 退出 0。Node 15/15。Vite 有 React Router 客户端模块指令提示，工作台分块按需加载。 |
+| `.venv/Scripts/python.exe -X utf8 -B tests/travel_agent/repair/test_v2_workbench_browser.py -v` | 预览入口 5/5，14.499 秒。当前默认入口和五页 7/7，16.776 秒，均退出 0。独立建议取消用例加上打开确认表单后单独复验 1/1。 |
+| `.venv/Scripts/python.exe -X utf8 -B tests/travel_agent/repair/test_v2_react_browser.py ReactBrowser -v` | 7/7 PASS，39.951 秒，退出 0。含流式断线续读、历史恢复、长 Markdown、会话隔离和移动抽屉。 |
+| `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest discover -s tests/travel_agent/repair -p test_v2_react_routes.py -v` | 4/4 PASS，2.315 秒，退出 0。确认 React 路由、权限边界、精确 iframe origin 和旧书签。 |
+| `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest tests.travel_agent.repair.test_r14_02b_map_selection tests.travel_agent.repair.test_r14_03a_3_map_origin tests.travel_agent.repair.test_r14_03b_poi tests.travel_agent.repair.test_r14_03c_click tests.travel_agent.repair.test_r13_structured_messages tests.travel_agent.repair.test_v2_dual_entry -q` | 31/31 PASS，22.073 秒，退出 0。 |
+| `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest discover -s tests/travel_agent -p test_v2_leg_gate.py -v` | 6/6 PASS，2.135 秒，退出 0。确认来源元数据只公开实际归属的记录。 |
+| `Open-Project.cmd -NoBrowser -Port 52387 -DataDir <隔离目录>` | 健康探针 200，根路径为 React，旧版可访问。使用原 `stop-local.ps1` 按实例退出。 |
+| 独立复核的旧 `test_r13_task_handoff.py` | 4 项 FAIL，退出 1。旧测试的前置断言要求普通聊天准备建议时不经过主模型，因而未执行到取消动作。现行 React 用例通过主模型的受控工具回执验证两张建议及独立取消。 |
+
+本机 Chrome 证据位于本次工作目录的 `v2-06eg-browser`，每页保留 1440×900 和 390×844 截图。行程和路线仅写入测试工作目录的临时数据库。真实模型、真实供应商、正式行程写入均为 0。云端流协议及九题完整复验为 NOT_RUN，累计请求仍为 89 次，两次已用的定向复测名额保持原账。
+
+## V2-07C 与 07E 收口（2026-12-05）
+
+07C 按 §10.6、§13A.4 完成。原先 `budget_for_turn` 在主模型收到问题前按问句推断规划、公共交通比较、多目标和报价，普通回答可能被预分到高档，已登记的复杂工作也可能耗尽初始低档。现在普通会话从原 simple 档开始。主模型通过现有 `register_goals` 登记，后端核对能力、依赖、作用域和缺项，再按可推进的目标使用原 composite 或 dependent 档。需要用户先补条件的链路不触发升档。明确选择规划入口或实际进入合法草案／已核对版本的规划流程才启用规划档。已配置且进入实际报价适配器的查询沿用报价时间余量。
+
+| 路径 | 本轮上限及触发依据 |
+| --- | --- |
+| 普通会话 | 6 次模型 HTTP、4 次逻辑工具、6 次外部请求，120 秒。 |
+| 已校验多目标 | 2–3 个独立待办使用原 composite 12/8/16、180 秒。超过 3 个待办或有尚未满足的有效依赖使用原 dependent 16/12/24、240 秒。 |
+| 已进入规划 | 原五步决策和最多 64 次外部请求。给模型 HTTP 明确设定 6 次总额度，含重试与终稿，逻辑工具为原 4 次。规划与多目标档的额度各自独立，同轮不叠加。 |
+| 已进入真实报价适配器 | 原报价路径的时间档上限为 240 秒。模型、逻辑工具及外部请求次数由当前档决定。 |
+
+各档从同一服务端接收时刻计时，继续服从更早截止时间及总账限制。已消费请求与终稿预留保留在同一个 `DispatchBudget`。无额度、已超时或已取消时停止派发。预算 trace 记载触发原因、转换前已消费次数和截止时间。上下文压缩继续使用真实能力 ID 校验登记，回查服从同一运行中的预算状态。独立审查发现的规划与多目标额度叠加、压缩上下文覆盖权限集合和旧回查时限副本已修复。用例确认同样的受控执行可发起 7 次模型请求、5 次逻辑工具、3 次模拟供应商请求并交付终稿，原句未触发预分类。
+
+### 07E 离线集成验收
+
+| 计划要求 | 验收结果 |
+| --- | --- |
+| §13A.6 独立读取 | PASS。用事件屏障证实天气、路线、本地知识三个读取能重叠，使用同服务的动作串行。模型看到原批次顺序，实际完成事件与各自 call_id 对账。 |
+| §13A.6 真依赖、失败和取消 | PASS。需前置回读的调用被拦，LEG 门控和无权限拒绝生效。一项失败时保留已获得的成功证据，等待供应商限流槽位时取消未派发。执行中和流中取消后无迟到成功事件或后续重试。 |
+| §13A.6 同条件缓存 | PASS。路线回执在同一作用域内冷态、暖态、明确刷新时模拟出站分别为 1、0、1，各轮仍各有 1 次逻辑调用和独立证据 ID。损坏的缓存回读降级到一次正常查询。重复命中不能重置停滞计数。日期、路线参数、范围及语料版本继续参与缓存身份。 |
+| §13A.4 / §13A.6 预算与恢复 | PASS。普通回答 1 次模型请求，充分本地知识用 1 次选择加 1 次终答。无效依赖图与未补齐的任务不升档，检查了原终稿预留、绝对截止时间、429／超时有限重试、队列耗时、并发扣减和共享总账。 |
+| §13A.5 / §13A.6 流式落盘 | PASS。真实传输适配器的离线分片经 HTTP/SSE 落盘，84 段合并为 2 条正文事件，首正文在模型结束前可读。链路的断线、回放、重启、取消、终稿覆盖和漏通知回退通过。此次本机单样本 POST 到首段正文为 137 毫秒，故意漏通知时为 607 毫秒。模型尝试到首个安全候选分别为 16、19 毫秒。仅记录本机受控结果。 |
+| §13.10–13.12 五页与会话 | PASS（离线）。复跑实际 React 默认入口、地图、查询、行程编辑、确认保存、刷新、同版本导出、账户隔离及断线恢复。各使用临时数据库及注入回执。 |
+
+九题 [同题对照表](comparison.md) 与 [费用账本](cases/manifest.json) 复用。受本轮变更影响的真实模型记录为阶段结果，最终实测未复验。T03 的保护行为历史配对为 V1/V2 各 2 次、10.684/16.288 秒，T06 为 11/9 次、431.426/329.205 秒，T07 为 9/8 次、219.710/319.038 秒。实际调用链未产生足以判断本轮真实并行和暖缓存收益的对照，记为 NOT_COVERED。真实云端流协议与最终发布门槛仍为 NOT_RUN。本轮真实模型、真实供应商、正式行程写入均为 0，累计 ModelArts HTTP 仍为 89 次，沿用两个已用的复测名额。
+
+### 执行记录
+
+Python 测试在 `agent-v2` 的 `v2` 分支执行，后端使用 `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest`，`PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`。
+
+| 命令或范围 | 状态 |
+| --- | --- |
+| `-q test_v2_turn_budget test_v2_07_performance test_v2_parallel_reads test_v2_session_reads test_r14_multistep test_r09_retry test_r12_batch_budget test_r08_budget.DispatchTests test_v2_leg_gate test_v2_stream_chat test_v2_answer_stream test_v2_stream_transport test_v2_planning_chat test_v2_final_delivery test_v2_dual_entry` | 定向离线集成 100/100 PASS，34.281 秒，退出 0。禁用档位准入时，依赖用例在 6 次请求停下，回归断言实际失败。恢复后 07C 专项 7/7 PASS，退出 0。 |
+| `V2_OFFLINE_STREAM_METRICS=1`，运行 `test_v2_stream_chat.HttpStreamChat` 的 HTTP 续接与漏通知回退方法 | 2/2 PASS，3.646 秒，退出 0。两组各一次注入模型 HTTP。 |
+| `.venv/Scripts/python.exe -X utf8 -B tests/travel_agent/repair/test_v2_workbench_browser.py -v` | 7/7 PASS，22.976 秒，退出 0。 |
+| `.venv/Scripts/python.exe -X utf8 -B tests/travel_agent/repair/test_v2_react_browser.py ReactBrowser -v` | 7/7 PASS，44.676 秒，退出 0。 |
+| `test_r08_budget test_r08_stop -v` | 11/15 PASS，4 项 FAIL，8.583 秒，退出 1。四个旧失败在同一工作树临时替换为 HEAD 原预算函数后原样复现，分别是旧复合天气／酒店／公告工具序列、两个以规则推断目标为前提的停滞判断，以及旧局部结果用例中的停止原因。原断言保留。 |
+| 独立合规审查 | 复核预算档边界、真实业务准入、计数、重试、取消、LEG 和查找范围。独立执行 62 个定向测试，全部通过。 |
+| 全测试集、真实模型新增复测、真实供应商请求 | NOT_RUN。 |
+
+本轮修改集中于 `backend/agent_service.py`、`backend/dispatch_budget.py`、`backend/agent/{runtime,task_state,planning,revisions,quotes}.py` 及 07C/07E 专项测试。对应范围的 6 项已映射并通过 6 项，真实云端以及旧断言的诊断不计入这组离线条款通过数。
+
+## V2 最终验收与发布判定（2026-12-05）
+
+**正式发布 BLOCKED。** 当前本地候选已完成 06/07 的离线闭环，发布门槛要求至少 8/9 个主病例有可计入的通过证据，且冻结 V1 已确认失败的同题至少 70% 转为通过。此次最终验收复用原九题，只核对已有证据与关键离线保护。
+
+### V1／V2 九题对照
+
+| 发布门槛（计划 §13.11–13.12、§14.5） | 核对结果 |
+| --- | --- |
+| 最终候选九题至少 8/9 通过 | BLOCKED。当前可计入的最终真模型通过证据 **0/9**，九题最终真模型均为 NOT_RUN。阶段最新已有实测按原判定 **5 PASS、1 FAIL、1 BLOCKED、2 NOT_RUN**。 |
+| 冻结 V1 确认失败的同题至少 70% 转正 | BLOCKED。V1 失败分母为 T01、T02、T03、T04、T06。阶段记录是 **4/5（80%）**，其中 T01 用原授权复测通过。只看首测为 3/5（60%）。最终候选已有证据确认转正 0/5。T07 为原有通过项，计入保护项。 |
+| 关键权限、确认、锁定、费用单位、取消和幂等 | PASS（离线）。复核地图跨账号／会话、取消停止后续请求、锁定返程、酒店币种和候选绑定。行程浏览器重新验证草稿恢复、提交响应丢失后的单次保存、刷新与导出同版本。 |
+| 五页、移动端和流式 | PASS（离线）。沿用上一阶段五页和聊天各 7/7、桌面与手机 10 张工作台截图。补跑流式断线续读和取消后的迟到事件专项。真实云端工具流式仍为 NOT_RUN。 |
+| 独立终审及发布纪律 | 代码合规抽查 PASS。独立审查同一候选指纹下的 01–07，未发现额外 BLOCKER 或 MAJOR。发布仍为 BLOCKED，缺少最终同题及真实云端流式证据。 |
+
+冻结 V1 仍位于独立项目，HEAD 为 `a169de4a2668ed3de6827383d06f42fe8e3541a7`。V2 当前分支为 `v2`，HEAD 为 `12c5a8d`，候选包含本地未提交的 06/07 等实现。候选源码、配置、锁文件、测试按 Git 可见路径及文件 SHA-256 排序后取总指纹，共 552 个文件，SHA-256 为 `2508a2c186b0995ab40681053e29e5193827e0043fa43292ce9ef73ed32b4164`。本轮写入验收文档，验收文档及已忽略构建产物不计入此源码指纹。
+
+使用 `benchmark.core.digest` 校验九份冻结题目和对应夹具，9/9 均匹配。读取清单记录的 16 份原始事件文件，16/16 的 SHA-256 均一致。原始日志逐条数得 V1 39、V2 50，共 **89 次 ModelArts HTTP**。历史有 14 次首次病例执行和 2 次已授权定向复测。事件账本登记 T03 两版各一次受控供应商回执，真实供应商 HTTP 共 0。真实账单金额未知。本轮新增 ModelArts HTTP、真实供应商 HTTP 和正式用户行程写入均为 0。每题的请求数、时长与阶段判定链接回原证据。[九题总表](comparison.md) · [冻结清单与账本](cases/manifest.json)
+
+### 四项旧失败
+
+在同一候选、临时测试数据库和注入回执下单跑四个原始方法，再仅于测试进程内换用 `12c5a8d` 的预算函数重复同四项。两组分别 3.042 秒、3.234 秒，每组均为 4 个断言失败、0 异常，比较程序核对失败内容完全匹配并退出 0。当前四项仍为 FAIL，保留原断言。这次对照证明 07C 预算切换未改变四个结果，冻结 V1 的全产品结果仍以原记录为准。
+
+| 方法 | 两组实际差异 |
+| --- | --- |
+| `test_r08_budget.ChatBudget.test_t08_05_five_distinct_actions_in_composite_budget` | 实际成功工具列表为空，旧夹具期望五个成功动作，包括两次搜索、天气、酒店、公告。 |
+| `test_r08_stop.StopTests.test_t08_10_early_final_stops_when_actionable_goals_still_unanswered` | 实际一次模型决策，旧前置目标夹具期望两次。 |
+| `test_r08_stop.StopTests.test_t08_10_configured_limit_is_used_by_formal_chat` | 实际一次模型请求记录，旧夹具期望三次。 |
+| `test_r08_stop.StopTests.test_t08_12_budget_completion_keeps_two_confirmed_goals_and_lists_remaining` | 实际停止原因为 `no_available_capability`，旧夹具期望 `budget_exhausted`。 |
+
+R11 酒店提示、R13 建议交接等其他历史失败继续按所属关卡记录。它们与上表四项分别计数，本轮沿用已有证据。
+
+### 最终未复验项目
+
+- T01、T02、T03、T06、T07 的阶段通过保留。五题经正式聊天进入后来改动的模型传输、终稿、证据或同轮预算，当前候选未取得同题真模型结果。
+- T04 的阶段首测与定向复测均 FAIL。最终修复有录制与注入回放，真实模型整题 NOT_RUN。T05 的阶段 V1/V2 均因连接超时 BLOCKED，当前候选未复验。
+- T08 的本地知识充分命中和 T09 的部分命中仅完成语料覆盖预检。两题始终没有 V1/V2 真模型对照，均为 NOT_RUN。
+- 真实 ModelArts 工具流式兼容和最终线上性能 NOT_RUN。并行、缓存和流式指标沿用本机受控记录。阶段真实题对本轮并行和暖缓存收益为 NOT_COVERED。真实供应商、完整测试集为 NOT_RUN。
+
+### 本轮离线执行
+
+- `PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`，用 `.venv-flight/Scripts/python.exe -X utf8 -B -m unittest -v` 定向复核 `MapSelection.test_owner_and_conversation_isolation`、`RetryOwnership.test_t09_07_cancellation_during_retry_after_stops_dispatch`、`PlanningChat.test_manual_itinerary_cannot_detach_a_confirmed_return`、`FinalDelivery.test_explicit_hotel_price_binds_to_candidate_and_currency`、`HttpStreamChat.test_real_http_stream_disconnect_and_resume_while_provider_is_paused`、`StreamChat.test_cancel_discards_active_preview_before_terminal_and_accepts_no_late_deltas`。6/6 PASS，5.174 秒，退出 0。第一次填错重试测试类名导致加载失败，另五项通过，已用正确方法名复跑。
+- `.venv/Scripts/python.exe -X utf8 -B tests/travel_agent/repair/test_v2_workbench_browser.py WorkbenchBrowser.test_itinerary -v`，1/1 PASS，7.514 秒，退出 0。临时 SQLite 内完成确认与回执对账。
+- 独立审查 `final_v2_review` 只读核对候选指纹、冻结数据、模型主循环、状态和权限、LEG、规划锁定、React/SSE、预算与缓存。使用 `test_v2_turn_budget test_v2_07_performance test_v2_leg_gate test_v2_stream_chat.HttpStreamChat test_v2_patch_scope test_v2_memory_storage` 离线执行 34/34 PASS，20.259 秒，退出 0。其四项旧测试独立复跑仍全部 FAIL，3.142 秒，退出 1。审查指出的历史评分标注已在对照表注明。
+- 沿用 07E 的 100 项离线集成，以及五工作台、聊天和响应式截图。最终补充核查和独立定向检查只覆盖发布关键路径。
+- 最终验收条款已映射 5/5。关键离线保护和代码合规抽查通过，同题数量、失败转正及真实云端流式门槛仍缺证据。两个共享复测名额已用完。

@@ -114,6 +114,32 @@ def list_conversations(repository, owner_id, limit=20, cursor=None):
     return [dict(row) for row in rows]
 
 
+def list_recent_conversations(repository, owner_id, limit=20, cursor=None):
+    # The legacy creation cursor remains available through list_conversations.
+    base = """WITH recent AS (
+        SELECT c.id, c.owner_id, c.title, c.created_at,
+               (SELECT MAX(m.created_at) FROM messages m WHERE m.conversation_id=c.id) AS last_message_at
+        FROM conversations c WHERE c.owner_id=? AND c.deleted_at IS NULL
+    )"""
+    with repository.connection() as connection:
+        position = None
+        if cursor is not None:
+            position = connection.execute(base + """
+                SELECT COALESCE(last_message_at, created_at) AS activity FROM recent WHERE id=?
+            """, (owner_id, cursor)).fetchone()
+            if position is None:
+                raise ValueError("invalid cursor")
+        predicate = ""
+        parameters = [owner_id]
+        if position is not None:
+            predicate = "WHERE (COALESCE(last_message_at, created_at), id) < (?, ?)"
+            parameters.extend((position["activity"], cursor))
+        rows = connection.execute(base + " SELECT * FROM recent " + predicate + """
+            ORDER BY COALESCE(last_message_at, created_at) DESC, id DESC LIMIT ?
+        """, (*parameters, limit + 1)).fetchall()
+    return [dict(row) for row in rows]
+
+
 def rename_conversation(repository, owner_id, conversation_id, title):
     with repository.transaction() as connection:
         changed = connection.execute(

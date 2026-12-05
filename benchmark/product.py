@@ -162,6 +162,7 @@ def instrument(journal, limit, *, variant=None, transport=None, corpus=None):
 
     frozen = datetime.fromisoformat(CLOCK)
     orig_init, orig_enter = ModelArtsRuntime.__init__, ModelArtsRuntime.__aenter__
+    request_turn = getattr(ModelArtsRuntime, "_request_turn", None)
     orig_run, orig_open = agent_service.ChatService._run, app._open_application
     orig_call, orig_discover = MCPRegistry._call_once, MCPRegistry.discover
 
@@ -175,6 +176,12 @@ def instrument(journal, limit, *, variant=None, transport=None, corpus=None):
         attach_provider_hooks(self._client, journal, limit,
                               mode="scripted_model" if transport else "real_model", allow_tools=True)
         return result
+
+    async def observe_stream_result(runtime, *args, **kwargs):
+        response, payload = await request_turn(runtime, *args, **kwargs)
+        if record := response.request.extensions.pop("benchmark_record_stream", None):
+            record(response, payload)
+        return response, payload
 
     def open_application(directory):
         application = orig_open(directory)
@@ -215,6 +222,8 @@ def instrument(journal, limit, *, variant=None, transport=None, corpus=None):
         raise MCPRegistryError("authorization")
 
     with ExitStack() as stack:
+        if request_turn is not None:
+            stack.enter_context(patch.object(ModelArtsRuntime, "_request_turn", observe_stream_result))
         if corpus:
             kb = agent_service.KnowledgeBase
             def local_fixture(_path):

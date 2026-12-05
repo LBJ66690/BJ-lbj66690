@@ -14,6 +14,10 @@ if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
     [Console]::Error.WriteLine("启动失败：未找到现有 .venv-flight 解释器；本入口不会安装或升级依赖。")
     exit 1
 }
+if (-not (Test-Path -LiteralPath (Join-Path $Root "frontend/react-app/dist/index.html") -PathType Leaf)) {
+    [Console]::Error.WriteLine("启动失败：React 产物未构建。请在项目目录执行 npm --prefix frontend/react-app run build。")
+    exit 1
+}
 
 $listener = $null
 try {
