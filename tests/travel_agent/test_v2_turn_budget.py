@@ -133,6 +133,7 @@ class CheckedWork(unittest.IsolatedAsyncioTestCase):
             (reads.KB_NAME, {"query": "甲秀楼 贵阳 游记"}),
             (reads.KB_NAME, {"query": "甲秀楼 游客路线入口"}),
             (reads.ROUTE, {**route, "mode": "car"}),
+            ("finish_answer", {}),
         ]
         requests = []
 
@@ -151,6 +152,9 @@ class CheckedWork(unittest.IsolatedAsyncioTestCase):
                         packet["tool_calls"].extend(discovery["tool_calls"])
                     elif name == reads.ROUTE:
                         self.assertIn(reads.ROUTE, offered)
+                    elif name == "finish_answer":
+                        self.assertIn(name, offered)
+                        self.assertEqual(options["tool_choice"], "required")
                 else:
                     packet, reason = TurnBudget.final("可以留出步行和休息的时间。")
                 return 200, {"choices": [{"message": packet, "finish_reason": reason}]}
@@ -172,7 +176,9 @@ class CheckedWork(unittest.IsolatedAsyncioTestCase):
         counts = budget.summary()
         self.assertEqual(result["state"], "completed", result["trace"].get("stop_reason"))
         self.assertEqual(len(requests), 8)
-        self.assertEqual(result["trace"]["final_only_after_decision"], 7)
+        self.assertEqual(result["trace"]["answer_phase_transition"], {
+            "decision_step": 7, "reason": "model_selected_finish", "decision_content_chars": 0,
+        })
         self.assertEqual(result["trace"]["model"][-1]["context_window"]["tool_schema_count"], 0)
         self.assertEqual((counts["model_requests"], counts["logical_tool_calls"], counts["external_requests"]), (8, 5, 3))
         self.assertEqual(counts["local_actions"]["register_goals"], 1)

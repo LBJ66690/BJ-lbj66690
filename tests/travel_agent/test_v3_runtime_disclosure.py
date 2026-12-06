@@ -43,14 +43,27 @@ class CapabilityVisibility(unittest.IsolatedAsyncioTestCase):
         answer = "可以从贵阳北站安排到甲秀楼的步行段。"
         result, requests, registry, events = await self.exercise([
             tools(call("discover_capabilities", {"capability_ids": ["map.route"]}, "discover-route")),
-            tools(call(ROUTE, ROUTE_ARGS, "route")), final(answer), final(answer),
+            tools(call(ROUTE, ROUTE_ARGS, "route")),
+            tools(call("finish_answer", {}, "finished-evidence")), final(answer),
         ])
         self.assertIn(answer, result["assistant_text"])
         self.assertTrue({"discover_capabilities", "search_guizhou_knowledge", "weather_forecast"} <= offered(requests[0]))
         self.assertNotIn(ROUTE, offered(requests[0]))
         self.assertIn("map.route", requests[0].args[0][0]["content"])
         self.assertIn(ROUTE, offered(requests[1]))
+        self.assertNotIn("finish_answer", offered(requests[0]))
+        self.assertIn("finish_answer", offered(requests[2]))
+        self.assertEqual(requests[2].kwargs["tool_choice"], "required")
         self.assertFalse(offered(requests[-1]))
+        self.assertIsNone(requests[-1].kwargs["tool_choice"])
+        final_messages = requests[-1].args[0]
+        self.assertEqual([message["role"] for message in final_messages[-2:]], ["tool", "user"])
+        self.assertIn("只输出一个合法 JSON 对象", final_messages[-1]["content"])
+        self.assertTrue(any(message["content"] == "想了解从贵阳北站到甲秀楼的步行路线。"
+                            for message in final_messages if message["role"] == "user"))
+        self.assertNotIn(answer, json.dumps(final_messages, ensure_ascii=False))
+        self.assertEqual(result["trace"]["answer_phase_transition"],
+                         {"decision_step": 3, "reason": "model_selected_finish", "decision_content_chars": 0})
         self.assertEqual(len(requests), 4)
         registry.assert_awaited_once_with(ROUTE, ROUTE_ARGS)
         self.assertEqual(result["trace"]["model"][0]["schema_exposure"].get(ROUTE), None)
@@ -147,3 +160,16 @@ class CapabilityVisibility(unittest.IsolatedAsyncioTestCase):
         trace = next(row for row in result["trace"]["tools"] if row["id"] == "saved-trip")
         self.assertEqual(trace["capability_id"], "trip.saved")
         self.assertNotIn("goal_capability_id", trace)
+
+    async def test_premature_prose_is_not_replayed_or_validated_as_final(self):
+        discarded = "这句话只能出现在工具决策阶段的错误输出中。"
+        delivered = "具体步行安排可参考已经查到的路线。"
+        result, requests, registry, _ = await self.exercise([
+            tools(call("discover_capabilities", {"capability_ids": ["map.route"]}, "discover-route")),
+            tools(call(ROUTE, ROUTE_ARGS, "route")), final(discarded), final(delivered),
+        ])
+        self.assertEqual(result["assistant_text"], delivered)
+        self.assertNotIn(discarded, json.dumps(requests[-1].args[0], ensure_ascii=False))
+        self.assertFalse(offered(requests[-1]))
+        self.assertEqual(result["trace"]["answer_phase_transition"]["reason"], "decision_returned_text")
+        registry.assert_awaited_once_with(ROUTE, ROUTE_ARGS)

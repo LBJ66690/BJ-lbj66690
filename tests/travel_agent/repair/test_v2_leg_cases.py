@@ -73,6 +73,8 @@ class LocalEvidenceCases(web.WebSourceChat):
             if not read:
                 return self.call(KB_NAME, "local", self.query, options)
             self.read_local(read["local"])
+            if options.get("tools"):
+                return self.call("finish_answer", "finish", {}, options)
             links = [self.support[key]["source_url"] for key in sorted(self.support)]
             return self.final(answer + "\n" + "\n".join(f"[本地游客资料]({link})" for link in links),
                               [self.local["evidence_id"]])
@@ -121,7 +123,9 @@ class LocalEvidenceCases(web.WebSourceChat):
                 self.assertEqual(original["excerpts"], [self.ORIGINAL])
                 refs.append(read["fetch"]["evidence_id"])
                 answer += f" 受控网页原文还提到沿河路面湿滑，步行留意脚下。\n[受控网页原文]({self.LINK})"
-            elif unverified and not any(unverified[1] in (row["content"] or "") for row in messages):
+            if options.get("tools"):
+                return self.call("finish_answer", "finish", {}, options)
+            if unverified and not any(unverified[1] in (row["content"] or "") for row in messages):
                 return self.final("本地报道提到两地有桥连通。" + unverified[0], refs)
             link, = [item["source_url"] for item in self.support.values()]
             return self.final(answer + f" [本地报道]({link})", refs, unknown=True)
@@ -135,8 +139,9 @@ class LocalEvidenceCases(web.WebSourceChat):
                         (result["assistant_text"], [(row.get("name"), row.get("error")) for row in tools],
                          result["trace"].get("stop_reason"), result["trace"].get("answer_guard")))
         self.assertEqual([row["name"] for row in tools], [KB_NAME, DISCOVER, web.SEARCH] + [web.FETCH] * with_original)
-        self.assertEqual(len(requests), 6 if with_original else 5)
-        self.assertFalse(requests[-1]["tool_schema_hashes"])
+        self.assertEqual(len(requests), 6 if with_original or unverified else 5)
+        final_requests = requests[-2:] if unverified else requests[-1:]
+        self.assertTrue(all(not row["tool_schema_hashes"] for row in final_requests))
         search = tools[2]["leg"]
         self.assertEqual(search["mode"], "partial")
         self.assertEqual(search["decision"], "allowed")

@@ -72,6 +72,9 @@ MAX_SKILL_READS = 2
 MAX_CAPABILITY_DISCOVERIES = 2
 L0_CAPABILITIES = frozenset({"knowledge.search", "place.resolve", "weather.forecast"})
 APPLY_MEMORY_PATCH = "apply_memory_patch"
+FINISH_ANSWER = "finish_answer"
+FINISH_ANSWER_DESCRIPTION = "已取得足够证据，或没有还值得补查的具体缺项。单独调用以进入最终答复。"
+FINISH_ANSWER_SCHEMA = {"type": "object", "properties": {}, "additionalProperties": False}
 WEB_SEARCH_TOOLS = {"web_search", "search_travel_sources"}
 PARAMETER_REPAIR_LIMIT = 1
 KB_EXECUTION_FAILURES = {"knowledge_lookup_failed", "invalid_response", "provider_error",
@@ -1223,7 +1226,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
 
     tools[READ_OBSERVATION] = READ_OBSERVATION_SPEC
     purposes[READ_OBSERVATION] = READ_OBSERVATION_SPEC["description"]
-    local_tools = {READ, REGISTER, DISCOVER, READ_OBSERVATION}
+    tools[FINISH_ANSWER] = {"alias": FINISH_ANSWER, "original_name": FINISH_ANSWER, "service_id": "local",
+                            "description": FINISH_ANSWER_DESCRIPTION, "input_schema": FINISH_ANSWER_SCHEMA}
+    purposes[FINISH_ANSWER] = FINISH_ANSWER_DESCRIPTION
+    local_tools = {READ, REGISTER, DISCOVER, READ_OBSERVATION, FINISH_ANSWER}
     if memory_session is not None:
         local_tools.add(APPLY_MEMORY_PATCH)
     history_store = getattr(composer, "history_store", None)
@@ -1718,6 +1724,14 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if not allow_tools:
             specs, choice_mode = [], None
         offered = {spec["function"]["name"]: spec["function"]["parameters"] for spec in specs}
+        if (free_chat and choice_mode == "auto"
+                and (successful_tools or draft_packet is not None or edit_packet is not None)
+                and not trace.get("notice_unfinished_scopes")
+                and not (task_state and any(goal["tool"] in offered for goal in task_state.actionable(goal_entries)))):
+            # This is a phase choice, not a business capability or a tool dispatch.
+            specs.append({"type": "function", "function": {"name": FINISH_ANSWER,
+                          "description": FINISH_ANSWER_DESCRIPTION, "parameters": FINISH_ANSWER_SCHEMA}})
+            offered[FINISH_ANSWER] = FINISH_ANSWER_SCHEMA
         capability_text = ("、".join(offered) if memory_session is not None else
                            "\n".join(f"{alias}：{purposes[tools[alias]['original_name']]}" for alias in offered))
         turn_notes = ["本轮已启用的工具如下：\n" + (capability_text or "无")]
@@ -1774,6 +1788,11 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 turn_notes.append("逐项核对现有回执。已能回答的每项选一条依据，用一两句话交付；"
                                   "游客委托你推荐时，说明你从已查到的选项里选哪一个。"
                                   "还缺输入的项说清需要游客补什么。没有新的具体缺口就直接给出终稿 JSON。")
+        if FINISH_ANSWER in offered:
+            disclosure_notes[FINISH_ANSWER] = (
+                "本步只选择行动，不输出答复正文。需要补查就调用相应工具；"
+                "可以作答时只调用 finish_answer，参数为 {}，下一步再写正文。")
+            turn_notes.append(disclosure_notes[FINISH_ANSWER])
         turn_messages = [{**messages[0], "content": "\n".join([messages[0]["content"], *turn_notes])}, *messages[1:]]
         current_messages = turn_messages
 
@@ -1829,7 +1848,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if not fits and free_chat and allow_tools and choice_mode == "auto":
             # Broad schemas can crowd out even the first turn. Keep the model's
             # discovery and planning entry points before trying a text-only request.
-            keep = {READ_OBSERVATION, READ_HISTORY, APPLY_MEMORY_PATCH, REGISTER, DISCOVER}
+            keep = {READ_OBSERVATION, READ_HISTORY, APPLY_MEMORY_PATCH, REGISTER, DISCOVER, FINISH_ANSWER}
             if not observations:
                 keep.add(draft_tool)
             if successful_tools.intersection({KB_NAME, *SEARCH_TOOLS, FETCH}):
@@ -1857,6 +1876,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             detail = "本轮问题、必要资料和已有工具回执合计超过可用上下文，请缩小问题范围后继续。"
             text = partial_from_observations(trace["tools"], ending=detail) if observations else detail
             return reply(run_id, "partial", text, "answer", trace, ["context_limit"], observations)
+        answer_decision = FINISH_ANSWER in offered
+        if answer_decision:
+            choice_mode = "required"
         readback = [message["tool_call_id"] for message in turn_messages if message["role"] == "tool"]
         message = None
         model_policy = RetryPolicy(read_only=True)
@@ -1944,6 +1966,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                   usage=payload.get("usage"), finish_reason=choice.get("finish_reason"))
                     composer.context_manager.observe_usage(record["usage"], history_info["input_token_estimate"])
                     calls = answer.get("tool_calls")
+                    if answer_decision:
+                        content = answer.get("content")
+                        record["decision_content_chars"] = len(content) if isinstance(content, str) else 0
                     if record["finish_reason"] == "length":
                         content = answer.get("content")
                         record["output_truncation"] = {
@@ -2013,7 +2038,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 break
             repair = length_repair = True
             trace.setdefault("answer_delivery", {}).update(repair_count=1, repair_reason=record["error"])
-            if not calls:
+            if not calls and not answer_decision:
                 try:
                     candidate = decode_final(message.get("content"), evidence, evidence_aliases=evidence_aliases)
                 except (TypeError, ValueError):
@@ -2038,12 +2063,35 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             trace["stop_reason"] = rejection["code"]
             errors.append(rejection["code"])
             break
+        if answer_decision:
+            finish_calls = [check for check in checks if check.structure["tool_name"] == FINISH_ANSWER] if calls else []
+            selected_finish = (len(finish_calls) == 1 and len(calls) == 1
+                               and "error" not in finish_calls[0].structure
+                               and record["finish_reason"] == "tool_calls")
+            if selected_finish or (not calls and record["finish_reason"] == "stop"):
+                final_only = True
+                trace["answer_phase_transition"] = {
+                    "decision_step": step + 1,
+                    "reason": "model_selected_finish" if selected_finish else "decision_returned_text",
+                    "decision_content_chars": record["decision_content_chars"],
+                }
+                messages.append({"role": "user", "content":
+                    "按原问题和已读证据交付终稿，保留适用范围、待核实项和已确认条件。"
+                    "只输出一个合法 JSON 对象，按系统规定填写字段。"
+                    "JSON 之外不加解释或代码围栏，正文中的换行和引号按 JSON 规则转义。"})
+                continue
+            if finish_calls:
+                record["decision_error"] = "invalid_finish_call"
+                messages.append({"role": "user", "content":
+                    "上一步行动未执行。补查请调用对应工具；作答请单独调用 finish_answer，参数为 {}。"})
+                continue
         if calls and allow_tools:
             # Replay only native request fields. Provider response extensions are not inputs.
             native_calls = [{"id": call["id"], "type": "function", "function": {
                             "name": call["function"]["name"], "arguments": call["function"]["arguments"]}}
                             for call in calls]
-            followup = {"role": "assistant", "content": message.get("content"), "tool_calls": native_calls}
+            followup = {"role": "assistant", "content": None if answer_decision else message.get("content"),
+                        "tool_calls": native_calls}
             if getattr(runtime, "provider", None) == "modelarts":
                 followup["content"] = followup["content"] or ""
                 if isinstance(reasoning := message.get("reasoning_content"), str):
@@ -2951,16 +2999,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         available_goals = {key: tool for key, tool in goal_entries.items() if tool["alias"] in offered}
         more_tools = allow_tools and not repair and (
             (task_state and any(task_state.actionable(available_goals))) or trace.get("notice_unfinished_scopes"))
-        if (free_chat and allow_tools and not issues and not more_tools
-                and not (place_choices and "memory_patch" in final)
-                and (successful_tools or draft_packet is not None or edit_packet is not None)
-                and step < max_steps - 1 and (budget is None or budget.can_model(model_tokens, final=True))):
-            final_only = True
-            trace["final_only_after_decision"] = step + 1
-            messages.append({"role": "assistant", "content": message["content"]})
-            messages.append({"role": "user", "content":
-                "已完成工具选择。按原问题和已读证据交付最终 JSON。保持适用范围、待核实项和已确认条件。"})
-            continue
         # Final-only memory extraction cannot have authorized an earlier tool.
         # Calls already made under staged memory and typed business results stay conservative.
         independent_memory = (memory_session is not None and not memory_session.payloads

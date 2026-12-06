@@ -223,6 +223,11 @@ class MemoryThroughChat(unittest.TestCase):
                     "name": "resolve_guizhou_place", "arguments": '{"query":"梵净山","kind":"poi"}'}}]}, "tool_calls"
             proposed = self.patch_from(snapshot, "梵净山（西门）", "确认单写西门")
             if len(bodies) == 2:
+                self.assertEqual(body["tool_choice"], "required")
+                return {"tool_calls": [{"id": "finish", "type": "function", "function": {
+                    "name": "finish_answer", "arguments": "{}"}}]}, "tool_calls"
+            if len(bodies) == 3:
+                self.assertFalse(body.get("tools"))
                 return {"content": json.dumps({"kind": "clarification", "text": "请选择东门还是西门？",
                         "uncertainties": [], "evidence_ids": [], "memory_patch": proposed,
                         "place_option_ids": ["fanjing-west", "fanjing-east"]}, ensure_ascii=False)}, "stop"
@@ -231,5 +236,5 @@ class MemoryThroughChat(unittest.TestCase):
 
         state, results, bodies, _ = self.run_case(case, script)
         self.assertEqual(state["slots"]["destination"]["value"], "梵净山（西门）")
-        self.assertEqual(len(bodies), 3)
+        self.assertEqual(len(bodies), 4)
         self.assertEqual(results[0]["assistant_text"], "按确认单改走西门。")
