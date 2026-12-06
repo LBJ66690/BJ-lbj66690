@@ -16,6 +16,15 @@ const TERMINAL_EVENTS = {
   "run.interrupted": "interrupted",
 } as const;
 
+const ACTIVITY_EVENTS = [
+  "capability.discovered",
+  "tool.schema.exposed",
+  "skill.read.started",
+  "skill.read.finished",
+  "observation.page.read",
+  "answer.completed",
+] as const;
+
 export const PUBLIC_RUN_EVENTS = [
   "run.started",
   "tool.started",
@@ -23,10 +32,12 @@ export const PUBLIC_RUN_EVENTS = [
   "answer.started",
   "answer.delta",
   "answer.reset",
+  ...ACTIVITY_EVENTS,
   ...Object.keys(TERMINAL_EVENTS),
 ] as const;
 
 const PUBLIC_EVENT_TYPES = new Set<string>(PUBLIC_RUN_EVENTS);
+const ACTIVITY_EVENT_TYPES = new Set<string>(ACTIVITY_EVENTS);
 
 type TerminalState = typeof TERMINAL_STATES[number];
 type JsonObject = Readonly<Record<string, unknown>>;
@@ -68,6 +79,7 @@ export type RunView = Readonly<{
   lastSeq: number;
   candidate: Readonly<{ id: string; text: string }> | null;
   tools: readonly ToolStatus[];
+  activity: readonly Readonly<{ seq: number; label: string }>[];
   result: PublicResult | null;
   canRegenerate: boolean | undefined;
 }>;
@@ -79,6 +91,7 @@ export function createRunView(scope: RunScope): RunView {
     lastSeq: 0,
     candidate: null,
     tools: [],
+    activity: [],
     result: null,
     canRegenerate: undefined,
   };
@@ -93,6 +106,25 @@ function object(value: unknown): JsonObject | null {
 function sameScope(left: RunScope, right: RunScope): boolean {
   return left.ownerId === right.ownerId && left.conversationId === right.conversationId &&
     left.runId === right.runId;
+}
+
+function normalizeLabel(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function mergeDisclosureActivity(current: RunView["activity"], incoming: unknown): RunView["activity"] {
+  if (!Array.isArray(incoming)) return current;
+  const bySeq = new Map(current.map(item => [item.seq, item]));
+  for (const value of incoming) {
+    const row = object(value);
+    if (!row) continue;
+    const { seq } = row;
+    const label = normalizeLabel(row.label);
+    if (typeof seq === "number" && Number.isSafeInteger(seq) && seq > 0 && label && !bySeq.has(seq)) {
+      bySeq.set(seq, { seq, label });
+    }
+  }
+  return bySeq.size === current.length ? current : Array.from(bySeq.values()).sort((a, b) => a.seq - b.seq);
 }
 
 function readToolActivity(value: unknown): ToolActivity[] | undefined {
@@ -184,6 +216,10 @@ export function applyRunEvent(view: RunView, scope: RunScope, value: unknown): R
   }
 
   const next = { ...view, lastSeq: seq };
+  if (ACTIVITY_EVENT_TYPES.has(type)) {
+    const label = normalizeLabel(payload.label);
+    return label ? { ...next, activity: [...view.activity, { seq, label }] } : next;
+  }
   const answerId = payload.answer_id;
   switch (type) {
     case "answer.started":
@@ -207,10 +243,13 @@ export function applyRunEvent(view: RunView, scope: RunScope, value: unknown): R
 
 export function reconcileRunSnapshot(view: RunView, scope: RunScope, value: unknown): RunView {
   const snapshot = object(value);
-  if (!snapshot || !sameScope(view.scope, scope) || snapshot.run_id !== view.scope.runId) return view;
+  if (!snapshot || !sameScope(view.scope, scope) || snapshot.run_id !== view.scope.runId ||
+      (snapshot.conversation_id !== undefined && snapshot.conversation_id !== scope.conversationId)) return view;
 
   const state = TERMINAL_STATES.find(item => item === snapshot.state);
-  return state === undefined ? view : finish(view, state, snapshot);
+  if (state === undefined) return view;
+  const activity = mergeDisclosureActivity(view.activity, snapshot.disclosure_activity);
+  return finish({ ...view, activity }, state, snapshot);
 }
 
 export function runResumeCursor(view: RunView): number | null {

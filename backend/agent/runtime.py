@@ -2359,6 +2359,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             if discovery_calls >= MAX_CAPABILITY_DISCOVERIES:
                                 raise ProbeError("budget_exhausted", "tool")
                             discovery_calls += 1
+                            await event("tool.started", {"call_id": call_id, "name": DISCOVER})
                             requested = arguments["capability_ids"]
                             try:
                                 data = capability_directory.discover(

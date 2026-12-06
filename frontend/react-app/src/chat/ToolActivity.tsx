@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { RunView } from "../state/runReducer";
 
 const TOOL_LABELS: Readonly<Record<string, string>> = {
+  discover_capabilities: "查看可用能力",
   search_guizhou_knowledge: "检索本地知识库",
   weather_forecast: "查询天气",
   route: "查询地图路线",
@@ -45,9 +46,10 @@ type ToolRow = {
 };
 
 export function ToolActivity({
-  tools = [], completed, state,
+  tools = [], activity = [], completed, state,
 }: {
   tools?: RunView["tools"];
+  activity?: RunView["activity"];
   completed?: NonNullable<RunView["result"]>["tool_activity"];
   state?: RunView["state"];
 }) {
@@ -65,13 +67,15 @@ export function ToolActivity({
     rows.set(item.call_id, { id: item.call_id, name: item.name, status: item.status,
       elapsed: item.elapsed_ms, reused: item.cache_reused });
   }
-  if (!rows.size) return null;
+  const count = rows.size + activity.length;
+  if (!count) return null;
   return <details className="react-chat__activity" open={open}>
     <summary onClick={event => {
       event.preventDefault();
       setUserOpen(!open);
-    }}>工具进度（{rows.size}）</summary>
-    <ul aria-label="实际工具调用">
+    }}>工具进度（{count}）</summary>
+    <ul aria-label={activity.length ? "本次运行活动" : "实际工具调用"}>
+      {activity.map(({ seq, label }) => <li key={seq}>{label}</li>)}
       {Array.from(rows.values(), tool => <li key={tool.id} data-tool-call-id={tool.id}>
         <span>{TOOL_LABELS[tool.name] ?? "执行旅行工具"}</span>
         <span>{TOOL_STATUS[tool.status.toLowerCase()] ?? "状态待查"}</span>

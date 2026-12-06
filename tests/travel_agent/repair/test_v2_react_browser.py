@@ -41,6 +41,7 @@ LONG_MARKDOWN = ("### 长文验收\n\n" +
 
 PREVIEW = "建议沿着南明河慢慢走。"
 TERMINAL = "### 核对后的建议\n\n走到桥边后找家店休息，再决定是否继续。"
+PRIVATE_DISCLOSURE = "private-browser-fixture"
 
 
 def fixture_server(directory):
@@ -61,6 +62,9 @@ def fixture_server(directory):
         async def run():
             if question.startswith("分片验收"):
                 for kind, payload in (
+                    ("capability.discovered", {"capability_id": "map.route", "arguments": PRIVATE_DISCLOSURE}),
+                    ("tool.schema.exposed", {"capability_id": "map.route", "schema": PRIVATE_DISCLOSURE}),
+                    ("skill.read.started", {"skill_id": PRIVATE_DISCLOSURE}),
                     ("tool.started", {"call_id": "local-route", "name": "route"}),
                     ("stage.changed", {"private_fixture_data": True}),
                     ("answer.started", {"answer_id": "first", "step": 1, "attempt": 1, "mode": "stream"}),
@@ -69,7 +73,8 @@ def fixture_server(directory):
                     await asyncio.to_thread(agent_storage.event, chat.repo, owner, run_id, kind, payload)
                 _, events = await asyncio.to_thread(agent_storage.run_snapshot, chat.repo, owner, run_id)
                 staged = directory / "events.tmp"
-                staged.write_text(json.dumps(events, ensure_ascii=False), encoding="utf-8")
+                public_events = [visible for event in events if (visible := agent_storage.public_run_event(event))]
+                staged.write_text(json.dumps(public_events, ensure_ascii=False), encoding="utf-8")
                 staged.replace(directory / "events.json")
                 for _ in range(1000):
                     if (directory / "release").exists():
@@ -77,6 +82,15 @@ def fixture_server(directory):
                     await asyncio.sleep(.02)
                 await asyncio.to_thread(agent_storage.event, chat.repo, owner, run_id, "tool.finished",
                                         {"id": "local-route", "name": "route", "status": "PASS", "elapsed_ms": 41})
+                for kind, payload in (
+                    ("skill.read.finished", {"skill_id": PRIVATE_DISCLOSURE, "status": "ok"}),
+                    ("observation.page.read", {"cursor": PRIVATE_DISCLOSURE}),
+                ):
+                    await asyncio.to_thread(agent_storage.event, chat.repo, owner, run_id, kind, payload)
+                for _ in range(1000):
+                    if (directory / "finish").exists():
+                        break
+                    await asyncio.sleep(.02)
                 result = reply(run_id, "completed", TERMINAL, "answer", {})
                 result["tool_activity"] = [{"call_id": "local-route", "name": "route", "status": "PASS",
                                             "elapsed_ms": 41}]
@@ -124,6 +138,7 @@ class OfflineRuns:
                     yield base
                 finally:
                     (self.directory / "release").touch()
+                    (self.directory / "finish").touch()
                     (self.directory / "stop").touch()
                     try:
                         child.wait(timeout=12)
@@ -302,8 +317,11 @@ class ReactBrowser(unittest.TestCase):
                     break
                 time.sleep(.01)
             events = json.loads(rows.read_text(encoding="utf-8"))
+            replayed = next(row for row in events if row["type"] == "capability.discovered")
+            self.assertEqual(set(replayed["payload"]), {"label"})
+            events.insert(events.index(replayed) + 1, replayed)
             wire = "".join(f"id: {row['seq']}\nevent: {row['type']}\ndata: {json.dumps(row, ensure_ascii=False)}\n\n"
-                           for row in events if row["type"] != "stage.changed")
+                           for row in events)
             resumes.append(query)
             route.fulfill(status=200, headers={"Content-Type": "text/event-stream"}, body=wire)
 
@@ -324,6 +342,12 @@ class ReactBrowser(unittest.TestCase):
         bubble.evaluate("(node) => { window.__previewArticle = node; }")
         expect(bubble.locator('[data-tool-call-id="local-route"]')).to_have_count(1)
         rows = json.loads((self.fixture.directory / "events.json").read_text(encoding="utf-8"))
+        activity = bubble.get_by_role("list", name="本次运行活动")
+        labels = ["已发现路线查询能力", "已加载路线查询能力", "正在读取旅行规程"]
+        for label in labels:
+            expect(activity.get_by_text(label, exact=True)).to_have_count(1)
+        self.assertNotIn(PRIVATE_DISCLOSURE, json.dumps(rows))
+        self.assertNotIn(PRIVATE_DISCLOSURE, bubble.inner_html())
         sequence = next(row["seq"] for row in rows if row["type"] == "answer.delta")
         if len(resumes) == 1:
             page.wait_for_event("request", predicate=lambda req: f"/events?after_seq={sequence}" in req.url)
@@ -335,14 +359,62 @@ class ReactBrowser(unittest.TestCase):
                          [("POST", f"/api/v2/conversations/{cid}/messages")])
         self.assertEqual(self.fixture.directory.joinpath("release").exists(), False)
         (self.fixture.directory / "release").touch()
+        for label in [*labels, "已读取旅行规程", "已展开更多查询资料"]:
+            expect(activity.get_by_text(label, exact=True)).to_be_visible()
+            expect(activity.get_by_text(label, exact=True)).to_have_count(1)
+        page.set_viewport_size({"width": 390, "height": 844})
+        expect(activity.get_by_text("已展开更多查询资料", exact=True)).to_be_visible()
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        expect(bubble.locator(".react-chat__candidate")).to_have_text(PREVIEW)
+        expect(page.get_by_role("button", name="停止", exact=True)).to_be_visible()
+        self.assertNotIn(PRIVATE_DISCLOSURE, bubble.inner_html())
+        (self.fixture.directory / "finish").touch()
         expect(bubble.get_by_role("heading", name="核对后的建议")).to_be_visible()
         expect(bubble.locator(".react-chat__candidate")).to_have_count(0)
+        bubble.get_by_text("工具进度（7）", exact=True).click()
+        expect(activity.get_by_text("答复已整理", exact=True)).to_be_visible()
+        for label in labels:
+            expect(activity.get_by_text(label, exact=True)).to_have_count(1)
         self.assertTrue(bubble.evaluate("(node) => node === window.__previewArticle"))
         stored = session.api("GET", f"/runs/{run}")
         self.assertEqual(stored["result"]["assistant_text"], TERMINAL)
         page.reload()
         expect(page.get_by_role("heading", name="核对后的建议")).to_have_count(1)
         expect(page.locator(".react-chat__candidate")).to_have_count(0)
+
+    def test_fast_terminal_snapshot_shows_activity_without_opening_sse(self):
+        session = self.session()
+        cid = session.conversation(BASELINE_TITLE)
+        self.open(session, cid)
+        page = session.page
+        stream_requests = []
+        page.on("request", lambda req: stream_requests.append(req.url)
+                if urlsplit(req.url).path.endswith("/events") else None)
+
+        def wait_for_terminal_snapshot(route):
+            (self.fixture.directory / "release").touch()
+            (self.fixture.directory / "finish").touch()
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                response = route.fetch()
+                self.assertTrue(response.ok)
+                if response.json()["state"] == "completed":
+                    route.fulfill(response=response)
+                    return
+                time.sleep(.03)
+            route.abort()
+
+        page.route(re.compile(r"/api/v2/runs/[^/]+$"), wait_for_terminal_snapshot)
+        page.get_by_role("textbox", name="输入旅行问题").fill(STREAM_QUESTION)
+        page.get_by_role("button", name="发送", exact=True).click()
+        bubble = page.get_by_role("article", name="黔游回复")
+        expect(bubble.get_by_role("heading", name="核对后的建议")).to_be_visible()
+        bubble.get_by_text("工具进度（7）", exact=True).click()
+        activity = bubble.get_by_role("list", name="本次运行活动")
+        for label in ("已发现路线查询能力", "已展开更多查询资料", "答复已整理"):
+            expect(activity.get_by_text(label, exact=True)).to_be_visible()
+        self.assertNotIn(PRIVATE_DISCLOSURE, bubble.inner_html())
+        self.assertEqual(stream_requests, [])
 
     def test_history_paging_keeps_the_visible_message_anchor(self):
         session = self.session()

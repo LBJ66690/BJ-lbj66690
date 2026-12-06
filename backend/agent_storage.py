@@ -520,6 +520,7 @@ def _insert_run(db, owner, conversation, request_id, text, state, version, stamp
     if receipt:
         db.execute("INSERT INTO messages(id,conversation_id,role,content,created_at) VALUES (?, ?, 'assistant', ?, ?)",
                    ("m_" + uuid4().hex, conversation, receipt["assistant_text"], now()))
+        _event(db, run_id, "answer.completed", {})
         _event(db, run_id, "run.completed", {"result": receipt})
 
 
@@ -1354,6 +1355,8 @@ def finish(repo, owner, run_id, state, result=None, *, elapsed_ms=None):
         if elapsed_ms is not None:
             _event(db, run_id, "run.finished", {"run_id": run_id, "observed_at": now(),
                                                 "status": state, "elapsed_ms": elapsed_ms})
+        if assistant_id and state in {"completed", "partial", "needs_input"}:
+            _event(db, run_id, "answer.completed", {})
         _event(db, run_id, "run." + state, terminal)
         return state
 
@@ -1386,12 +1389,37 @@ _PUBLIC_TERMINAL_RESULT = {"schema_version", "run_id", "state", "assistant_text"
                            "uncertainties", "tool_activity", "sources"}
 
 
+_PUBLIC_ACTIVITY_LABELS = {
+    "skill.read.started": "正在读取旅行规程",
+    "observation.page.read": "已展开更多查询资料",
+    "answer.completed": "答复已整理",
+}
+_CAPABILITY_ACTIVITY_NAMES = {
+    "map.route": "路线查询", "map.nearby": "周边查询", "map.places": "地图选点",
+    "rail.tickets": "铁路查询", "flight.search": "航班查询", "flight.airports": "机场核对",
+    "hotel.search": "酒店查询", "fare.family": "家庭门票", "fare.summary": "费用汇总",
+    "taxi.points": "上车点查询", "dining.search": "餐饮查询", "notice.verify": "公告核验",
+    "web.search": "公开资料搜索", "web.fetch": "网页原文读取", "travel.search": "旅游资料搜索",
+    "trip.draft": "行程草案", "trip.saved": "已有行程读取",
+}
+_CAPABILITY_ACTIVITY_PREFIX = {"capability.discovered": "已发现", "tool.schema.exposed": "已加载"}
+_DISCLOSURE_EVENT_TYPES = _PUBLIC_ACTIVITY_LABELS.keys() | _CAPABILITY_ACTIVITY_PREFIX.keys() | {"skill.read.finished"}
+
+
 def public_run_event(event):
     kind, payload = event["type"], event["payload"]
     if kind in _TERMINAL_EVENTS:
         visible = {key: payload[key] for key in ("can_regenerate",) if key in payload}
         if isinstance(result := payload.get("result"), dict):
             visible["result"] = {key: value for key, value in result.items() if key in _PUBLIC_TERMINAL_RESULT}
+    elif kind in _CAPABILITY_ACTIVITY_PREFIX:
+        capability_id = payload.get("capability_id")
+        name = _CAPABILITY_ACTIVITY_NAMES.get(capability_id, "旅行") if isinstance(capability_id, str) else "旅行"
+        visible = {"label": f"{_CAPABILITY_ACTIVITY_PREFIX[kind]}{name}能力"}
+    elif kind == "skill.read.finished":
+        visible = {"label": "已读取旅行规程" if payload.get("status") == "ok" else "旅行规程暂不可读"}
+    elif kind in _PUBLIC_ACTIVITY_LABELS:
+        visible = {"label": _PUBLIC_ACTIVITY_LABELS[kind]}
     elif kind in _PUBLIC_RUN_EVENT_FIELDS:
         visible = {key: payload[key] for key in _PUBLIC_RUN_EVENT_FIELDS[kind] if key in payload}
         if isinstance(cache := visible.get("cache_reuse"), dict):
@@ -1409,10 +1437,17 @@ def run_snapshot(repo, owner, run_id, after=0):
             SELECT seq, created_at, type, payload FROM run_events
             WHERE run_id=? AND seq>? ORDER BY seq
         """, (run_id, after)).fetchall()
-    return ({**_run_task_fields(row), "run_id": run_id, "state": row["state"], "message_id": row["message_id"],
-             "conversation_id": row["conversation_id"],
-             "result": _public_result(row["result_json"])},
-            [{**dict(event), "run_id": run_id, "payload": json.loads(event["payload"])} for event in events])
+    snapshot = {**_run_task_fields(row), "run_id": run_id, "state": row["state"], "message_id": row["message_id"],
+                "conversation_id": row["conversation_id"], "result": _public_result(row["result_json"])}
+    decoded = [{**dict(event), "run_id": run_id, "payload": json.loads(event["payload"])} for event in events]
+    if row["state"] != "running":
+        activity = [
+            {"seq": event["seq"], "label": public_run_event(event)["payload"]["label"]}
+            for event in decoded if event["type"] in _DISCLOSURE_EVENT_TYPES
+        ]
+        if activity:
+            snapshot["disclosure_activity"] = activity
+    return snapshot, decoded
 
 
 def messages(repo, owner, conversation, limit, cursor):

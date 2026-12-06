@@ -71,3 +71,16 @@ python -X utf8 -B -m unittest -q test_v3_observation_pages test_v3_observation_r
 ```
 
 真实模型、真实供应商和正式行程写入增量为 0。P0 真实验收 NOT_RUN。
+
+## V3-05 React 真实活动与流式交付
+
+阶段起点 `a43ded80caebc7f791edd2f030afc6b78b535226`。后端在实际发现、Schema 已加载、规程读取、证据展开和答复持久化时发送对应事件。公开事件只带由后端映射的用户可读标签。普通工具事件、正文增量和终态保持现有协议。
+
+React 在现有工具进度面板接收活动。按用户、会话和运行边界以及事件序号去重。若断线时已完成，终态快照从真实持久化事件补回未接收标签。只有运行终态会完成回复气泡，整理完成事件本身不替换正文。
+
+- 后端活动脱敏、流式交付和运行时专项 25 PASS，退出码 0，耗时 8.422 秒。使用 V3 根目录和现有 Python 3.13，`PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`。测试模块为 `test_v3_activity_events test_v2_stream_chat test_v3_runtime_disclosure test_v3_skill_disclosure test_v3_observation_runtime`。
+- React 的 `npm.cmd test` 17 PASS，`npm.cmd run typecheck` 及 `npm.cmd run build` 退出码均为 0。复用本机已安装的依赖。构建输出两条已有 React Router 指令警告。
+- 真实本机 Chromium 在受控回执和临时 SQLite 下跑通 7 项 React 离线浏览器用例，退出码 0，耗时 38.205 秒，覆盖 1440、768、390 像素宽度。活动断线续读与快照先终止两项最终专项复验 2 PASS，退出码 0，耗时 10.063 秒。核对快照完成而未打开 SSE 时仍能显示实际标签，以及流中重连仍只有一个回复气泡。
+- 独立审查复查终态快照场景，后端 4 PASS、React reducer 9 PASS。活动标签不含内部能力 ID、原始 Schema 或私有参数。
+
+离线浏览器命令为 `python -X utf8 -B tests/travel_agent/repair/test_v2_react_browser.py -v ReactBrowser`，后端由 `TRAVEL_REACT_SERVER_PYTHON` 指定现有 Python 3.13 环境。真实模型、真实供应商和正式行程写入增量均为 0。用户已批准 V3-06 第一轮四组 P0，90 次真实 ModelArts 物理请求上限，真实供应商预算为 0。

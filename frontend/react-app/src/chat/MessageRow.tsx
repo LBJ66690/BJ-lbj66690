@@ -183,7 +183,7 @@ export const MessageRow = memo(function MessageRow({
       </span>}
       {!running && state && STATE_TEXT[state] && <span className="react-chat__pending-label">{STATE_TEXT[state]}</span>}
     </div>}
-    {!user && <ToolActivity tools={active?.tools} completed={result?.tool_activity} state={state}/>}
+    {!user && <ToolActivity tools={active?.tools} activity={active?.activity} completed={result?.tool_activity} state={state}/>}
     {user ? <div className="react-chat__user-body">{text}</div>
       : running ? active?.candidate?.text && <div className="react-chat__candidate" aria-live="off">{active.candidate.text}</div>
         : text && <MarkdownBody text={text}/>}

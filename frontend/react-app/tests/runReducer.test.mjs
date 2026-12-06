@@ -65,6 +65,45 @@ test("reset affects only the active answer and a fresh candidate replaces the pr
   assert.equal(invalid.candidate, null);
 });
 
+test("disclosure labels survive a reconnect and answer completion leaves the run active", () => {
+  const discovery = event(2, "capability.discovered", { label: "已查看可用能力", capability_id: "private" });
+  const view = replay(
+    event(1, "run.started"),
+    discovery,
+    event(3, "tool.schema.exposed", { label: "已加载路线查询能力" }),
+    event(4, "skill.read.started", { label: "正在读取旅行说明" }),
+  );
+  assert.deepEqual(view.activity.map(item => item.label), [
+    "已查看可用能力", "已加载路线查询能力", "正在读取旅行说明",
+  ]);
+  const snapshot = { run_id: scope.runId, state: "running", result: null };
+  let resumed = reconcileRunSnapshot(view, scope, snapshot);
+  assert.equal(runResumeCursor(resumed), 4);
+  assert.equal(applyRunEvent(resumed, scope, discovery), resumed);
+  for (const item of [
+    event(5, "skill.read.finished", { label: "已读取旅行说明" }, "run-2"),
+    event(5, "skill.read.finished", { label: "已读取旅行说明" }),
+    event(6, "observation.page.read", { label: "已查看更多结果" }),
+    event(7, "observation.page.read", { label: null, cursor: "private" }),
+    event(8, "answer.started", { answer_id: "draft-1", mode: "stream" }),
+    event(9, "answer.delta", { answer_id: "draft-1", delta: "候选正文" }),
+    event(10, "answer.completed", { label: "已整理回答" }),
+  ]) {
+    resumed = applyRunEvent(resumed, scope, item);
+  }
+  assert.deepEqual(resumed.activity.map(item => item.label), [
+    "已查看可用能力", "已加载路线查询能力", "正在读取旅行说明", "已读取旅行说明", "已查看更多结果", "已整理回答",
+  ]);
+  assert.ok(!JSON.stringify(resumed).includes("private"));
+  assert.equal(resumed.state, "running");
+  assert.equal(runResumeCursor(resumed), 10);
+  assert.equal(resumed.candidate.text, "候选正文");
+  const terminal = applyRunEvent(resumed, scope, event(11, "run.completed", { result: { assistant_text: "最终正文" } }));
+  assert.equal(terminal.state, "completed");
+  assert.equal(terminal.result.assistant_text, "最终正文");
+  assert.equal(terminal.activity, resumed.activity);
+});
+
 test("same-name tool calls stay distinct and only sanctioned status fields reach the view", () => {
   const view = replay(
     event(1, "tool.started", { call_id: "call-1", tool: "map", private_argument: "private" }),
@@ -135,4 +174,35 @@ test("running snapshot resumes the applied cursor or zero after refresh, and ter
   assert.deepEqual(restored.result, receipt);
   assert.equal(runResumeCursor(restored), null);
   assert.equal(reconcileRunSnapshot(restored, scope, running), restored);
+});
+
+test("terminal snapshot restores missed disclosure labels without replacing previously seen events", () => {
+  const view = replay(event(4, "skill.read.started", { label: "正在读取旅行规程" }));
+  const snapshot = {
+    run_id: scope.runId, conversation_id: scope.conversationId, state: "completed",
+    disclosure_activity: [
+      { seq: 11, label: "答复已整理" },
+      { seq: 4, label: "重复标签" },
+      { seq: 3, label: " 已加载路线查询能力 ", capability_id: "private" },
+      { seq: 8, label: "已展开更多查询资料" },
+      { seq: 8, label: "重复标签" },
+      { seq: 0, label: "非法序号" },
+      { seq: "12", label: "非法序号" },
+      { seq: 13, label: "  " },
+      { seq: 14, label: null },
+    ],
+    result: { assistant_text: "最终正文" },
+  };
+  assert.equal(reconcileRunSnapshot(view, scope, { ...snapshot, state: "running" }), view);
+  const terminal = reconcileRunSnapshot(view, scope, snapshot);
+  assert.equal(terminal.state, "completed");
+  assert.equal(terminal.result.assistant_text, "最终正文");
+  assert.equal(runResumeCursor(terminal), null);
+  assert.deepEqual(terminal.activity, [
+    { seq: 3, label: "已加载路线查询能力" },
+    { seq: 4, label: "正在读取旅行规程" },
+    { seq: 8, label: "已展开更多查询资料" },
+    { seq: 11, label: "答复已整理" },
+  ]);
+  assert.equal(reconcileRunSnapshot(view, scope, { ...snapshot, conversation_id: "conversation-2" }), view);
 });
