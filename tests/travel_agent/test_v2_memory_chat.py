@@ -137,7 +137,8 @@ class MemoryThroughChat(unittest.TestCase):
         state, results, bodies, _ = self.run_case(case, script)
         self.assertIn("destination", state["slots"], (results[0]["result"], results[0]["trace"].get("memory_patch"), results[0]["trace"].get("tools")))
         self.assertEqual(state["slots"]["destination"]["value"], "梵净山西门")
-        self.assertEqual(len(bodies), 2)
+        self.assertEqual(len(bodies), 3)
+        self.assertFalse(bodies[-1].get("tools"))
         trace = results[0]["trace"]
         self.assertEqual([r["name"] for r in trace["tools"]], ["apply_memory_patch", "resolve_guizhou_place"])
         self.assertEqual(trace["memory_commit"]["changed_fields"], ["destination"])

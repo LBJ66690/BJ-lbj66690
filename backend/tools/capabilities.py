@@ -1,9 +1,10 @@
-"""Stable, read-only names for discovered tools in the current run."""
+"""Stable names and compact metadata for discoverable tools in the current run."""
 import re
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
 
+from backend.tools.model_probe import model_input_schema
 from backend.tools.registry import MCPRegistryError
 
 # Each capability names an approved service and native tool, independent of its alias.
@@ -11,6 +12,7 @@ TOOL_BINDINGS = {
     "weather.forecast": ("open-meteo", "weather_forecast"),
     "map.route": ("osm", "route"),
     "map.nearby": ("osm", "find_nearby_pois"),
+    "map.places": ("amap-place", "search_map_places"),
     "rail.tickets": ("12306", "get-tickets"),
     "flight.search": ("flights", "search_flights"),
     "flight.airports": ("flights", "resolve_airports"),
@@ -25,18 +27,56 @@ TOOL_BINDINGS = {
     "web.search": ("parallel-search", "web_search"),
     "web.fetch": ("local-web", "web_fetch"),
     "travel.search": ("travel-search", "search_travel_sources"),
+    "trip.draft": ("workbench", "propose_trip_draft"),
+    "trip.saved": ("trip-history", "read_saved_trip"),
 }
+_DESCRIPTIONS = {
+    "weather.forecast": "查指定地点和日期的天气预报。",
+    "map.route": "查两个已确认地点之间的路线和耗时。",
+    "map.nearby": "查指定地点附近的设施或景点。",
+    "map.places": "按地点名称查高德地图候选，供游客选点。",
+    "rail.tickets": "按出发站、到达站及日期查铁路车次和票价。",
+    "flight.search": "按城市或机场及日期查航班。",
+    "flight.airports": "查城市对应的机场及代码。",
+    "hotel.search": "按入住地点、日期及人数查住宿和报价。",
+    "fare.family": "按同行人数和票种估算景区门票费用。",
+    "taxi.points": "查询打车上车点，结果供游客选择。",
+    "dining.search": "查旅行地点附近的餐饮候选。",
+    "fare.summary": "汇总已有报价、费用依据和缺项。",
+    "notice.verify": "核对景区或交通公告的来源和适用范围。",
+    "knowledge.search": "查贵州本地知识库中的旅行资料。",
+    "place.resolve": "核对贵州地点名称、类别和入口归属。",
+    "web.search": "搜索公开网页，寻找待核实的来源。",
+    "web.fetch": "读取本轮已获授权的公开网页原文。",
+    "travel.search": "搜索公开旅游资料和旅行来源。",
+    "trip.draft": "按已确认的出发日期生成可预览的行程草案。",
+    "trip.saved": "读取登录账户已保存行程的地点编号。",
+}
+_CONFIRMATION_REQUIRED = {"flight.search", "hotel.search", "rail.tickets", "trip.draft"}
+_NON_GOAL_CAPABILITIES = {"map.places", "trip.draft", "trip.saved"}
 _BY_TOOL = {binding: capability for capability, binding in TOOL_BINDINGS.items()}
 _BY_TOOL[("flights", "get-tickets")] = "rail.tickets"
+
 DISCOVER = "discover_capabilities"
 DISCOVERY_SPEC = {
     "alias": DISCOVER, "original_name": DISCOVER, "service_id": "local-task",
-    "description": "从本轮已授权的能力目录找工具。传能力 ID 数组；省略时返回本轮可用的能力。",
-    "input_schema": {"type": "object", "additionalProperties": False, "properties": {
-        "capability_ids": {"type": "array", "uniqueItems": True, "minItems": 1, "maxItems": 10,
-                           "items": {"type": "string", "maxLength": 60}},
-    }},
+    "description": (
+        "先看本轮能力目录，只提交当前任务需要的 capability ID，可同时发现多项相关能力。"
+        "发现只加载工具定义，须等下一轮才能调用。简单对话和知识库查询无需发现，"
+        "不要猜测目录外的 ID 或工具名。"
+    ),
+    "input_schema": {
+        "type": "object", "additionalProperties": False, "required": ["capability_ids"],
+        "properties": {
+            "capability_ids": {
+                "type": "array", "uniqueItems": True, "minItems": 1, "maxItems": 5,
+                "items": {"type": "string", "minLength": 1, "maxLength": 60},
+            },
+        },
+    },
 }
+_DISCOVERY_VALIDATOR = Draft202012Validator(DISCOVERY_SPEC["input_schema"])
+_LIST_ALLOWED = object()
 
 
 def valid_tool(entry):
@@ -55,18 +95,46 @@ def valid_tool(entry):
 class CapabilityDirectory:
     def __init__(self, tools):
         self.entries = {}
+        ranks = {}
         for tool in tools:
-            capability = _BY_TOOL.get((tool.get("service_id"), tool.get("original_name")))
-            if capability and valid_tool(tool):
-                self.entries.setdefault(capability, tool)
+            binding = tool.get("service_id"), tool.get("original_name")
+            capability = _BY_TOOL.get(binding)
+            if capability is None or not valid_tool(tool):
+                continue
+            rank = (binding != TOOL_BINDINGS[capability], tool["alias"])
+            if capability not in ranks or rank < ranks[capability]:
+                self.entries[capability] = tool
+                ranks[capability] = rank
 
     @property
     def goal_entries(self):
         # A fare goal starts with discovery of pickup points; only the user's choice triggers pricing.
-        return {("taxi.quote" if name == "taxi.points" else name): tool for name, tool in self.entries.items()}
+        return {("taxi.quote" if name == "taxi.points" else name): tool
+                for name, tool in self.entries.items() if name not in _NON_GOAL_CAPABILITIES}
 
-    def discover(self, requested=None):
-        keys = sorted(self.entries) if requested is None else requested
-        if any(key not in self.entries for key in keys):
-            raise MCPRegistryError("capability_not_allowed")
+    def _allowed_ids(self, allowed_ids):
+        if allowed_ids is None:
+            return self.entries.keys()
+        return self.entries.keys() & allowed_ids
+
+    def catalog(self, allowed_ids=None):
+        """Return a compact directory without tool schemas or aliases."""
+        return [{
+            "id": capability,
+            "description": _DESCRIPTIONS[capability],
+            "read_only": capability != "trip.draft",
+            "requires_confirmation": capability in _CONFIRMATION_REQUIRED,
+            "required_fields": list(model_input_schema(self.entries[capability]).get("required", ())),
+        } for capability in sorted(self._allowed_ids(allowed_ids))]
+
+    def discover(self, requested=_LIST_ALLOWED, *, allowed_ids=None):
+        allowed = self._allowed_ids(allowed_ids)
+        if requested is _LIST_ALLOWED:
+            keys = sorted(allowed)
+        else:
+            if not _DISCOVERY_VALIDATOR.is_valid({"capability_ids": requested}):
+                raise MCPRegistryError("invalid_arguments")
+            if any(key not in allowed for key in requested):
+                raise MCPRegistryError("capability_not_allowed")
+            keys = requested
         return {key: self.entries[key]["alias"] for key in keys}

@@ -15,6 +15,7 @@ from backend.agent.runtime import run_agent
 from backend.agent.task_state import TaskState
 from backend.agent_service import budget_for_turn
 from backend.dispatch_budget import ACTIVE_BUDGET, dispatch
+from backend.tools.capabilities import DISCOVER
 from tests.travel_agent import test_v2_parallel_reads as reads
 
 
@@ -142,6 +143,14 @@ class CheckedWork(unittest.IsolatedAsyncioTestCase):
                 if step < len(steps) and options.get("tool_choice") != "none":
                     name, arguments = steps[step]
                     packet, reason = TurnBudget.call(name, arguments, f"step-{step}")
+                    offered = {item["function"]["name"] for item in options.get("tools") or ()}
+                    if step == 0:
+                        self.assertNotIn(reads.ROUTE, offered)
+                        self.assertIn(DISCOVER, offered)
+                        discovery, _ = TurnBudget.call(DISCOVER, {"capability_ids": ["map.route"]}, "discover-route")
+                        packet["tool_calls"].extend(discovery["tool_calls"])
+                    elif name == reads.ROUTE:
+                        self.assertIn(reads.ROUTE, offered)
                 else:
                     packet, reason = TurnBudget.final("可以留出步行和休息的时间。")
                 return 200, {"choices": [{"message": packet, "finish_reason": reason}]}
@@ -162,9 +171,12 @@ class CheckedWork(unittest.IsolatedAsyncioTestCase):
             ACTIVE_BUDGET.reset(token)
         counts = budget.summary()
         self.assertEqual(result["state"], "completed", result["trace"].get("stop_reason"))
-        self.assertEqual(len(requests), 7)
-        self.assertEqual((counts["model_requests"], counts["logical_tool_calls"], counts["external_requests"]), (7, 5, 3))
+        self.assertEqual(len(requests), 8)
+        self.assertEqual(result["trace"]["final_only_after_decision"], 7)
+        self.assertEqual(result["trace"]["model"][-1]["context_window"]["tool_schema_count"], 0)
+        self.assertEqual((counts["model_requests"], counts["logical_tool_calls"], counts["external_requests"]), (8, 5, 3))
         self.assertEqual(counts["local_actions"]["register_goals"], 1)
+        self.assertEqual(counts["local_actions"]["discover_capabilities"], 1)
         self.assertEqual(counts["profile"], "dependent")
         self.assertEqual(counts["limits"]["model_requests"], 16)
         self.assertEqual(counts["limits"]["external_requests"], 24)

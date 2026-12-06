@@ -1335,7 +1335,7 @@ class ChatService:
                                    memory_state=snapshot["state"], preferences=preferences,
                                    route_origin=transport.route_origin.label if transport.route_origin else None,
                                    local_notice=False, free_chat=True, prepare_form=prepare_form, draft_action=draft_action,
-                                   edit_action=edit_action,
+                                   edit_action=edit_action, explicit_draft=snapshot.get("skill") == "itinerary",
                                    parsed_route=query["route"], evidence_mode=evidence_mode,
                                    task_state=task_state, trace=runtime_trace, conversation_id=conversation,
                                    permission_scope=(owner, conversation, run_id), budget=budget,

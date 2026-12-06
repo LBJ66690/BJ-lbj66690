@@ -82,7 +82,8 @@ class MemoryServiceProjection(unittest.TestCase):
             events = journal.rows()
             done = next(row for row in events if row["kind"] == "turn_finished")
             self.assertEqual(done["record"]["result"]["state"], "completed")
-            self.assertEqual(len(reviews), 2)
+            self.assertEqual(len(reviews), 3)
+            self.assertFalse(reviews[-1].get("tools"))
             self.assertEqual(sum(row["kind"] == "supplier_result" for row in events), 1)
             self.assertTrue(all("_memory_patches" not in str(row) for row in events))
             with closing(sqlite3.connect(root / "instance" / "travel.sqlite3")) as db:

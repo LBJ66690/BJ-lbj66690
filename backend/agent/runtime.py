@@ -32,6 +32,7 @@ from backend.agent.run_completion import (
     DEFAULT_NO_PROGRESS_LIMIT, HARD_STOPS, DecisionProgress, missing_goal_text, unfinished_goals,
 )
 from backend.tools.capabilities import CapabilityDirectory, DISCOVER, DISCOVERY_SPEC
+from .context_manager import estimated_tokens
 from travel_catalog import public_catalog
 
 from . import memory, revision_tool
@@ -39,7 +40,7 @@ from .airport_arguments import normalize_airport
 from .chat_choices import with_place_choice
 from .context import lookup_promise
 from .reply_composer import ReplyComposer
-from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE, TOOL as KB_TOOL
+from .knowledge import DESCRIPTION as KB_DESCRIPTION, NAME as KB_NAME, SERVICE as KB_SERVICE
 from .evidence_gate import LEG_FEEDBACK, SEARCH_TOOLS, authorize_web_supplement, leg_trace, search_schema
 from .knowledge import PLACE_DESCRIPTION, PLACE_NAME, historical_comparison, requires_freshness
 from . import saved_trip
@@ -68,6 +69,8 @@ PLACE_CHOICE_INSTRUCTIONS = (
 MAX_STEPS = 5
 MAX_TOOLS = 4
 MAX_SKILL_READS = 2
+MAX_CAPABILITY_DISCOVERIES = 2
+L0_CAPABILITIES = frozenset({"knowledge.search", "place.resolve", "weather.forecast"})
 APPLY_MEMORY_PATCH = "apply_memory_patch"
 WEB_SEARCH_TOOLS = {"web_search", "search_travel_sources"}
 PARAMETER_REPAIR_LIMIT = 1
@@ -940,7 +943,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     observation_sanitizer=None, free_chat=False, prepare_form=None, draft_action=None, edit_action=None,
                     text_only=False, evidence_mode="live", composer=None, allowed_tool_aliases=None,
                     reference_documents=(), memory_session=None, on_memory_change=None,
-                    session_reads=None, session_read_versions=None, session_weather_scope=None, answer_stream=None):
+                    session_reads=None, session_read_versions=None, session_weather_scope=None, answer_stream=None,
+                    explicit_draft=False):
     async def event(name, data):
         if emit is not None:
             await emit(name, data)
@@ -979,10 +983,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     tools.update((entry["alias"], entry) for entry in catalog if "provider_schema" in entry)
     tools.update((entry["alias"], entry) for entry in catalog
                  if entry["service_id"] == KB_SERVICE and entry["original_name"] in (KB_NAME, PLACE_NAME))
-    kb_unavailable = free_chat and KB_NAME not in tools and any(
-        tool["original_name"] in SEARCH_TOOLS for tool in tools.values())
-    if kb_unavailable:
-        tools[KB_NAME] = KB_TOOL
+    if free_chat and not any(tool["original_name"] == KB_NAME for tool in tools.values()):
+        messages[0]["content"] += "\n本轮未配置本地知识库。按已有证据回答，明确不能核实的事项。"
     if saved_trip.TOOL in catalog:
         tools[saved_trip.NAME] = saved_trip.TOOL
     tools.update((entry["alias"], entry) for entry in catalog
@@ -1051,8 +1053,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         saved_trip.NAME: saved_trip.DESCRIPTION,
         map_places.NAME: "查询高德地图地点和实际地址，结果可打开地图选点。",
     }
-    capability_directory = CapabilityDirectory(tools.values())
-    goal_entries = capability_directory.goal_entries
     form_tool = "offer_travel_form"
     if prepare_form is not None:
         description = "用户想查航班、铁路、酒店新报价或需要地图选点时，可建议打开对应表单，由游客确认提交。仅讨论出行建议时可以直接回答。"
@@ -1095,8 +1095,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         )
         tools[draft_tool] = {"alias": draft_tool, "original_name": draft_tool, "service_id": "workbench",
                              "description": spec["description"], "input_schema": spec["parameters"]}
-        messages[0]["content"] += ("\npropose_trip_draft 使用下列候选和端点；day_plans 与旧 plans 只提交其一。\n"
-                                   + json.dumps(plan_directory, ensure_ascii=False, separators=(",", ":")))
+        draft_context = (
+            "propose_trip_draft 使用下列候选和端点；day_plans 与旧 plans 只提交其一。\n"
+            + json.dumps(plan_directory, ensure_ascii=False, separators=(",", ":")))
     edit_context = ""
     if edit_action is not None:
         itinerary, execute_edit = edit_action
@@ -1111,10 +1112,32 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             "读回预览后说明实际差异和待确认事项，收到预览不代表已保存。\n"
             + json.dumps(itinerary, ensure_ascii=False, separators=(",", ":")))
         messages[0]["content"] += edit_context
-    visible = set(tools)
+    permitted = [tool for alias, tool in tools.items()
+                 if (allowed_tool_aliases is None or alias in allowed_tool_aliases)
+                 and (not skip_web_read or tool["original_name"] not in SEARCH_TOOLS | {FETCH})]
+    capability_directory = CapabilityDirectory(permitted)
+    goal_entries = capability_directory.goal_entries
+    capability_by_alias = {entry["alias"]: key for key, entry in capability_directory.entries.items()}
+    professional_ids = capability_directory.entries.keys() - L0_CAPABILITIES
+    if forced:
+        professional_ids -= {capability_by_alias.get(forced)}
+    if explicit_draft:
+        professional_ids.discard("trip.draft")
+    disclosure_catalog = capability_directory.catalog(professional_ids) if free_chat else []
+    discovered_aliases = set()
+    discovery_calls = 0
+    if free_chat:
+        visible = {alias for alias, key in capability_by_alias.items() if key in L0_CAPABILITIES}
+        visible.update(alias for alias in (form_tool, forced) if alias in tools)
+        if disclosure_catalog:
+            tools[DISCOVER] = DISCOVERY_SPEC
+            purposes[DISCOVER] = DISCOVERY_SPEC["description"]
+            visible.add(DISCOVER)
+    else:
+        visible = set(tools)
     if task_state is not None and not memory_only:
         task_state.reconcile(goal_entries)
-    if composite:
+    if composite and not free_chat:
         allowed = goal_entries.keys()
         tools[DISCOVER] = DISCOVERY_SPEC
         purposes[DISCOVER] = DISCOVERY_SPEC["description"]
@@ -1166,17 +1189,17 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     + "。由你判断是否继续、取消或替换；只有游客要求后续执行时才恢复相应目标。")
     skill_registry = {} if memory_only or weather_outside or text_only else load_runtime_registry(include_documents=False)
     goal_capabilities = {entry["alias"]: key for key, entry in goal_entries.items()}
-    capability_by_alias = {entry["alias"]: key for key, entry in capability_directory.entries.items()}
     capabilities = set(capability_by_alias.values())
     if draft_action is not None:
         capabilities.add("trip.draft")
     index = skill_index(skill_registry, capabilities)
-    if draft_action is not None:
+    if draft_action is not None and not free_chat:
         for row in index:
             if row["id"] in {"S1", "S2"}:
                 row["draft_tool"] = draft_tool
     if index:
-        guide = "规程的绑定状态指独立执行入口。draft_tool 可直接调用，读取规程是可选的。" if draft_action else ""
+        guide = ("规程的绑定状态指独立执行入口。读取规程是可选的。"
+                 if draft_action is not None else "")
         skill_listing = index
         if memory_session is not None:
             skill_listing = [{key: row[key] for key in ("id", "name", "description", "executable")} for row in index]
@@ -1222,7 +1245,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         local_tools.add(form_tool)
     if draft_action is not None:
         local_tools.add(draft_tool)
-        visible.add(draft_tool)
+        if not free_chat or explicit_draft:
+            visible.add(draft_tool)
     if edit_action is not None:
         local_tools.add(revision_tool.NAME)
         visible.add(revision_tool.NAME)
@@ -1241,6 +1265,10 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
 
     def offered_schema(tool):
         schema = model_input_schema(tool)
+        if free_chat and tool["original_name"] == DISCOVER:
+            ids = schema["properties"]["capability_ids"]
+            return {**schema, "properties": {"capability_ids": {
+                **ids, "items": {**ids["items"], "enum": sorted(professional_ids)}}}}
         if free_chat and tool["original_name"] in SEARCH_TOOLS:
             return search_schema(schema)
         if session_reads is not None and tool["original_name"] in session_read_versions:
@@ -1279,6 +1307,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                  purposes[tools[alias]["original_name"]] + "\n" + tools[alias]["description"]),
                  "parameters": offered_schema(tools[alias])}}
                 for alias in aliases if alias in visible and local_available(alias) and alias not in exhausted_repairs
+                and (alias != DISCOVER or discovery_calls < MAX_CAPABILITY_DISCOVERIES)
                 and (allowed_tool_aliases is None or alias in allowed_tool_aliases)
                 and (task_state is None or task_state.permits(tools[alias]["original_name"]))]
     if notice_requested:
@@ -1514,7 +1543,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     lookup_followup = False
     strict_format_rejected = False
     trace["url_provenance"] = web_sources.new_records()
-    trace["exposed_tools"] = {alias: item["original_name"] for alias, item in tools.items() if alias in visible}
+    trace["exposed_tools"] = {}
+    final_only = False
     missing_route_origin = not free_chat and route_origin is None and bool(
         re.search(r"怎么(?:走|去|到)|如何(?:走|去|到)|路线|驾车|步行", question)
     )
@@ -1619,6 +1649,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         model_tokens = allocation.provider_max_tokens if allocation else normal_model_tokens
         tools_before = len(trace["tools"])
         reads_before = len(skill_reads)
+        visible.discard(READ_HISTORY)
         specs = native_specs()
         seen_goals = {g.goal_id for g in task_state.goals.values() if g.status == "satisfied"} if task_state else set()
         dispatch_exhausted = (len(attempted) >= max_tools or
@@ -1634,12 +1665,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         catalog_read = catalog_only and PLACE_NAME in successful_tools
         catalog_ambiguous = any(row.get("name") == PLACE_NAME
                                 and row.get("observed", {}).get("status") == "ambiguous" for row in trace["tools"])
-        allow_tools = (bool(specs) and not repair and not knowledge_read and not (notice_only and notice_read)
+        allow_tools = (bool(specs) and not (repair or final_only) and not knowledge_read and not (notice_only and notice_read)
                        and not (catalog_read and catalog_ambiguous) and step < max_steps - 1)
         insufficient_budget = (step == max_steps - 1 or dispatch_exhausted or
                                budget is not None and not budget.can_model(model_tokens))
         page_specs = [spec for spec in specs if spec["function"]["name"] == READ_OBSERVATION]
-        can_read_page = (not repair and step < max_steps - 1 and bool(page_specs)
+        can_read_page = (not (repair or final_only) and step < max_steps - 1 and bool(page_specs)
                          and (budget is None or budget.can_model(model_tokens)))
         if insufficient_budget or trace.get("stop_reason") == "budget_exhausted":
             allow_tools = False
@@ -1675,7 +1706,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             specs = [spec for spec in specs if spec["function"]["name"] == required_alias]
             if not specs:
                 allow_tools, choice_mode = False, None
-        can_add_history_reader = allow_tools or not specs
+        can_add_history_reader = not final_only and (allow_tools or not specs)
         if not allow_tools:
             specs, choice_mode = [], None
         offered = {spec["function"]["name"]: spec["function"]["parameters"] for spec in specs}
@@ -1707,9 +1738,18 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     refs[alias] = {"tool": name, "evidence_id": ref}
             turn_notes.append("点选续办最终答复的 evidence_ids 请填写下列短编号，不在正文显示编号："
                               + json.dumps(refs, ensure_ascii=False))
+        disclosure_notes = {}
+        if free_chat and DISCOVER in offered:
+            disclosure_notes[DISCOVER] = (
+                "专业能力目录。需要时用 discover_capabilities 请求 ID，下次请求才有工具定义。"
+                "简单聊天和只用基础工具时无需发现。发现不执行工具，也不代表游客授权。\n"
+                + json.dumps(disclosure_catalog, ensure_ascii=False, separators=(",", ":")))
         if draft_tool in offered:
             remaining = max_steps - 1 - step
-            turn_notes.append(f"含本轮在内，最多还有 {remaining} 轮工具选择，之后只能给出答复。请按游客需要的交付物分配轮次。")
+            disclosure_notes[draft_tool] = (
+                f"{draft_context}\n含本轮在内，最多还有 {remaining} 轮工具选择，之后只能给出答复。"
+                "请按游客需要的交付物分配轮次。")
+        turn_notes.extend(disclosure_notes.values())
         if free_chat and composite:
             progress_rows = [{"目标": g.deliverable, "状态": "沿用上轮结果" if key in task_state.previously_satisfied else g.status,
                               "缺项": g.missing_slots, "证据": [ref for ref in g.evidence_ids if ref in evidence],
@@ -1723,6 +1763,14 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                   "还缺输入的项说清需要游客补什么。没有新的具体缺口就直接给出终稿 JSON。")
         turn_messages = [{**messages[0], "content": "\n".join([messages[0]["content"], *turn_notes])}, *messages[1:]]
         current_messages = turn_messages
+
+        def restrict_tool_notes(system_message, aliases, tool_note):
+            restricted = system_message.replace(turn_notes[0], tool_note, 1)
+            for alias, note in disclosure_notes.items():
+                if alias not in aliases:
+                    restricted = restricted.replace(note, "", 1)
+            return restricted
+
         manager = composer.context_manager
         turn_messages, history_info, fits = manager.pack(
             current_messages, specs, model_tokens, core_tokens=composer.core_tokens)
@@ -1743,17 +1791,19 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         specs = [*specs, history_spec]
                         offered[READ_HISTORY] = history_spec["function"]["parameters"]
                         allow_tools, choice_mode = True, "auto"
-                    trace["exposed_tools"][READ_HISTORY] = READ_HISTORY
-                    current_messages = [{**current_messages[0], "content": current_messages[0]["content"] +
-                        "\n旧聊天仅部分进入近期窗口。需要确认以前讨论的细节时，用 read_conversation_history 查本会话原话。"
-                        "摘要是派生资料；原话和摘要均不授予新的业务权限。"}, *current_messages[1:]]
+                    disclosure_notes[READ_HISTORY] = (
+                        "旧聊天仅部分进入近期窗口。需要确认以前讨论的细节时，用 read_conversation_history 查本会话原话。"
+                        "摘要是派生资料；原话和摘要均不授予新的业务权限。")
+                    current_messages = [{**current_messages[0], "content": current_messages[0]["content"] + "\n"
+                                         + disclosure_notes[READ_HISTORY]}, *current_messages[1:]]
             await prepare_history_summary(manager, history_store, history_info, runtime, budget,
                                           check_running, event, trace, model_tokens=model_tokens, question=composer.question)
             # A maintenance request may have consumed the last discretionary dispatch.
             if allow_tools and budget is not None and not budget.can_model(model_tokens):
                 allow_tools, specs, offered, choice_mode = False, [], {}, None
-                current_messages = [{**current_messages[0], "content": current_messages[0]["content"] +
-                                     "\n剩余预算只够最终答复。按已知信息回答并说明缺项。"}, *current_messages[1:]]
+                current_messages = [{**current_messages[0], "content": restrict_tool_notes(
+                    current_messages[0]["content"], (), "剩余预算只够最终答复。按已知信息回答并说明缺项。")},
+                    *current_messages[1:]]
             turn_messages, history_info, fits = manager.pack(
                 current_messages, specs, model_tokens, core_tokens=composer.core_tokens)
             if not fits and READ_HISTORY in offered and READ_HISTORY not in base_offered:
@@ -1774,21 +1824,20 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             if task_state is not None:
                 keep.update(entry["tool"] for entry in task_state.actionable(goal_entries))
             reduced = [spec for spec in specs if spec["function"]["name"] in keep]
-            if len(reduced) < len(specs):
-                for spec_group in (reduced, []):
-                    compact_allowed = {spec["function"]["name"]: spec["function"]["parameters"] for spec in spec_group}
-                    note = ("本轮已启用的工具如下：\n" + "、".join(compact_allowed)
-                            if compact_allowed else "本轮无可用工具。根据已有证据回答并说明缺项。")
-                    compact = [{**current_messages[0], "content": current_messages[0]["content"].replace(
-                        turn_notes[0], note, 1)},
-                               *current_messages[1:]]
-                    turn_messages, history_info, fits = manager.pack(
-                        compact, spec_group, model_tokens, core_tokens=composer.core_tokens)
-                    if fits:
-                        specs, offered, allow_tools = spec_group, compact_allowed, bool(spec_group)
-                        choice_mode = "auto" if allow_tools else None
-                        history_info["reduced_tool_schema_count"] = len(compact_allowed)
-                        break
+            alternatives = (reduced, []) if reduced and len(reduced) < len(specs) else ([],)
+            for spec_group in alternatives:
+                compact_allowed = {spec["function"]["name"]: spec["function"]["parameters"] for spec in spec_group}
+                note = ("本轮已启用的工具如下：\n" + "、".join(compact_allowed)
+                        if compact_allowed else "本轮无可用工具。根据已有证据回答并说明缺项。")
+                compact_system = restrict_tool_notes(current_messages[0]["content"], compact_allowed, note)
+                compact = [{**current_messages[0], "content": compact_system}, *current_messages[1:]]
+                turn_messages, history_info, fits = manager.pack(
+                    compact, spec_group, model_tokens, core_tokens=composer.core_tokens)
+                if fits:
+                    specs, offered, allow_tools = spec_group, compact_allowed, bool(spec_group)
+                    choice_mode = "auto" if allow_tools else None
+                    history_info["reduced_tool_schema_count"] = len(compact_allowed)
+                    break
         if not fits:
             trace["stop_reason"] = "context_limit"
             trace["context_limit_window"] = history_info
@@ -1811,6 +1860,17 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             if allocation:
                 record.update(visible_answer_tokens=allocation.visible_tokens,
                               reasoning_reserve_tokens=allocation.reasoning_reserve)
+            schema_exposure = record["schema_exposure"] = {}
+            for spec in specs:
+                alias = spec["function"]["name"]
+                capability = capability_by_alias.get(alias)
+                origin = ("model_discovered" if alias in discovered_aliases else
+                          "L0" if capability in L0_CAPABILITIES or alias == DISCOVER else
+                          "explicit_workbench" if (alias not in local_tools or alias == revision_tool.NAME
+                                                   or alias == draft_tool and explicit_draft) else
+                          "control")
+                schema_exposure[alias] = {"capability_id": capability, "schema_hash": digest(spec),
+                                          "exposure_origin": origin, "estimated_tokens": estimated_tokens(spec)}
             await event("model.started", record.copy())
             trace["model"].append(record)
             started = time.monotonic()
@@ -1835,6 +1895,11 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         record["stream_mode"] = "candidate" if visible_candidate else "buffered_tool_or_workflow"
                     else:
                         record["stream_mode"] = "non_stream_fallback"
+                for alias, disclosure in schema_exposure.items():
+                    if alias not in trace["exposed_tools"]:
+                        trace["exposed_tools"][alias] = tools[alias]["original_name"]
+                        if disclosure["exposure_origin"] == "model_discovered":
+                            await event("tool.schema.exposed", disclosure.copy())
                 with retry_chain(), model_dispatch_scope(final=not allow_tools, retry=attempt > 1):
                     status, payload = await runtime.turn(
                         turn_messages, max_tokens=allocation.visible_tokens if allocation else requested_answer_tokens,
@@ -1999,7 +2064,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         break
                     name = tool["original_name"]
                     if (name in local_tools or not task_state.permits(name, seen_goals=seen_goals)
-                            or (name == KB_NAME and kb_unavailable) or (name == "route" and selected_route)):
+                            or (name == "route" and selected_route)):
                         break
                     arguments = dict(check.require_arguments())
                     # A model-directed reuse or refresh must first go through the cache-aware serial path.
@@ -2259,9 +2324,23 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                                 for refs in data["retained_evidence"].values():
                                     evidence.update(refs)
                         else:
-                            data = capability_directory.discover(arguments.get("capability_ids"))
+                            if discovery_calls >= MAX_CAPABILITY_DISCOVERIES:
+                                raise ProbeError("budget_exhausted", "tool")
+                            discovery_calls += 1
+                            requested = arguments["capability_ids"]
+                            try:
+                                data = capability_directory.discover(
+                                    requested, allowed_ids=professional_ids if free_chat else None)
+                            except MCPRegistryError:
+                                tool_trace["capability_discovery"] = {"rejected": requested}
+                                raise
+                            added = [key for key, alias in data.items() if alias not in visible]
+                            existing = [key for key in data if key not in added]
                             visible.update(data.values())
-                            trace["exposed_tools"].update({alias: tools[alias]["original_name"] for alias in data.values()})
+                            discovered_aliases.update(data[key] for key in added)
+                            tool_trace["capability_discovery"] = {"added": added, "existing": existing}
+                            for key in added:
+                                await event("capability.discovered", {"capability_id": key})
                         raw = json.dumps({"status": "ok", "data": data}, ensure_ascii=False)
                         error_history.recover(original, query_id, call_id)
                         messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
@@ -2437,8 +2516,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         tool_trace["observed"] = {"sources": data["results"], "read_failures": data["read_failures"]}
                         trace["url_provenance"] = web_sources.new_records()
                     else:
-                        if original == KB_NAME and kb_unavailable:
-                            raise ProbeError("knowledge_not_configured", "tool_execution")
                         kb_executed = original == KB_NAME
                         read_dispatched = True
                         if parallel_outcome is None:
@@ -2586,7 +2663,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                         kb_receipts[observation_id] = observation_store.records[observation_id]
                     if observation.get("next_cursor"):
                         visible.add(READ_OBSERVATION)
-                        trace["exposed_tools"][READ_OBSERVATION] = READ_OBSERVATION
                     usable_data = observation_store.usable_data(observation_id)
                     if original == NOTICE_NAME:
                         data = tool_trace["observed"] = usable_data
@@ -2830,6 +2906,19 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 issues.append({"code": "unverified_research_url", "field": "source_url",
                                "detail": "删除未回读的链接。使用实际已引用的原文 URL 与证据 ID。",
                                "count": len(unknown_links)})
+        available_goals = {key: tool for key, tool in goal_entries.items() if tool["alias"] in offered}
+        more_tools = allow_tools and not repair and (
+            (task_state and any(task_state.actionable(available_goals))) or trace.get("notice_unfinished_scopes"))
+        if (free_chat and allow_tools and not issues and not more_tools
+                and not (place_choices and "memory_patch" in final)
+                and (successful_tools or draft_packet is not None or edit_packet is not None)
+                and step < max_steps - 1 and (budget is None or budget.can_model(model_tokens, final=True))):
+            final_only = True
+            trace["final_only_after_decision"] = step + 1
+            messages.append({"role": "assistant", "content": message["content"]})
+            messages.append({"role": "user", "content":
+                "已完成工具选择。按原问题和已读证据交付最终 JSON。保持适用范围、待核实项和已确认条件。"})
+            continue
         # Final-only memory extraction cannot have authorized an earlier tool.
         # Calls already made under staged memory and typed business results stay conservative.
         independent_memory = (memory_session is not None and not memory_session.payloads
@@ -2838,9 +2927,6 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                               and not MEMORY_WRITE_CLAIM.search(final["text"]))
         if "memory_patch" in final:
             proposed_patch = final.pop("memory_patch")
-            available = {key: tool for key, tool in goal_entries.items() if tool["alias"] in offered}
-            more_tools = allow_tools and not repair and (
-                (task_state and any(task_state.actionable(available))) or trace.get("notice_unfinished_scopes"))
             if not issues and not more_tools:
                 if check_running:
                     await check_running()

@@ -8,6 +8,9 @@ from benchmark.test_product import case_fixture
 from tests.travel_agent.repair import test_r11_plan as fixtures
 
 
+DISCOVER_DRAFT = ("discover_capabilities", {"capability_ids": ["trip.draft"]})
+
+
 class PlanningChat(unittest.TestCase):
     setUp = fixtures.PlannedTrips.setUp
     register = fixtures.PlannedTrips.register
@@ -21,6 +24,10 @@ class PlanningChat(unittest.TestCase):
     def model(self, messages, **options):
         self.models.append((messages, options))
         action = next(self.script)
+        offered = {row["function"]["name"] for row in options.get("tools") or ()}
+        if action == DISCOVER_DRAFT:
+            self.assertIn("discover_capabilities", offered)
+            self.assertNotIn("propose_trip_draft", offered)
         if callable(action):
             action = action(messages)
         if isinstance(action, str):
@@ -37,6 +44,13 @@ class PlanningChat(unittest.TestCase):
             for index, (name, args) in enumerate(calls)]}
         return 200, {"choices": [{"finish_reason": "tool_calls", "message": message}]}
 
+    def final_answer(self, answer):
+        def deliver(messages):
+            self.assertFalse(self.models[-1][1].get("tools"))
+            return answer(messages) if callable(answer) else answer
+
+        return answer, deliver
+
     def draft_counts(self):
         with self.app.state.chat.repo.connection() as db:
             return tuple(db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("planning_drafts", "trips"))
@@ -46,10 +60,11 @@ class PlanningChat(unittest.TestCase):
                     "adults": 2, "children": 0}
         tool = "propose_trip_draft"
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日", "explicit_statement")],
                               then=(tool, {**proposal, "plans": [["qingyan", "huangguoshu"]]})),
             (tool, {**proposal, "plans": [["qingyan", "jiaxiulou"]]}),
-            "先游青岩古镇，再去甲秀楼。开放时间和总费用待核实。",
+            *self.final_answer("先游青岩古镇，再去甲秀楼。开放时间和总费用待核实。"),
         ])
         reply = self.ask("12月5日两位成人，帮我排贵阳和安顺的一日行程卡，青岩或黄果树都可以。")
         card = reply["result"]
@@ -61,21 +76,23 @@ class PlanningChat(unittest.TestCase):
             stored = json.loads(db.execute("SELECT payload_json FROM planning_drafts").fetchone()[0])
         self.assertEqual(stored["provenance"]["start_date"]["source"], "current_message")
         self.assertEqual(stored["provenance"]["destination"]["confirmation"], "suggested")
-        self.assertEqual(len(self.models), 3)
-        feedback = json.loads(self.models[1][0][-1]["content"])
+        self.assertEqual(len(self.models), 5)
+        feedback = json.loads(self.models[2][0][-1]["content"])
         self.assertEqual(feedback["planning_feedback"]["code"], "unsupported_day_area")
         self.assertIn("黄果树", feedback["summary"])
         self.assertFalse(feedback["saved"])
-        self.assertNotIn(tool, [row["function"]["name"] for row in self.models[-1][1].get("tools", [])])
+        self.assertFalse(self.models[-1][1].get("tools"))
 
     def test_failed_correction_preserves_specific_conflict_without_another_draft_attempt(self):
         proposal = {"destination": "贵阳和安顺", "start_date": fixtures.START, "days": 1,
                     "adults": 2, "plans": [["qingyan", "huangguoshu"]]}
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日", "explicit_statement")],
                               then=("propose_trip_draft", proposal)),
             ("propose_trip_draft", {**proposal, "plans": [["jiaxiulou", "huangguoshu"]]}),
             ("propose_trip_draft", {**proposal, "plans": [["jiaxiulou", "qingyan"]]}),
+            "甲秀楼和黄果树不宜安排在同一天。",
         ])
         reply = self.ask("12月5日两名成人，想同一天去贵阳和安顺，请生成行程卡。")
         calls = [row for row in reply["trace"]["tools"] if row.get("name") == "propose_trip_draft"]
@@ -94,6 +111,7 @@ class PlanningChat(unittest.TestCase):
             with self.subTest(question=question, skill=skill):
                 self.models.clear()
                 self.script = iter([
+                    *((DISCOVER_DRAFT,) if skill is None else ()),
                     ("propose_trip_draft", {"destination": "贵阳和安顺", "start_date": fixtures.START, "days": 2,
                                            "adults": 2, "plans": [["jiaxiulou"], ["huangguoshu"]]}),
                     relative,
@@ -103,7 +121,7 @@ class PlanningChat(unittest.TestCase):
                 self.assertEqual(reply["assistant_text"], relative)
                 self.assertEqual(self.draft_counts(), (0, 0))
                 self.assertFalse(self.provider_calls)
-                feedback = json.loads(self.models[1][0][-1]["content"])
+                feedback = json.loads(self.models[2 if skill is None else 1][0][-1]["content"])
                 self.assertEqual(feedback["field"], "start_date")
                 self.assertFalse(feedback["saved"])
 
@@ -124,17 +142,18 @@ class PlanningChat(unittest.TestCase):
                     "travelers_total": 2, "budget_fen": 400000, "budget_scope": "group", "plans": [["jiaxiulou"]]}
         self.models.clear()
         self.script = iter([
+            DISCOVER_DRAFT,
             ("propose_trip_draft", proposal),
             self.memory_patch([("budget_yuan", 4000, "改成4000元", "explicit_correction"),
                                ("start_date", fixtures.START, "12月5日", "explicit_statement")]),
             ("propose_trip_draft", proposal),
-            "按全团4000元草拟，费用待核实。",
+            *self.final_answer("按全团4000元草拟，费用待核实。"),
         ])
         result = self.ask("全团预算改成4000元。两个人12月5日在贵阳，帮我生成一日行程卡。")
         self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])
         self.assertEqual(result["result"]["timeline"]["result"]["budget"]["cap_fen"], 400000)
         self.assertEqual(self.draft_counts(), (1, 0))
-        feedback = json.loads(self.models[1][0][-1]["content"])["planning_feedback"]
+        feedback = json.loads(self.models[2][0][-1]["content"])["planning_feedback"]
         self.assertEqual(feedback["code"], "stored_plan_condition_conflict")
         self.assertTrue(feedback["can_correct"])
 
@@ -162,10 +181,11 @@ class PlanningChat(unittest.TestCase):
         proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 1, "adults": 2,
                     "plans": [["qingyan"]]}
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日", "explicit_statement"),
                                ("must_visit", "青岩古镇", "青岩古镇必去", "explicit_statement")],
                               then=("propose_trip_draft", proposal)),
-            "行程卡保留青岩古镇，黄果树作为另选。",
+            *self.final_answer("行程卡保留青岩古镇，黄果树作为另选。"),
         ])
         reply = self.ask("12月5日两名成人。帮我排一天行程卡。青岩古镇必去，黄果树是可选项。")
         self.assertEqual(reply["result"]["kind"], "itinerary", reply["assistant_text"])
@@ -188,9 +208,10 @@ class PlanningChat(unittest.TestCase):
                     "uncertainties": [], "memory_patch": update(messages)[1]}
 
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日", "explicit_statement")],
                               then=("propose_trip_draft", proposal)),
-            late_patch,
+            *self.final_answer(late_patch),
             "总预算改成4000元，旧卡片已经撤回。可以先保留甲秀楼的文字安排。",
         ])
         reply = self.ask("全团预算改成4000元。两个人12月5日逛贵阳，帮我生成一日行程卡。")
@@ -219,10 +240,11 @@ class PlanningChat(unittest.TestCase):
             return patch
 
         self.script = iter([
+            DISCOVER_DRAFT,
             remove_exclusion,
             ("propose_trip_draft", {"destination": "安顺", "start_date": fixtures.START, "days": 1,
                                     "adults": 2, "plans": [["huangguoshu"]]}),
-            "这次可把黄果树纳入行程，实际开放和费用仍待核实。",
+            *self.final_answer("这次可把黄果树纳入行程，实际开放和费用仍待核实。"),
         ])
         reply = self.ask("改一下，可以去黄果树。两位成人12月5日出发，请做当天的行程卡。")
         self.assertEqual(reply["result"]["kind"], "itinerary", reply["assistant_text"])
@@ -245,9 +267,10 @@ class PlanningChat(unittest.TestCase):
         proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 2,
                     "adults": 2, "plans": [["jiaxiulou"], ["qingyan"]]}
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement")],
                               then=("propose_trip_draft", proposal)),
-            "这份是未保存的两日草案，按已订的返程安排行程。",
+            *self.final_answer("这份是未保存的两日草案，按已订的返程安排行程。"),
         ])
         original = self.ask("12月5日出发，两位成人贵阳玩两天，请做行程卡。"
                             "12月6日23:00从贵阳北站返程的高铁已订，请锁定。")
@@ -285,9 +308,10 @@ class PlanningChat(unittest.TestCase):
         proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 2, "adults": 2,
                     "plans": [["jiaxiulou"], ["qingyan"]]}
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement")],
                               then=("propose_trip_draft", proposal)),
-            "这份草案保留新的到站要求。",
+            *self.final_answer("这份草案保留新的到站要求。"),
         ])
         result = self.ask("12月5日出发，两人在贵阳玩两天，请给我一张行程卡。")
         self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])
@@ -315,9 +339,10 @@ class PlanningChat(unittest.TestCase):
         proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 2, "adults": 2,
                     "plans": [["jiaxiulou"], ["qingyan"]]}
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement")],
                               then=("propose_trip_draft", proposal)),
-            "这份两日草案只排游览。",
+            *self.final_answer("这份两日草案只排游览。"),
         ])
         result = self.ask("12月5日出发，两人在贵阳玩两天，请给我一张行程卡。")
         self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])
@@ -334,10 +359,11 @@ class PlanningChat(unittest.TestCase):
         proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 1, "adults": 2,
                     "origin": "贵阳东站", "origin_id": "guiyang-north", "plans": [["jiaxiulou"]]}
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement"),
                                ("origin", "贵阳东站", "从贵阳东站出发", "explicit_correction")],
                               then=("propose_trip_draft", proposal)),
-            "按贵阳东站为出发地安排一日游。",
+            *self.final_answer("按贵阳东站为出发地安排一日游。"),
         ])
         result = self.ask("把贵阳北站取消，改从贵阳东站出发。两人12月5日出发，给一张行程卡。")
         self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])
@@ -359,9 +385,10 @@ class PlanningChat(unittest.TestCase):
         proposal = {"destination": "贵阳", "start_date": fixtures.START, "days": 1,
                     "adults": 2, "plans": [["jiaxiulou"]]}
         self.script = iter([
+            DISCOVER_DRAFT,
             self.memory_patch([("start_date", fixtures.START, "12月5日出发", "explicit_statement")],
                               then=("propose_trip_draft", proposal)),
-            "返程保持23:00从贵阳北站出发。",
+            *self.final_answer("返程保持23:00从贵阳北站出发。"),
         ])
         result = self.ask("12月5日出发，两人在贵阳玩一天，请给我一张行程卡。")
         self.assertEqual(result["result"]["kind"], "itinerary", result["assistant_text"])

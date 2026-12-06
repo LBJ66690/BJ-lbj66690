@@ -119,7 +119,9 @@ class DualEntryScope(unittest.TestCase):
             if len(bodies) == 4:
                 self.assertNotIn("search_guizhou_knowledge", tools)
                 return {"tool_calls": [tool("place", "resolve_guizhou_place", {"query": "青岩古镇"})]}, "tool_calls"
-            if len(bodies) == 5:
+            if len(bodies) in {5, 6}:
+                if len(bodies) == 6:
+                    self.assertFalse(tools)
                 return self.final("已核对青岩古镇，游记查询已取消。")
             self.assertNotIn("search_guizhou_knowledge", tools)
             self.assertIn('"retained_task_receipts"', body["messages"][0]["content"])
@@ -127,7 +129,7 @@ class DualEntryScope(unittest.TestCase):
             return self.final("游记查询已经取消。")
 
         state, results, bodies, _ = self.run_case(case, scripted)
-        self.assertEqual(len(bodies), 6)
+        self.assertEqual(len(bodies), 7)
         self.assertEqual(results[-1]["assistant_text"], "游记查询已经取消。")
         self.assertEqual(results[-1]["state"], "completed")
         goals = {goal["capability_ids"][0]: goal for goal in state["task_state"]["goals"]}

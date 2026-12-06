@@ -24,3 +24,19 @@ python -X utf8 -B -m unittest -q test_v3_final_delivery test_v2_answer_delivery 
 ```
 
 独立审查复查 16 PASS，退出码 0，清除了混合查询和 LEG 准入问题。旧 `test_r02_loop.LoopTests.test_t02_07_final_repair_reuses_observation` 在分支基线同样失败，断言要求显式字符串 `none`，实际请求省略无工具终稿的 `tool_choice`。未执行全量历史回归。ModelArts、真实供应商及正式行程写入增量均为 0。P0 真实验收 NOT_RUN。
+
+## V3-02 专业工具按需披露
+
+阶段起点 `7b9200a91f334989c3bfacb3a18477f8192fe520`。修改 `backend/tools/capabilities.py` 的目录与发现校验，以及 `backend/agent/runtime.py` 的初始可见工具集、请求打包、披露事件和终稿阶段。服务入口把用户显式选择的行程模式传给运行时，保留直接草案入口。
+
+普通聊天从实际可用的知识库、地点解析、天气和必要控制工具开始。专业目录只描述可授权能力，必填字段以模型实际 Schema 为准。单次最多发现五项，每轮最多两次。工具定义从后续请求起可见，按当前请求的实际可见集合校验。重复发现不重复暴露，发现不会执行供应商。上下文不足时去除未提供工具的目录和提示，最后尝试零 Schema 打包。普通问候可以在单次 L0 请求直接完成。模型读完资料后选择结束时，独立终稿只带用户原话、有效条件和回执。
+
+在 V3 checkout 复用已安装 Python 和本机离线 MCP 测试夹具。联合定向测试分组为 47、35、28 项，分别耗时 9.653、28.812、22.757 秒，退出码均为 0。增加仅有发现工具的上下文边界后，V3 专项 14 项通过，退出码 0。主要命令如下。
+
+```text
+python -X utf8 -B -m unittest test_v3_capabilities test_v3_runtime_disclosure test_r13_mcp_config test_v2_parallel_reads test_v2_turn_budget test_v2_leg_gate test_v2_leg_cases
+python -X utf8 -B -m unittest test_v2_memory_chat test_v2_memory_service test_v2_planning_chat test_v2_history_recall
+python -X utf8 -B -m unittest test_v2_scope_chat test_v2_stream_chat test_v2_answer_delivery test_v2_final_delivery
+```
+
+独立审查复现了压缩时遗留目录和仅有发现 Schema 时无法降级的问题。修复后专项断言实际模型输入，覆盖隐藏别名、同批抢跑、重复发现和终稿零 Schema。独立目录、权限、已登记依赖、锁定与正式工作台路径已定向核查。旧 R04 夹具的失败与本阶段起点一致，未重跑全量历史回归。真实模型、真实供应商和正式行程写入增量为 0。P0 真实验收 NOT_RUN。

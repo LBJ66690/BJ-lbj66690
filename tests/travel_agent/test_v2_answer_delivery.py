@@ -49,7 +49,8 @@ class AnswerDelivery(unittest.TestCase):
         original = "明天梵净山东门的降水概率为73%，超过一半，因此只安排半天。余下时间留给室内活动。"
         final, bodies = self.exercise(original)
         self.assertTrue(final["assistant_text"].startswith(original), final["assistant_text"])
-        self.assertEqual(len(bodies), 2)
+        self.assertEqual(len(bodies), 3)
+        self.assertFalse(bodies[-1].get("tools"))
         self.assertEqual(final["trace"]["answer_delivery"]["model_final_text"], original)
         self.assertEqual(final["trace"]["answer_delivery"]["delivered_text"], final["assistant_text"])
 

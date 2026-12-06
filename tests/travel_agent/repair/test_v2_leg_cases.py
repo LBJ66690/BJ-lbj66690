@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from backend.agent.knowledge import KnowledgeBase, NAME as KB_NAME
+from backend.tools.capabilities import DISCOVER
 from travel_evidence import Material, ToolResult
 import test_r07_sources as web
 
@@ -81,6 +82,8 @@ class LocalEvidenceCases(web.WebSourceChat):
         self.assertTrue(result["assistant_text"].startswith(answer))
         self.assertEqual(result["trace"]["reply_composer"]["source"], "agent")
         self.assertEqual([row["name"] for row in result["trace"]["tools"]], [KB_NAME])
+        self.assertEqual(self.chat.model.turn.await_count, 3)
+        self.assertFalse(self.chat.model.turn.await_args.kwargs.get("tools"))
         self.assertEqual(result["evidence_ids"], [self.local["evidence_id"]])
         self.assertEqual({source["url"] for source in result["sources"]},
                          {item["source_url"] for item in self.support.values()})
@@ -95,8 +98,14 @@ class LocalEvidenceCases(web.WebSourceChat):
         def model(messages, **options):
             read = self.readback(messages)
             if not read:
+                offered = {spec["function"]["name"] for spec in options.get("tools") or ()}
+                self.assertFalse({web.SEARCH, web.FETCH} & offered)
                 return self.call(KB_NAME, "local", self.query, options)
             self.read_local(read["local"])
+            if "discover-web" not in read:
+                capabilities = ["web.search"] + ["web.fetch"] * with_original
+                return self.call(DISCOVER, "discover-web", {"capability_ids": capabilities}, options)
+            self.assertEqual(read["discover-web"]["status"], "ok")
             if "search" not in read:
                 return self.call(web.SEARCH, "search", {"search_queries": ["花溪公园 十字街 过河 桥名"],
                     "leg": {"mode": "partial", "local_observation_ids": [self.local["observation_id"]],
@@ -121,21 +130,25 @@ class LocalEvidenceCases(web.WebSourceChat):
         self.assertEqual(result["state"], "partial")
         self.assertNotIn("云鹤桥", result["assistant_text"])
         tools = result["trace"]["tools"]
+        requests = result["trace"]["model"]
         self.assertTrue(result["assistant_text"].startswith(preserved),
                         (result["assistant_text"], [(row.get("name"), row.get("error")) for row in tools],
                          result["trace"].get("stop_reason"), result["trace"].get("answer_guard")))
-        self.assertEqual([row["name"] for row in tools], [KB_NAME, web.SEARCH] + [web.FETCH] * with_original)
-        self.assertEqual(tools[1]["leg"]["mode"], "partial")
-        self.assertEqual(tools[1]["leg"]["decision"], "allowed")
-        self.assertEqual(tools[1]["leg"]["local_observation_ids"], [self.local["observation_id"]])
-        self.assertEqual(tools[1]["leg"]["readback_ids"], ["local"])
+        self.assertEqual([row["name"] for row in tools], [KB_NAME, DISCOVER, web.SEARCH] + [web.FETCH] * with_original)
+        self.assertEqual(len(requests), 6 if with_original else 5)
+        self.assertFalse(requests[-1]["tool_schema_hashes"])
+        search = tools[2]["leg"]
+        self.assertEqual(search["mode"], "partial")
+        self.assertEqual(search["decision"], "allowed")
+        self.assertEqual(search["local_observation_ids"], [self.local["observation_id"]])
+        self.assertEqual(search["readback_ids"], ["local", "discover-web"])
         self.chat.registry.call.assert_awaited_once()
         refs = [self.local["evidence_id"]]
         if with_original:
             self.reader.assert_awaited_once_with(self.LINK)
-            self.assertEqual(tools[2]["url_sources"][0]["source_tool_call_id"], "search")
+            self.assertEqual(tools[3]["url_sources"][0]["source_tool_call_id"], "search")
             self.assertIn("沿河路面湿滑", result["assistant_text"])
-            refs.append(tools[2]["observation_evidence_id"])
+            refs.append(tools[3]["observation_evidence_id"])
         else:
             self.reader.assert_not_awaited()
         self.assertEqual(result["evidence_ids"], refs)

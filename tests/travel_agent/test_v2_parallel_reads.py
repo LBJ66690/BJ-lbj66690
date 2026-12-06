@@ -9,6 +9,7 @@ from backend.agent.runtime import run_agent
 from backend.agent.task_state import TaskState
 from backend.agent.transport import adapt_catalog
 from backend.dispatch_budget import DispatchBudget
+from backend.tools.capabilities import DISCOVER
 from backend.tools.registry import MCPRegistryError, PROVIDER_TRACE
 from tests.travel_agent.repair.test_r02_loop import call, message
 
@@ -37,14 +38,24 @@ class IndependentBatch(unittest.IsolatedAsyncioTestCase):
         task = TaskState("chat", "run", 1, ())
         task.bind_scope(1, "m1")
         requests = []
+        discover_route = any(goal["capability_id"] == "map.route" for goal in goals)
+        setup_calls = [call("plan", "register_goals", raw=json.dumps({"goals": goals}))]
+        if discover_route:
+            setup_calls.append(call("discover-route", DISCOVER, raw=json.dumps({"capability_ids": ["map.route"]})))
 
-        async def model(messages, **_):
+        async def model(messages, **options):
             read = [(row["tool_call_id"], json.loads(row["content"]))
                     for row in messages if row["role"] == "tool"]
             requests.append(read)
+            offered = {item["function"]["name"] for item in options.get("tools") or ()}
             if not read:
-                return message(call("plan", "register_goals", raw=json.dumps({"goals": goals})))
-            if len(read) == 1:
+                if discover_route:
+                    self.assertNotIn(ROUTE, offered)
+                    self.assertIn(DISCOVER, offered)
+                return message(*setup_calls)
+            if len(read) == len(setup_calls):
+                if discover_route:
+                    self.assertIn(ROUTE, offered)
                 calls = reads if reads is not None else [(name, name, args) for name, args in ARGS.items()]
                 return message(*(call(identifier, name, raw=json.dumps(args)) for identifier, name, args in calls))
             final = {"kind": "answer", "text": "可以留时间慢慢走。", "uncertainties": [],
@@ -118,8 +129,8 @@ class IndependentBatch(unittest.IsolatedAsyncioTestCase):
         reads = [(name, name, args) for name, args in {**ARGS, ROUTE: route_args}.items()]
         result, requests = await self.run_batch(registry, goals=goals, reads=reads)
         self.assertEqual(result["trace"]["parallel_reads"], [[WEATHER, KB_NAME, ROUTE]])
-        self.assertEqual([name for name, _ in requests[-1]], ["plan", WEATHER, KB_NAME, ROUTE])
-        self.assertEqual(len({row["observation_id"] for _, row in requests[-1][1:]}), 3)
+        self.assertEqual([name for name, _ in requests[-1]], ["plan", "discover-route", WEATHER, KB_NAME, ROUTE])
+        self.assertEqual(len({row["observation_id"] for _, row in requests[-1][2:]}), 3)
 
     async def test_same_provider_reads_stay_serial(self):
         active = 0

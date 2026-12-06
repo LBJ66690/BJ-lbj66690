@@ -100,6 +100,7 @@ class EvidenceGateTests(unittest.TestCase):
 
         _, results, sent, _ = chat_fixture.MemoryThroughChat().run_case(case, script)
         result, = results
-        self.assertEqual(len(sent), 2, result["trace"].get("stop_reason"))
+        self.assertEqual(len(sent), 3, result["trace"].get("stop_reason"))
+        self.assertFalse(sent[-1].get("tools"))
         self.assertTrue(result["assistant_text"].startswith(answer))
         self.assertEqual([row.get("name") for row in result["trace"]["tools"]], [KB_NAME])
