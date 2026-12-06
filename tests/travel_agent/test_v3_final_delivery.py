@@ -122,3 +122,22 @@ class FinalDelivery(unittest.IsolatedAsyncioTestCase):
         self.assertIn(first_reply["retrieval_status"], {"hits_found", "hits_insufficient", "queried_no_hits"})
         self.assertEqual(first_reply["evidence_status"], "current_data_requires_verification")
         self.assertIsNone(requests[2].kwargs["tools"])
+
+    async def test_valid_knowledge_marker_preserves_the_model_synopsis(self):
+        sentence = "参考游客游览记录，可以把桥边和步道放在同一段。"
+        source = "https://example.org/walk-note"
+        packet = completion({"content": json.dumps({
+            "kind": "answer", "text": sentence + "【资料1】", "uncertainties": [],
+            "evidence_ids": ["v3-test-e1"],
+        }, ensure_ascii=False)}, "stop")
+        result, requests, registry = await self.run_with_model(
+            [knowledge_call(), packet, packet], knowledge_result={
+                "hits": [{"doc_id": "note", "chunk_id": "first", "source_url": source,
+                          "title": "步行游览笔记", "excerpt": "沿河走完后到桥边。"}],
+            })
+        self.assertEqual(result["state"], "completed")
+        self.assertTrue(result["assistant_text"].startswith(sentence))
+        self.assertIn(source, result["assistant_text"])
+        self.assertNotIn("【资料", result["assistant_text"])
+        self.assertEqual(len(requests), 2)
+        registry.assert_awaited_once()

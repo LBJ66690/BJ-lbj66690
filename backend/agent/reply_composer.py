@@ -325,6 +325,7 @@ class ReplyComposer:
         text = final["text"]
         if "【资料" not in text:
             return
+        from .knowledge import NAME as knowledge_tool
         from .protocol import FINAL_TEXT_LIMIT
         from .runtime import partial_from_observations
         facts = {r["observation_evidence_id"]: r for r in rows
@@ -338,6 +339,10 @@ class ReplyComposer:
             if not 0 <= index < len(refs) or refs[index] not in facts or refs[index] in used:
                 raise ValueError("unknown_evidence")
             row = facts[refs[index]]
+            if row["name"] == knowledge_tool:
+                # The final response attributes the model's synthesis to the sources it read.
+                used.add(refs[index])
+                return ""
             if row["name"] not in {"resolve_guizhou_place", "weather_forecast", "route", "hotel_search",
                                    "get-tickets", "search_flights", "taxi_quote", "family_fare", "cost_summary", "dining_search"}:
                 raise ValueError("invalid_final_text")
@@ -353,8 +358,8 @@ class ReplyComposer:
             used.add(refs[index])
             return body
 
-        expanded = re.sub(r"【资料([1-9][0-9]?)】", expand, text)
-        if "【资料" in expanded or len(expanded) > FINAL_TEXT_LIMIT:
+        expanded = re.sub(r"【资料([1-9][0-9]?)】", expand, text).strip()
+        if not expanded or "【资料" in expanded or len(expanded) > FINAL_TEXT_LIMIT:
             raise ValueError("invalid_final_text")
         final["text"] = expanded
 

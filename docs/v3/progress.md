@@ -84,3 +84,9 @@ React 在现有工具进度面板接收活动。按用户、会话和运行边�
 - 独立审查复查终态快照场景，后端 4 PASS、React reducer 9 PASS。活动标签不含内部能力 ID、原始 Schema 或私有参数。
 
 离线浏览器命令为 `python -X utf8 -B tests/travel_agent/repair/test_v2_react_browser.py -v ReactBrowser`，后端由 `TRAVEL_REACT_SERVER_PYTHON` 指定现有 Python 3.13 环境。真实模型、真实供应商和正式行程写入增量均为 0。用户已批准 V3-06 第一轮四组 P0，90 次真实 ModelArts 物理请求上限，真实供应商预算为 0。
+
+## V3-06 P0-01 定向修复
+
+初轮第三条消息的本地资料已正确查回。模型仍在综合正文后附了知识库资料标记，导致 `ReplyComposer.expand_facts` 拒绝整个正文，页面只显示索引。修复由 `reply_composer.py` 验证引用后移除标记，沿用已回读资料的来源附注。由 `protocol.py` 指导模型直接概括并提交证据 ID。回归落在 `test_v3_final_delivery.py`，修前退出码 1，修后联合 37 项通过，退出码 0，耗时 8.148 秒。验收运行器 6 项通过，独立复核 15 项通过。
+
+本次只复测 P0-01，真实四轮 PASS。9 次 ModelArts HTTP，真实外部供应商调用和正式行程写入均为 0。使用原题、实际本地知识库与 React 页面，核对终稿和来源。估算 ¥0.180456。详见 [定向复测](evidence/p0-01-retest-20261206.md)。
