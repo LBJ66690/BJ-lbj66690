@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
 
+from backend.agent import saved_trip
 from backend.agent.context_manager import ContextManager
 from backend.agent.runtime import run_agent
 from tests.travel_agent.test_v2_parallel_reads import CATALOG, ROUTE
@@ -29,9 +30,9 @@ ROUTE_RESULT = {**ROUTE_ARGS, "distance_m": 1300, "duration_s": 1080}
 
 
 class CapabilityVisibility(unittest.IsolatedAsyncioTestCase):
-    async def exercise(self, responses, *, question="想了解从贵阳北站到甲秀楼的步行路线。", catalog=CATALOG, **options):
+    async def exercise(self, responses, *, question="想了解从贵阳北站到甲秀楼的步行路线。", catalog=CATALOG, registry_result=ROUTE_RESULT, **options):
         turn = AsyncMock(side_effect=responses)
-        registry = AsyncMock(return_value=ROUTE_RESULT)
+        registry = AsyncMock(return_value=registry_result)
         emit = AsyncMock()
         result = await run_agent(question, SimpleNamespace(turn=turn),
                                  SimpleNamespace(call=registry), catalog, run_id="v3-disclosure",
@@ -130,3 +131,19 @@ class CapabilityVisibility(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(requests), 1)
         self.assertFalse(offered(requests[0]))
         registry.assert_not_awaited()
+
+    async def test_discovered_saved_trip_executes_without_a_task_goal(self):
+        reply = "当前行程有一个地点。"
+        result, requests, registry, _ = await self.exercise([
+            tools(call("discover_capabilities", {"capability_ids": ["trip.saved"]}, "discover-trip")),
+            tools(call(saved_trip.NAME, {}, "saved-trip")), final(reply), final(reply),
+        ], catalog=[saved_trip.TOOL], registry_result={
+            "status": "found", "trip_id": "test-trip", "revision": 1, "poi_ids": ["jiaxiu"],
+        })
+        self.assertEqual(result["assistant_text"], reply)
+        self.assertNotIn(saved_trip.NAME, offered(requests[0]))
+        self.assertIn(saved_trip.NAME, offered(requests[1]))
+        registry.assert_awaited_once_with(saved_trip.NAME, {})
+        trace = next(row for row in result["trace"]["tools"] if row["id"] == "saved-trip")
+        self.assertEqual(trace["capability_id"], "trip.saved")
+        self.assertNotIn("goal_capability_id", trace)

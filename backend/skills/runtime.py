@@ -6,10 +6,11 @@ from backend.skills.registry import (
 )
 
 MAX_BODY_BYTES = 8192
+MAX_DESCRIPTION_CHARS = 120
 READ = "read_skill"
 READ_SPEC = {
     "alias": READ, "original_name": READ, "service_id": "local-skill",
-    "description": "按注册 ID 读取当前任务所需的操作规程。",
+    "description": "目录用于选择规程。按注册 ID 读取当前任务需要的正文，简单任务可直接回答，无需先读规程。",
     "input_schema": {"type": "object", "additionalProperties": False,
                      "properties": {"skill_id": {"type": "string", "enum": list(SKILL_IDS)}},
                      "required": ["skill_id"]},
@@ -25,18 +26,13 @@ CAPABILITY_NAMES = {
 
 
 def skill_index(registry, capabilities):
+    """Describe validated references without loading procedure bodies."""
     return [{
-        "id": entry["id"], "name": entry["name"], "description": entry["description"],
-        "interaction_mode": entry.get("interaction_mode"),
-        "executable": False,  # No approved standalone skill executors are registered.
-        "tasks": entry["trigger"], "readable": entry["readable"], "binding_status": entry["binding_status"],
-        "required_capabilities": entry["allowed_capabilities"],
-        **({"server_continuation": entry["server_continuation"], "context_store": entry["context_store"]}
-           if "server_continuation" in entry else {}),
-        **({"failure_code": entry["failure_code"]} if "failure_code" in entry else {}),
+        "id": entry["id"], "name": entry["name"],
+        "description": entry["description"][:MAX_DESCRIPTION_CHARS],
+        "readable": entry["readable"] is not False,
         "missing_capabilities": [key for key in entry["allowed_capabilities"]
                                  if CAPABILITY_NAMES.get(key, key) not in capabilities],
-        **({"content_hash": entry["content_hash"]} if entry["content_hash"] else {}),
     } for entry in registry.values()]
 
 
@@ -77,13 +73,15 @@ def read_skill(skill_id, *, registry=None, root=None):
         raise ValueError("unknown_skill")
     entries = registry if registry is not None else load_registry(root, include_documents=False)
     item = entries.get(skill_id)
-    if item is None or item.get("failure_code"):
-        code = item["failure_code"] if item else "skills.not_available"
+    if item is None or item.get("failure_code") or item.get("readable") is False:
+        code = (item or {}).get("failure_code") or "skills.not_available"
         raise RegistryError(code, "当前规程不可读取", skill_id)
     skills_dir = _skills_directory(root if root is not None else item["skills_root"])
     path = _resolve_reference(skills_dir, item["doc"], skill_id, "doc")
     document = _read_document(path, skill_id).encode("utf-8")
+    body = document[:MAX_BODY_BYTES].decode("utf-8", errors="ignore")
     return {"skill_id": skill_id, "version": item["version"],
             "content_hash": hashlib.sha256(document).hexdigest(),
-            "body": document[:MAX_BODY_BYTES].decode("utf-8", errors="ignore"),
+            "body": body, "document_bytes": len(document),
+            "returned_bytes": len(body.encode("utf-8")),
             "truncated": len(document) > MAX_BODY_BYTES}

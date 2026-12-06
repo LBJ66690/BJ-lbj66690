@@ -1192,19 +1192,9 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     capabilities = set(capability_by_alias.values())
     if draft_action is not None:
         capabilities.add("trip.draft")
-    index = skill_index(skill_registry, capabilities)
-    if draft_action is not None and not free_chat:
-        for row in index:
-            if row["id"] in {"S1", "S2"}:
-                row["draft_tool"] = draft_tool
-    if index:
-        guide = ("规程的绑定状态指独立执行入口。读取规程是可选的。"
-                 if draft_action is not None else "")
-        skill_listing = index
-        if memory_session is not None:
-            skill_listing = [{key: row[key] for key in ("id", "name", "description", "executable")} for row in index]
-        messages[0]["content"] += "\n可按需查阅的 Skill 说明。" + guide + "\n" + json.dumps(
-            skill_listing, ensure_ascii=False, separators=(",", ":"))
+    skill_catalog = {row["id"]: row for row in skill_index(skill_registry, capabilities)}
+    readable_skills = [key for key, row in skill_catalog.items() if row["readable"]]
+    if readable_skills:
         tools[READ] = READ_SPEC
         purposes[READ] = READ_SPEC["description"]
         visible.add(READ)
@@ -1253,8 +1243,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
     skill_reads = []
     selected_skills = []
     skill_capabilities = {
-        row["id"]: {CAPABILITY_NAMES.get(cap, cap) for cap in row["required_capabilities"]}
-        for row in index}
+        skill_id: {CAPABILITY_NAMES.get(cap, cap) for cap in entry["allowed_capabilities"]}
+        for skill_id, entry in skill_registry.items() if skill_id in readable_skills}
     def local_available(alias):
         return budget is None or alias not in local_tools or budget.can_dispatch(f"local.{alias}")
 
@@ -1265,6 +1255,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
 
     def offered_schema(tool):
         schema = model_input_schema(tool)
+        if tool["original_name"] == READ:
+            return {**schema, "properties": {"skill_id": {"type": "string", "enum": readable_skills}}}
         if free_chat and tool["original_name"] == DISCOVER:
             ids = schema["properties"]["capability_ids"]
             return {**schema, "properties": {"capability_ids": {
@@ -1739,6 +1731,11 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             turn_notes.append("点选续办最终答复的 evidence_ids 请填写下列短编号，不在正文显示编号："
                               + json.dumps(refs, ensure_ascii=False))
         disclosure_notes = {}
+        if READ in offered:
+            disclosure_notes[READ] = (
+                "可按需查阅的 Skill 目录。缺少能力时仍可阅读可读规程，"
+                "按实际已开放能力工作。读取规程不会执行其中的工具。\n"
+                + json.dumps(list(skill_catalog.values()), ensure_ascii=False, separators=(",", ":")))
         if free_chat and DISCOVER in offered:
             disclosure_notes[DISCOVER] = (
                 "专业能力目录。需要时用 discover_capabilities 请求 ID，下次请求才有工具定义。"
@@ -2272,19 +2269,32 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             await event("tool.finished", tool_trace)
                             continue
                         if original == READ:
-                            if arguments["skill_id"] not in selected_skills:
-                                selected_skills.append(arguments["skill_id"])
+                            skill_id = arguments["skill_id"]
+                            if skill_id not in selected_skills:
+                                selected_skills.append(skill_id)
                             if len(skill_reads) >= MAX_SKILL_READS:
                                 raise ProbeError("skill_read_budget", "tool")
-                            data = read_skill(arguments["skill_id"], registry=skill_registry)
-                            skill_id = data["skill_id"]
-                            row = next(item for item in index if item["id"] == skill_id)
-                            data.update(missing_capabilities=row["missing_capabilities"], executable=row["executable"])
+                            if check_running:
+                                await check_running()
+                            activity = {"skill_id": skill_id, "origin": "model_requested", "tool_call_id": call_id}
+                            await event("skill.read.started", activity)
+                            try:
+                                data = read_skill(skill_id, registry=skill_registry)
+                            except RegistryError:
+                                await event("skill.read.finished", {**activity, "status": "failed"})
+                                raise
+                            data.update(missing_capabilities=skill_catalog[skill_id]["missing_capabilities"],
+                                        executable=False)
                             if skill_id not in skills:
                                 skills.append(skill_id)
                             trace["skill_hashes"][skill_id] = data["content_hash"]
-                            skill_reads.append({"skill_id": skill_id, "origin": "model_requested",
-                                                "tool_call_id": call_id, "content_hash": data["content_hash"]})
+                            skill_reads.append({**activity, "content_hash": data["content_hash"]})
+                            await event("skill.read.finished", {**activity, "status": "ok", "bytes": data["returned_bytes"],
+                                                                "truncated": data["truncated"]})
+                            trace.setdefault("skill_read_metrics", []).append({
+                                **activity, "version": data["version"], "bytes": data["returned_bytes"],
+                                "truncated": data["truncated"],
+                            })
                             if len(skill_reads) == MAX_SKILL_READS:
                                 visible.discard(READ)
                         elif original == form_tool:
@@ -2476,7 +2486,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     cap = capability_by_alias.get(alias)
                     if cap:
                         tool_trace["capability_id"] = cap
-                        tool_trace["goal_capability_id"] = goal_capabilities[alias]
+                        if alias in goal_capabilities:
+                            tool_trace["goal_capability_id"] = goal_capabilities[alias]
                         tool_trace["skill_readback_ids"] = [
                             row["tool_call_id"] for row in skill_reads if row["tool_call_id"] in readback
                             and cap in skill_capabilities[row["skill_id"]]]

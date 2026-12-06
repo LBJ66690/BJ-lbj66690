@@ -14,22 +14,22 @@ from test_r04_conditions import DAY, fixture
 class SkillContracts(unittest.TestCase):
     def test_t05_01(self):
         from backend.skills.runtime import skill_index
-        registry = load_registry()
-        rows = skill_index(registry, {"weather.forecast"})
-        self.assertEqual([r["id"] for r in rows], list(SKILL_IDS))
-        self.assertEqual({r["interaction_mode"] for r in rows},
-                         {"conversation_guidance", "natural_readonly", "structured_task", "controlled_execution"})
-        self.assertFalse(any(r["executable"] for r in rows))
+
+        with patch("backend.skills.registry._read_document", side_effect=AssertionError("unrequested body read")):
+            registry = load_registry(include_documents=False)
+            registry["S1"]["description"] = "行程" * 100
+            registry["E7"]["readable"] = False
+            rows = skill_index(registry, {"weather.forecast"})
+
+        self.assertEqual([row["id"] for row in rows], list(SKILL_IDS))
         for row in rows:
             entry = registry[row["id"]]
-            self.assertEqual((row["name"], row["content_hash"]), (entry["name"], entry["content_hash"]))
-            self.assertEqual(row["tasks"], entry["trigger"])
-            self.assertEqual(row["description"], entry["description"])
-            self.assertTrue(row["readable"])
-            self.assertEqual(row["binding_status"], entry["binding_status"])
-            self.assertNotIn(entry["document"], json.dumps(row, ensure_ascii=False))
-        weather = next(r for r in rows if r["id"] == "S5")
-        self.assertIn("weather.forecast", weather["required_capabilities"])
+            self.assertEqual(set(row), {"id", "name", "description", "readable", "missing_capabilities"})
+            self.assertEqual(row["name"], entry["name"])
+            self.assertLessEqual(len(row["description"]), 120)
+            self.assertTrue(entry["description"].startswith(row["description"]))
+            self.assertIs(row["readable"], row["id"] != "E7")
+        weather = next(row for row in rows if row["id"] == "S5")
         self.assertNotIn("weather.forecast", weather["missing_capabilities"])
         self.assertIn("trip.patch_preview", weather["missing_capabilities"])
 

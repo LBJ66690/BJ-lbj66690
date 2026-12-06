@@ -40,3 +40,17 @@ python -X utf8 -B -m unittest test_v2_scope_chat test_v2_stream_chat test_v2_ans
 ```
 
 独立审查复现了压缩时遗留目录和仅有发现 Schema 时无法降级的问题。修复后专项断言实际模型输入，覆盖隐藏别名、同批抢跑、重复发现和终稿零 Schema。独立目录、权限、已登记依赖、锁定与正式工作台路径已定向核查。旧 R04 夹具的失败与本阶段起点一致，未重跑全量历史回归。真实模型、真实供应商和正式行程写入增量为 0。P0 真实验收 NOT_RUN。
+
+## V3-03 Skill 正文按需读取
+
+阶段起点 `05c88aedfd1d35e7d38570ffbf354aa030bc1011`。修改 `backend/skills/runtime.py` 的 `skill_index`、`read_skill`，以及 `backend/agent/runtime.py` 的每次请求目录、读取事件和 Skill 回读证据。
+
+运行内目录仅含 ID、名称、精简说明、可读状态和缺少的能力。读取 Schema 只列当前可读 ID，正文只从模型主动调用后进入上下文，单轮上限两次。回执保留安全路径、版本、全文哈希、实际返回字节数和截断状态。现有 16 篇正文均小于 8,192 字节，因此沿用既有有界读取机制。审查同时捕获了已发现的保存行程查询误用任务目标映射的问题，修复后验证其可派发，且不会伪造任务目标。
+
+使用现有 Python 3.13 在 V3 根目录运行，`PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`。联合验证 18 PASS，退出码 0，耗时 3.854 秒。覆盖普通问候零读取、主动只读所选规程、禁用规程拒读、UTF-8 截断、保存行程能力、发现权限与终稿打包。
+
+```text
+python -X utf8 -B -m unittest -q test_v3_skill_disclosure test_r05_skills.SkillContracts test_r05_skills.SkillChat.test_t05_04 test_r05_skills.SkillChat.test_t05_05 test_r05_skills.SkillChat.test_t05_06 test_r05_skills.SkillChat.test_t05_10 test_v3_runtime_disclosure
+```
+
+独立审查在 `05c88ae` 与当前工作区分别运行旧 R05 全模块，15 项中出现相同的 6 项失败及 2 项子测试错误，属于既有问题。本阶段真实模型、真实供应商和正式行程写入增量为 0。P0 真实验收 NOT_RUN。
