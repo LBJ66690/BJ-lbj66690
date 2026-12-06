@@ -1047,7 +1047,8 @@ def place_choice_context(repo, owner, conversation, source_id, active_task, at):
         for tool in packet.get("trace", {}).get("tools", ()):
             ref = tool.get("observation_evidence_id")
             data = tool.get("observed")
-            if (ref and tool.get("status") == "PASS" and data and not expired(data, at)
+            if (ref and tool.get("status") == "PASS" and data and not tool.get("memory_scope_stale")
+                    and not expired(data, at)
                     and not expired(raw.get(ref, {}).get("result", raw.get(ref, {})), at)
                     and (row["id"] == source_id or ref in retained_ids)):
                 receipts[ref] = {"evidence_id": ref, "tool": tool["name"],

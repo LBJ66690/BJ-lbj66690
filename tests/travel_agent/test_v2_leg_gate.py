@@ -53,11 +53,12 @@ class EvidenceGateTests(unittest.TestCase):
             self.authorize({**self.partial, "local_observation_ids": ["other-run-o1"]})
 
     def test_skipped_local_readback_cannot_authorize_search(self):
-        receipt = {"tool": KB_NAME, "tool_call_id": "local", "status": "no_evidence",
-                   "data": {"retrieval_status": "not_queried"}}
-        with self.assertRaisesRegex(ProbeError, "leg_kb_readback_required"):
-            authorize_web_supplement(self.partial, records={"r-o1": receipt},
-                                     readback_ids=("local",), user_sources={}, web_allowed=True)
+        for retrieval in ("not_queried", "provider_unavailable"):
+            receipt = {"tool": KB_NAME, "tool_call_id": "local", "status": "no_evidence",
+                       "data": {"retrieval_status": retrieval}}
+            with self.subTest(retrieval=retrieval), self.assertRaisesRegex(ProbeError, "leg_kb_readback_required"):
+                authorize_web_supplement(self.partial, records={"r-o1": receipt},
+                                         readback_ids=("local",), user_sources={}, web_allowed=True)
         checked = {**receipt, "data": {"retrieval_status": "queried_no_hits"}}
         authorize_web_supplement(self.partial, records={"r-o1": checked},
                                  readback_ids=("local",), user_sources={}, web_allowed=True)

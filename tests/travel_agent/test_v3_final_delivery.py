@@ -30,10 +30,13 @@ def knowledge_call(finish_reason="tool_calls", *, query="甲秀楼 步行 游记
 class FinalDelivery(unittest.IsolatedAsyncioTestCase):
     question = "只查知识库里的甲秀楼步行资料。"
 
-    async def run_with_model(self, responses, *, use_budget=False):
-        with patch("backend.agent.knowledge.load_vectors", return_value=None):
-            knowledge = KnowledgeBase(Path("data/guizhou_kb_snapshot.json"))
-        registry = AsyncMock(side_effect=lambda alias, args: knowledge.search(args, self.question))
+    async def run_with_model(self, responses, *, use_budget=False, knowledge_result=None):
+        if knowledge_result is None:
+            with patch("backend.agent.knowledge.load_vectors", return_value=None):
+                knowledge = KnowledgeBase(Path("data/guizhou_kb_snapshot.json"))
+            registry = AsyncMock(side_effect=lambda alias, args: knowledge.search(args, self.question))
+        else:
+            registry = AsyncMock(return_value=knowledge_result)
         turn = AsyncMock(side_effect=responses)
         runtime = SimpleNamespace(turn=turn)
         if use_budget:
@@ -50,7 +53,10 @@ class FinalDelivery(unittest.IsolatedAsyncioTestCase):
 
     async def test_final_only_uses_the_same_empty_tool_set_to_pack_and_send(self):
         answer = "可以在甲秀楼周边步行，开放安排仍需核实。"
-        result, requests, registry = await self.run_with_model([knowledge_call(), final(answer)])
+        result, requests, registry = await self.run_with_model(
+            [knowledge_call(), final(answer)],
+            knowledge_result={"hits": [{"source_url": "https://example.org/local",
+                                        "title": "游览笔记", "excerpt": "可在甲秀楼周边散步。"}]})
         self.assertEqual(result["state"], "completed")
         self.assertIn(answer, result["assistant_text"])
         registry.assert_awaited_once()

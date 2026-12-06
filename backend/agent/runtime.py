@@ -321,7 +321,9 @@ def read_knowledge_hits(packets):
         if packet.get("tool") == KB_NAME:
             for hit in packet["data"].get("hits", ()):
                 if source := hit.get("source_url"):
-                    hits.setdefault((hit.get("chunk_id"), source), hit)
+                    key = (hit.get("chunk_id"), source)
+                    if key not in hits or packet.get("page_kind") == "detail":
+                        hits[key] = hit
     return list(hits.values())
 
 
@@ -1511,12 +1513,23 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         return {row["id"]: row["content"] for row in rows if row["role"] == "user"}
 
     def kb_attempt_receipt(call_id, arguments, reason, status, tool_trace):
-        data = {"hits": [], "reason": reason, "query": arguments["query"]}
+        data = {"hits": [], "reason": reason, "query": arguments["query"],
+                "retrieval_status": "provider_unavailable", "evidence_status": "provider_unavailable"}
         receipt = observation_store.accept(KB_NAME, call_id, data, arguments, bound, status)
         observation_id = tool_trace["observation_id"] = receipt["observation_id"]
         kb_receipts[observation_id] = observation_store.records[observation_id]
-        tool_trace["observed"] = {"hits": [], "reason": reason}
+        tool_trace["observed"] = data.copy()
         return receipt
+
+    def invalidate_readback(evidence_ids):
+        if not evidence_ids:
+            return
+        observation_store.invalidate(evidence_ids)
+        for observation_id in kb_receipts.keys() - observation_store.records.keys():
+            kb_receipts.pop(observation_id)
+        if not observation_store.has_unread_pages():
+            visible.discard(READ_OBSERVATION)
+
     selected_candidate = composer.state.get("selected_query_result") or {}
     selected_route = selected_candidate.get("map_route")
     historical_evidence = composer.historical_evidence()
@@ -1587,6 +1600,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             revoked.update(on_memory_change(outcome) or ())
             if outcome.get("scope_changed"):
                 kb_receipts.clear()
+                observation_store.invalidate_all()
+                visible.discard(READ_OBSERVATION)
                 revoked.update(evidence)
                 restored = composer.historical_evidence()
                 historical_evidence.clear()
@@ -1613,6 +1628,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                 historical_evidence.update(restored)
                 evidence.update(restored)
                 revoked.difference_update(restored)
+            invalidate_readback(revoked)
             evidence.difference_update(revoked)
             historical_evidence.difference_update(revoked)
             observations[:] = [ref for ref in observations if ref not in revoked]
@@ -2261,9 +2277,14 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             if not observation_store.has_unread_pages():
                                 visible.discard(READ_OBSERVATION)
                             raw = json.dumps(page, ensure_ascii=False, separators=(",", ":"))
+                            page_trace = {"observation_id": page["observation_id"], "tool_call_id": call_id,
+                                          "evidence_id": page.get("evidence_id"), "tool": page["tool"],
+                                          "page_kind": page.get("page_kind", "detail"),
+                                          "page_offset": page.get("page_offset"), "bytes": len(raw.encode("utf-8"))}
                             tool_trace.update(status="PASS", arguments_sha256=digest(arguments),
-                                              observation_id=page["observation_id"],
+                                              observation_id=page["observation_id"], page=page_trace,
                                               readback_sha256=hashlib.sha256(raw.encode()).hexdigest())
+                            await event("observation.page.read", page_trace.copy())
                             messages.append({"role": "tool", "tool_call_id": call_id, "name": alias, "content": raw})
                             trace["tools"].append(tool_trace)
                             await event("tool.finished", tool_trace)
@@ -2320,6 +2341,7 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                             if budget is not None and (tier := task_state.workload_tier(allowed)):
                                 budget.admit(profile=tier, reason="validated_goals")
                             invalidated = set(data.get("invalidated_evidence", ()))
+                            invalidate_readback(invalidated)
                             evidence.difference_update(invalidated)
                             historical_evidence.difference_update(invalidated)
                             observations[:] = [ref for ref in observations if ref not in invalidated]
@@ -2672,6 +2694,8 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
                     observation_id = tool_trace["observation_id"] = observation["observation_id"]
                     if original == KB_NAME:
                         kb_receipts[observation_id] = observation_store.records[observation_id]
+                        tool_trace["observation_bytes"] = len(json.dumps(
+                            observation, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
                     if observation.get("next_cursor"):
                         visible.add(READ_OBSERVATION)
                     usable_data = observation_store.usable_data(observation_id)
@@ -2864,6 +2888,12 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
             final, [row for row in trace["tools"] if not row.get("memory_scope_stale")],
             question, successful_tools, free_chat=free_chat,
             historical_evidence=historical_evidence, selected_candidate=selected_candidate, selected_route=selected_route)
+        native_evidence = {packet["evidence_id"] for packet in observation_store.records.values()
+                           if packet["evidence_id"]}
+        unread_evidence = (cited & native_evidence) - {packet["evidence_id"] for packet in cited_packets}
+        if unread_evidence:
+            issues.append({"code": "evidence_not_read", "field": "evidence_ids",
+                           "detail": "只引用本轮已回读的资料，未读资料说明待核实。"})
         originals = [source for packet in cited_packets if packet.get("tool") == FETCH
                      for source in packet["data"].get("results", ())]
         notice_verified = any(packet.get("tool") == NOTICE_NAME
@@ -2984,6 +3014,13 @@ async def run_agent(question, runtime, registry, catalog, *, run_id, prior_messa
         if independent_memory and memory_session.payloads:
             delivery["memory_write_required"] = False
         delivery["accepted_final_text"] = final["text"]
+        delivery["cited_evidence_ids"] = final["evidence_ids"].copy()
+        delivery["evidence_readback"] = [
+            {"observation_id": packet["observation_id"], "evidence_id": packet.get("evidence_id"),
+             "page_kind": packet.get("page_kind", "summary"), "page_offset": packet.get("page_offset"),
+             "cited": packet.get("evidence_id") in cited}
+            for packet in read_packets if packet.get("observation_id")
+        ]
         if edit_packet is not None:
             if edit_packet["state"] != "needs_input" or final["kind"] == "clarification":
                 edit_packet["assistant_text"] = final["text"]

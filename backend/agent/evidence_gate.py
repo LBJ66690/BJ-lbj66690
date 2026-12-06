@@ -67,7 +67,7 @@ def authorize_web_supplement(leg, *, records, readback_ids, user_sources, web_al
         data = receipt.get("data", {})
         retrieval = data.get("result", data).get("retrieval_status")
         if (receipt["tool"] != KB_NAME or receipt["tool_call_id"] not in readback_ids
-                or retrieval == "not_queried"
+                or retrieval in {"not_queried", "provider_unavailable"}
                 or receipt["status"] not in {"ok", "no_evidence", "unavailable", "failed"}):
             raise ProbeError("leg_kb_readback_required", "arguments")
     if not leg["missing"].strip():

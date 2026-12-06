@@ -6,6 +6,7 @@ from uuid import uuid4
 from backend.tools.model_probe import ProbeError
 
 READ_OBSERVATION = "read_observation"
+KNOWLEDGE_TOOL = "search_guizhou_knowledge"
 READ_OBSERVATION_SPEC = {
     "alias": READ_OBSERVATION, "original_name": READ_OBSERVATION, "service_id": "local-observation",
     "description": "继续读取本轮已接受的业务观察。仅使用工具回读中的 observation_id 和 next_cursor。",
@@ -52,7 +53,7 @@ PAGE_FIELDS = {
     "get-tickets": ("trains", 4), "search_flights": (("flights", "options"), 5),
     "hotel_search": ("candidates", 3), "family_fare": ("lines", 5), "taxi_points": ("options", 4),
     "taxi_quote": ("options", 4), "dining_search": ("candidates", 4), "cost_summary": ("items", 5),
-    "verify_travel_notice": ("evidence", 3), "search_guizhou_knowledge": ("hits", 4),
+    "verify_travel_notice": ("evidence", 3), KNOWLEDGE_TOOL: ("hits", 2),
     "resolve_guizhou_place": ("matches", 5), "resolve_airports": ("airports", 5),
     "read_saved_trip": ("poi_ids", 20),
     "search_map_places": ("places", 5),
@@ -79,6 +80,13 @@ TEXT_LIMITS = {"excerpt": 1200, "excerpts": 2600, "text": 1800, "description": 5
 LIST_LIMITS = {"excerpts": 4, "page_links": 5, "terms": 8, "conditions": 12, "legs": 12}
 OMIT_FROM_MODEL = {"provider_calls", "support", "embedding_text"}
 LEAD_TOOLS = {"web_search", "search_travel_sources"}
+KNOWLEDGE_SUMMARY_HITS = 2
+KNOWLEDGE_SUMMARY_EXCERPT = 240
+KNOWLEDGE_HIT_FIELDS = (
+    "doc_id", "chunk_id", "title", "excerpt", "source_type", "statement_kind", "source_url", "category", "city",
+    "place_refs", "observed_at", "observed_display", "valid_from", "valid_to", "applicable_dates", "collected_at",
+)
+KNOWLEDGE_MATERIAL_FIELDS = ("kind", "upstream_commit", "upstream_path", "sha256", "indexed_on", "text")
 
 
 def clean_payload(value):
@@ -258,6 +266,19 @@ def bounded_details(value, omitted, *, key="", depth=0):
     return value
 
 
+def knowledge_hit_page(hit, omitted, *, summary):
+    projected = {key: hit[key] for key in KNOWLEDGE_HIT_FIELDS if key in hit}
+    if isinstance(material := hit.get("material"), dict) and material:
+        if summary:
+            omitted.add("material")
+        else:
+            projected["material"] = {key: material[key] for key in KNOWLEDGE_MATERIAL_FIELDS if key in material}
+    if summary and isinstance(excerpt := projected.get("excerpt"), str) and len(excerpt) > KNOWLEDGE_SUMMARY_EXCERPT:
+        projected["excerpt"] = excerpt[:KNOWLEDGE_SUMMARY_EXCERPT]
+        omitted.add("excerpt")
+    return bounded_details(projected, omitted, key="hits")
+
+
 class ObservationStore:
     def __init__(self, run_id, trace, *, sanitize=None):
         self.run_id = run_id
@@ -300,15 +321,7 @@ class ObservationStore:
         record = {**meta, "status": status, "data": full}
         self.archive.append(record)
         self.records[observation_id] = record
-        summary = self._page(record, 0)
-        if reuse and reuse["cache_layer"] == "batch" and name == "search_guizhou_knowledge":
-            # The preceding native tool message already presents the same page.
-            # Keep a distinct observation and cursor without duplicating its excerpts in the prompt.
-            cursor = uuid4().hex
-            self.cursors[cursor] = (observation_id, 0)
-            summary["data"] = {key: value for key, value in summary["data"].items() if key != "hits"}
-            summary.update(next_cursor=cursor, truncated=True,
-                           note="同批同条件数据，查看 source_tool_call_id 的回执原文。")
+        summary = self._page(record, 0, initial=True)
         self.index.append({**meta, "source_refs": summary["source_refs"], "truncated": summary["truncated"],
                            "status": status})
         return summary
@@ -320,50 +333,78 @@ class ObservationStore:
             return notice_without_current_support(full)
         return full
 
-    def _page(self, record, offset):
+    def _page(self, record, offset, *, initial=False):
         omitted = set()
         original = self.usable_data(record["observation_id"])
         nested = "result" in original
         data = original.get("result", original)
         tool = record["tool"]
+        knowledge = tool == KNOWLEDGE_TOOL
+        compact = knowledge and initial
+        reuse = record.get("cache_reuse") or {}
+        duplicate = compact and reuse.get("cache_layer") == "batch"
         projection = FIELDS[tool].split()
         fields, limit = PAGE_FIELDS.get(tool, ((), 0))
         fields = (fields,) if isinstance(fields, str) else fields
         primary = next((key for key in fields if isinstance(data.get(key), list)), None)
         clean = {key: bounded_details(value, omitted, key=key)
                  for key, value in data.items() if key in projection and key != primary}
-        next_cursor = None
+        next_offset = None
         page_rows = ()
         if primary is not None:
             rows = data[primary]
-            page_rows = rows[offset:offset + limit]
-            page = bounded_details(page_rows, omitted, key=primary)
-            if tool == "search_guizhou_knowledge":
-                for hit in page:
-                    material = hit.get("material")
-                    if material and hit.get("excerpt") == material.get("text"):
-                        # The same original is already present in excerpt; keep its provenance.
-                        material.pop("text")
-            clean[primary] = page
-            if offset + limit < len(rows):
-                next_cursor = uuid4().hex
-                self.cursors[next_cursor] = (record["observation_id"], offset + limit)
+            if compact:
+                page_rows = () if duplicate else rows[:KNOWLEDGE_SUMMARY_HITS]
+                clean[primary] = [knowledge_hit_page(hit, omitted, summary=True) for hit in page_rows]
+                if len(page_rows) < len(rows) or omitted & {"material", "excerpt"}:
+                    next_offset = 0
+            else:
+                page_rows = rows[offset:offset + limit]
+                clean[primary] = ([knowledge_hit_page(hit, omitted, summary=False) for hit in page_rows] if knowledge
+                                  else bounded_details(page_rows, omitted, key=primary))
+                if offset + limit < len(rows):
+                    next_offset = offset + limit
+        next_cursor = None
+        if next_offset is not None:
+            next_cursor = uuid4().hex
+            self.cursors[next_cursor] = (record["observation_id"], next_offset)
         if tool in {"hotel_search", "search_flights"}:
             clean.setdefault("tax_status", "unknown")
         packet = {key: value for key, value in record.items() if key not in {"data", "source_refs", "evidence_id"}}
-        source_data = clean if tool in {"search_guizhou_knowledge", "web_fetch"} else data
-        source_refs = references(source_data, page_rows)[:4]
+        source_data = clean if knowledge or tool == "web_fetch" else data
+        source_refs = references(source_data, () if knowledge else page_rows)[:4]
         packet.update(data={"result": clean} if nested else clean,
                       source_refs=bounded_details(source_refs, omitted, key="source_refs"),
                       truncated=bool(next_cursor or omitted), next_cursor=next_cursor)
         if record["evidence_id"]:
             packet["evidence_id"] = record["evidence_id"]
+        if knowledge:
+            packet.update(page_kind="summary" if initial else "detail", page_offset=offset)
+        if duplicate:
+            packet["note"] = "同批同条件数据，查看 source_tool_call_id 的回执摘要。"
         if omitted:
             packet["omitted_fields"] = sorted(omitted)
         return packet
 
     def has_unread_pages(self):
         return len(self.pages) < len(self.cursors)
+
+    def invalidate(self, evidence_ids):
+        if not evidence_ids:
+            return
+        obsolete = {identifier for identifier, record in self.records.items()
+                    if record["evidence_id"] in evidence_ids}
+        for identifier in obsolete:
+            del self.records[identifier]
+        for cursor, (identifier, _) in tuple(self.cursors.items()):
+            if identifier in obsolete:
+                del self.cursors[cursor]
+                self.pages.pop(cursor, None)
+
+    def invalidate_all(self):
+        self.records.clear()
+        self.cursors.clear()
+        self.pages.clear()
 
     def read(self, observation_id, cursor):
         record = self.records.get(observation_id)

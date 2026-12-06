@@ -1,7 +1,9 @@
 """Transactional 03A protection through the existing conversation run lifecycle."""
+from datetime import datetime, timezone
 import unittest
 
 from backend import agent_storage
+from backend.agent.knowledge import PLACE_NAME
 from test_v2_history_pages import HistoryPages as _PageFixture
 
 
@@ -157,6 +159,33 @@ class GroundedMemoryStorage(unittest.TestCase):
         self.assertFalse(replay["memory_patch_allowed"])
         self.assertEqual(self.finish_with(retry, self.patch(snap["state"]["version"], mid, text)), "partial")
         self.assertNotIn("budget_yuan", self.snapshot()["slots"])
+
+    def test_place_choice_replay_omits_revoked_receipts_from_both_stored_runs(self):
+        def observations(run_id):
+            stale, valid = f"{run_id}-e1", f"{run_id}-e2"
+            data = {"duration_s": 720}
+            return {"trace": {"tools": [
+                {"name": "route", "status": "PASS", "observed": data,
+                 "observation_evidence_id": stale, "memory_scope_stale": True},
+                {"name": "route", "status": "PASS", "observed": data, "observation_evidence_id": valid},
+            ]}, "_observation_archive": [{"evidence_id": ref, "data": data} for ref in (stale, valid)]}
+
+        previous_id, _, _ = self.start("first-route", "看看步行路线。")
+        self.assertEqual(agent_storage.finish(self.repo, self.owner, previous_id, "completed",
+                                              {"assistant_text": "已查路线。", **observations(previous_id)}), "completed")
+        question = "帮我选择步行入口。"
+        source_id, _, snapshot = self.start("choice", question)
+        task = {"conversation": self.cid, "run_id": source_id, "version": snapshot["state"]["version"],
+                "goals": [{"status": "satisfied", "evidence_ids": [f"{previous_id}-e1", f"{previous_id}-e2"]}]}
+        result = {"assistant_text": "请选择入口。", "_task_state": task,
+                  "_waiting_choice": {"task": PLACE_NAME}, **observations(source_id)}
+        self.assertEqual(agent_storage.finish(self.repo, self.owner, source_id, "needs_input", result), "needs_input")
+
+        context, replayed = agent_storage.place_choice_context(
+            self.repo, self.owner, self.cid, source_id, None, datetime.now(timezone.utc))
+        self.assertEqual(replayed, task)
+        self.assertEqual(context["request"], question)
+        self.assertEqual([row["evidence_id"] for row in context["receipts"]], [f"{source_id}-e2", f"{previous_id}-e2"])
 
 
 del _PageFixture

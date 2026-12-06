@@ -54,3 +54,20 @@ python -X utf8 -B -m unittest -q test_v3_skill_disclosure test_r05_skills.SkillC
 ```
 
 独立审查在 `05c88ae` 与当前工作区分别运行旧 R05 全模块，15 项中出现相同的 6 项失败及 2 项子测试错误，属于既有问题。本阶段真实模型、真实供应商和正式行程写入增量为 0。P0 真实验收 NOT_RUN。
+
+## V3-04 知识摘要、原文分页和会话证据
+
+阶段起点 `189a904697c85d91f75efa9d717b8afaa8b64856`。修改 `ObservationStore.accept/_page/read/invalidate`、`run_agent` 的读取和引用记录、LEG 准入以及 `place_choice_context` 的历史回执恢复。
+
+知识库初始回执最多两条短摘录、来源、适用范围、检索状态和证据 ID。原文从同轮游标继续读取。每详情页最多两条，默认四条命中可在两次读页额度内读全。向模型发送的文字有长度限制，保留可追溯的来源和原文哈希。终稿分别记录实际读回的摘要与详情、采用的证据 ID。未回读的本轮观察不能用作引用。真实网页原文与搜索线索继续采用既有证据边界。
+
+记忆或任务范围撤销证据时，分页游标与可补查回执一并失效，审计归档保留。地点点选续办恢复时过滤已标记失效的归档，包括本次选择来源和更早的运行。普通 LEG 需要执行过的本地检索回执与模型回读，检索不可用与未执行均不能用于普通补查。
+
+使用现有 Python 3.13 自 V3 根目录执行，`PYTHONPATH=tests/travel_agent/repair;tests/travel_agent`。联合定向测试 54 PASS，退出码 0，耗时 22.744 秒。独立审查触发的点选与分页问题均在修复前复现，复查 19 PASS，退出码 0。旧 R10 的 1 项失败与 4 项错误在此阶段基线同样出现。
+
+```text
+python -X utf8 -B -m unittest -q test_v3_observation_pages test_v3_observation_runtime test_v3_final_delivery test_v2_leg_gate test_v2_leg_cases test_v2_history_recall test_v2_scope_chat test_v2_memory_chat test_r14_weather_knowledge
+python -X utf8 -B -m unittest -q test_v3_observation_pages test_v3_observation_runtime test_v2_memory_storage
+```
+
+真实模型、真实供应商和正式行程写入增量为 0。P0 真实验收 NOT_RUN。

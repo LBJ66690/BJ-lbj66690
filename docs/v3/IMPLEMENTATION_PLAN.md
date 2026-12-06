@@ -6,6 +6,6 @@
 - [x] V3-01 对上下文、输出截断、记忆字段、知识时效和证据表述建立定向回归。修改 `backend/agent/runtime.py`、`context_manager.py`、`memory_patch.py`、`knowledge.py` 及相关供应商接口。断言终稿零 Schema、截断不执行工具、可选记忆失败可交付、历史证据不充当现况。
 - [x] V3-02 修改 `backend/tools/capabilities.py` 和运行时。验证发现前专业 Schema 不进入模型请求、发现后下一轮才暴露、未知及未授权能力受拒、工具发现不产生真实供应商请求。
 - [x] V3-03 修改 `backend/skills/runtime.py` 和读 Skill 接口。验证精简目录、按需读正文、长度标示和真实读取事件。
-- [ ] V3-04 验证 `knowledge.py`、`observations.py`、`evidence_gate.py` 和记忆集成。覆盖本地优先、证据分页、真实读回、锁定与来源版本。
+- [x] V3-04 验证 `knowledge.py`、`observations.py`、`evidence_gate.py` 和记忆集成。覆盖本地优先、证据分页、真实读回、锁定与来源版本。
 - [ ] V3-05 将真实披露事件接到 React SSE 归并和用户活动展示。验证刷新、缺少事件时的显示和敏感参数过滤。
 - [ ] V3-06 在本地 React 页面自动化执行 P0 四组测试。先完成脚本和离线验证，再提交预算与费用估算核准。保留原始证据于本机并公开脱敏汇总。
