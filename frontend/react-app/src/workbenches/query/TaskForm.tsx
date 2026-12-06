@@ -82,7 +82,7 @@ export function TaskForm({ api, kind, catalog, draft, suggestion, error, disable
     min?: string | number; max?: string | number; placeholder?: string; maxLength?: number;
   } = {}, onChange = (value: string) => onUpdate({ [name]: value })) {
     return field(name, label, (id, hint) => <input id={id} name={name} type={type}
-      value={values[name]} aria-invalid={error?.field === name || undefined} aria-describedby={hint}
+      value={values[name] ?? ""} aria-invalid={error?.field === name || undefined} aria-describedby={hint}
       onChange={event => onChange(event.currentTarget.value)} {...attributes} />);
   }
 
@@ -130,6 +130,14 @@ export function TaskForm({ api, kind, catalog, draft, suggestion, error, disable
           {adults}
           {input("children", "儿童数量", "number", { min: 0, max: 5 })}
         </div>
+        <details open={error?.field === "arrival_from" || error?.field === "max_results" ? true : undefined}>
+          <summary>更多条件</summary>
+          <div className="query-form__grid">
+            {input("arrival_from", "优先到达起时", "time")}
+            {input("arrival_to", "优先到达止时", "time")}
+            {input("max_results", "最多比较车次数", "number", { min: 1, max: 8 })}
+          </div>
+        </details>
       </>}
       {kind === "flight" && <>
         <div className="query-endpoints">
@@ -167,6 +175,7 @@ export function TaskForm({ api, kind, catalog, draft, suggestion, error, disable
             onUpdate(value === "0" ? { children: value, child_ages: "" } : { children: value });
           })}
           {input("rooms", "房间数量", "number", { min: 1, max: 3 })}
+          {input("max_nightly_yuan", "每晚上限（元，选填）", "number", { min: 1, max: 1_000_000 })}
         </div>
         {(Number(values.children) > 0 || values.child_ages || error?.field === "child_ages") && input(
           "child_ages", "儿童周岁", "text", { placeholder: "例如 3、7", maxLength: 24 })}

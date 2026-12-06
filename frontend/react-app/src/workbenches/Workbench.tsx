@@ -52,12 +52,17 @@ function WorkbenchBody({ kind, conversationId, onOpenChat, onUseInChat, onSaved 
       const entry = run.conversation_id === conversationId ?
         suggestions(run.result?.result).find(item => item.suggestion_id === suggestionId &&
           kindForTask(item.task_type) === kind && item.trip_context_id === (state.trip_context_id ?? 1)) : undefined;
-      if (!entry || state.suggestion_states?.[suggestionId] !== "ready") {
+      const status = state.suggestion_states?.[suggestionId];
+      if (entry && (status === "ready" || status === "submitted")) {
+        setSuggestionError("");
+        setSuggestion({
+          id: suggestionId, values: record(entry.prefill) ?? record(entry.values) ?? {},
+          provenance: record(entry.field_provenance) ?? record(entry.provenance),
+        });
+      } else {
+        setSuggestion(undefined);
         setSuggestionError("这条查询建议已失效。你可以重新填写条件。");
-      } else setSuggestion({
-        id: suggestionId, values: record(entry.prefill) ?? record(entry.values) ?? {},
-        provenance: record(entry.field_provenance) ?? record(entry.provenance),
-      });
+      }
       setChecked(true);
     }).catch(error => {
       if (controller.signal.aborted) return;

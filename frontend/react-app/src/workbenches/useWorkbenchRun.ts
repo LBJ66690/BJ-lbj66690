@@ -39,7 +39,7 @@ export function useWorkbenchRun(conversationId: string, kind: string, scopeKey?:
         const match = items.find(item => {
           const result = item.result?.result;
           const itemScope = item.trip_context_id ?? item.task_snapshot?.trip_context_id ?? result?.trip_context_id;
-          if (itemScope !== scope) return false;
+          if (itemScope !== scope || result?.kind === "task_suggestion") return false;
           return kindForTask(item.task_snapshot?.task_type ?? result?.task_type) === kind ||
             (kind === "itinerary" && (result?.kind === "itinerary" || Boolean(result?.itinerary_draft)));
         });

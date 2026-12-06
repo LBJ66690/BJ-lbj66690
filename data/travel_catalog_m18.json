@@ -2,6 +2,47 @@
   "version": "m18c.5",
   "entities": [
     {
+      "id": "tongren-city",
+      "kind": "city",
+      "label": "铜仁市",
+      "aliases": ["铜仁"],
+      "region": "铜仁",
+      "weather_area": "铜仁市区参考点的预报网格",
+      "coordinates": {
+        "latitude": 27.7172222,
+        "longitude": 109.1852778,
+        "system": "WGS84",
+        "precision": "city_reference_point",
+        "source_url": "https://www.geonames.org/1792592/"
+      }
+    },
+    {
+      "id": "zunyi-city",
+      "weather_area": "遵义市区参考点的预报网格",
+      "coordinates": {
+        "latitude": 27.6866667,
+        "longitude": 106.9072222,
+        "system": "WGS84",
+        "precision": "city_reference_point",
+        "source_url": "https://www.geonames.org/search.html?country=CN&q=De&startRow=100"
+      }
+    },
+    {
+      "id": "anshun-city",
+      "kind": "city",
+      "label": "安顺市",
+      "aliases": ["安顺"],
+      "region": "安顺",
+      "weather_area": "安顺市区参考点的预报网格",
+      "coordinates": {
+        "latitude": 26.25,
+        "longitude": 105.9333333,
+        "system": "WGS84",
+        "precision": "city_reference_point",
+        "source_url": "https://www.geonames.org/search.html?country=CN&q=De&startRow=100"
+      }
+    },
+    {
       "id": "guiyang-east",
       "address": "贵州省贵阳市乌当区东二环",
       "kind": "station",
@@ -440,6 +481,18 @@
       "region": "铜仁",
       "source_url": "https://www.trjw.gov.cn/html/2020/dangfenglianzhengyaowen_1221/18646.html",
       "collected_at": "2026-11-29"
+    },
+    {
+      "id": "chongqing-west",
+      "kind": "station",
+      "label": "重庆西站",
+      "aliases": [
+        "重庆西"
+      ],
+      "region": "重庆",
+      "county": "沙坪坝区",
+      "source_url": "https://www.cq.gov.cn/zwgk/zfxxgkml/zdlyxxgk/jt/jtzx/202601/t20260126_15354224.html",
+      "collected_at": "2026-12-06"
     },
     {
       "id": "guiyang-north",

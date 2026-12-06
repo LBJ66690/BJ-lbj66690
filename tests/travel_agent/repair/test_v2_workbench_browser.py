@@ -1,8 +1,11 @@
 """V2-06E–G: production API, isolated SQLite, Chrome, and recorded tool responses."""
 
 import asyncio
+from contextlib import closing
+import json
 from pathlib import Path
 import re
+import sqlite3
 import sys
 import time
 import unittest
@@ -17,6 +20,8 @@ if sync_playwright:
 
 ROOT = Path(__file__).resolve().parents[3]
 DAY = "2026-12-05"
+HOTEL_QUESTION = ("先看 12 月 7 日入住、8 日退房的贵阳市区酒店，甲秀楼一带或附近，每晚 400 元以内。"
+                  "给我两家备选，先按两位成人看参考价，儿童入住条件待核实，只查不订。")
 QUERY_FIELDS = {
     "rail": {"date": DAY, "origin_city": "上海", "origin": "shanghai-hongqiao",
              "destination_city": "贵阳", "destination": "guiyang-north", "adults": 2, "children": 0},
@@ -33,6 +38,7 @@ def fixture_server(directory):
     sys.path[:0] = [str(ROOT), str(ROOT / "tests/travel_agent/m20")]
     from backend.agent_service import ChatService
     from backend.app import create_service
+    from backend.providers.modelarts_runtime import ModelArtsRuntime
     from benchmark import product
     from scripts.travel_agent.run_repair_ui_fixture import CLOCK, Fixtures
     from test_chat_p2 import SecondBatch
@@ -43,10 +49,23 @@ def fixture_server(directory):
 
         async def startup(self, chat):
             await super().startup(chat)
+            chat.model = ModelArtsRuntime("offline-fixture", reasoning_effort="max")
+            chat.model.turn = self.turn
             chat.limits.update({service: asyncio.Semaphore(1) for service in ("12306", "flights")})
             return chat
 
         async def turn(self, messages, **options):
+            tools = {item["function"]["name"] for item in options.get("tools") or ()}
+            if (messages[-1]["content"] == HOTEL_QUESTION and "offer_travel_form" in tools
+                    and not any(row["role"] == "tool" for row in messages)):
+                if options["completion_budget"].reasoning_effort == "max":
+                    return 200, {"choices": [{"finish_reason": "length", "message": {}}]}
+                return self.tool("offer_travel_form", {"task_type": "hotel_search", "clause": HOTEL_QUESTION})
+            if messages[-1]["content"] == "请说明有哪些信息要问餐厅。":
+                content = json.dumps({"kind": "answer", "text": "出发前可以致电餐厅确认。",
+                                      "uncertainties": ["目标日晚餐营业时间", "是否可以提供不辣菜品"],
+                                      "evidence_ids": []}, ensure_ascii=False)
+                return 200, {"choices": [{"finish_reason": "stop", "message": {"content": content}}]}
             return timed_itinerary_turn(self, messages, options) or await super().turn(messages, **options)
 
         async def discover(self, service):
@@ -58,11 +77,38 @@ def fixture_server(directory):
                      "input_schema": {"type": "object"}} for name in names]
 
         async def call(self, name, args):
-            if name in {"get-tickets", "get-station-code-by-names"}:
+            if name == "searchHotels" and args["checkInParam"]["checkInDate"] in {"2026-12-07", "2026-12-08"}:
+                alternate = "高价酒店" if args["checkInParam"]["checkInDate"] == "2026-12-07" else "缺少房型酒店"
+                return {"success": True, "hotelInformationList": [
+                    {"hotelId": 12, "name": "喷水池酒店"},
+                    {"hotelId": 13, "name": alternate},
+                ]}
+            if name == "getHotelDetail" and args["dateParam"]["checkInDate"] in {"2026-12-07", "2026-12-08"}:
+                if args["dateParam"]["checkInDate"] == "2026-12-08" and args["hotelId"] == 13:
+                    return {"success": True, "hotelId": 13, "roomRatePlans": []}
+                return {"success": True, "hotelId": args["hotelId"], "roomRatePlans": [
+                    {"roomName": "大床房", "averagePrice": {12: 289, 13: 785}[args["hotelId"]], "currency": "CNY"},
+                ]}
+            if name == "get-station-code-by-names":
                 result = SecondBatch.provider(self, name, args)
-                if name == "get-tickets":
-                    for row in result:
-                        row.update(start_date=args["date"], arrive_date=args["date"])
+                return {**result, "重庆西": {"station_code": "CXW"}}
+            if name == "get-tickets":
+                result = SecondBatch.provider(self, name, args)
+                for row in result:
+                    row.update(start_date=args["date"], arrive_date=args["date"])
+                if args.get("fromStation") == "CXW":
+                    row = {**result[0], "from_station": "重庆西", "from_station_telecode": "CXW"}
+                    candidates = [
+                        {**row, "start_train_code": f"G{1400 + index}", "arrive_time": "13:29"}
+                        for index in range(41)
+                    ]
+                    candidates.extend((
+                        {**row, "start_train_code": "G1320", "arrive_date": "2026-12-08", "arrive_time": "14:12"},
+                        row,
+                        {**row, "start_train_code": "G1323", "arrive_time": "16:29", "prices": []},
+                    ))
+                    limit = args.get("limitedNum", 0)
+                    return candidates[:limit] if limit else candidates
                 return result
             if name == "resolve_airports":
                 airport = {"上海": ("SHA", "上海", "metro"), "贵阳": ("KWE", "贵阳", "airport"),
@@ -91,6 +137,32 @@ def fixture_server(directory):
         (directory / "base.txt").write_text(base, encoding="utf-8")
         while not (directory / "stop").exists():
             time.sleep(.02)
+
+
+class HotelBudgetPresentation(unittest.TestCase):
+    def test_budget_does_not_count_pending_or_other_currency_prices(self):
+        from backend.agent.form_queries import cards_for, query_summary
+
+        data = {"publisher": "RollingGo", "checked_at": "2026-12-06T10:00:00+08:00", "candidates": [
+            {"label": "预算内", "nightly_reference_fen": 28900, "currency": "CNY"},
+            {"label": "预算边界", "nightly_reference_fen": 40000, "currency": "CNY"},
+            {"label": "超出预算", "nightly_reference_fen": 40001, "currency": "CNY"},
+            {"label": "缺少报价", "nightly_reference_fen": None, "currency": "CNY"},
+            {"label": "外币报价", "nightly_reference_fen": 1000, "currency": "USD"},
+        ]}
+        params = {"max_nightly_yuan": 400}
+        cards = cards_for("hotel_search", data, params)
+        self.assertEqual([card["title"] for card in cards], ["预算内", "预算边界", "缺少报价", "外币报价"])
+        fields = [{field["label"]: field["value"] for field in card["fields"]} for card in cards]
+        self.assertEqual([row["每晚参考"] for row in fields], ["289 CNY", "400 CNY", "待核实", "10 USD"])
+        self.assertEqual([row.get("预算符合性") for row in fields], [None, None, "待核实", "待核实"])
+        self.assertEqual(len(cards_for("hotel_search", data, {})), 5)
+        summary = query_summary("hotel_search", {"observed": data}, {}, params)
+        self.assertIn("2 家每晚参考价在 400 元以内", summary)
+        self.assertIn("2 家缺少可比较的人民币每晚参考价", summary)
+        self.assertEqual(cards_for("hotel_search", {**data, "candidates": data["candidates"][2:3]}, params), [])
+        no_match = query_summary("hotel_search", {"observed": {**data, "candidates": data["candidates"][2:3]}}, {}, params)
+        self.assertIn("本次返回的酒店中，没有每晚参考价在 400 元以内的酒店", no_match)
 
 
 @unittest.skipUnless(sync_playwright and CHROME.is_file(), "requires installed Chrome and Playwright")
@@ -238,6 +310,29 @@ class WorkbenchBrowser(unittest.TestCase):
         session.page.goto(self.base + "/chat/legacy")
         expect(session.page.locator("#input")).to_be_visible()
 
+    def test_chat_qualifications_are_collapsed_and_keyboard_accessible(self):
+        session, cid = self.session("hotel")
+        page = session.page
+        page.goto(self.base + f"/chat/react/c/{cid}")
+        page.get_by_role("textbox", name="输入旅行问题").fill("请说明有哪些信息要问餐厅。")
+        page.get_by_role("button", name="发送", exact=True).click()
+        row = page.get_by_role("article", name="黔游回复").last
+        disclosure = row.locator("details.react-chat__qualifications > summary")
+        expect(disclosure).to_have_text("待核实（2）")
+        note = row.get_by_text("目标日晚餐营业时间", exact=True)
+        expect(note).to_be_hidden()
+        session.screenshot("qualifications-collapsed.png")
+        disclosure.focus()
+        disclosure.press("Enter")
+        expect(note).to_be_visible()
+        expect(row.get_by_text("是否可以提供不辣菜品", exact=True)).to_be_visible()
+        session.screenshot("qualifications-expanded.png")
+        disclosure.press("Space")
+        expect(note).to_be_hidden()
+        page.reload()
+        expect(disclosure).to_be_visible()
+        expect(note).to_be_hidden()
+
     def test_dismiss_one_chat_suggestion_without_dismissing_independent_offer(self):
         session, cid = self.session("flight")
         page = session.page
@@ -262,6 +357,133 @@ class WorkbenchBrowser(unittest.TestCase):
         hotel.get_by_role("link", name="核对并打开").click()
         expect(page.locator(".query-workbench--hotel")).to_be_visible()
         expect(page.get_by_role("button", name="确认并开始查询")).to_be_enabled()
+
+    def test_chongqing_west_rail_form_can_submit_confirmed_route(self):
+        session, cid = self.session("rail")
+        page = session.page
+        page.goto(self.base + f"/chat/react/c/{cid}")
+        question = ("查 12 月 7 日重庆西到贵阳北的高铁，优先下午 2 点到 5 点到达。"
+                    "给我两趟可比较的车，看看发到时间和二等座参考票价，只查不订。")
+        page.get_by_role("textbox", name="输入旅行问题").fill(question)
+        page.get_by_role("button", name="发送", exact=True).click()
+        page.get_by_role("region", name="火车票建议").get_by_role("link", name="核对并打开").click(timeout=15000)
+        expect(page.locator('[name="origin_city"] option[value="重庆"]')).to_have_count(1, timeout=5000)
+        city = page.get_by_label("出发城市")
+        if not city.input_value():
+            city.select_option("重庆")
+        origin = page.get_by_label("出发车站")
+        if not origin.input_value():
+            origin.select_option(label="重庆西站")
+        if not page.get_by_label("出发日期").input_value():
+            page.get_by_label("出发日期").fill("2026-12-07")
+        if not page.get_by_label("到达城市").input_value():
+            page.get_by_label("到达城市").select_option("贵阳")
+        destination = page.get_by_label("到达车站")
+        if not destination.input_value():
+            destination.select_option(label="贵阳北站")
+        self.assertFalse(any(r.get("result", {}).get("result", {}).get("kind") == "structured_task"
+                             for r in session.api("GET", f"/conversations/{cid}/runs")["items"]))
+        page.get_by_text("更多条件", exact=True).click(timeout=5000)
+        page.get_by_label("优先到达起时").fill("14:00")
+        page.get_by_label("优先到达止时").fill("17:00")
+        page.get_by_label("最多比较车次数").fill("2")
+        with page.expect_response(lambda res: res.request.method == "POST" and res.url.endswith("/messages")) as post:
+            page.get_by_role("button", name="确认并开始查询").click()
+        self.assertEqual(post.value.status, 202, post.value.text())
+        parameters = post.value.request.post_data_json["task_request"]["parameters"]
+        self.assertEqual((parameters["origin"], parameters["destination"], parameters["date"]),
+                         ("chongqing-west", "guiyang-north", "2026-12-07"))
+        self.assertEqual((parameters["arrival_from"], parameters["arrival_to"], parameters["max_results"]),
+                         ("14:00", "17:00", 2))
+        cards = page.locator("[data-candidate-id]")
+        expect(cards).to_have_count(2, timeout=15000)
+        expect(cards.nth(0)).to_contain_text("G1321")
+        expect(cards.nth(1)).to_contain_text("G1323")
+        expect(cards.nth(1)).to_contain_text("待核实")
+        self.assertNotIn("G1400", page.locator(".query-workbench").inner_text())
+        with closing(sqlite3.connect(self.fixture.directory / "travel.sqlite3")) as db:
+            stored = db.execute("SELECT result_json FROM runs WHERE id=?", (post.value.json()["run_id"],)).fetchone()
+        calls = json.loads(stored[0])["trace"]["tools"][0]["provider_calls"]
+        self.assertEqual([call["tool"] for call in calls], ["get-station-code-by-names", "get-tickets"])
+        self.assertEqual(calls[-1]["parameters"]["limitedNum"], 0)
+
+    def test_submitted_hotel_suggestion_does_not_show_conflict_after_completion(self):
+        self._assert_submitted_hotel_result(partial=False)
+
+    def test_submitted_hotel_suggestion_does_not_show_conflict_with_partial_result(self):
+        self._assert_submitted_hotel_result(partial=True)
+
+    def _assert_submitted_hotel_result(self, *, partial):
+        session, cid = self.session("hotel")
+        page = session.page
+        page.goto(self.base + f"/chat/react/c/{cid}")
+        page.get_by_role("textbox", name="输入旅行问题").fill(HOTEL_QUESTION)
+        page.get_by_role("button", name="发送", exact=True).click()
+        offer = page.get_by_role("region", name="酒店建议")
+        expect(offer).to_be_visible(timeout=15000)
+        runs = session.api("GET", f"/conversations/{cid}/runs")["items"]
+        with closing(sqlite3.connect(self.fixture.directory / "travel.sqlite3")) as db:
+            stored, = db.execute("SELECT result_json FROM runs WHERE conversation_id=?", (cid,)).fetchone()
+        trace = json.loads(stored)["trace"]
+        self.assertEqual(len(runs), 1, "the form suggestion is not a hotel query")
+        self.assertEqual(trace["initial_decision_retry"]["reason"], "empty_output_truncation")
+        self.assertEqual(trace["model"][0]["finish_reason"], "length")
+        self.assertEqual(trace["model"][1]["reasoning_effort"], "none")
+        self.assertEqual(sum(not row["tool_schema_hashes"] for row in trace["model"]), 1)
+        offer.get_by_role("link", name="核对并打开").click()
+        area = page.get_by_label("入住区域")
+        if not area.input_value():
+            area.select_option(label="甲秀楼")
+        page.get_by_label("入住日期").fill("2026-12-08" if partial else "2026-12-07")
+        page.get_by_label("退房日期").fill("2026-12-09" if partial else "2026-12-08")
+        page.get_by_label("每晚上限（元，选填）").fill("400", timeout=5000)
+        confirm = page.get_by_role("button", name="确认并开始查询")
+        expect(confirm).to_be_enabled()
+        expect(page.get_by_text("查询已完成。", exact=True)).to_have_count(0)
+        with page.expect_response(lambda res: res.request.method == "POST" and res.url.endswith("/messages")) as post:
+            confirm.click()
+        self.assertEqual(post.value.status, 202, post.value.text())
+        self.assertEqual(post.value.request.post_data_json["task_request"]["parameters"]["max_nightly_yuan"], 400)
+        status = "部分信息待核实，请查看结果。" if partial else "查询已完成。"
+        expect(page.get_by_text(status, exact=True)).to_be_visible(timeout=15000)
+        expect(page.locator("[data-candidate-id]")).to_have_count(2 if partial else 1)
+        expect(page.locator("[data-candidate-id]").first).to_contain_text("喷水池酒店")
+        expect(page.locator(".query-answer")).to_contain_text("1 家每晚参考价在 400 元以内")
+        expect(page.get_by_text("高价酒店", exact=False)).to_have_count(0)
+        expect(confirm).to_be_disabled()
+        expect(page.get_by_text("这项建议已提交、过期或尚未就绪。", exact=False)).to_have_count(0)
+        page.reload(wait_until="networkidle")
+        expect(page.get_by_text(status, exact=True)).to_be_visible(timeout=15000)
+        expect(page.locator("[data-candidate-id]").first).to_contain_text("喷水池酒店")
+        expect(page.get_by_text("这项建议已提交、过期或尚未就绪。", exact=False)).to_have_count(0)
+        expect(page.get_by_text("这条查询建议已失效。", exact=False)).to_have_count(0)
+        expect(confirm).to_be_disabled()
+        if partial:
+            expect(page.locator("[data-candidate-id]").nth(1)).to_contain_text("是否符合预算待核实。")
+            denied = "没有权限确认这项建议。"
+            page.route(re.compile(r"/state\?.*form_type=hotel_search"), lambda route: route.fulfill(
+                status=403, json={"error": {"code": "FORBIDDEN", "message": denied, "retryable": False}},
+            ))
+            page.reload(wait_until="networkidle")
+            expect(page.get_by_role("alert").filter(has_text="此操作未获授权")).to_be_visible()
+            expect(confirm).to_be_disabled()
+
+    def test_cancelled_hotel_suggestion_still_reports_unavailable(self):
+        session, cid = self.session("hotel")
+        page = session.page
+        page.goto(self.base + f"/chat/react/c/{cid}")
+        page.get_by_role("textbox", name="输入旅行问题").fill(HOTEL_QUESTION)
+        page.get_by_role("button", name="发送", exact=True).click()
+        offer = page.get_by_role("region", name="酒店建议")
+        link = offer.get_by_role("link", name="核对并打开")
+        expect(link).to_be_visible(timeout=15000)
+        previous_url = link.get_attribute("href")
+        offer.get_by_role("button", name="取消建议").click()
+        expect(offer.get_by_role("status")).to_have_text("已取消")
+        page.goto(self.base + previous_url)
+        expect(page.get_by_text("这条查询建议已失效。", exact=False)).to_be_visible()
+        expect(page.get_by_text("查询已完成。", exact=True)).to_have_count(0)
+        expect(page.locator("[data-candidate-id]")).to_have_count(0)
 
     def test_hotel(self):
         self.query("hotel")

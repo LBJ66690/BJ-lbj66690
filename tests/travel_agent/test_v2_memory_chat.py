@@ -91,6 +91,107 @@ class MemoryThroughChat(unittest.TestCase):
         self.assertTrue(all("_memory_patches" not in r for r in results))
         self.assertEqual([len(r["trace"]["tools"]) for r in results], [0, 0, 0])
 
+    def test_west_gate_uses_historical_transport_as_reference(self):
+        case = deepcopy(case_fixture("GZ-MULTI-TURN-008"))
+        case["fixtures"].pop("variant", None)
+        questions = ["梵净山那天原来约的是江口东门。", "确认单写西门。", "按确认单重排。",
+                     "先不要保存或订票，只告诉我需要随西门调整哪些交通安排，还有哪些信息没有核实。"]
+        case["conversation"] = [{"role": "user", "content": text} for text in questions]
+        answer = ("改从印江一侧去梵净山西门，核对住宿和接车点。游记记载作者那次在途中换了车。"
+                  "本次是否直达、是否需要换乘、车程和班次待核实。")
+        evidence_id = None
+
+        def call(name, arguments, identifier):
+            return {"tool_calls": [{"id": identifier, "type": "function", "function": {
+                "name": name, "arguments": json.dumps(arguments, ensure_ascii=False)}}]}, "tool_calls"
+
+        def script(body, snapshot, bodies):
+            nonlocal evidence_id
+            step = len(bodies)
+            if step == 1:
+                return self.final("先按东门。", self.patch_from(snapshot, "梵净山东门", "江口东门"))
+            if step == 2:
+                return self.final("按确认单改走西门。", self.patch_from(snapshot, "梵净山西门", "确认单写西门"))
+            self.assertEqual(snapshot["state"]["slots"]["destination"]["value"], "梵净山西门")
+            if step == 3:
+                return call("search_guizhou_knowledge", {"query": "梵净山西门 印江新客站 接驳 棉絮岭",
+                             "historical_only": True}, "local-west")
+            receipts = [json.loads(row["content"]) for row in body["messages"] if row["role"] == "tool"]
+            if step == 4:
+                summary, = receipts
+                self.assertTrue(summary["data"]["historical_only"])
+                evidence_id = summary["evidence_id"]
+                return call("read_observation", {"observation_id": summary["observation_id"],
+                            "cursor": summary["next_cursor"]}, "local-west-detail")
+            if step == 5:
+                return call("finish_answer", {}, "finish-west")
+            if step == 6:
+                self.assertFalse(body.get("tools"))
+                self.assertTrue(any(row.get("evidence_id") == evidence_id for row in receipts))
+            else:
+                notes = snapshot["state"]["previous_traveler_notes"]
+                self.assertTrue(any(note["evidence_id"] == evidence_id for note in notes))
+                self.assertFalse(receipts)
+            return {"content": json.dumps({"kind": "answer", "text": answer,
+                    "uncertainties": ["本次接驳班次和车程待核实"], "evidence_ids": [evidence_id]},
+                    ensure_ascii=False)}, "stop"
+
+        state, results, bodies, _ = self.run_case(case, script, assert_no_trip_writes=True)
+        self.assertEqual(state["slots"]["destination"]["quote"], "确认单写西门")
+        self.assertEqual(len(bodies), 7)
+        for request in bodies[-2:]:
+            instructions = request["messages"][0]["content"]
+            self.assertIn("按该次经历表述", instructions)
+            self.assertIn("适用于本次路段、方向和日期", instructions)
+            self.assertIn("在对应步骤标为待核实", instructions)
+        self.assertEqual([result["trace"]["answer_delivery"]["repair_count"] for result in results[2:]], [0, 0])
+        self.assertTrue(all(result["state"] == "completed" for result in results))
+        self.assertTrue(all(result["assistant_text"].startswith(answer) for result in results[2:]))
+        self.assertEqual([row["name"] for row in results[2]["trace"]["tools"]],
+                         ["search_guizhou_knowledge", "read_observation"])
+        self.assertEqual(results[3]["trace"]["tools"], [])
+
+    def test_lookup_budget_preserves_checked_answer_and_separate_sources(self):
+        from backend.dispatch_budget import LOCAL_LIMITS
+
+        case = deepcopy(case_fixture("GZ-MULTI-TURN-008"))
+        case["fixtures"].pop("variant", None)
+        question = "只查本地知识库，不要联网。黄果树今天门票多少钱？以前出票和游览从哪里开始？"
+        case["conversation"] = [{"role": "user", "content": question}]
+        answer = "游记里先坐观光车入园，再去大瀑布。今天的票价和取票点还需要核实。"
+
+        def tool(name, arguments, identifier):
+            return {"id": identifier, "type": "function", "function": {
+                "name": name, "arguments": json.dumps(arguments, ensure_ascii=False),
+            }}
+
+        def script(body, snapshot, bodies):
+            receipts = [json.loads(row["content"]) for row in body["messages"] if row["role"] == "tool"]
+            if len(bodies) == 1:
+                return {"tool_calls": [tool("search_guizhou_knowledge", {
+                    "query": "安顺黄果树 大瀑布 天星桥 陡坡塘 游记", "historical_only": True,
+                }, "local-lookup")]}, "tool_calls"
+            if len(bodies) == 2:
+                summary, = receipts
+                arguments = {"observation_id": summary["observation_id"], "cursor": summary["next_cursor"]}
+                return {"tool_calls": [tool("read_observation", arguments, "read-first"),
+                                       tool("read_observation", arguments, "read-beyond-limit")]}, "tool_calls"
+            self.assertEqual(len(bodies), 3)
+            self.assertFalse(body.get("tools"))
+            detail = next(receipt for receipt in receipts if receipt.get("page_kind") == "detail")
+            return {"content": json.dumps({"kind": "partial", "text": answer, "uncertainties": [],
+                                            "evidence_ids": [detail["evidence_id"]]}, ensure_ascii=False)}, "stop"
+
+        with patch.dict(LOCAL_LIMITS, {"local.read_observation": 1}):
+            _, results, bodies, _ = self.run_case(case, script, assert_no_trip_writes=True)
+        result, = results
+        self.assertEqual(len(bodies), 3)
+        self.assertEqual(result["trace"]["stop_reason"], "budget_exhausted")
+        self.assertEqual(result["trace"]["answer_delivery"]["repair_count"], 0)
+        self.assertEqual(result["assistant_text"], answer)
+        self.assertTrue(any(item["url"] == "https://www.zhihu.com/tardis/bd/art/620340827"
+                            for item in result["sources"]))
+
     def test_rejected_batch_cannot_invoke_following_tool_or_apply_false_source(self):
         case = deepcopy(case_fixture("GZ-MULTI-TURN-008"))
         case["conversation"] = case["conversation"][:1]

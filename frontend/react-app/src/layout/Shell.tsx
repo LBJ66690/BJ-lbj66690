@@ -39,6 +39,7 @@ export type SidebarProps = {
   onRenameConversation: (id: string, title: string) => void | Promise<void>;
   onDeleteConversation: (id: string) => void | Promise<void>;
   onOpenTrip: (id: string) => void;
+  onOpenPendingPlan?: () => void;
   onLoadMoreConversations?: () => void;
   onLoadMoreTrips?: () => void;
   onThemeChange: (theme: Theme) => void;
@@ -195,8 +196,15 @@ export function Shell(props: SidebarProps & { children: ReactNode }) {
         <div className="trip-sidebar-scroll">
           <details className="trip-sidebar-trips" open>
             <summary>我的行程</summary>
-            {trips.length === 0 && <p className="trip-sidebar-empty">暂无已保存的行程</p>}
+            {trips.length === 0 && !props.onOpenPendingPlan && <p className="trip-sidebar-empty">暂无已保存的行程</p>}
             <ul className="trip-sidebar-list">
+              {props.onOpenPendingPlan && <li>
+                <button type="button" className="trip-sidebar-item"
+                  onClick={() => navigate(() => props.onOpenPendingPlan?.())}>
+                  <span className="trip-sidebar-title">当前对话的行程草案</span>
+                  <small className="trip-sidebar-meta">待确认保存</small>
+                </button>
+              </li>}
               {trips.map(trip => {
                 const selected = activeTripId === trip.trip_id &&
                   (activeTripRevision == null || activeTripRevision === trip.revision);

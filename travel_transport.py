@@ -116,15 +116,15 @@ class WeatherAdapter:
         self.catalog, self.call, self.clock, self.mode = catalog, call, clock, mode
         self.cache = {}
 
-    async def query(self, location_id, day, *, hourly=False, trace=None):
+    async def query(self, location_id, day, *, hourly=False, allow_daily_fallback=False, trace=None):
         now = self.clock()
         point = self.catalog.get(location_id)
         coords = point.coordinates if point else None
-        if not coords or coords["system"] != "WGS84" or point.kind not in {"poi", "entrance"}:
+        if not coords or coords["system"] != "WGS84" or point.kind not in {"poi", "entrance", "city"}:
             return Result("provider_error", reason="unresolved_location")
         if not 0 <= (date.fromisoformat(day)-now.date()).days < 16:
             return Result("provider_error", reason="out_of_window")
-        key = (point.id, coords["system"], coords["latitude"], coords["longitude"], day, hourly)
+        key = (point.id, coords["system"], coords["latitude"], coords["longitude"], day, hourly, allow_daily_fallback)
         cached = self.cache.get(key)
         if cached is not None and timedelta(0) <= now-cached[0] < timedelta(minutes=15):
             event(trace,"m07_weather_cache",location_id=point.id,target_date=day,as_of=cached[1]["as_of"])
@@ -140,7 +140,7 @@ class WeatherAdapter:
         if raw in ({}, []):
             return Result("empty", reason="empty")
         try:
-            data = parse_weather(raw,day,hourly)
+            data = parse_weather(raw, day, hourly, allow_daily_fallback=allow_daily_fallback)
         except (KeyError, TypeError, ValueError):
             return invalid()
         as_of = format_time(self.clock())
@@ -153,7 +153,7 @@ class WeatherAdapter:
         return Result("success", data)
 
 
-def parse_weather(raw, day, hourly):
+def parse_weather(raw, day, hourly, *, allow_daily_fallback=False):
     daily, units = raw["daily"], raw["daily_units"]
     if raw["timezone"] != "Asia/Shanghai" or daily["time"] != [day] or not aligns(daily, WEATHER_FIELDS, 1):
         raise ValueError("找不到对齐的目标日预报")
@@ -164,20 +164,30 @@ def parse_weather(raw, day, hourly):
         raise ValueError("预报数值无效")
     hours = []
     if hourly:
-        values, hour_units = raw["hourly"], raw["hourly_units"]
-        stamps = values["time"]
-        if (not isinstance(stamps,list) or not 1 <= len(stamps) <= 24 or stamps != sorted(set(stamps))
-                or not aligns(values,HOUR_FIELDS,len(stamps))
-                or tuple(hour_units[f] for f in HOUR_FIELDS) != ("°C","%")):
-            raise ValueError("逐时数据未对齐")
-        for stamp, temp, chance in zip(stamps,values[HOUR_FIELDS[0]],values[HOUR_FIELDS[1]],strict=True):
-            when, _ = instant(stamp)
-            if (when is None or when.date().isoformat()!=day or not numeric(temp) or not -90 <= temp <= 65
-                    or not numeric(chance) or not 0 <= chance <= 100):
-                raise ValueError("逐时指标无效")
-            hours.append(dict(at=format_time(when),temperature_c=temp,rain_probability_pct=round(chance)))
+        try:
+            hours = parse_weather_hours(raw, day)
+        except (KeyError, TypeError, ValueError):
+            if not allow_daily_fallback:
+                raise
     return dict(rain_probability_pct=round(risk),temperature_c=[low,high],hourly=hours,
                 units={"temperature":"°C","probability":"%"})
+
+
+def parse_weather_hours(raw, day):
+    values, hour_units = raw["hourly"], raw["hourly_units"]
+    stamps = values["time"]
+    if (not isinstance(stamps, list) or not 1 <= len(stamps) <= 24 or stamps != sorted(set(stamps))
+            or not aligns(values, HOUR_FIELDS, len(stamps))
+            or tuple(hour_units[f] for f in HOUR_FIELDS) != ("°C", "%")):
+        raise ValueError("逐时数据未对齐")
+    hours = []
+    for stamp, temp, chance in zip(stamps, values[HOUR_FIELDS[0]], values[HOUR_FIELDS[1]], strict=True):
+        when, _ = instant(stamp)
+        if (when is None or when.date().isoformat() != day or not numeric(temp) or not -90 <= temp <= 65
+                or not numeric(chance) or not 0 <= chance <= 100):
+            raise ValueError("逐时指标无效")
+        hours.append(dict(at=format_time(when), temperature_c=temp, rain_probability_pct=round(chance)))
+    return hours
 
 
 def rail_option(raw, names, station_codes, day, adults, children):
@@ -209,7 +219,7 @@ class RailAdapter:
     def __init__(self,catalog,call,clock,*,mode):
         self.catalog,self.call,self.clock,self.mode=catalog,call,clock,mode
 
-    async def query(self, from_id, to_id, day, *, adults, children=0, trace=None):
+    async def query(self, from_id, to_id, day, *, adults, children=0, trace=None, full_schedule=False):
         stations = [self.catalog.get(key) for key in (from_id,to_id)]
         if from_id == to_id or any(not s or s.kind!="station" for s in stations):
             return Result("provider_error",reason="unresolved_station")
@@ -226,7 +236,8 @@ class RailAdapter:
                 return Result("provider_error",reason="unresolved_station")
         else:
             return lookup
-        args = dict(date=day,fromStation=codes[0],toStation=codes[1],limitedNum=8,format="json")
+        args = dict(date=day, fromStation=codes[0], toStation=codes[1],
+                    limitedNum=0 if full_schedule else 8, format="json")
         response = await read(self.call,"get-tickets",args,"12306",trace)
         if response.status != "success":
             return response
@@ -236,7 +247,7 @@ class RailAdapter:
         if not raw:
             return Result("empty",reason="empty")
         options = {}
-        for item in raw[:40]:
+        for item in (raw if full_schedule else raw[:40]):
             try:
                 option = rail_option(item,names,codes,day,adults,children)
             except (AttributeError, KeyError, ValueError, TypeError):

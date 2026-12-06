@@ -9,13 +9,13 @@ from zoneinfo import ZoneInfo
 BEIJING = ZoneInfo("Asia/Shanghai")
 _TURN_TIME = ContextVar("travel_turn_time", default=None)
 
-_DATE = r"(?:(?:[1-9]\d{3})[年/-])?\d{1,2}[月/-]\d{1,2}(?:[日号]|(?!\d))"
+_DATE = r"(?:(?:[1-9]\d{3})\s*[年/-]\s*)?\d{1,2}\s*[月/-]\s*\d{1,2}(?:\s*[日号]|(?!\d))"
 _WEEKDAY = r"(?:(?:本|这|下)?周|(?:本|这|下)?星期)[一二三四五六日天]"
 _RELATIVE = {"昨日": -1, "昨天": -1, "今天": 0, "今日": 0, "明天": 1, "明日": 1, "后天": 2}
 DATE_TOKEN = rf"(?:{_DATE}|{_WEEKDAY}|{'|'.join(_RELATIVE)})"
 _SPAN = re.compile(
     rf"(?<!\d)(?P<start>{DATE_TOKEN})"
-    rf"(?:\s*(?:至|到|[~～—–])\s*(?P<end>{DATE_TOKEN}|\d{{1,2}}[日号]))?"
+    rf"(?:\s*(?:至|到|[~～—–])\s*(?P<end>{DATE_TOKEN}|\d{{1,2}}\s*[日号]))?"
 )
 _URL = re.compile(r"https?://[^\s，。；、！？）】「」<>\"']+", re.IGNORECASE)
 

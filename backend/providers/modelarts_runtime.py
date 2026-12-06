@@ -31,16 +31,16 @@ class ModelArtsRuntime(RadeonRuntime):
             raise ValueError("provider_max_output_tokens must be a positive integer")
         self._provider_max_output_tokens = provider_max_output_tokens
 
-    def completion_budget(self, requested, *, reasoning_effort=None, final_repair=False):
+    def completion_budget(self, requested, *, reasoning_effort=None, answer_phase=False, final_repair=False):
         if type(requested) is not int or not 1 <= requested <= self._max_output_tokens:
             raise ValueError("max_tokens must be an integer within the configured output limit")
         effort = self._reasoning_effort if reasoning_effort is None else reasoning_effort
         reserve = 0 if effort == "none" else MODELARTS_REASONING_TOKEN_RESERVE
         provider_total = requested + reserve
         visible = requested
-        if final_repair and reserve:
-            # MaaS exposes a combined cap. Lower effort gives the answer more of
-            # that cap without spending more from the turn's held allowance.
+        if (answer_phase or final_repair) and reserve:
+            # MaaS has a combined cap, so the phase's allocation is a planning
+            # estimate. Use enhanced reasoning without increasing the wire cap.
             effort = "low"
             visible = min(requested * 2, self._max_output_tokens, provider_total)
         budget = CompletionBudget(visible, provider_total - visible, provider_total, effort)

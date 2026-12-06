@@ -84,6 +84,41 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((sent[0]["reasoning_effort"], sent[0]["thinking"], sent[0]["max_tokens"]),
                          ("none", {"type": "disabled"}, 1600))
 
+    async def test_answer_phase_reserves_more_for_text_before_any_truncation(self):
+        bodies, reserved = [], []
+
+        async def send(request):
+            body = json.loads(request.content)
+            bodies.append(body)
+            exhausted = body["reasoning_effort"] == "max"
+            return httpx2.Response(200, json={
+                "choices": [{"finish_reason": "length" if exhausted else "stop",
+                             "message": {"content": None if exhausted else "{\"text\":\"收到\"}"}}],
+                "usage": {"completion_tokens": 5696 if exhausted else 1400,
+                          "completion_tokens_details": {"reasoning_tokens": 5696 if exhausted else 850}},
+            })
+
+        async with ModelArtsRuntime("fixture", reasoning_effort="max", transport=httpx2.MockTransport(send),
+                                    reserve_request=lambda tokens, retry: reserved.append((tokens, retry))) as runtime:
+            answer = runtime.completion_budget(1600, answer_phase=True)
+            ordinary = runtime.completion_budget(1600)
+            self.assertEqual((answer.visible_tokens, answer.reasoning_reserve, answer.provider_max_tokens),
+                             (3200, 2496, 5696))
+            self.assertEqual(ordinary.reasoning_effort, "max")
+            self.assertEqual(runtime.completion_budget(1600, reasoning_effort="none", answer_phase=True)
+                             .provider_max_tokens, 1600)
+            status, result = await runtime.turn([], completion_budget=answer)
+            self.assertEqual(status, 200)
+            self.assertEqual(result["choices"][0]["finish_reason"], "stop")
+            self.assertEqual(result["choices"][0]["message"]["content"], "{\"text\":\"收到\"}")
+            _, ordinary_result = await runtime.turn([], completion_budget=ordinary)
+            self.assertEqual(ordinary_result["choices"][0]["finish_reason"], "length")
+            self.assertIsNone(ordinary_result["choices"][0]["message"]["content"])
+        self.assertEqual([body["reasoning_effort"] for body in bodies], ["low", "max"])
+        self.assertEqual([body["max_tokens"] for body in bodies], [5696, 5696])
+        self.assertEqual(reserved, [(5696, False), (5696, False)])
+        self.assertNotIn("tools", bodies[0])
+
     async def test_completion_limit_rejects_serialized_cap_before_reserving(self):
         reserved = []
         runtime = ModelArtsRuntime("fixture", provider_max_output_tokens=5500,

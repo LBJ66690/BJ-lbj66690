@@ -41,6 +41,7 @@ function Workspace() {
   const [more, setMore] = useState(false);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [trip, setTrip] = useState<Trip | null>(null);
+  const [pendingPlan, setPendingPlan] = useState<{ conversationId: string; draftId: string }>();
   const [binding, setBinding] = useState<TripRef | null>(null);
   const [failure, setFailure] = useState<string>();
   const [theme, setTheme] = useState<Theme>(() => {
@@ -141,7 +142,26 @@ function Workspace() {
       });
     }
   }, [currentConversation, updateDraft]);
-  const afterRun = () => { void loadConversations(undefined, true).catch(guard); void loadTrips().catch(guard); };
+  const loadPendingPlan = useCallback(async (id: string, signal?: AbortSignal) => {
+    const state = await api<{ pending_draft_id?: string }>(
+      "/conversations/" + segment(id) + "/state", { signal });
+    if (!signal?.aborted && cidRef.current === id) {
+      setPendingPlan(state.pending_draft_id ? { conversationId: id, draftId: state.pending_draft_id } : undefined);
+    }
+  }, [api]);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    const controller = new AbortController();
+    void loadPendingPlan(conversationId, controller.signal).catch(() => {});
+    return () => controller.abort();
+  }, [conversationId, loadPendingPlan]);
+
+  const afterRun = () => {
+    void loadConversations(undefined, true).catch(guard);
+    void loadTrips().catch(guard);
+    if (conversationId) void loadPendingPlan(conversationId).catch(() => {});
+  };
   const onOpenChat = (runId?: string) => {
     afterRun();
     navigate(chatPath(conversationId), { state: runId ? { focusRun: runId } : undefined });
@@ -149,6 +169,8 @@ function Workspace() {
 
   if (candidate && !kind) return <Navigate replace to={chatPath(conversationId)} />;
   return <WorkbenchDrafts.Provider value={workbenchDrafts.current}><Shell conversations={conversations} trips={trips}
+    onOpenPendingPlan={pendingPlan && pendingPlan.conversationId === conversationId
+      ? () => navigate(workbenchPath("itinerary", conversationId, { draft: pendingPlan.draftId })) : undefined}
     activeConversationId={conversationId ?? null} activeTripId={trip?.trip_id ?? null} activeTripRevision={trip?.revision ?? null}
     user={owner} theme={theme} onThemeChange={setTheme} title={kind ? workbenchTitles[kind] : active?.title ?? "旅行聊天"}
     hasMoreConversations={Boolean(cursor)} loadingMoreConversations={more}

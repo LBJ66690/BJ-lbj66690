@@ -124,6 +124,7 @@ function HotelPreview({ row, area }: { row: Candidate; area?: string }) {
   return <>
     <p>{valueFor(row, "地址") ?? (area ? area + " · 地址待核实" : "地址待核实")}</p>
     {["房型", "评分"].map(label => valueFor(row, label) && <span className="query-hotel__fact" key={label}>{valueFor(row, label)}</span>)}
+    {valueFor(row, "预算符合性") && <p className="query-provider">是否符合预算待核实。</p>}
     <dl className="query-facts">
       {["每晚参考", "整段参考总价"].map(label => <div key={label}>
         <dt>{label}</dt><dd>{valueFor(row, label) ?? "待核实"}</dd>
@@ -135,7 +136,7 @@ function HotelPreview({ row, area }: { row: Candidate; area?: string }) {
 function HotelDetails({ row, parameters, area }: {
   row: Candidate; parameters: QueryGroup["parameters"]; area?: string;
 }) {
-  const labels = new Set(["地址", "每晚参考", "整段参考总价", "房型", "评分", ...sourceLabels]);
+  const labels = new Set(["地址", "每晚参考", "整段参考总价", "预算符合性", "房型", "评分", ...sourceLabels]);
   const extra = row.fields.filter(field => !labels.has(field.label));
   return <>
     <h3>{row.title}</h3>

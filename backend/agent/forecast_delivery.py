@@ -1,5 +1,5 @@
 """Validate weather claims that bind to measurable fields of the tool's return."""
-from functools import lru_cache
+from functools import lru_cache, partial
 from operator import eq, ge, gt, le, lt
 import re
 
@@ -20,11 +20,21 @@ _RAIN = re.compile(
 _RAIN_REVERSED = re.compile(rf"(?P<pct>\d+(?:\.\d+)?)\s*[%％]\s*(?:的)?{_RAIN_SUBJECT}")
 _TEMPERATURE = re.compile(
     rf"(?:(?P<bound>最高|最低)(?:气温|温度)?|(?P<subject>气温|温度))?"
-    r"\s*(?:约为|大约|约|是|为|有|：|:)?\s*(?P<compare>超过|高于|低于|少于|至少|至多|不超过|不到|[<>≤≥])?\s*"
-    rf"(?P<value>{_NUMBER})\s*(?P<unit>{_UNIT})", re.I)
-_CERTAINTY = re.compile(r"(?:肯定|一定|保证|绝对|确定)(?:不会下雨|不下雨|无雨|会下雨|下雨)|不会下雨|不可能下雨|全天无雨")
+    r"\s*(?:(?P<approx>约为|大约|约)|是|为|有|：|:)?\s*"
+    r"(?P<compare>超过|高于|低于|少于|至少|至多|不超过|不到|[<>≤≥])?\s*"
+    rf"(?P<value>{_NUMBER})\s*(?P<unit>{_UNIT})(?P<around>\s*左右)?", re.I)
+_CERTAINTY = re.compile(
+    r"(?:肯定|一定|保证|绝对|确定)(?:不会下雨|不下雨|无雨|会下雨|下雨)|(?:基本)?不会下雨|不可能下雨|全天无雨")
 _COVERAGE = re.compile(r"(?:预报|天气)(?:的)?覆盖范围\s*(?:是|为|：|:)\s*(?P<area>[^，,。；;\n]+)")
-_RAIN_TIME = re.compile(r"(?:凌晨|早晨|早上|上午|中午|下午|傍晚|晚上|夜间)(?:的)?\s*$")
+_MEASUREMENT_TIME = re.compile(
+    r"(?P<period>凌晨|早晨|早上|上午|中午|下午|傍晚|晚上|夜间|全天|当日)(?:的)?\s*"
+    r"(?:(?:气温|温度)(?:约为|介于|为|约|在|是|：|:)?\s*)?$")
+_CLOCK = r"(?:[01]?\d|2[0-3]):[0-5]\d"
+_CLOCK_INTERVAL = re.compile(rf"(?<!\d)({_CLOCK})\s*(?:至|到|[–—~～-])\s*({_CLOCK})(?!\d)")
+_INTERVAL_LABELS = {"早晨": "上午", "早上": "上午"}
+_RAIN_MEASUREMENTS = {"rain_probability_pct", "rain_certainty"}
+_DAY_MEASUREMENTS = _RAIN_MEASUREMENTS | {"temperature_c", "temperature_low_c",
+                     "temperature_high_c", "temperature_point_c"}
 _SENTENCES = re.compile(r"[^。！？；;\n]+")
 _HYPOTHESIS = re.compile(r"(?:^|[，,:：])\s*(?:如果|假设|若|假如|一旦)[^\n，,。；]{0,24}$")
 _CMP = {"超过": gt, "高于": gt, ">": gt, "低于": lt, "少于": lt, "不到": lt, "<": lt,
@@ -60,6 +70,10 @@ def _scopes(forecasts, question):
     return scopes
 
 
+def _rounded_equals(expected, actual, *, places):
+    return round(float(expected), places) == actual
+
+
 def _measurements(sentence):
     matches = []
     for match in _RAIN.finditer(sentence):
@@ -77,7 +91,10 @@ def _measurements(sentence):
         if match["unit"] == "度" and not (match["subject"] or match["bound"]):
             continue  # A bare degree may describe slope, direction or another non-weather dimension.
         field = {"最高": "temperature_high_c", "最低": "temperature_low_c"}.get(match["bound"], "temperature_point_c")
-        matches.append((match, field, float(match["value"]), _CMP.get(match["compare"], eq)))
+        compare = _CMP.get(match["compare"], eq)
+        if compare is eq and (match["approx"] or match["around"]):
+            compare = partial(_rounded_equals, places=len(match["value"].partition(".")[2]))
+        matches.append((match, field, float(match["value"]), compare))
     for match in _CERTAINTY.finditer(sentence):
         denied = r"(?:不代表|不等于|不能保证|无法保证|并非|并不意味着)[^，,]{0,12}$|(?:不能|无法|不)\s*$"
         if not re.search(denied, sentence[:match.start()]):
@@ -103,7 +120,7 @@ def _matches(field, actual, expected, compare):
     if field == "temperature_point_c":
         return any(compare(endpoint, actual) for endpoint in expected)
     if field == "rain_certainty":
-        return False
+        return actual == "基本不会下雨" and expected["rain_probability_pct"] == 0
     if field == "coverage":
         return expected is not None and expected in actual
     if field in {"rain_probability_pct", "temperature_low_c", "temperature_high_c"}:
@@ -114,6 +131,15 @@ def _matches(field, actual, expected, compare):
 def _diagnostic(field, expected, actual, evidence_id):
     return {"code": "claim_conflict", "field": field, "expected": expected, "actual": actual,
             "evidence_id": evidence_id}
+
+
+def _period_reading(data, period, interval):
+    periods = data.get("weather_periods", {})
+    label = _INTERVAL_LABELS.get(period, period) if interval else period
+    reading = periods.get(label)
+    if reading and (interval is None or (reading["from"], reading["through"]) == interval):
+        return reading
+    return None
 
 
 def forecast_claim_conflicts(text, forecasts, question=""):
@@ -129,6 +155,7 @@ def forecast_claim_conflicts(text, forecasts, question=""):
         previous = 0
         date_label = None
         place_label = None
+        period, interval = None, None
         for match, field, actual, compare in _measurements(sentence):
             # Bind only the metadata leading into this claim, not unrelated dates or places
             # which appear later in advice or around another forecast.
@@ -137,8 +164,16 @@ def forecast_claim_conflicts(text, forecasts, question=""):
             if spans := date_spans(segment):
                 span = spans[-1]
                 date_label = (span.start.isoformat(), span.end.isoformat())
+                period, interval = None, None
             if places := list(place_pattern.finditer(segment)):
                 place_label = places[-1][0]
+                period, interval = None, None
+            if time_scope := _MEASUREMENT_TIME.search(segment):
+                period, interval = time_scope["period"], None
+            elif (clock_scope := _CLOCK_INTERVAL.search(segment)) and (
+                    time_scope := _MEASUREMENT_TIME.search(segment[:clock_scope.start()].rstrip(" （("))):
+                period = time_scope["period"]
+                interval = tuple(value.zfill(5) for value in clock_scope.groups())
             candidates = scopes
             if place_label and field != "coverage":
                 candidates = [scope for scope in scopes if place_label in scope[1]]
@@ -157,11 +192,17 @@ def forecast_claim_conflicts(text, forecasts, question=""):
                     issues.append(_diagnostic("date", expected["date"], actual_date, ref))
                     continue
                 candidates = dated
-            if field == "rain_probability_pct" and (period := _RAIN_TIME.search(segment)):
-                data, _, ref = candidates[0]
-                issues.append(_diagnostic("rain_probability_period", {"scope": "day", "date": data["date"]},
-                                          period[0].rstrip("的 "), ref))
-                continue
+            if field in _DAY_MEASUREMENTS and (interval or period not in (None, "全天", "当日")):
+                timed = [(reading, labels, ref) for data, labels, ref in candidates
+                         if (reading := _period_reading(data, period, interval))]
+                if timed:
+                    candidates = timed
+                else:
+                    data, _, ref = candidates[0]
+                    field = "rain_probability_period" if field in _RAIN_MEASUREMENTS else "temperature_period"
+                    issues.append(_diagnostic(field, {"scope": "day", "date": data["date"]},
+                                              interval or period, ref))
+                    continue
             values = [(_expected(data, field), ref) for data, _, ref in candidates]
             if not any(_matches(field, actual, expected, compare) for expected, _ in values):
                 expected, ref = values[0]

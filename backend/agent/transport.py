@@ -82,6 +82,7 @@ TOOL_SCHEMAS = {
     "weather_forecast": {
         "place": {"type": "string", "minLength": 1, "maxLength": 100},
         "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"},
+        "hourly": {"type": "boolean", "description": "需要核对某个时段时传 true。读取对应时段原值；仅有全天数据时，说明该时段待核实。"},
     },
     "route": {
         "origin": {"type": "string", "minLength": 1, "maxLength": 100},
@@ -91,7 +92,13 @@ TOOL_SCHEMAS = {
 }
 DESCRIPTIONS = {
     RAIL_TICKETS: "12306 实际列车查询。填用户给出的出发站、到达站及北京时间日期。出发与到达站不可交换。座席为单张参考，门到门费用及末段未查时保持未知。",
-    "weather_forecast": "景点天气。place 填用户问到的景点名，可用同一句中的旅行目的地，date 用北京时间 YYYY-MM-DD。",
+    "weather_forecast": (
+        "指定地点和日期的天气预报。place 填用户问到的地点，date 用北京时间 YYYY-MM-DD。"
+        "需要具体时段时传 hourly=true。引用对应时段的气温原值和最大降雨概率；全天值单独标明。"
+        "直接回答游客问的时段，照该时段回执写名称和起止时间。其他时段若只用于穿衣建议，可以定性说明。"
+        "最大降雨概率是该时段各小时概率的最大值，不说明雨量或雨量分布。"
+        "没有对应时段回执时说明待核实，可按全天预报给有条件的衣伞建议。"
+    ),
     "route": "查询两点间的 OSM 路线。origin 与 destination 支持地点目录中的 id 或名称。若已有地点结果，使用所选起终点的 id；多个候选仍需用户选择时先询问。mode 为 car 或 walk。结果含实际使用的起终点、distance_m（米）和 duration_s（秒），是静态路网估算。",
 }
 
@@ -116,7 +123,23 @@ def adapt_catalog(entries):
         yield {**entry, "description": DESCRIPTIONS[name].replace("12306", "飞常准 Tripmatch") if tripmatch else DESCRIPTIONS[name],
                "provider_schema": entry["input_schema"],
                "input_schema": {"type": "object", "additionalProperties": False,
-                                "properties": properties, "required": list(properties)}}
+                                "properties": properties,
+                                "required": [field for field in properties if field != "hourly"]}}
+
+
+def weather_periods(hourly):
+    """Summarize only time windows with all expected local China hourly readings."""
+    by_time = {row["at"][11:16]: row for row in hourly}
+    periods = {}
+    for label, start, stop in (("凌晨", 0, 6), ("上午", 6, 12), ("下午", 12, 18), ("晚上", 18, 24)):
+        times = [f"{hour:02d}:00" for hour in range(start, stop)]
+        if all(at in by_time for at in times):
+            rows = [by_time[at] for at in times]
+            temperatures = [row["temperature_c"] for row in rows]
+            periods[label] = {"from": times[0], "through": times[-1],
+                              "temperature_c": [min(temperatures), max(temperatures)],
+                              "rain_probability_pct": max(row["rain_probability_pct"] for row in rows)}
+    return periods
 
 
 def tripmatch_rail(payload, stations, day, adults, children, clock):
@@ -187,7 +210,7 @@ class TransportCalls:
                      or re.search(r"贵阳(?:市)?(?!北站|东站|站|机场|龙洞堡)", context))):
             return self.directory.get("jiaxiu-entry")
         try:
-            return self.point(requested, {"poi", "entrance"})
+            return self.point(requested, {"poi", "entrance", "city"})
         except MCPRegistryError:
             matches = [point for point in self.directory.entities.values()
                        if point.kind in {"poi", "entrance"} and point.coordinates
@@ -346,7 +369,7 @@ class TransportCalls:
                 "tax_status": "unknown", "door_to_door_min": None, "total_fen": None,
                 "note": "per_traveler_base_fen 是单人裸票参考，税费未含，不能当作多人总价。reference_fen 仅在 party_status=known 时是全组机票参考；机场接驳、候机缓冲、门到门总价与耗时待核实。"}
 
-    async def rail(self, tool, arguments):
+    async def rail(self, tool, arguments, *, full_schedule=False):
         stations = []
         basis = "explicit_stations"
         for point, key in zip((self.origin, self.destination), ("origin", "destination")):
@@ -420,7 +443,8 @@ class TransportCalls:
             result = tripmatch_rail(raw, stations, day, adults, children, self.clock())
         else:
             result = await RailAdapter(self.directory, invoke, self.clock, mode="live").query(
-                stations[0].id, stations[1].id, day, adults=adults, children=children)
+                stations[0].id, stations[1].id, day, adults=adults, children=children,
+                full_schedule=full_schedule)
         if result.status != "success":
             error = MCPRegistryError(result.reason or result.status)
             error.provider_calls = provider_calls
@@ -456,10 +480,11 @@ class TransportCalls:
         city_reference = (point.id == "jiaxiu-entry" and len(cities) == 1 and cities[0].id == "guiyang")
         label = "贵阳市区" if city_reference else point.label
         coverage = ("甲秀楼附近参考点的预报网格" if city_reference
-                    else point.weather_area or f"{point.label}坐标周边")
+                    else point.weather_area or (f"{point.label}市区参考点的预报网格" if point.kind == "city"
+                                                else f"{point.label}坐标周边"))
         return point, target, label, coverage
 
-    async def call(self, tool, arguments, *, model_route=False):
+    async def call(self, tool, arguments, *, model_route=False, full_rail_schedule=False):
         if not Draft202012Validator(tool["input_schema"]).is_valid(arguments):
             raise MCPRegistryError("invalid_arguments")
 
@@ -468,17 +493,19 @@ class TransportCalls:
             return data.get("result", data)
 
         if tool["original_name"] == RAIL_TICKETS:
-            return await self.rail(tool, arguments)
+            return await self.rail(tool, arguments, full_schedule=full_rail_schedule)
         if tool["original_name"] == "search_flights":
             return await self.flight(tool, arguments)
         if tool["original_name"] == "weather_forecast":
             point, target, label, coverage = self.weather_input(arguments)
+            hourly = arguments.get("hourly", False)
             result = await WeatherAdapter(self.directory, invoke, self.clock, mode="live").query(
-                point.id, target.isoformat()
+                point.id, target.isoformat(), hourly=hourly, allow_daily_fallback=True
             )
             if result.status != "success":
                 raise MCPRegistryError(result.reason or result.status)
-            return {"location": label, "date": target.isoformat(), "coverage": coverage, **result.data}
+            return {"location": label, "date": target.isoformat(), "coverage": coverage, **result.data,
+                    **({"weather_periods": weather_periods(result.data["hourly"])} if hourly else {})}
 
         def resolve_endpoint(bound_point, label):
             matches = self.directory.resolve(label)

@@ -93,7 +93,7 @@
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 12px;
 }
-.react-chat__examples button, .react-chat__result, .react-chat__qualifications {
+.react-chat__examples button, .react-chat__result {
   color: var(--trip-text, #202d26);
   background: var(--trip-panel, #fff);
   border: 1px solid var(--trip-border, #e1e6df);
@@ -196,7 +196,8 @@
 .react-chat__message-actions button:hover, .react-chat__editing button:hover { text-decoration: underline; }
 .react-chat__copy { display: inline-flex; gap: 6px; align-items: center; }
 .react-chat__activity { margin: 0 0 12px; border-inline-start: 2px solid var(--trip-border, #e1e6df); padding-inline-start: 12px; }
-.react-chat__activity summary, .react-chat__sources summary, .react-chat__disclosure summary {
+.react-chat__activity summary, .react-chat__sources summary, .react-chat__disclosure summary,
+.react-chat__qualifications summary {
   cursor: pointer;
   color: var(--trip-muted, #54635b);
   font-size: 13px;
@@ -206,7 +207,7 @@
 .react-chat__activity li { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-block: 5px; font-size: 13px; }
 .react-chat__activity li span:not(:first-child) { color: var(--trip-muted, #54635b); }
 .react-chat__sources, .react-chat__result, .react-chat__qualifications { margin-block-start: 12px; }
-.react-chat__result h3, .react-chat__qualifications h3 { margin: 0; font-size: 15px; }
+.react-chat__result h3 { margin: 0; font-size: 15px; }
 .react-chat__result p, .react-chat__qualifications ul { margin: 4px 0 0; }
 .react-chat__result a { display: inline-flex; align-items: center; min-height: 44px; }
 .react-chat__record { margin-block-start: 10px; border-block-start: 1px solid var(--trip-border, #e1e6df); padding-block-start: 8px; }

@@ -93,7 +93,7 @@ function ResultPreview({
     return [{ title, fields }];
   }) : [];
   const detail = fieldString(typed.title ?? typed.reason);
-  if (!title) return ["answer", "error", "clarification", "cancelled"].includes(String(typed.kind))
+  if (!title) return ["answer", "error", "clarification", "cancelled", "taxi_quote"].includes(String(typed.kind))
     ? null : <p className="react-chat__result">暂不支持此卡片。</p>;
   return <section className="react-chat__result" aria-label={title}>
     <h3>{title}</h3>
@@ -192,9 +192,10 @@ export const MessageRow = memo(function MessageRow({
       <ResultExtras result={typed}/>
     </>}
     {businessControls}
-    {qualifications.length > 0 && <section className="react-chat__qualifications" aria-label="待核实">
-      <h3>待核实</h3><ul>{qualifications.map(note => <li key={note}>{note}</li>)}</ul>
-    </section>}
+    {qualifications.length > 0 && <details className="react-chat__qualifications">
+      <summary>待核实（{qualifications.length}）</summary>
+      <ul>{qualifications.map(note => <li key={note}>{note}</li>)}</ul>
+    </details>}
     {!running && <Sources sources={result?.sources}/>}
     {!running && <div className="react-chat__message-actions">
       {text && <CopyAction text={text}/>}

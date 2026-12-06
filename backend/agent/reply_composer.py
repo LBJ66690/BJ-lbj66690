@@ -173,11 +173,17 @@ class ReplyComposer:
         if memory.get("manual_query_groups"):
             messages[0]["content"] += (
                 "\nmanual_query_groups 是用户手动操作实际获得、仍有权限查看的历史查询。"
+                "各组的 selected_candidate_id 表示游客显式选中的候选，可以同时有车次、航班和酒店。选中不代表预订。"
                 "displayed_order 是各组页面上的原展示顺序，可用于理解‘第二家’等指代；"
                 "结合本次话语和当前范围定位具体组和候选。组间确有歧义才追问。"
                 "说明取舍或回顾时沿用该组实际结果；证据仅放在 evidence_ids，"
                 "不要把上次价格或库存当作实时信息，也不要把讨论写成选定、重查或预订。"
             )
+            if any(group["task_type"] == "hotel_search" for group in memory["manual_query_groups"]):
+                messages[0]["content"] += (
+                    "用户只补充影响住宿的条件时，直接进入作答，在终稿同时提交有原话来源的会话条件更新。"
+                    "按新条件回应，人数、日期或地点变了就说明需重核的实际原因，省略不适用旧报价的数值和证据 ID。"
+                )
         if session is not None and any(offer.get("observation_id") for offer in memory.get("candidate_context_refs", ())):
             messages[0]["content"] += (
                 "\ncandidate_context_refs 中有 observation_id 的条目是上次实际展示的报价或班次。"
@@ -320,7 +326,7 @@ class ReplyComposer:
             text = "按全程所有人合计的口径估算，" + text
         return {**final, "text": text}
 
-    def expand_facts(self, final, rows, *, composite=False):
+    def expand_facts(self, final, rows, *, composite=False, card_refs=()):
         """Resolve optional numbered references against this decoded answer's own evidence list."""
         text = final["text"]
         if "【资料" not in text:
@@ -336,15 +342,21 @@ class ReplyComposer:
         def expand(match):
             index = int(match[1]) - 1
             refs = final["evidence_ids"]
-            if not 0 <= index < len(refs) or refs[index] not in facts or refs[index] in used:
+            if not 0 <= index < len(refs) or refs[index] in used:
                 raise ValueError("unknown_evidence")
-            row = facts[refs[index]]
-            if row["name"] == knowledge_tool:
-                # The final response attributes the model's synthesis to the sources it read.
+            ref = refs[index]
+            if ref in card_refs:
+                used.add(ref)
+                return ""
+            if ref not in facts:
+                raise ValueError("unknown_evidence")
+            row = facts[ref]
+            if row["name"] in {knowledge_tool, "dining_search"}:
+                # These receipts support the model's summary without expanding the whole list.
                 used.add(refs[index])
                 return ""
             if row["name"] not in {"resolve_guizhou_place", "weather_forecast", "route", "hotel_search",
-                                   "get-tickets", "search_flights", "taxi_quote", "family_fare", "cost_summary", "dining_search"}:
+                                   "get-tickets", "search_flights", "taxi_quote", "family_fare", "cost_summary"}:
                 raise ValueError("invalid_final_text")
             if row["name"] in {"weather_forecast", "route"}:
                 prefix = text[:match.start()].rsplit("\n", 1)[-1].rstrip()

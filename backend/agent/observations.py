@@ -19,7 +19,7 @@ READ_OBSERVATION_SPEC = {
 
 # Field projections preserve date, monetary scope and source metadata separately from candidate pages.
 FIELDS = {
-    "weather_forecast": "location date coverage temperature_c rain_probability_pct provider source_url",
+    "weather_forecast": "location date coverage temperature_c rain_probability_pct weather_periods provider source_url",
     "route": "origin destination origin_id destination_id origin_basis origin_coordinate_source "
              "destination_coordinate_source coordinate_system mode distance_m duration_s estimated provider source_url",
     "get-tickets": "origin destination date adults children currency checked_at station_basis provider source_url "
@@ -197,7 +197,7 @@ def references(data, page_rows=()):
     return list(seen.values())
 
 
-def visitor_sources(archive, evidence_ids, answer):
+def visitor_sources(archive, evidence_ids, answer, *, include_knowledge=False):
     """Project only source metadata that the delivered answer can attribute."""
     from travel_evidence_reader import original_url
 
@@ -216,7 +216,7 @@ def visitor_sources(archive, evidence_ids, answer):
                      if isinstance(item, dict) and item.get("data_mode") != "snapshot"]
         elif tool == "search_guizhou_knowledge":
             scope = "history" if body.get("historical_only") else "local_kb"
-            items = [(item, scope, False) for item in body.get("hits", ()) if isinstance(item, dict)]
+            items = [(item, scope, include_knowledge) for item in body.get("hits", ()) if isinstance(item, dict)]
         elif tool == "web_fetch":
             items = [(item, "web", False) for item in body.get("results", ()) if isinstance(item, dict)]
         elif tool in live_tools:
@@ -238,7 +238,8 @@ def visitor_sources(archive, evidence_ids, answer):
                 packet["url"] = url
             if isinstance(stamp, str):
                 packet["applicable_at"] = stamp[:64]
-            sources.setdefault((scope, url, packet.get("title")), packet)
+            title_key = None if tool == KNOWLEDGE_TOOL and url else packet.get("title")
+            sources.setdefault((scope, url, title_key), packet)
     return list(sources.values())[:12]
 
 
@@ -349,6 +350,8 @@ class ObservationStore:
         primary = next((key for key in fields if isinstance(data.get(key), list)), None)
         clean = {key: bounded_details(value, omitted, key=key)
                  for key, value in data.items() if key in projection and key != primary}
+        if tool == "route" and "distance_m" in clean:
+            clean["distance_basis"] = "road_route"
         next_offset = None
         page_rows = ()
         if primary is not None:

@@ -209,10 +209,15 @@ def manual_query_groups(state, conversation, stamp):
     groups = [group for group in active_groups(state) if group.get("conversation_id") == conversation
               and group.get("evidence_ids") and current(group, stamp)]
     projected = []
-    for group in groups[-3:]:
+    recent = {group["query_id"] for group in groups[-3:]}
+    for group in groups:
+        selected_id = group.get("selected_candidate_id")
+        if not selected_id and group["query_id"] not in recent:
+            continue
         cards = [{"candidate_id": card["candidate_id"], "title": card["title"],
                   "displayed_order": order, "fields": card["fields"]}
-                 for order, card in enumerate(group["cards"][:8], 1)]
+                 for order, card in enumerate(group["cards"], 1)
+                 if card["candidate_id"] == selected_id or (order <= 8 and group["query_id"] in recent)]
         if cards:
             projected.append({key: group.get(key) for key in (
                 "task_type", "query_id", "created_at", "expires_at", "parameters",
@@ -989,10 +994,15 @@ class ChatService:
                     transport = TransportCalls(self.registry, [question])
                     places = {point.id: point.label for point in transport.directory.entities.values()
                               if point.kind == "poi" and any(name in question for name in (point.label, *point.aliases))}
-                    place = next(iter(places.values())) if len(places) == 1 else (
-                        "贵阳" if not places and re.search(r"贵阳(?:市)?(?!北站|东站|站|机场|龙洞堡)", question) else None)
-                    if not place or len(dates) != 1:
-                        return reply(run_id, "needs_input", "请填写一个景点或贵阳，以及一个查询日期。", "clarification", trace)
+                    if not places:
+                        places = {point.id: point.label for point in transport.directory.entities.values()
+                                  if point.kind == "city" and point.coordinates
+                                  and any(name in question for name in (point.label, *point.aliases))}
+                        if re.search(r"贵阳(?:市)?(?!北站|东站|站|机场|龙洞堡)", question):
+                            places["guiyang"] = "贵阳"
+                    if len(places) != 1 or len(dates) != 1:
+                        return reply(run_id, "needs_input", "请填写一个城市或景点，以及一个查询日期。", "clarification", trace)
+                    place = next(iter(places.values()))
                     catalog = await self.catalog({"open-meteo"})
                     tool = next((entry for entry in catalog if entry["original_name"] == "weather_forecast"), None)
                     if tool is None:
@@ -1328,7 +1338,8 @@ class ChatService:
 
             def session_weather_scope(arguments):
                 point, target, label, coverage = transport.weather_input(arguments)
-                return (point.id, point.coordinates, target.isoformat(), label, coverage)
+                return (point.id, point.coordinates, target.isoformat(), label, coverage,
+                        arguments.get("hourly", False))
 
             result = await run_agent(tool_question, model, LimitedCalls(), catalog,
                                    run_id=run_id, prior_messages=prior, emit=emit,
@@ -1462,8 +1473,14 @@ class ChatService:
         if archive := result["trace"].pop("_observation_archive", None):
             result["_observation_archive"] = archive
             from backend.agent.observations import visitor_sources
-            if references := visitor_sources(archive, result.get("evidence_ids", ()), delivered):
-                result["sources"] = references
+            references = visitor_sources(
+                archive, result.get("evidence_ids", ()), delivered,
+                include_knowledge=not delivery.get("accepted_final_text"))
+            sources = result.get("sources", [])
+            seen = {(item.get("scope"), item.get("url")) for item in sources if item.get("url")}
+            sources.extend(item for item in references if (item.get("scope"), item.get("url")) not in seen)
+            if sources:
+                result["sources"] = sources[:12]
         activity = {}
         for row in completed_tools:
             call_id, name = row.get("id"), row.get("name") or row.get("tool")

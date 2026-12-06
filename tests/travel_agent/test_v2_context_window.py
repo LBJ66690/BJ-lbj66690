@@ -117,6 +117,50 @@ class ConversationWindow(unittest.TestCase):
         self.assertIn("聊天记录", str(packed[:-1]))
         self.assertIn("new", str(packed[:-1]))
 
+    def test_tool_free_final_reuses_measured_prefix_without_dropping_history(self):
+        from backend.agent.context_manager import ContextManager
+
+        conditions = [
+            "我们一家三口第一次来贵州，周一到周五共五天，从贵阳进出。",
+            "孩子才五岁，午饭后通常得睡一个半小时，爸妈不会另外跟来。",
+            "第一天下午才到，我只想入住、附近吃顿饭。",
+            "第二天想带孩子看黄果树，走不完的可以舍。",
+            "第二、第三晚想住同一家酒店，第三天别叫我们搬箱子。",
+        ]
+        history = [{"role": "user", "content": text, "id": str(i)} for i, text in enumerate(conditions)]
+        manager = ContextManager(history)
+        manager.context_limit = 32 * 1024  # Reproduce the original 32K boundary.
+        system = "来源核对与用户条件须保留。" * 625
+        exchange = [
+            {"role": "user", "content": "先按天给个能休息的草案，周五下午要回贵阳出发，不用订。"},
+            {"role": "assistant", "tool_calls": [{"id": "search"}]},
+            {"role": "tool", "tool_call_id": "search", "content": "知识库的已有回执" * 550},
+        ]
+        before = [{"role": "system", "content": system + "可按需回读。"}, *exchange]
+        tools = [{"function": {"name": "read_observation"}}]
+        with_tools, previous, fits = manager.pack(before, tools, 5696)
+        self.assertTrue(fits)
+        self.assertEqual([row["content"] for row in with_tools[1:6]], conditions)
+        manager.observe_usage({"prompt_tokens": 12904}, previous["input_token_estimate"])
+
+        details = [
+            {"role": "assistant", "tool_calls": [{"id": "read"}]},
+            {"role": "tool", "tool_call_id": "read", "content": "已读的黄果树游览详情" * 550},
+        ]
+        after = [{"role": "system", "content": system + "本次只输出终稿。"}, *exchange, *details]
+        packed, info, fits = manager.pack(after, [], 5696)
+        self.assertGreater(info["raw_input_token_estimate"] + 5696 + 512, manager.context_limit)
+        self.assertTrue(fits)
+        self.assertEqual(packed[0], after[0])
+        self.assertEqual([row["content"] for row in packed[1:6]], conditions)
+        self.assertEqual(packed[6:], after[1:])
+        self.assertEqual(info["tool_schema_count"], 0)
+        self.assertLessEqual(info["input_token_estimate"] + 5696 + 512, manager.context_limit)
+
+        # A genuinely large new response must still fail under the same window.
+        details[-1] = {**details[-1], "content": "超长新资料" * 3000}
+        self.assertFalse(manager.pack(after[:-2] + details, [], 5696)[2])
+
     def test_reported_usage_calibrates_only_repeated_input(self):
         from backend.agent.context_manager import ContextManager
         manager = ContextManager([])

@@ -19,6 +19,7 @@ const stateLabels = {
   needs_input: "需要补充查询条件。", failed: "查询失败。", cancelled: "查询已取消。",
   interrupted: "查询中断。",
 } as const;
+const unavailableSuggestion = "这项建议已提交、过期或尚未就绪。可以返回聊天核对，也可继续查看已保存的结果。";
 const formConflict = (error: unknown) => error instanceof ApiError && [403, 409, 410].includes(error.status);
 const uncertainPost = (error: unknown) => error instanceof ApiError && (error.status === 0 || error.status >= 500);
 
@@ -66,9 +67,11 @@ function QueryPage({ kind, conversationId, tripRef, suggestion, onOpenChat, onAs
     } catch (error) {
       if (controller.signal.aborted) return;
       if (suggestionId && formConflict(error)) {
-        setFormError("这项建议已提交、过期或尚未就绪。可以返回聊天核对，也可继续查看已保存的结果。");
         const current = await api<Snapshot>(path + "/state", { signal: controller.signal }).catch(() => undefined);
-        if (!controller.signal.aborted) setSnapshot(previous => current ?? (previous && { ...previous, form_context: undefined }));
+        if (!controller.signal.aborted) {
+          setSnapshot(previous => current ?? (previous && { ...previous, form_context: undefined }));
+          setFormError(error instanceof ApiError && error.status === 403 ? describeError(error) : unavailableSuggestion);
+        }
       } else {
         setSnapshot(current => current && { ...current, form_context: undefined });
         setFormError(describeError(error));
@@ -133,6 +136,10 @@ function QueryPage({ kind, conversationId, tripRef, suggestion, onOpenChat, onAs
   const currentScope = Boolean(group && snapshot && group.tripContextId === (snapshot.trip_context_id ?? 1) &&
     group.tripId === tripId && group.tripRevision === tripRevision);
   const currentGroup = Boolean(currentScope && group && now < group.expiresAt);
+  const submittedSuggestionWithResult = Boolean(suggestionId && currentScope &&
+    (run?.state === "completed" || run?.state === "partial") &&
+    run.result?.result?.suggestion_id === suggestionId && snapshot?.suggestion_states?.[suggestionId] === "submitted");
+  const visibleFormError = submittedSuggestionWithResult && formError === unavailableSuggestion ? "" : formError;
   const validation = validateQuery(kind, draft.values, catalog);
   const differsFromResult = group && Object.values(draft.sources).includes("draft") && ("field" in validation ||
     Object.entries(validation.parameters).some(([field, value]) =>
@@ -278,17 +285,27 @@ function QueryPage({ kind, conversationId, tripRef, suggestion, onOpenChat, onAs
     else setAsked({ target, text });
   }
 
+  const selections = snapshot?.selected_query_items ?? [];
+  const selected = selections.find(item => item.query_id === group?.id);
+
   return <section className={`query-workbench query-workbench--${kind}`} data-workbench={kind} aria-labelledby="query-workbench-title">
     <header className="query-workbench__header">
       <div><h2 id="query-workbench-title">{config.title}</h2><p>{config.note}</p></div>
       <button type="button" onClick={() => onOpenChat(runId ?? undefined)}>返回聊天</button>
     </header>
     <div className="query-workbench__body">
+      {selections.length > 0 && <section className="query-answer" aria-label="已选候选">
+        <h3>已选候选</h3>
+        <ul>{selections.map(item => <li key={item.query_id}>
+          {item.title}{item.date && <> · <time dateTime={item.date}>{item.date}</time></>}
+        </li>)}</ul>
+        <p>这些是你选中的查询结果，尚未预订。</p>
+      </section>}
       <TaskForm api={api} kind={kind} catalog={catalog} draft={draft} suggestion={suggestion} error={fieldError}
         disabled={formLocked} enabled={formEnabled} onUpdate={update} onSubmit={submit} onFieldError={setFieldError} />
       {catalogError && <p className="query-notice" role="alert">地点目录暂不可读。{catalogError}
         {" "}<button type="button" onClick={() => setCatalogAttempt(value => value + 1)}>重试读取目录</button></p>}
-      {formError && <p className="query-notice" role="alert">{formError}
+      {visibleFormError && <p className="query-notice" role="alert">{visibleFormError}
         {!formEnabled && !formLoading && <button type="button" onClick={() => { setFormError(""); void readForm(); }}>
           刷新查询条件</button>}</p>}
       <div className="query-run-status" role="status">
@@ -303,7 +320,7 @@ function QueryPage({ kind, conversationId, tripRef, suggestion, onOpenChat, onAs
       {runError && <p className="query-notice" role="alert">{runError}</p>}
       {actionError && <p className="query-notice" role="alert">{actionError}</p>}
       {run?.result?.assistant_text && <p className="query-answer">{run.result.assistant_text}</p>}
-      {group && <QueryCandidates key={group.id} group={group} kind={kind} selected={snapshot?.selected_query_candidate}
+      {group && <QueryCandidates key={group.id} group={group} kind={kind} selected={selected ?? snapshot?.selected_query_candidate}
         hotelArea={catalog?.hotel_areas.find(row => row.id === group.parameters.place_id)?.label}
         actionEnabled={currentGroup} dispatching={formLocked} onAsk={ask}
         onRefresh={currentScope && group.cards.length ? () => {

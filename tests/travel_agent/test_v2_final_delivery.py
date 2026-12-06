@@ -54,23 +54,23 @@ class FinalDelivery(IsolatedAsyncioTestCase):
         self.assertNotIn("一段仅供参考", result["assistant_text"])
         self.assertEqual(result["state"], "partial")
 
-    def test_knowledge_links_do_not_attribute_an_answer_to_the_first_hit(self):
+    def test_knowledge_sources_only_display_metadata_from_cited_packets(self):
         from backend.agent.knowledge import NAME
-        from backend.agent.runtime import partial_from_observations, with_knowledge_source
+        from backend.agent.runtime import knowledge_sources, partial_from_observations
 
-        hits = [{"title": "原帖甲", "source_url": "https://example.org/a", "excerpt": "需要综合的完整原话"},
-                {"title": "原帖乙", "source_url": "https://example.org/b", "excerpt": "另一段完整原话"}]
-        rows = [{"name": NAME, "status": "PASS", "observation_evidence_id": "e1", "observed": {"hits": hits}}]
-        self.assertEqual(with_knowledge_source("建议早点出发。", rows, evidence_ids=[]), "建议早点出发。")
-        linked = with_knowledge_source("建议早点出发。", rows, evidence_ids=["e1"])
-        self.assertIn("检索到的参考资料", linked)
-        self.assertTrue(all(hit["source_url"] in linked for hit in hits))
-        cited = with_knowledge_source("经验来源 https://example.org/b", rows, evidence_ids=["e1"])
-        self.assertNotIn("https://example.org/a", cited)
-        fallback = partial_from_observations(rows)
-        self.assertIn("未完成综合分析", fallback)
-        self.assertIn("原帖甲", fallback)
-        self.assertNotIn(hits[0]["excerpt"], fallback)
+        hit = {"title": "原帖甲", "source_url": "https://example.org/a", "excerpt": "需要综合的完整原话"}
+        packet = {"tool": NAME, "evidence_id": "e1", "data": {"historical_only": True, "hits": [hit]}}
+        other = {"tool": NAME, "evidence_id": "e2", "data": {"hits": [
+            {"title": "未引用原帖", "source_url": "https://example.org/b"}
+        ]}}
+        self.assertEqual(knowledge_sources([packet, other], [], ["e1"]), [
+            {"title": "原帖甲", "url": hit["source_url"], "scope": "history", "needs_verification": True},
+        ])
+        fallback = partial_from_observations([{"name": NAME, "status": "PASS", "observed": {
+            "hits": [hit], "freshness_notice": "内部时效提示",
+        }}], ending="")
+        for internal in (hit["title"], hit["source_url"], hit["excerpt"], "内部时效提示"):
+            self.assertNotIn(internal, fallback)
 
     def test_ordinary_website_read_preserves_the_verified_answer(self):
         from backend.agent.runtime import web_verification_reply

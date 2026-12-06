@@ -35,7 +35,30 @@ def price(fen, currency):
     return f"{fen / 100:g} {currency}" if type(fen) is int and currency else None
 
 
-def cards_for(kind, data):
+def rail_comparison(data, parameters):
+    trains = data["trains"]
+    start, end = parameters.get("arrival_from"), parameters.get("arrival_to")
+    limit = parameters.get("max_results", len(trains))
+    if start and end:
+        matches = [train for train in trains if train["arrive_at"][:10] == data["date"]
+                   and start <= train["arrive_at"][11:16] <= end]
+        return (matches or trains)[:limit], len(matches)
+    return trains[:limit], None
+
+
+def hotel_budget_candidates(rows, max_nightly_yuan):
+    limit = max_nightly_yuan * 100
+    priced, pending = [], []
+    for row in rows:
+        nightly = row.get("nightly_reference_fen")
+        if type(nightly) is not int or row.get("currency") != "CNY":
+            pending.append(row)
+        elif 0 <= nightly <= limit:
+            priced.append(row)
+    return priced, pending
+
+
+def cards_for(kind, data, parameters=None):
     source = data.get("publisher") or data.get("provider")
     common = [("数据来源", source), ("查询时间", data["checked_at"])]
     if kind == "map_route":
@@ -44,13 +67,19 @@ def cards_for(kind, data):
             ("路线距离", f"{data['distance_m'] / 1000:g} 公里"),
             ("预计用时", f"{(data['duration_s'] + 59) // 60} 分钟"), *common])]
     if kind == "hotel_search":
+        rows = data["candidates"]
+        pending = []
+        if ceiling := (parameters or {}).get("max_nightly_yuan"):
+            priced, pending = hotel_budget_candidates(rows, ceiling)
+            rows = priced + pending
         cards = []
-        for row in data["candidates"]:
+        for row in rows:
             leg = row.get("next_stop_leg") or {}
             minutes = leg.get("travel_min")
             cards.append(card(row["label"], [("资料情况", "已取得房型详情" if row.get("room_name") else "仅取得基本信息"),
                 ("地址", row.get("address")), ("房型", row.get("room_name")),
                 ("每晚参考", price(row.get("nightly_reference_fen"), row.get("currency")) or "待核实"),
+                ("预算符合性", "待核实" if row in pending else None),
                 ("整段参考总价", price(row.get("stay_total_fen"), row.get("currency")) or "待核实"),
                 ("退改条款", (row.get("cancellation") or {}).get("terms") or "待核实"),
                 ("至下一站驾车估时", f"{minutes} 分钟" if type(minutes) is int else None),
@@ -63,7 +92,8 @@ def cards_for(kind, data):
             ("舱位", CABINS.get(row.get("cabin"))), ("单人基础票价", price(row["per_traveler_base_fen"], row["currency"])),
             ("计价说明", "税费未包含，全组及最终支付价待核实。"), *common]) for row in data["options"]]
     cards = []
-    for row in data["trains"]:
+    trains, _ = rail_comparison(data, parameters or {})
+    for row in trains:
         duration = datetime.fromisoformat(row["arrive_at"]) - datetime.fromisoformat(row["depart_at"])
         fields = [("查询日期", data["date"]), ("出发站", data["origin"]), ("到达站", data["destination"]),
                   ("出发时间", row["depart_at"]), ("到达时间", row["arrive_at"]),
@@ -72,18 +102,32 @@ def cards_for(kind, data):
             available = {"available": "有票", "unavailable": "无票"}.get(seat.get("availability"))
             if type(seat.get("remaining")) is int:
                 available = f"余 {seat['remaining']} 张"
-            description = " · ".join(filter(None, (price(seat.get("price_fen"), row["currency"]), available)))
+            quote = price(seat.get("price_fen"), row["currency"])
+            if seat["label"] == "二等座" and quote is None:
+                quote = "参考票价待核实"
+            description = " · ".join(filter(None, (quote, available)))
             fields.append((seat["label"], description))
+        if not any(seat["label"] == "二等座" for seat in row.get("seats", ())):
+            fields.append(("二等座", "参考票价待核实"))
         cards.append(card(row["number"], [*fields, *common]))
     return cards
 
 
-def query_summary(kind, action, state):
+def query_summary(kind, action, state, parameters=None):
     data = action["observed"]
     if kind == "map_route":
         return partial_from_observations([action], ending="").strip()
     if kind == "hotel_search":
         hotels = data["candidates"]
+        if ceiling := (parameters or {}).get("max_nightly_yuan"):
+            priced, pending = hotel_budget_candidates(hotels, ceiling)
+            if priced:
+                coverage = f"本次返回的酒店中，有 {len(priced)} 家每晚参考价在 {ceiling} 元以内。"
+            else:
+                coverage = f"本次返回的酒店中，没有每晚参考价在 {ceiling} 元以内的酒店。"
+            if pending:
+                coverage += f"另有 {len(pending)} 家缺少可比较的人民币每晚参考价，是否符合预算待核实。"
+            return coverage + "报价仅供参考，儿童入住条件、库存和最终支付价待核实。"
         detailed = [row for row in hotels if row.get("room_name")]
         if detailed:
             coverage = f"{detailed[0]['label']}已取得房型信息。"
@@ -96,6 +140,14 @@ def query_summary(kind, action, state):
         return f"查到 {len(hotels)} 家酒店。{coverage}卡片中的报价仅供参考，实际库存仍需确认。"
 
     flight = kind == "flight_search"
+    if not flight and parameters and ("arrival_from" in parameters or "max_results" in parameters):
+        shown, match_count = rail_comparison(data, parameters)
+        if match_count is not None:
+            window = f"{parameters['arrival_from']}–{parameters['arrival_to']}"
+            if match_count:
+                return f"本次返回的车次中，{window} 到达的有 {match_count} 趟，展示 {len(shown)} 趟供比较。票价和余量以出票条件为准。"
+            return f"本次返回的车次中没有 {window} 到达的车次，展示其他时段的 {len(shown)} 趟供参考。"
+        return f"查到 {len(data['trains'])} 趟列车，展示 {len(shown)} 趟供比较。票价和余量以出票条件为准。"
     rows = data["options"] if flight else data["trains"]
     count = f"{len(rows)} 班航班" if flight else f"{len(rows)} 趟列车"
     late_start = state.get("slots", {}).get("早起", {}).get("value") in {"不想早起", "不愿早起", "不喜欢早起"}
@@ -340,7 +392,7 @@ async def execute_query(chat, owner, conversation, run_id, snapshot, emit, accep
                 saved_state = source["result"].get("query_status") or source["state"]
                 observation = next((a for a in source.get("trace", {}).get("tools", [])
                                     if a.get("status") == "PASS" and a.get("observed")), None)
-                summary = query_summary(kind, observation, snapshot["state"]) if observation else source["assistant_text"]
+                summary = query_summary(kind, observation, snapshot["state"], params) if observation else source["assistant_text"]
                 packet = reply(run_id, saved_state, "沿用有效期内的上次查询结果。\n\n" + summary,
                                "structured_task", trace, evidence_ids=source["evidence_ids"])
                 packet["result"] = {**source["result"], "query_status": saved_state,
@@ -369,7 +421,7 @@ async def execute_query(chat, owner, conversation, run_id, snapshot, emit, accep
             quote = QuoteCalls(chat.registry, catalog, owner=owner, conversation=conversation,
                                store=chat.candidate_store, limits=chat.limits, settings=chat.settings,
                                ledger_state=chat.cost_ledger, quote_versions=snapshot["state"].get("quote_context_versions"))
-            data = await quote.call(tool, params)
+            data = await quote.call(tool, {key: value for key, value in params.items() if key != "max_nightly_yuan"})
             data["publisher"] = "RollingGo"
         elif kind == "flight_search":
             resolver = find_tool(catalog, service, "resolve_airports")
@@ -390,15 +442,17 @@ async def execute_query(chat, owner, conversation, run_id, snapshot, emit, accep
                                        dates={params["date"]} if kind == "rail_search" else None)
             action["parameters"] = arguments
             async with chat.limits[service]:
-                data = await transport.call(tool, arguments)
+                data = await transport.call(tool, arguments, full_rail_schedule=(
+                    kind == "rail_search" and "arrival_from" in params and "arrival_to" in params))
             if kind == "map_route":
                 from backend.structured_tasks import task_options
                 labels = {row["id"]: row["label"] for row in task_options()["places"]}
                 for side in ("origin", "destination"):
                     data[side] = labels[params[side]]
         data.setdefault("checked_at", clock().isoformat())
-        cards = cards_for(kind, data)
-        if not cards:
+        cards = cards_for(kind, data, params)
+        budget_excluded_all = (kind == "hotel_search" and "max_nightly_yuan" in params and data["candidates"])
+        if not cards and not budget_excluded_all:
             raise MCPRegistryError("no_results")
         evidence_id = accept(trace, action, data)
         if not evidence_id:
@@ -421,7 +475,7 @@ async def execute_query(chat, owner, conversation, run_id, snapshot, emit, accep
         return query_failure(run_id, kind, f"{label}查询：{explanation}", trace)
     action.update(status="PASS", observed=data, provider_calls=data.get("provider_calls", []))
     await emit("tool.finished", {"tool": name, "status": "PASS", "observation_id": action["observation_id"]})
-    text = query_summary(kind, action, snapshot["state"])
+    text = query_summary(kind, action, snapshot["state"], params)
     state = "partial" if kind == "hotel_search" and data.get("detail_status") != "complete" else "completed"
     packet = reply(run_id, state, text, "structured_task", trace, evidence_ids=[evidence_id])
     for index, row in enumerate(cards, 1):

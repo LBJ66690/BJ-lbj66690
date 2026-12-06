@@ -59,7 +59,11 @@ def attach_provider_hooks(client, journal, limit, *, mode, allow_tools, header_t
     async def request_hook(request):
         nonlocal requests
         body = json.loads(request.content)
-        if (body.get("model") != MODEL or body.get("reasoning_effort") != "max"
+        tools = body.get("tools") or ()
+        action_phase = allow_tools and body.get("tool_choice") == "required" and any(
+            tool.get("function", {}).get("name") == "finish_answer" for tool in tools)
+        valid_efforts = {"max", "none"} if action_phase else {"max", "low"} if allow_tools and not tools else {"max"}
+        if (body.get("model") != MODEL or body.get("reasoning_effort") not in valid_efforts
                 or any(key in body for key in ("temperature", "top_p", "seed"))
                 or (not allow_tools and any(key in body for key in ("tools", "tool_choice", "response_format")))):
             raise ValueError("ModelArts body does not match the frozen treatment")

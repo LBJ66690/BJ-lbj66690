@@ -1,11 +1,12 @@
 """Pack only the authorized conversation into a model request.
 
 Token sizes are conservative UTF-8 estimates, not provider usage. The configurable
-32K local ceiling is a packing policy until the deployment advertises a limit.
+1M default matches the DeepSeek-V4.1-Flash-1017 context window on ModelArts.
 """
 import json
 import math
 import os
+from collections import Counter
 
 
 SAFETY_MARGIN = 512
@@ -27,7 +28,7 @@ class ContextManager:
     def __init__(self, history, history_page=None):
         self.history = history
         self.history_page = history_page
-        self.context_limit = int(os.environ.get("TRAVEL_CONTEXT_WINDOW_TOKENS", "32768"))
+        self.context_limit = int(os.environ.get("TRAVEL_CONTEXT_WINDOW_TOKENS", "1048576"))
         self.history_target = int(os.environ.get("TRAVEL_HISTORY_TARGET_TOKENS", "8000"))
         self.estimate_factor = 1.0
         self.previous_request = None
@@ -62,12 +63,25 @@ class ContextManager:
         parts["schemas"] = serialized(specs) if specs else b""
         return parts
 
-    def input_estimate(self, parts, raw_estimate):
+    def input_estimate(self, parts, raw_estimate, *, final_readback=False):
         uncalibrated = math.ceil(raw_estimate * self.estimate_factor)
-        if self.previous_usage is None or any(parts.get(key) != old for key, old in self.previous_request.items()):
+        if self.previous_usage is None:
             return uncalibrated
-        # Reuse the provider measurement only when every previously counted
-        # part is identical. Replacements and deletions use fresh estimates.
+        if final_readback and self.previous_request["schemas"]:
+            # Carry the prior provider count, including removed tools. Only novel
+            # text is estimated on the tool-free continuation.
+            previous_messages = Counter(value for key, value in self.previous_request.items()
+                                        if isinstance(key, int) and key != 0)
+            current_messages = Counter(value for key, value in parts.items() if isinstance(key, int) and key != 0)
+            added = sum(count * (4 + math.ceil(len(value) * self.estimate_factor / 2))
+                        for value, count in (current_messages - previous_messages).items())
+            system_prefix = os.path.commonprefix([parts[0], self.previous_request[0]])
+            if parts[0] != self.previous_request[0]:
+                added += 4 + math.ceil((len(parts[0]) - len(system_prefix)) * self.estimate_factor / 2)
+            return min(uncalibrated, self.previous_usage + added)
+        if any(parts.get(key) != old for key, old in self.previous_request.items()):
+            return uncalibrated
+        # The general tool path reuses usage only for identical prior parts.
         growth = sum(4 + math.ceil(len(present) * self.estimate_factor / 2)
                      for key, present in parts.items() if key not in self.previous_request)
         return min(uncalibrated, self.previous_usage + growth)
@@ -134,7 +148,9 @@ class ContextManager:
     def _pack_recent(self, current, specs, reserved, *, core_tokens, summary_index=None):
         schema_tokens = estimated_tokens(specs) if specs else 0
         fixed = estimated_tokens(current) + schema_tokens
-        fixed_estimate = self.input_estimate(self.request_parts(current, specs), fixed)
+        final_readback = not specs and current[0]["role"] == "system" and any(
+            row["role"] == "tool" for row in current)
+        fixed_estimate = self.input_estimate(self.request_parts(current, specs), fixed, final_readback=final_readback)
         available = self.context_limit - reserved - SAFETY_MARGIN - fixed_estimate
         capacity = max(0, min(self.history_target - core_tokens, math.floor(available / self.estimate_factor)))
         remaining = capacity
@@ -172,7 +188,7 @@ class ContextManager:
                     history_start += 1
             parts = self.request_parts(packed, specs)
             raw_estimate = estimated_tokens(packed) + schema_tokens
-            measured_estimate = self.input_estimate(parts, raw_estimate)
+            measured_estimate = self.input_estimate(parts, raw_estimate, final_readback=final_readback)
             fits = measured_estimate + reserved + SAFETY_MARGIN <= self.context_limit
             if fits or not chosen:
                 break

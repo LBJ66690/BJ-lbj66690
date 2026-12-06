@@ -23,6 +23,7 @@ export type Snapshot = {
   trip_context_id?: number;
   trip_ref?: TripRef | null;
   selected_query_candidate?: QueryTarget | null;
+  selected_query_items?: (QueryTarget & { task_type: string; title: string; date: string | null })[];
   suggestion_states?: Record<string, string>;
 };
 export type QueryValidation =
@@ -33,7 +34,8 @@ export const QUERY_PAGES = {
   rail: {
     title: "火车票查询", type: "rail_search",
     note: "请从车站目录选择出发站和到达站。儿童票价以实际出票条件为准。",
-    defaults: { origin_city: "", origin: "", destination_city: "", destination: "", date: "", adults: "1", children: "0" },
+    defaults: { origin_city: "", origin: "", destination_city: "", destination: "", date: "", adults: "1", children: "0",
+      arrival_from: "", arrival_to: "", max_results: "" },
   },
   flight: {
     title: "航班查询", type: "flight_search",
@@ -43,7 +45,8 @@ export const QUERY_PAGES = {
   hotel: {
     title: "酒店搜索", type: "hotel_search",
     note: "按入住日期、人数与房间数查询，库存、税费及最终支付价待核实。",
-    defaults: { place_id: "", check_in: "", check_out: "", adults: "2", children: "0", child_ages: "", rooms: "1", next_stop_id: "" },
+    defaults: { place_id: "", check_in: "", check_out: "", adults: "2", children: "0", child_ages: "",
+      rooms: "1", next_stop_id: "", max_nightly_yuan: "" },
   },
 } as const;
 
@@ -153,7 +156,17 @@ export function validateQuery(kind: QueryKind, values: QueryDraft["values"], cat
         return { field, message: "请从所选城市的目录中选择车站。" };
       }
     }
-    return { parameters: { origin, origin_city, destination, destination_city, date, adults, children } };
+    const { arrival_from, arrival_to, max_results } = values;
+    const clock = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+    if ((arrival_from || arrival_to) && (!clock.test(arrival_from) || !clock.test(arrival_to) || arrival_from > arrival_to)) {
+      return { field: "arrival_from", message: "请填写同一天内的完整到达时段，结束时间须不早于开始时间。" };
+    }
+    const max = Number(max_results);
+    if (max_results && (!/^\d+$/.test(max_results) || max < 1 || max > 8)) {
+      return { field: "max_results", message: "最多比较 1 至 8 趟列车。" };
+    }
+    return { parameters: { origin, origin_city, destination, destination_city, date, adults, children,
+      ...(arrival_from ? { arrival_from, arrival_to } : {}), ...(max_results ? { max_results: max } : {}) } };
   }
   const nights = countNights(check_in, check_out);
   if (!Number.isInteger(nights) || nights < 1 || nights > 14) {
@@ -173,6 +186,11 @@ export function validateQuery(kind: QueryKind, values: QueryDraft["values"], cat
   if (next_stop_id && !catalog.places.some(row => row.id === next_stop_id)) {
     return { field: "next_stop_id", message: "请从目录重新选择下一站。" };
   }
+  const { max_nightly_yuan } = values;
+  const maxNightly = Number(max_nightly_yuan);
+  if (max_nightly_yuan && (!/^\d+$/.test(max_nightly_yuan) || maxNightly < 1 || maxNightly > 1_000_000)) {
+    return { field: "max_nightly_yuan", message: "每晚上限须为 1 至 1,000,000 元的整数。" };
+  }
   return { parameters: { place_id, check_in, nights, adults, children, child_ages: ages.map(Number), rooms,
-    ...(next_stop_id ? { next_stop_id } : {}) } };
+    ...(next_stop_id ? { next_stop_id } : {}), ...(max_nightly_yuan ? { max_nightly_yuan: maxNightly } : {}) } };
 }

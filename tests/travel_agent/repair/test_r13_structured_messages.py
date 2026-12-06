@@ -614,6 +614,96 @@ class StructuredMessages(unittest.TestCase):
         wrong = {"query_id": "query-04", "candidate_id": "03大床房", "action": "select"}
         self.assertEqual(resolve_action(state, wrong, self.cid, stamp), (None, None))
 
+    def test_new_trip_conditions_survive_inapplicable_hotel_reference(self):
+        self.check_trip_conditions_after_hotel_quote(cite_old_quote=True)
+
+    def test_new_trip_conditions_get_one_tool_free_final_after_hotel_quote(self):
+        self.check_trip_conditions_after_hotel_quote(cite_old_quote=False)
+
+    def check_trip_conditions_after_hotel_quote(self, *, cite_old_quote):
+        from datetime import datetime
+        import re
+
+        clock = datetime.fromisoformat("2026-12-06T11:39:00+08:00")
+        state_path = f"/api/v2/conversations/{self.cid}/state"
+        chat = self.client.app.state.chat
+        clock = chat.application.clock()
+        question = "我们一家三口第一次来贵州，周一到周五共五天，从贵阳进出。"
+        response = "明白，你们一家三口在贵州玩五天，从贵阳进出。住宿按三人的需求再看。"
+        requests, generated = [], []
+
+        def submit(**body):
+            sent = self.client.post(self.messages, json={"client_request_id": uuid4().hex, **body})
+            self.assertEqual(sent.status_code, 202, sent.text)
+            return sent.json()
+
+        def saved_groups():
+            with chat.repo.connection() as db:
+                record = db.execute("SELECT state_json FROM conversation_state WHERE conversation_id=?",
+                                    (self.cid,)).fetchone()
+            return json.loads(record[0])["structured_results"]
+
+        async def turn(messages, **options):
+            names = [spec["function"]["name"] for spec in options.get("tools") or ()]
+            requests.append(names)
+            if "finish_answer" in names:
+                return self.fixtures.tool("finish_answer", {})
+            generated.append(names)
+            scope = re.search(r'"base_version":(\d+),"source_message_id":"([^"]+)"', messages[0]["content"])
+            self.assertIsNotNone(scope)
+            body = {
+                "kind": "answer", "text": response, "evidence_ids": [], "uncertainties": [],
+                "memory_patch": {"base_version": int(scope[1]), "operations": [
+                    {"op": "set", "field": field, "value": value, "quote": quote,
+                     "source_message_id": scope[2], "semantic_status": "explicit_statement"}
+                    for field, value, quote in (
+                        ("travelers_total", 3, "一家三口"), ("days", 5, "周一到周五共五天"),
+                        ("origin", "贵阳", "从贵阳进出"), ("destination", "贵阳", "从贵阳进出"))
+                ]},
+            }
+            if cite_old_quote:
+                body["text"] += "你们三个人可以用上次每晚 240 元的酒店报价。"
+                body["evidence_ids"] = hotel["evidence_ids"]
+            return 200, {"choices": [{"finish_reason": "stop", "message": {
+                "content": json.dumps(body, ensure_ascii=False)}}]}
+
+        with (patch("backend.agent_storage.travel_clock", return_value=clock),
+              patch("backend.agent_service.travel_clock", return_value=clock),
+              patch.object(chat.application, "clock", return_value=clock)):
+            submitted = submit(task_request={"task_type": "hotel_search", "parameters": {
+                "place_id": "jiaxiulou", "check_in": "2026-12-07", "nights": 1, "adults": 2,
+                "children": 0, "child_ages": [], "rooms": 1}})
+            hotel = self.finish(submitted["run_id"])
+            self.assertTrue(hotel["evidence_ids"])
+            hotel_id = hotel["result"]["query_id"]
+            self.assertIn(hotel_id, saved_groups())
+            with patch.object(chat.model, "turn", turn):
+                sent = submit(text=question)
+                run_id = sent["run_id"]
+                self.client.get(f"/api/v2/runs/{run_id}/events")
+                result = self.client.get(f"/api/v2/runs/{run_id}").json()["result"]
+            state = self.client.get(state_path).json()
+        self.assertEqual(result["trace"].get("memory_commit", {}).get("status"), "committed",
+                         (result["assistant_text"], result["trace"].get("memory_patch"),
+                          result["trace"].get("answer_guard")))
+        for field, expected in {"travelers_total": 3, "days": 5, "origin": "贵阳", "destination": "贵阳"}.items():
+            self.assertEqual(state["slots"][field]["value"], expected)
+            self.assertEqual(state["slots"][field]["message_id"], sent["message_id"])
+        self.assertNotIn(hotel_id, saved_groups())
+        self.assertEqual(generated, [[]])
+        self.assertEqual(len(requests), 2)
+        self.assertEqual(result["trace"]["model"][-1]["context_window"]["context_limit"], 1_048_576)
+        self.assertEqual(result["trace"].get("answer_delivery", {}).get("repair_count", 0), 0)
+        self.assertTrue(set(hotel["evidence_ids"]).isdisjoint(result["evidence_ids"]))
+        self.assertEqual([row["tool"] for row in self.fixtures.business], ["searchHotels", "getHotelDetail"])
+        if cite_old_quote:
+            self.assertEqual(result["trace"]["answer_guard"], "memory_evidence_conflict")
+            self.assertNotIn("240 元", result["assistant_text"])
+            self.assertNotIn("没有更新", result["assistant_text"])
+        else:
+            self.assertEqual(result["assistant_text"], response)
+
+
     def finish(self, run_id):
         stream = self.client.get(f"/api/v2/runs/{run_id}/events")
         self.assertIn("run.completed", stream.text)

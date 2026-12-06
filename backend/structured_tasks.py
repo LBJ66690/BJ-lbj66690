@@ -20,18 +20,24 @@ def object_schema(properties, required=None):
 
 NAME = {"type": "string", "minLength": 1, "maxLength": 120}
 ADULTS = {"type": "integer", "minimum": 1, "maximum": 9}
+TIME_OF_DAY = {"type": "string", "pattern": r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"}
 TASK_SCHEMAS = {
     "rail_search": object_schema({
         **TOOL_SCHEMAS[RAIL_TICKETS], "origin_city": NAME, "destination_city": NAME,
         "adults": ADULTS, "children": {"type": "integer", "minimum": 0, "maximum": 5},
-    }),
+        "arrival_from": TIME_OF_DAY, "arrival_to": TIME_OF_DAY,
+        "max_results": {"type": "integer", "minimum": 1, "maximum": 8},
+    }, ["origin", "destination", "date", "origin_city", "destination_city", "adults", "children"]),
     "flight_search": object_schema({
         "origin": NAME, "destination": NAME, "depart_date": TOOL_SCHEMAS[RAIL_TICKETS]["date"],
         "adults": ADULTS, "cabin": {"enum": ["economy", "premium_economy", "business", "first"]},
         "currency": {"const": "CNY"}, "max_results": {"type": "integer", "minimum": 1, "maximum": 12},
         "nonstop": {"const": True},
     }),
-    "hotel_search": SCHEMAS["hotel_search"],
+    "hotel_search": object_schema({
+        **SCHEMAS["hotel_search"]["properties"],
+        "max_nightly_yuan": {"type": "integer", "minimum": 1, "maximum": 1000000},
+    }, SCHEMAS["hotel_search"]["required"]),
     "map_route": object_schema(TOOL_SCHEMAS["route"]),
 }
 ENTRY_POINTS = frozenset({"chat", "frontend_form", "controlled_action"})
@@ -210,7 +216,13 @@ def validate_request(task):
             if not station or station["city"] != fields[side + "_city"]:
                 raise ValueError("station and city mismatch")
         start, end = (stations[fields[side]]["label"] for side in ("origin", "destination"))
-        return f"查询{fields['date']}从{start}到{end}的火车票，{fields['adults']}名成人、{fields['children']}名儿童。"
+        arrival_from, arrival_to = fields.get("arrival_from", ""), fields.get("arrival_to", "")
+        if bool(arrival_from) != bool(arrival_to) or (arrival_from and arrival_from > arrival_to):
+            raise ValueError("invalid arrival window")
+        arrival = f"，优先{arrival_from}至{arrival_to}到达" if arrival_from else ""
+        limit = f"，最多比较{fields['max_results']}趟" if "max_results" in fields else ""
+        return (f"查询{fields['date']}从{start}到{end}的火车票，{fields['adults']}名成人、"
+                f"{fields['children']}名儿童{arrival}{limit}。")
     if kind == "map_route":
         if any(fields[side] not in places for side in ("origin", "destination")):
             raise ValueError("unknown route point")
@@ -225,7 +237,8 @@ def validate_request(task):
         if ages:
             party += "（" + "、".join(map(str, ages)) + "岁）"
         later = "，下一站" + places[fields["next_stop_id"]] if "next_stop_id" in fields else ""
-        return f"查询{area}酒店，{fields['check_in']}入住{fields['nights']}晚，{fields['rooms']}间房，{party}{later}。"
+        ceiling = f"，每晚参考价不超过{fields['max_nightly_yuan']}元" if "max_nightly_yuan" in fields else ""
+        return f"查询{area}酒店，{fields['check_in']}入住{fields['nights']}晚，{fields['rooms']}间房，{party}{ceiling}{later}。"
     cabins = {"economy": "经济舱", "premium_economy": "高端经济舱", "business": "商务舱", "first": "头等舱"}
     return (f"查询{fields['depart_date']}从{fields['origin']}到{fields['destination']}的直飞航班，"
             f"{fields['adults']}名成人，{cabins[fields['cabin']]}，最多{fields['max_results']}条。")

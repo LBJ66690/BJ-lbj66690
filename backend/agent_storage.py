@@ -167,6 +167,30 @@ def conversation_snapshot(repo, owner, conversation):
                                   for g in active_groups(state)):
             state["selected_query_candidate"] = None
         stamp = travel_clock().isoformat()
+        pending_draft = db.execute("""
+            SELECT d.draft_id FROM runs AS r
+            JOIN planning_drafts AS d ON d.draft_id = COALESCE(
+                json_extract(r.result_json, '$.result.itinerary_draft.draft_id'),
+                json_extract(r.result_json, '$.result.draft_id'))
+            WHERE r.owner_id=? AND r.conversation_id=? AND d.owner_id=r.owner_id
+              AND d.expires_at>?
+              AND COALESCE(json_extract(r.result_json, '$.trace.memory_commit.trip_context_id'),
+                           json_extract(r.request_options, '$._turn_input.state.trip_context_id'), 1)=?
+              AND NOT EXISTS(SELECT 1 FROM save_keys AS s
+                WHERE s.owner_id=d.owner_id AND s.draft_id=d.draft_id)
+            ORDER BY r.rowid DESC LIMIT 1
+        """, (owner, conversation, int(datetime.fromisoformat(stamp).timestamp()),
+              state.get("trip_context_id", 1))).fetchone()
+        state["pending_draft_id"] = pending_draft["draft_id"] if pending_draft else None
+        state["selected_query_items"] = [
+            {"query_id": group["query_id"], "candidate_id": card["candidate_id"],
+             "task_type": group["task_type"], "title": card["title"],
+             "date": next((group["parameters"][key] for key in ("date", "depart_date", "check_in")
+                           if key in group["parameters"]), None)}
+            for group in active_groups(state)
+            if group.get("conversation_id") == conversation and current(group, stamp)
+            for card in group["cards"] if card["candidate_id"] == group.get("selected_candidate_id")
+        ]
         waiting = state.get("waiting_choice") or {}
         if waiting.get("status") == "waiting" and datetime.fromisoformat(waiting["expires_at"]) <= datetime.fromisoformat(stamp):
             state["waiting_choice"] = {**waiting, "status": "expired"}
@@ -455,6 +479,13 @@ class RunHistoryStore:
             return True
 
 
+def _knowledge_reference_urls(result):
+    return set(_question_urls(result.get("assistant_text", ""))) | {
+        item["url"] for item in result.get("sources", ())
+        if item.get("scope") in {"history", "local_kb"} and item.get("url")
+    }
+
+
 def _notes_from_last_turn(db, owner, conversation, history):
     if not history or history[-1]["role"] != "assistant":
         return []
@@ -472,7 +503,7 @@ def _notes_from_last_turn(db, owner, conversation, history):
     if text != result.get("assistant_text"):
         return []
     citations = set(result.get("evidence_ids", ()))
-    urls = set(_question_urls(text))
+    urls = _knowledge_reference_urls(result)
     if not citations or not urls:
         return []
 
@@ -492,7 +523,7 @@ def _notes_from_last_turn(db, owner, conversation, history):
         if row["message_id"] not in visible_users or source_text not in visible_replies:
             continue
         source_citations = citations.intersection(source.get("evidence_ids", ()))
-        source_urls = urls.intersection(_question_urls(source_text))
+        source_urls = urls.intersection(_knowledge_reference_urls(source))
         for tool in source.get("trace", {}).get("tools", ()):
             ref = tool.get("observation_evidence_id")
             if tool.get("name") != KNOWLEDGE_NAME or tool.get("status") != "PASS" or ref not in source_citations:
@@ -1298,8 +1329,8 @@ def finish(repo, owner, run_id, state, result=None, *, elapsed_ms=None):
                     identifier = result["trace"].get("selected_query_candidate") or {}
                     if identifier.get("query_id") and identifier.get("candidate_id"):
                         snapshot["selected_query_candidate"] = identifier
-                    for key, group in snapshot.get("structured_results", {}).items():
-                        group["selected_candidate_id"] = identifier.get("candidate_id") if key == identifier.get("query_id") else None
+                    if group := snapshot.get("structured_results", {}).get(identifier.get("query_id")):
+                        group["selected_candidate_id"] = identifier.get("candidate_id")
                 refreshed = {r.get("name") for r in result.get("trace", {}).get("tools", [])}
                 if refreshed & {"search_flights", "hotel_search", "get-tickets"}:
                     snapshot["candidate_context_refs"] = offers or [
