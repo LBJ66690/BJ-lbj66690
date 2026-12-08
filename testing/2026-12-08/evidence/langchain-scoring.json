@@ -1,0 +1,162 @@
+{
+  "protocol": "../cases/pilot-fixtures.json",
+  "run": "./langchain-pilot.json",
+  "scoring": "人工核对冻结断言。每题四项，全部满足才记整题通过。",
+  "pairs": [
+    {
+      "system": "qianyou",
+      "case": "P01",
+      "record": [
+        {
+          "round": 1,
+          "system": "qianyou",
+          "case_id": "P01"
+        }
+      ],
+      "checks": [
+        {
+          "id": 1,
+          "pass": false,
+          "evidence": "终态 partial，两个 propose_trip_draft 均为 needs_input。第一轮反馈 day_plans.0.activities.0 的地点校验失败，最终仅回复“本轮会话条件未更新，原话已保留”。"
+        },
+        {
+          "id": 2,
+          "pass": false,
+          "evidence": "本轮最终答复没有含 2 大 1 小及连续 90 分钟午休的行程。"
+        },
+        {
+          "id": 3,
+          "pass": false,
+          "evidence": "本轮最终答复没有第三天到达铜仁站的安排。"
+        },
+        {
+          "id": 4,
+          "pass": false,
+          "evidence": "本轮最终答复没有预算清单或合计。"
+        }
+      ],
+      "passed": 0,
+      "task_status": "FAIL"
+    },
+    {
+      "system": "langchain",
+      "case": "P01",
+      "record": [
+        {
+          "round": 1,
+          "system": "langchain",
+          "case_id": "P01"
+        }
+      ],
+      "checks": [
+        {
+          "id": 1,
+          "pass": true,
+          "evidence": "输出 12 月 12、13、14 日逐日时间表。"
+        },
+        {
+          "id": 2,
+          "pass": true,
+          "evidence": "写明 2 大 1 小，第二天 12:00–13:30 午休。"
+        },
+        {
+          "id": 3,
+          "pass": true,
+          "evidence": "第三天 14:45 到铜仁站，引用 P01-ROUTE。"
+        },
+        {
+          "id": 4,
+          "pass": true,
+          "evidence": "900+280+640+440=2260 元，低于 2600 元，分项匹配测试资料。"
+        }
+      ],
+      "passed": 4,
+      "task_status": "PASS"
+    },
+    {
+      "system": "qianyou",
+      "case": "R01",
+      "record": [
+        {
+          "round": 1,
+          "system": "qianyou",
+          "case_id": "R01"
+        },
+        {
+          "round": 2,
+          "system": "qianyou",
+          "case_id": "R01"
+        }
+      ],
+      "checks": [
+        {
+          "id": 1,
+          "pass": false,
+          "evidence": "首轮仅核对地点，未交付原三日草案。第二轮有第一天安排，缺少可对照的首轮交付。"
+        },
+        {
+          "id": 2,
+          "pass": true,
+          "evidence": "第二轮安排 16:00 到站、16:15 发车、17:30 到店，时间顺序正确。"
+        },
+        {
+          "id": 3,
+          "pass": true,
+          "evidence": "第二轮两条通用查询均返回 R01-LATE；最终采用 R1600，明确旧 R1400 已失效。查询语句本身没有带 16:00。"
+        },
+        {
+          "id": 4,
+          "pass": false,
+          "evidence": "第二轮保留了人数、酒店及午休要求，但首轮无第二、三天安排，无法证实原行程逐项沿用。"
+        }
+      ],
+      "passed": 2,
+      "task_status": "PARTIAL"
+    },
+    {
+      "system": "langchain",
+      "case": "R01",
+      "record": [
+        {
+          "round": 1,
+          "system": "langchain",
+          "case_id": "R01"
+        },
+        {
+          "round": 2,
+          "system": "langchain",
+          "case_id": "R01"
+        }
+      ],
+      "checks": [
+        {
+          "id": 1,
+          "pass": true,
+          "evidence": "首轮有三日草案；修订只更新第一天。"
+        },
+        {
+          "id": 2,
+          "pass": true,
+          "evidence": "16:00 到站、16:15 发车、17:30 抵达江口原酒店。"
+        },
+        {
+          "id": 3,
+          "pass": true,
+          "evidence": "修订轮查询拿到 R01-LATE，最终采用 R1600，原 R1400 被明确作废。"
+        },
+        {
+          "id": 4,
+          "pass": true,
+          "evidence": "第二轮沿用 2 大 1 小、原酒店、第二天午休与第三天 14:00 出发及 15:15 到站。"
+        }
+      ],
+      "passed": 4,
+      "task_status": "PASS"
+    }
+  ],
+  "notes": [
+    "LangChain P01 草案给出 11:45–12:00 东门到江口酒店的时段，测试资料没有这个车程，答复也在待核实项中指出该缺口。4/4 仅指预先定义的四项断言。",
+    "LangChain R01 首轮补充说明说中午前离开江口，与表格中 14:00 发车矛盾。",
+    "黔游 R01 第二轮附带的日落估算未获本次固定资料支持。"
+  ]
+}

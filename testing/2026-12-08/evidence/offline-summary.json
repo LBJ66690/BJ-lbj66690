@@ -1,0 +1,12 @@
+{
+  "source_commit": "bbcd300",
+  "mode": "existing_business_fixture_replay",
+  "command_entry_point": "scripts/travel_eval/evaluate.py",
+  "model_calls": 0,
+  "network_attempts": 0,
+  "cases": 48,
+  "passed": 48,
+  "checks": 299,
+  "passed_checks": 299,
+  "raw_records": "offline-replay.jsonl"
+}

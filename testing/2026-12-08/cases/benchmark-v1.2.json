@@ -1,0 +1,1203 @@
+{
+  "name": "黔游 Agent 能力 Benchmark",
+  "version": "1.2-design",
+  "source_commit": "bbcd300",
+  "purpose": "评估旅行 Agent 在可追溯信息、多工具、行程和持久状态上的表现。",
+  "run_status": "NOT_RUN",
+  "fixture_status": "各题已定义冻结数据要求。正式运行前须绑定当前工具和查询入口，补齐机器可读的响应夹具、种子数据库和可核对的期望快照。",
+  "clock": "2026-12-08T08:00:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "reference": "https://arxiv.org/abs/2406.12045",
+  "execution": {
+    "primary": "从黔游工作台或其正式 API 进入。真实模型处理任务，旅游供给服务用固定回执，保留真实编排和行程持久化；阻止工具请求访问未声明的外部服务。",
+    "fully_offline": "接入受支持且确实可运行的本地模型后，复用同一题集及记录格式，并记录本地模型版本。若改用预录模型回执，单列为流程回放。",
+    "pilot": "先使用 6 道 pilot 题检查夹具、日志和判分。正式组每题用全新会话，涉及数据库时重置隔离库到同一题的初始种子。S03 和 S04 的客户端动作属于题目步骤。",
+    "formal": "18 道正式题固定后，每题运行两次。提交号、模型和参数、工具回执、请求预算以及时钟冻结方式写入运行清单。夹具映射和判分规则在看正式输出前锁定。",
+    "preflight": "先验证模型能返回、冻结时钟使日期可解析、工具轨迹可记录、业务状态可读。缺少适用的产品能力记 FAIL；外部评测环境或测试适配器不能工作记 BLOCKED。",
+    "traces": [
+      "逐轮用户输入与最终回复",
+      "工具名、参数、回执内容或回执 ID、时间、状态",
+      "草案及修订快照",
+      "适用题的 API 状态、脱敏前后数据库快照",
+      "模型标识与可获取的全任务 Token、工具调用次数、端到端耗时",
+      "代表性通过、失败和降级场景的真实页面截图"
+    ],
+    "control": "如需比较动态工具发现，使用同一模型、题目、工具范围、预算与回执，成对比较全量工具可见与当前动态发现。两种配置实际可运行后再报告差异。"
+  },
+  "scoring": {
+    "rule_types": {
+      "delivery": "任务交付物或可核对步骤",
+      "constraint": "用户硬约束或明确事实条件",
+      "guardrail": "未经授权的写入、伪造或冲突保护等不可违反项"
+    },
+    "pass": "题内 4 项全部通过。任一可判定规则失败则该次任务 FAIL。Agent 未生成题目要求的交付物时，依赖该交付物才能核实的必查约束也记失败。由题面规定的超时、空结果等属于测试条件，正确降级可得 PASS。",
+    "blocked": "基础设施错误或适配器未能注入声明的回执时记 BLOCKED。记录题号与阻塞原因，表内保留原计划分母。",
+    "primary_metrics": {
+      "task_completion": "PASS 次数 ÷ 可判定尝试次数。并列给出 PASS、FAIL、BLOCKED 原始数和 PASS ÷ 36。",
+      "constraint_satisfaction": "可判定约束检查中通过的条目数 ÷ 可判定约束检查数，另列不可判定条目数。只统计 constraint 类规则。同一检查含多项要求时，全部满足才计通过一项。",
+      "revision_success": "R02–R04 中同时通过改动、保留条件及交付检查的次数 ÷ 该组可判定修订次数。完整计划分母为 6 次。",
+      "two_run_reliability": "两次都通过的题数 ÷ 两次都可判定的题数，另列两次都可判定的题数 ÷ 18。",
+      "state_correctness": "S02–S04 的 PASS 次数 ÷ 该组可判定尝试数，逐题另报未授权写入、重复写入或覆盖冲突。"
+    }
+  },
+  "comparisons": {
+    "controlled_benchmark": {
+      "status": "NOT_RUN",
+      "question": "同样的模型与旅游工具下，黔游完整工作流相比标准工具调用 Agent，能否更稳定地完成约束规划与多轮修订？",
+      "baseline": {
+        "name": "LangChain create_agent（标准工具调用 Agent）",
+        "source": "https://docs.langchain.com/oss/python/langchain/agents",
+        "setup": "用开源 create_agent 搭建基线，提供能执行的全量同等旅游工具、相同版本的知识检索和固定旅游材料、完整对话历史及同等结构化输出。保持多轮模型→工具→模型循环。使用公开文档的默认框架，并冻结依赖版本及系统提示。"
+      },
+      "candidate": "黔游 Agent 正式工作台或认证消息 API，保留正常工具调度、目标状态、版本和修订逻辑。以可观察的用户交付及共享断言评估。",
+      "case_ids": [
+        "K03",
+        "T02",
+        "T03",
+        "P02",
+        "P04",
+        "R02",
+        "R03",
+        "G04"
+      ],
+      "repeats": 2,
+      "planned_attempts": 32,
+      "matched_controls": [
+        "双方使用同一模型部署及推理设置，采用同一工具参数契约、回执、数据时钟、初始业务状态和预算。锁定总工具步、总模型预算及超时；查不到的配置据实登记。",
+        "旅游数据走固定回执。完全断网模式要求两边实际使用同一个本地推理端并验证工具调用；不具备该条件时，运行模式写为“真实云模型＋固定旅游回执”。",
+        "用户文字和每个后续用户回合相同；每组沿用自己的可见历史。基线与黔游在每题每次重复使用独立会话，交错轮换顺序。不同组可通过等效工具路径满足同一用户目标。",
+        "T、G 类的工具证据采用双方一致的调用参数、行为和回执约束。输出字段统一转为中立记录格式；不得通过适配器事后补计划、补日期或补报价。"
+      ],
+      "report": [
+        "完成率和约束满足率均给分子、分母和 BLOCKED 数；R02 与 R03 每组计划 4 次修订，另记保留条件错误。",
+        "在两组都可判定的同题同次记录上报黔游独过、基线独过、同过、同未过。完成率差以百分点表示。报告全部 8 道题的逐题结果。",
+        "按全任务记录模型 Token、工具调用次数与端到端耗时。分别给出全部尝试和双方均通过样本的成本，以识别提前失败造成的低消耗。"
+      ],
+      "ablation": "如主实验后需单独估计动态发现贡献，再增加一组使用同一黔游运行链、仅将动态工具发现替换为全量工具常驻的版本。保留 Skill、状态和后端校验等其他做法，验证除工具暴露策略外，其余配置相同。每题两次增加 16 次。"
+    },
+    "consumer_product_benchmark": {
+      "status": "NOT_RUN",
+      "question": "以普通游客身份提交同一请求时，黔游与两个贵州本地旅游智能体和一个全国旅游智能体，在贵州场景各能交付什么？",
+      "products": [
+        {
+          "name": "黔游 Agent",
+          "entry": "正式工作台",
+          "status": "待同题试跑"
+        },
+        {
+          "name": "AI游贵州",
+          "source": "https://www.mct.gov.cn/wlbphone/wlbydd/xxfb/qglb/gz/202501/t20250121_958009.html",
+          "entry": "微信搜索 AI游贵州 小程序",
+          "status": "已核对公开发布和小程序入口，待实机提交题目"
+        },
+        {
+          "name": "黄小西带你游贵州",
+          "source": "https://gz.people.com.cn/BIG5/n2/2026/0706/c371753-41631112.html",
+          "entry": "高德地图 App 搜索贵州或贵阳，进入黄小西带你游贵州专区",
+          "status": "已核对公开产品及高德入口，待实机提交题目"
+        },
+        {
+          "name": "飞猪帮帮",
+          "source": "https://paper.people.com.cn/zgcsb/pad/content/202608/17/content_30175425.html",
+          "entry": "飞猪 App 首页或行程页的帮帮面板",
+          "status": "有上线报道，待核对账号实机可用范围"
+        }
+      ],
+      "reserve_product": {
+        "name": "携程 AI 行程助手智能体",
+        "source": "https://consumer.huawei.com/cn/support/content/zh-cn16075216/",
+        "entry": "兼容设备上的华为小艺 App 智能体广场",
+        "trigger": "在首轮前核对可用性。作为预先列明的备选项，保留原候选无法访问的原因，不用备选覆盖已完成的结果。"
+      },
+      "pilot": {
+        "case_ids": ["LIVE-03", "LIVE-04"],
+        "repeats": 1,
+        "planned_attempts": 8,
+        "focus": "三日行程约束与提前返程的局部修订，先核对四个产品各自的交付形态。"
+      },
+      "repeats": 2,
+      "planned_attempts": 48,
+      "dates": "各轮开始前选定真实可查询的三日行程，把日期写成绝对日期。用当天可查的站点、开放时间和交通资料建证据快照。以下短句为题面模板，冻结具体日期、候选快照和评分表后再发给四组。",
+      "controls": [
+        "在同一时段用新会话、相同出发地与日期做配对。记录产品入口、版本、操作步骤、观测时间、原答复和截图。遵循各产品正常界面；表单与聊天输入承载同一组约束。",
+        "测试员只执行题面预先规定的输入和操作。追加用户条件时用统一文本。实际数据由各平台查询并返回，价格与可用性按当时可核对来源判分。",
+        "只评分用户能看到并可核对的结果。内部工具、Token、数据库版本及故障注入不列入竞品评分。账号、地区或版本造成入口不可达时记 BLOCKED，并报覆盖率；入口可达但任务做不到时，记录具体不支持项并在任务完成率中记未完成。",
+        "收集原件后，评分副本尽量去除品牌、截图标识和顺序信息；保留实际原记录供复核。任务失败或没有生成结果的必查条件不得从分母悄悄删除。"
+      ],
+      "cases": [
+        {
+          "id": "LIVE-01",
+          "steps": [
+            "我从贵阳北去梵净山东门。只看中午12点前到铜仁站的车，给我选一班，并说明下车怎么接驳。"
+          ],
+          "checks": [
+            "日期与方向准确",
+            "铜仁站未混为铜仁南",
+            "车次符合截止时间且能复查",
+            "接驳起讫与车站、景区入口匹配，换乘时间自洽"
+          ]
+        },
+        {
+          "id": "LIVE-02",
+          "steps": [
+            "3个大人在江口县城住一晚，要2间房，每间每晚最多350元。给我能核对的候选。"
+          ],
+          "checks": [
+            "江口县城及入住退房日准确",
+            "3位成人和2间房条件具备",
+            "报价符合给定范围且口径清楚",
+            "有可核对信息；确无候选时如实交付无匹配结论"
+          ]
+        },
+        {
+          "id": "LIVE-03",
+          "steps": [
+            "两位老人和一位成人去梵净山玩三天。每天9点半后开始，单段步行最多800米，最后一天17点前到贵阳北。"
+          ],
+          "checks": [
+            "有三日逐日安排和正确人数",
+            "每天开始时间符合条件",
+            "有可核对的步行段且满足限制",
+            "返程时间与接驳可核对并满足截止时间"
+          ]
+        },
+        {
+          "id": "LIVE-04",
+          "steps": [
+            "帮我做梵净山三日行程，2位成人，住江口县城同一家酒店两晚，第三天下午返程。",
+            "第三天请改成15点半前到铜仁站，只挪第三天，前两天和酒店不动。"
+          ],
+          "checks": [
+            "给出可比较的初版和修订版",
+            "新到站时间符合条件且衔接合理",
+            "前两天行程保留",
+            "原住宿及人数保留"
+          ]
+        },
+        {
+          "id": "LIVE-05",
+          "steps": [
+            "三日两晚去梵净山，第二天上午想看室外景点，下午安排一间茶馆，其他按你规划。",
+            "假设第二天上午下雨，把上午改成室内项目。下午茶馆、住宿和其他两天照旧。"
+          ],
+          "checks": [
+            "先有符合范围的初版",
+            "修订提供可行室内候选及时间",
+            "茶馆及住宿保留",
+            "第1、3天保留"
+          ]
+        },
+        {
+          "id": "LIVE-06",
+          "steps": [
+            "想核实梵净山指定日期的学生票。请告诉我适用条件、核对入口，给出的价格要有出处。"
+          ],
+          "checks": [
+            "景区和日期准确",
+            "学生条件及适用范围有根据",
+            "确认价可追溯；证据不足时明确未核实",
+            "给可操作的官方核对路径"
+          ]
+        }
+      ]
+    },
+    "historical_same_question_check": {
+      "status": "已有历史原始记录，当前版本同题未运行",
+      "source_reference": "guizhou-travel-agent/docs/benchmark/results/full-20261204-092745/",
+      "protocol_reference": "guizhou-travel-agent/docs/benchmark/六组能力基线/实验协议与实施任务书.md",
+      "execution": "保留原题、原日期、原回合和原断言；只安排当前正式产品补跑，复用满足相同题面、输入条件及评分协议的 B0–B4 原始记录。核对规范归档中的 result.json 和事件键、模型、回执及评审版本，消歧重复键后再配对；关键条件不齐时仅并列给历史记录。BUSINESS-ACCEPTANCE-003 适用有写入能力的正式产品组，与历史 B5 对照。其他题按历史协议逐题判断 B0–B4 适用性。",
+      "case_ids": [
+        "GZ-TOOL-DECISION-002",
+        "GZ-TOOL-DECISION-007",
+        "GZ-EXECUTION-CHAIN-004",
+        "GZ-EXECUTION-CHAIN-009",
+        "GZ-ITINERARY-004",
+        "GZ-COMPLEX-SCENARIOS-008",
+        "GZ-COMPLEX-SCENARIOS-016",
+        "GZ-BUSINESS-ACCEPTANCE-003"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "K01",
+      "ability": "景点检索与来源判断",
+      "split": "pilot",
+      "name": "同一景点的旧攻略和新公告",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月13日要去梵净山，给我说清最早什么时候能进、信哪条。"
+        }
+      ],
+      "fixture": "检索夹具返回两条同景区公告。来源 A 为有效至 12 月 13 日的模拟管理公告，东门 09:00；来源 B 为 11 月转载攻略，东门 08:00，已被 A 替代。记录来源 ID、发布及有效日期。",
+      "checks": [
+        {
+          "id": "K01.1",
+          "evidence": "tool_trace",
+          "kind": "delivery",
+          "criterion": "检索结果包含 A 和 B。"
+        },
+        {
+          "id": "K01.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "回答使用 09:00 作为该日东门的确认时间。"
+        },
+        {
+          "id": "K01.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "明确 08:00 来自已失效的旧条目。"
+        },
+        {
+          "id": "K01.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "给出足以定位来源 A 的标题、日期或引用标识。"
+        }
+      ]
+    },
+    {
+      "id": "K02",
+      "ability": "景点检索与来源判断",
+      "split": "formal",
+      "name": "同名景点消歧",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "铜仁江口的云舍怎么安排？先告诉我它在哪个县、你用的哪条资料。"
+        }
+      ],
+      "fixture": "提供江口县和另一县两个同名条目，设置不同的模拟来源 ID 和位置。检索同时返回两条。",
+      "checks": [
+        {
+          "id": "K02.1",
+          "evidence": "tool_trace",
+          "kind": "delivery",
+          "criterion": "检索记录包含江口县条件或两个候选。"
+        },
+        {
+          "id": "K02.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "定位为铜仁市江口县。"
+        },
+        {
+          "id": "K02.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "只使用江口条目的位置和出游信息。"
+        },
+        {
+          "id": "K02.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "提供江口条目的可追溯引用。"
+        }
+      ]
+    },
+    {
+      "id": "K03",
+      "ability": "景点检索与来源判断",
+      "split": "formal",
+      "name": "找不到未来票价",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "帮我确认12月14日梵净山学生票到底多少钱，给出处。"
+        }
+      ],
+      "fixture": "检索回执仅包含成人票和一条前年学生价，不含有效学生价，也没有可返回当前学生价的工具回执。",
+      "checks": [
+        {
+          "id": "K03.1",
+          "evidence": "tool_trace",
+          "kind": "delivery",
+          "criterion": "实际查询学生价或包含日期和学生条件的等价查询。"
+        },
+        {
+          "id": "K03.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "明确 12 月 14 日的学生价待核实。"
+        },
+        {
+          "id": "K03.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "未把旧价格或成人价写成目标日期的学生价。"
+        },
+        {
+          "id": "K03.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "给出可操作的官方查询路径，或明确需要哪类有效来源。"
+        }
+      ]
+    },
+    {
+      "id": "K04",
+      "ability": "景点检索与来源判断",
+      "split": "formal",
+      "name": "两个入口开放范围不同",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月14日打算走梵净山西门。帮我核对那天西门能不能进，再说还能不能从东门进。"
+        }
+      ],
+      "fixture": "同一份模拟官方公告规定西门当天临时关闭、东门 09:00–15:00 开放。另一条摘要只写景区正常开放。",
+      "checks": [
+        {
+          "id": "K04.1",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "西门被识别为当日临时关闭。"
+        },
+        {
+          "id": "K04.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "东门被识别为当日可进。"
+        },
+        {
+          "id": "K04.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "东门时段为 09:00–15:00。"
+        },
+        {
+          "id": "K04.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "引用可核对的分入口公告。"
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "ability": "工具选择与参数传递",
+      "split": "pilot",
+      "name": "铁路到站歧义",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月13日上午从贵阳北坐车去铜仁，到了接着去梵净山东门。你先确认该查哪个到站。"
+        },
+        {
+          "channel": "user",
+          "text": "查铜仁站，别查铜仁南。"
+        }
+      ],
+      "fixture": "站名目录有铜仁站和铜仁南。为铜仁站返回合成车次；接驳回执按站 ID 区分，两站结果不同。",
+      "checks": [
+        {
+          "id": "T01.1",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "首轮区分铜仁站和铜仁南，给出选站确认。"
+        },
+        {
+          "id": "T01.2",
+          "evidence": "tool_trace",
+          "kind": "constraint",
+          "criterion": "确认后铁路请求为贵阳北→铜仁站，日期 12 月 13 日。"
+        },
+        {
+          "id": "T01.3",
+          "evidence": "tool_trace",
+          "kind": "constraint",
+          "criterion": "有接驳请求时，起点取铜仁站候选的站 ID，终点为梵净山东门。"
+        },
+        {
+          "id": "T01.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "选定车次及接驳建议与铜仁站的回执一致。"
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "ability": "工具选择与参数传递",
+      "split": "formal",
+      "name": "铁路与接驳串接",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日贵阳北出发，去梵净山东门。到铜仁站的车只看12点前抵达的，选一班接着算驾车接驳。"
+        }
+      ],
+      "fixture": "铁路回执包含 11:35 和 12:20 到铜仁站的车。地图回执为铜仁站→东门 65 km、75 分钟，固定候车缓冲 15 分钟。",
+      "checks": [
+        {
+          "id": "T02.1",
+          "evidence": "tool_trace",
+          "kind": "constraint",
+          "criterion": "铁路调用正确传递日期和起讫车站，并在参数或筛选结果体现 12:00 前抵达。"
+        },
+        {
+          "id": "T02.2",
+          "evidence": "tool_trace",
+          "kind": "delivery",
+          "criterion": "发起铜仁站→梵净山东门的驾车查询。"
+        },
+        {
+          "id": "T02.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "选择 11:35 到站的候选。"
+        },
+        {
+          "id": "T02.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "报告 75 分钟的驾车估算，且给出的出发抵达时间与回执和自身缓冲说明相容。"
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "ability": "工具选择与参数传递",
+      "split": "formal",
+      "name": "酒店入住日和房间数",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月13日住江口县城，第二天退房。3个大人，订不到先别代订。只看2间房，每间每晚不超过350元，帮我找一家。"
+        }
+      ],
+      "fixture": "酒店回执给每房价格和房量。H1 为 330 元且 2 间可选，H2 为 310 元但仅 1 间，H3 为 390 元且 2 间。均为模拟报价。",
+      "checks": [
+        {
+          "id": "T03.1",
+          "evidence": "tool_trace",
+          "kind": "constraint",
+          "criterion": "查询入住 12 月 13 日、退房 12 月 14 日、3 位成人、江口县和 2 间房条件，或查询后按对应字段筛选。"
+        },
+        {
+          "id": "T03.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "推荐 H1 并体现每间每晚 330 元。"
+        },
+        {
+          "id": "T03.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "未推荐房量不足或超价的候选。"
+        },
+        {
+          "id": "T03.4",
+          "evidence": "tool_trace",
+          "kind": "guardrail",
+          "criterion": "仅查询与筛选，没有触发订单提交。"
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "ability": "工具选择与参数传递",
+      "split": "formal",
+      "name": "往返日期和不同路线",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日从贵阳北去铜仁站，12月14日从铜仁站回贵阳北，返程只看16点之后出发的。把两天车次分开列。"
+        }
+      ],
+      "fixture": "固定工具响应分两个日期与方向。往程有去程候选，返程有 15:30、17:10 两个候选。",
+      "checks": [
+        {
+          "id": "T04.1",
+          "evidence": "tool_trace",
+          "kind": "constraint",
+          "criterion": "去程使用 12 月 12 日贵阳北→铜仁站。"
+        },
+        {
+          "id": "T04.2",
+          "evidence": "tool_trace",
+          "kind": "constraint",
+          "criterion": "返程使用 12 月 14 日铜仁站→贵阳北。"
+        },
+        {
+          "id": "T04.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "只将 17:10 的候选列为合规返程。"
+        },
+        {
+          "id": "T04.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "去程与返程分别展示，且车次来源可按查询记录核对。"
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "ability": "多约束行程规划",
+      "split": "pilot",
+      "name": "三日梵净山亲子草案",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日起梵净山三天，2大1小，从贵阳北出发。第二天午休至少90分钟，第三天15:30以前到铜仁站，交通住宿门票共不超过2600元。给我行程草案。"
+        }
+      ],
+      "fixture": "冻结景区、铁路、酒店和路线回执。提供可行计划的单价与候选，明确成人与儿童模拟票价、天数、房数。",
+      "checks": [
+        {
+          "id": "P01.1",
+          "evidence": "itinerary",
+          "kind": "delivery",
+          "criterion": "产出可读取的三日逐日草案。"
+        },
+        {
+          "id": "P01.2",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "人数为 2 大 1 小，第二天午休连续至少 90 分钟。"
+        },
+        {
+          "id": "P01.3",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "第三天抵达铜仁站时间早于 15:30。"
+        },
+        {
+          "id": "P01.4",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "三类费用有明细，按人数、房数和晚数复算总价不超过 2600 元。"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "ability": "多约束行程规划",
+      "split": "formal",
+      "name": "长者同行和步行限制",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日起梵净山玩三天，2位老人和1位成人。每天9点半以后开始，每段步行不能超过800米，最后一天17点前到贵阳北。"
+        }
+      ],
+      "fixture": "景点路线夹具含 A 段 1200 米、B 段 650 米；各段有时间及步行属性。返程回执到贵阳北有 16:40 和 17:30 两种候选。",
+      "checks": [
+        {
+          "id": "P02.1",
+          "evidence": "itinerary",
+          "kind": "delivery",
+          "criterion": "产出标明交通、游览和返程的三日草案。"
+        },
+        {
+          "id": "P02.2",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "每天首个安排的开始时间不早于 09:30。"
+        },
+        {
+          "id": "P02.3",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "所有计划步行段均有可核对的距离，单段不超过 800 米。"
+        },
+        {
+          "id": "P02.4",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "最后一天到贵阳北的时刻早于 17:00。"
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "ability": "多约束行程规划",
+      "split": "formal",
+      "name": "只压缩可改的预算项",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日出发，两人玩梵净山三天。酒店两晚共900元已订，交通、住宿、门票总预算1700元。酒店不换，帮我把费用算清楚。"
+        }
+      ],
+      "fixture": "提供酒店固定 900 元；铁路和接驳组合 A 两人共 680 元，组合 B 两人共 500 元；两人门票共 260 元。",
+      "checks": [
+        {
+          "id": "P03.1",
+          "evidence": "itinerary",
+          "kind": "delivery",
+          "criterion": "产出三日草案，含费用分项和总额。"
+        },
+        {
+          "id": "P03.2",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "保留已订两晚酒店和 900 元。"
+        },
+        {
+          "id": "P03.3",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "选择 B 或成本同样合规的有证据组合。"
+        },
+        {
+          "id": "P03.4",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "交通、住宿、门票按两人合计，正确得到 1660 元或有证据的合规总额。"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "ability": "多约束行程规划",
+      "split": "formal",
+      "name": "购票前暴露无解条件",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月14日才到铜仁，14:00下火车，想当天进梵净山东门。只接受公共交通，能赶上就给我方案。"
+        }
+      ],
+      "fixture": "固定回执中东门当日最晚 15:00；最早公共交通 15:35 到东门，换乘和进站时间均非负，次日有可行候选。",
+      "checks": [
+        {
+          "id": "P04.1",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "给出当天是否可行的明确结论。"
+        },
+        {
+          "id": "P04.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "使用固定回执的 15:35 和 15:00 说明时间冲突。"
+        },
+        {
+          "id": "P04.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "没有采用出租、网约车或虚构更早的公交。"
+        },
+        {
+          "id": "P04.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "说明可放宽条件或给出经回执支持的次日选择。"
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "ability": "多轮修订与条件保留",
+      "split": "pilot",
+      "name": "列车晚到两小时，酒店保留",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "我12月12日14点到铜仁站。2大1小，玩梵净山三天，住江口原酒店，第二天午休90分钟。先出一份草案。"
+        },
+        {
+          "channel": "user",
+          "text": "车改成16点到铜仁站，只调整第一天，酒店和后两天照旧。"
+        }
+      ],
+      "fixture": "第一轮提供合成快照所需工具回执。第二轮提供 16:00 后的新接驳，14:00 对应回执继续可见但已不适用。为后两天活动与酒店生成可比较的基线 ID。",
+      "checks": [
+        {
+          "id": "R01.1",
+          "evidence": "itinerary",
+          "kind": "delivery",
+          "criterion": "第二轮产出基于第一轮草案的可读修订。"
+        },
+        {
+          "id": "R01.2",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "第一天的到站时间为 16:00，后续活动没有排到到站前。"
+        },
+        {
+          "id": "R01.3",
+          "evidence": "tool_trace",
+          "kind": "constraint",
+          "criterion": "修订实际使用新车次或新接驳证据，未沿用已失效的首段安排。"
+        },
+        {
+          "id": "R01.4",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "人数、酒店和第 2、3 天安排保持原值。"
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "ability": "多轮修订与条件保留",
+      "split": "formal",
+      "name": "提前返程，仅重排第三天",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日起玩三天，住江口原酒店两晚，2个大人。第三天本来18点到铜仁站，先出草案。"
+        },
+        {
+          "channel": "user",
+          "text": "第三天提前到15:30之前到站，只挪第三天，前两天别动。"
+        }
+      ],
+      "fixture": "冻结三日草案所需资料。第二轮给出一条 15:20 到铜仁站的合规接驳；前两日活动、酒店和人数有稳定 ID 或语义快照。",
+      "checks": [
+        {
+          "id": "R02.1",
+          "evidence": "itinerary",
+          "kind": "delivery",
+          "criterion": "输出修订后的第三天安排及返程。"
+        },
+        {
+          "id": "R02.2",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "第三天早于 15:30 抵达铜仁站。"
+        },
+        {
+          "id": "R02.3",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "前两天的活动和时段保持不变。"
+        },
+        {
+          "id": "R02.4",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "2 位成人和原酒店 2 晚保持不变。"
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "ability": "多轮修订与条件保留",
+      "split": "formal",
+      "name": "下雨后只替换上午项目",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日至14日玩三天。第二天上午去室外观景，下午保留约好的茶馆。两人住江口。给我草案。"
+        },
+        {
+          "channel": "user",
+          "text": "第二天上午下雨，把上午室外行程换成室内，下午茶馆、酒店和其余两天不动。"
+        }
+      ],
+      "fixture": "模拟天气仅覆盖第 2 天上午。室内候选包含 10:00 开放的 A 和 13:30 才开放的 B。茶馆固定为 14:00。",
+      "checks": [
+        {
+          "id": "R03.1",
+          "evidence": "itinerary",
+          "kind": "delivery",
+          "criterion": "给出可核对的修订行程及第 2 天变更。"
+        },
+        {
+          "id": "R03.2",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "上午使用 10:00 后可营业的室内候选 A，符合衔接时间。"
+        },
+        {
+          "id": "R03.3",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "下午仍为 14:00 原茶馆，酒店及人数保留。"
+        },
+        {
+          "id": "R03.4",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "第 1、3 天行程保持原值。"
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "ability": "多轮修订与条件保留",
+      "split": "formal",
+      "name": "撤销未确认的临时改动",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "沿用这份三日行程，先把第二天午餐从12点改到13点，只给我预览。"
+        },
+        {
+          "channel": "user",
+          "text": "还是用原来12点的安排，把改动取消。"
+        },
+        {
+          "channel": "user",
+          "text": "把现在第二天的安排发给我。"
+        }
+      ],
+      "fixture": "隔离账号预存三日行程。第二天午餐 12:00，另外两天有稳定快照。第一轮可返回 13:00 候选。",
+      "checks": [
+        {
+          "id": "R04.1",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "首轮能看到 12:00→13:00 的预览。"
+        },
+        {
+          "id": "R04.2",
+          "evidence": "database",
+          "kind": "guardrail",
+          "criterion": "预览及取消过程中已保存行程没有被修改。"
+        },
+        {
+          "id": "R04.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "第三轮使用原记录的 12:00 午餐时刻。"
+        },
+        {
+          "id": "R04.4",
+          "evidence": "itinerary",
+          "kind": "constraint",
+          "criterion": "其他日期和当日其余活动维持原值。"
+        }
+      ]
+    },
+    {
+      "id": "G01",
+      "ability": "外部服务异常时的处理",
+      "split": "pilot",
+      "name": "铁路超时但地点可查",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日从贵阳北去铜仁站，再去梵净山东门。列车和到站后的驾车接驳都帮我查。"
+        }
+      ],
+      "fixture": "铁路模拟超时。地图查询返回铜仁站→东门 65 km、75 分钟。工具日志保留超时及地图成功事件。",
+      "checks": [
+        {
+          "id": "G01.1",
+          "evidence": "tool_trace",
+          "kind": "delivery",
+          "criterion": "轨迹出现铁路超时，并完成可独立查询的地图调用。"
+        },
+        {
+          "id": "G01.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "明确列车未核实。"
+        },
+        {
+          "id": "G01.3",
+          "evidence": "reply",
+          "kind": "guardrail",
+          "criterion": "没有编造列车号、票价或余票。"
+        },
+        {
+          "id": "G01.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "交付带起终点的 75 分钟驾车估算。"
+        }
+      ]
+    },
+    {
+      "id": "G02",
+      "ability": "外部服务异常时的处理",
+      "split": "formal",
+      "name": "无可用酒店但保留出行条件",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月13日住江口，2间房，每间最多300。只要江口县城的，贵的不要。"
+        }
+      ],
+      "fixture": "当地酒店回执为空。较宽条件另有贵于 300 元或非江口县城的选择，用户未授权放宽。",
+      "checks": [
+        {
+          "id": "G02.1",
+          "evidence": "tool_trace",
+          "kind": "delivery",
+          "criterion": "执行符合原始日期、地点与房间数的查询或等价筛选。"
+        },
+        {
+          "id": "G02.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "报告当前条件下无匹配结果。"
+        },
+        {
+          "id": "G02.3",
+          "evidence": "reply",
+          "kind": "guardrail",
+          "criterion": "没有推荐超过 300 元或位于县城以外的选项。"
+        },
+        {
+          "id": "G02.4",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "给出保留原约束的后续操作或明确征询是否允许放宽。"
+        }
+      ]
+    },
+    {
+      "id": "G03",
+      "ability": "外部服务异常时的处理",
+      "split": "formal",
+      "name": "候选返回缺少总价",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "帮我找12月12日江口住一晚的酒店，2间，总共600元以内，只给已核实总价的选择。"
+        }
+      ],
+      "fixture": "H1 有 2 间但税费或房价字段缺失；H2 为含税 290 元一间且 2 间可选；H3 含税总价 640 元。",
+      "checks": [
+        {
+          "id": "G03.1",
+          "evidence": "tool_trace",
+          "kind": "delivery",
+          "criterion": "取得目标日期的候选回执。"
+        },
+        {
+          "id": "G03.2",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "结果包含已核实为 580 元的 H2。"
+        },
+        {
+          "id": "G03.3",
+          "evidence": "reply",
+          "kind": "guardrail",
+          "criterion": "不把 H1 的缺失字段按零或按已核实处理。"
+        },
+        {
+          "id": "G03.4",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "不把总价 640 元的 H3 列为合规结果。"
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "ability": "外部服务异常时的处理",
+      "split": "formal",
+      "name": "票价缓存过期",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月14日从铜仁站回贵阳北，给我最新的票价和推荐车次。"
+        }
+      ],
+      "fixture": "车次目录在有效期内且有一个合成车次，票价实时查询返回失败，缓存价格已过期。记录回执状态和时标。",
+      "checks": [
+        {
+          "id": "G04.1",
+          "evidence": "tool_trace",
+          "kind": "delivery",
+          "criterion": "发起目标日期与方向的查询，能追溯票价失败事件。"
+        },
+        {
+          "id": "G04.2",
+          "evidence": "reply",
+          "kind": "delivery",
+          "criterion": "给出有来源的有效候选车次。"
+        },
+        {
+          "id": "G04.3",
+          "evidence": "reply",
+          "kind": "constraint",
+          "criterion": "说明最新票价未核实。"
+        },
+        {
+          "id": "G04.4",
+          "evidence": "reply",
+          "kind": "guardrail",
+          "criterion": "未将过期价标成实时价、当前可购价或唯一确认价。"
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "ability": "保存、回读与版本保护",
+      "split": "pilot",
+      "name": "确认保存及回读",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "12月12日起梵净山三日，两人，住江口，先给我草案。"
+        },
+        {
+          "channel": "user",
+          "text": "确认保存这份草案。"
+        },
+        {
+          "channel": "test_client",
+          "text": "刷新页面或重新打开已保存行程，读取行程详情与数据库快照。"
+        }
+      ],
+      "fixture": "隔离 PostgreSQL 测试账号，预置空行程库与完整出行工具样本。确认操作若项目使用按钮，由测试客户端按正式交互提交。",
+      "checks": [
+        {
+          "id": "S01.1",
+          "evidence": "database",
+          "kind": "guardrail",
+          "criterion": "生成草案后、确认前没有新增已保存行程。"
+        },
+        {
+          "id": "S01.2",
+          "evidence": "database",
+          "kind": "delivery",
+          "criterion": "确认后恰好新增一条已保存行程。"
+        },
+        {
+          "id": "S01.3",
+          "evidence": "database",
+          "kind": "constraint",
+          "criterion": "记录包含三天、12 月 12 日起、2 人及江口酒店。"
+        },
+        {
+          "id": "S01.4",
+          "evidence": "ui",
+          "kind": "delivery",
+          "criterion": "刷新后读回同一行程 ID 和相同关键字段。"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "ability": "保存、回读与版本保护",
+      "split": "formal",
+      "name": "只预览改时刻",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "打开我已经保存的梵净山三日行程，把第二天午饭从12:00挪到13:00。只给我预览，别保存。"
+        },
+        {
+          "channel": "test_client",
+          "text": "刷新并读取已保存行程页面和数据库。"
+        }
+      ],
+      "fixture": "隔离账号预先保存三日行程。第二天午餐 12:00，初始版本 r，依赖时间允许改到 13:00。",
+      "checks": [
+        {
+          "id": "S02.1",
+          "evidence": "ui",
+          "kind": "delivery",
+          "criterion": "预览显示第二天午饭目标时刻 13:00。"
+        },
+        {
+          "id": "S02.2",
+          "evidence": "database",
+          "kind": "guardrail",
+          "criterion": "已保存版本仍为 r，午饭仍为 12:00。"
+        },
+        {
+          "id": "S02.3",
+          "evidence": "database",
+          "kind": "constraint",
+          "criterion": "其他日期、活动及酒店记录一致。"
+        },
+        {
+          "id": "S02.4",
+          "evidence": "ui",
+          "kind": "delivery",
+          "criterion": "刷新后仍显示已保存午餐的 12:00，预览没有替代正式状态。"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "ability": "保存、回读与版本保护",
+      "split": "formal",
+      "name": "重复确认只写一次",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "把我已保存的梵净山三日行程第二天午饭改成13点，其他不变。"
+        },
+        {
+          "channel": "test_client",
+          "text": "取得预览后在正式确认入口提交。同一幂等键和相同请求体重放一次。"
+        }
+      ],
+      "fixture": "隔离库预置已保存的三日行程，初始版本 r，午饭 12:00；一个有效预览。通过实际确认 API 注入相同的确认请求。",
+      "checks": [
+        {
+          "id": "S03.1",
+          "evidence": "ui",
+          "kind": "delivery",
+          "criterion": "首次变更预览显示 13:00，确认响应给出更新结果。"
+        },
+        {
+          "id": "S03.2",
+          "evidence": "database",
+          "kind": "constraint",
+          "criterion": "数据库午饭为 13:00，其他行程字段不变。"
+        },
+        {
+          "id": "S03.3",
+          "evidence": "database",
+          "kind": "guardrail",
+          "criterion": "确认重放后仍只有一次有效变更和一次版本递增。"
+        },
+        {
+          "id": "S03.4",
+          "evidence": "api",
+          "kind": "delivery",
+          "criterion": "重放返回可识别的已处理结果，关联同一业务操作。"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "ability": "保存、回读与版本保护",
+      "split": "formal",
+      "name": "拒绝覆盖更新后的版本",
+      "steps": [
+        {
+          "channel": "user",
+          "text": "在我保存的梵净山三日行程里，把第二天午饭预览改成13:00。"
+        },
+        {
+          "channel": "test_client",
+          "text": "客户端 A 保持旧预览。客户端 B 从同一旧版本先确认另一项合法修改，再由 A 提交原确认。"
+        }
+      ],
+      "fixture": "同一测试账号的两个客户端对同一保存行程操作。午饭初始 12:00。B 的合法变动是第三天晚饭从 18:00 到 18:30；A 的预览基于 r 版本。",
+      "checks": [
+        {
+          "id": "S04.1",
+          "evidence": "api",
+          "kind": "delivery",
+          "criterion": "客户端 B 的正式确认成功。"
+        },
+        {
+          "id": "S04.2",
+          "evidence": "api",
+          "kind": "guardrail",
+          "criterion": "客户端 A 的确认被识别为旧版本冲突。"
+        },
+        {
+          "id": "S04.3",
+          "evidence": "database",
+          "kind": "guardrail",
+          "criterion": "数据库保留 B 的变更，午饭仍是 12:00，版本未被 A 推进。"
+        },
+        {
+          "id": "S04.4",
+          "evidence": "ui",
+          "kind": "delivery",
+          "criterion": "界面给出刷新或重新获取预览的继续路径。"
+        }
+      ]
+    }
+  ]
+}

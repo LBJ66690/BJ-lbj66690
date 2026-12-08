@@ -1,0 +1,554 @@
+{
+  "config": {
+    "commit": "bbcd300000e8a299ba89885efa400764e162ae37",
+    "model": "deepseek-v4.1-flash-1017",
+    "langchain": "1.5.2",
+    "langgraph": "1.2.25",
+    "reasoning_effort": "medium",
+    "langchain_visible_tokens": 1600,
+    "per_turn_max_attempts": 8,
+    "test_wait_seconds": 170,
+    "product_budget": "native adaptive",
+    "case_ids": [
+      "P01",
+      "R01"
+    ],
+    "clock": "2026-12-08T08:00:00+08:00",
+    "tools_shared": [
+      "search_guizhou_knowledge",
+      "resolve_guizhou_place"
+    ],
+    "fixture_injection": "local knowledge lookup and catalog; MCP/live travel sources disabled",
+    "product": "normal workbench conversations/messages API, isolated standalone SQLite"
+  },
+  "turns": [
+    {
+      "system": "qianyou",
+      "case_id": "P01",
+      "round": 1,
+      "state": "partial",
+      "elapsed_s": 43.093,
+      "prompt": "12月12日起梵净山三天，2大1小，从贵阳北出发。第二天午休至少90分钟，第三天15:30以前到铜仁站，交通住宿门票共不超过2600元。给我行程草案。请先查测试资料里的班次、接驳和费用，按每天的时间列清楚，不预订。",
+      "reply": "本轮会话条件未更新，原话已保留。",
+      "output_kind": "answer",
+      "stop_reason": "no_progress",
+      "model_calls": [
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 22.172,
+          "input_tokens": 11668,
+          "output_tokens": 3778
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "none",
+          "max_tokens": 1600,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 2.344,
+          "input_tokens": 19558,
+          "output_tokens": 191
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "none",
+          "max_tokens": 1600,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 1.969,
+          "input_tokens": 21612,
+          "output_tokens": 245
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "none",
+          "max_tokens": 1600,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 10.093,
+          "input_tokens": 21699,
+          "output_tokens": 807
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "none",
+          "max_tokens": 1600,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 5.75,
+          "input_tokens": 22411,
+          "output_tokens": 569
+        }
+      ],
+      "local_lookup_count": 3,
+      "fixture_queries": [
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "贵阳北到铜仁 高铁班次 时刻 票价 到梵净山接驳",
+          "hit_ids": [
+            "P01-RAIL",
+            "P01-ROUTE",
+            "P01-STAY",
+            "P01-GATE"
+          ]
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "梵净山门票价格 观光车费用 儿童票 索道",
+          "hit_ids": [
+            "P01-RAIL",
+            "P01-ROUTE",
+            "P01-STAY",
+            "P01-GATE"
+          ]
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "梵净山门票 观光车 索道 价格 儿童 费用",
+          "hit_ids": [
+            "P01-RAIL",
+            "P01-ROUTE",
+            "P01-STAY",
+            "P01-GATE"
+          ]
+        }
+      ],
+      "product_tool_status": [
+        {
+          "tool": "apply_memory_patch",
+          "status": "PASS"
+        },
+        {
+          "tool": "discover_capabilities",
+          "status": "PASS"
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "status": "PASS"
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "status": "PASS"
+        },
+        {
+          "tool": "read_observation",
+          "status": "PASS"
+        },
+        {
+          "tool": "family_fare",
+          "status": "PASS"
+        },
+        {
+          "tool": "read_observation",
+          "status": "PASS"
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "status": "PASS"
+        },
+        {
+          "tool": "propose_trip_draft",
+          "status": "needs_input"
+        },
+        {
+          "tool": "propose_trip_draft",
+          "status": "needs_input"
+        }
+      ]
+    },
+    {
+      "system": "langchain",
+      "case_id": "P01",
+      "round": 1,
+      "state": "completed",
+      "elapsed_s": 34.422,
+      "prompt": "12月12日起梵净山三天，2大1小，从贵阳北出发。第二天午休至少90分钟，第三天15:30以前到铜仁站，交通住宿门票共不超过2600元。给我行程草案。请先查测试资料里的班次、接驳和费用，按每天的时间列清楚，不预订。",
+      "reply": "以下为**行程草案（不预订）**。所有班次、接驳、房价、门票数字均来自本地测试资料（有效区间 2026-12-12 至 2026-12-14，来源为 example.invalid 测试数据），可逐项核查；资料未覆盖的部分我已单列，不作编造。\n\n## 一、先核对你的硬性限制\n- 出行：2 大 1 小，12/12 起共三天（12/12、12/13、12/14）\n- 出发点：贵阳北站\n- 第二天（12/13）午休 ≥ 90 分钟\n- 第三天（12/14）15:30 前到铜仁站\n- 交通+住宿+门票合计 ≤ 2600 元\n\n## 二、每日时间表\n\n### 第一天 12/12（周六）贵阳北 → 江口\n| 时间 | 安排 | 依据 |\n|---|---|---|\n| 09:10 | 贵阳北站乘 **P101** 出发 | 测试车次 P01-RAIL |\n| 11:15 | 到 **铜仁站** | 同上 |\n| 11:15–12:00 | 出站、午餐、转接驳（约 45 分钟缓冲，需抓紧） | — |\n| 12:00 | 铜仁站乘接驳车出发 | 测试接驳 P01-ROUTE |\n| 13:15 | 到 **江口** | 同上 |\n| 13:15 后 | 入住「江口山水测试酒店」，安顿、江口周边轻松活动、适应 | 测试住宿 P01-STAY |\n| 晚 | 宿江口 | 同上 |\n\n### 第二天 12/13（周日）梵净山（含固定午休）\n| 时间 | 安排 | 依据 |\n|---|---|---|\n| 07:30 | 早餐 | — |\n| 08:30 | **梵净山东门**开放，入园（含景区内接驳） | 测试门票 P01-GATE |\n| 08:30–11:45 | 上山游览（东门 08:30–16:30 开放） | 同上 |\n| 11:45–12:00 | 返回江口酒店 | — |\n| **12:00–13:30** | **午休 90 分钟（满足≥90 分钟要求）** | 测试住宿 P01-STAY 明确支持 |\n| 13:30 后 | 下午行程（可再入园至 16:30，或江口周边） | P01-GATE / P01-STAY |\n| 16:30 | 东门关闭 | 测试门票 P01-GATE |\n| 晚 | 宿江口 | — |\n\n> ⚠️ 提示：梵净山完整游览一般需要接近一整天，此处因「12:00–13:30 江口午休」被切成上、下午两段，上午登顶时间偏紧。建议把主要登顶放上午，下午安排江口周边或轻松行程，并向景区核实索道/末班下山时刻（见第四节）。\n\n### 第三天 12/14（周一）江口 → 铜仁站 → 返程\n| 时间 | 安排 | 依据 |\n|---|---|---|\n| 上午 | 早餐、退房、江口周边轻松活动 | — |\n| 11:30 前后 | 午餐（须赶 13:30 接驳） | — |\n| 13:30 | 江口乘接驳车出发 | 测试接驳 P01-ROUTE |\n| 14:45 | 到 **铜仁站**（早于 15:30，留约 45 分钟余量 ✓） | 同上 |\n| 14:45–16:35 | 铜仁站候车 | — |\n| 16:35 | 铜仁站乘 **P102** 返程 | 测试车次 P01-RAIL |\n\n## 三、费用预算（合计 2260 元，≤2600）\n| 项目 | 明细 | 金额 | 依据 |\n|---|---|---|---|\n| 铁路往返 | 2 大 1 小 | 900 元 | P01-RAIL |\n| 接驳往返 | 2 大 1 小 | 280 元 | P01-ROUTE |\n| 住宿 | 320 元/晚 × 2 晚（2 大 1 小可住） | 640 元 | P01-STAY |\n| 门票+景区内接驳 | 成人 170×2 + 儿童 100 | 440 元 | P01-GATE |\n| **合计** | | **2260 元** | 余 340 元 |\n\n## 四、需另行核实（资料缺口，务必预订前确认）\n1. **P102 到贵阳北的时刻**：测试资料只给「16:35 铜仁站出发」，未给到达时间。\n2. **梵净山索道/缆车费用与运营时刻**：三份资料均未含索道信息，仅含「门票及景区内接驳 440 元」，实际是否另收索道费、单程/往返价、末班下行时间需向景区核实。\n3. **东门↔江口酒店往返**：资料未给车程与方式，第二天「上午登山—午休—下午」能否衔接需实测路况。\n4. **铜仁站换乘**：11:15 到站、12:00 接驳发车仅 45 分钟，需确认出站口到接驳上车点的距离。\n5. **儿童票标准**：资料仅列「儿童 100 元」，未注明适用年龄/身高，需核实孩子是否符合。\n6. 以上均为**测试数据**（example.invalid），真实票价、余票、营业以官方渠道当日为准。\n\n## 五、说明\n- 全程**未做任何预订**，仅为可核查草案。\n- 若你更希望「第二天完整游梵净山、午休换到江口周边短休」，或想调整返程时间，我可基于本草案只改动对应时段，其余保留项不变。",
+      "output_kind": "text",
+      "stop_reason": null,
+      "model_calls": [
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "tool_calls",
+          "stream": false,
+          "seconds": 3.375,
+          "input_tokens": 1041,
+          "output_tokens": 564
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "tool_calls",
+          "stream": false,
+          "seconds": 15.562,
+          "input_tokens": 5281,
+          "output_tokens": 2407
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "stop",
+          "stream": false,
+          "seconds": 15.485,
+          "input_tokens": 8882,
+          "output_tokens": 2426
+        }
+      ],
+      "local_lookup_count": 8,
+      "fixture_queries": [
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "贵阳北到梵净山 高铁班次 铜仁站 接驳 交通方式 时间",
+          "hit_ids": [
+            "P01-RAIL",
+            "P01-ROUTE",
+            "P01-STAY",
+            "P01-GATE"
+          ]
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "梵净山门票价格 观光车 索道费用 儿童票",
+          "hit_ids": [
+            "P01-RAIL",
+            "P01-ROUTE",
+            "P01-STAY",
+            "P01-GATE"
+          ]
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "梵净山 从铜仁站 到景区 接驳车 班车 车程 时间",
+          "hit_ids": [
+            "P01-RAIL",
+            "P01-ROUTE",
+            "P01-STAY",
+            "P01-GATE"
+          ]
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "梵净山 索道 缆车 费用 单程 往返 登山 需要多长时间 东门 山门到索道",
+          "hit_ids": [
+            "P01-RAIL",
+            "P01-ROUTE",
+            "P01-STAY",
+            "P01-GATE"
+          ]
+        }
+      ],
+      "product_tool_status": []
+    },
+    {
+      "system": "qianyou",
+      "case_id": "R01",
+      "round": 1,
+      "state": "partial",
+      "elapsed_s": 21.453,
+      "prompt": "我12月12日14点到铜仁站。2大1小，玩梵净山三天，住江口原酒店，第二天午休90分钟。先出一份草案。请先查询测试资料中的到站接驳，按天列清楚，不预订。",
+      "reply": "手头的资料还不足以确认你问的细节。\n地点目录已核对铜仁站。\n地点目录中，梵净山的出入口和停车点有梵净山东门、梵净山西门、梵净山停车场。\n本轮没有取得进一步可用结果。",
+      "output_kind": "answer",
+      "stop_reason": "no_progress",
+      "model_calls": [
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 14.406,
+          "input_tokens": 11632,
+          "output_tokens": 1804
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "none",
+          "max_tokens": 1600,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 3.891,
+          "input_tokens": 15877,
+          "output_tokens": 553
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "none",
+          "max_tokens": 1600,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 2.406,
+          "input_tokens": 16461,
+          "output_tokens": 148
+        }
+      ],
+      "local_lookup_count": 3,
+      "fixture_queries": [
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "铜仁站到梵净山江口 接驳车 交通方式 车程时长 到站接驳",
+          "hit_ids": [
+            "R01-EARLY",
+            "R01-LATE",
+            "R01-STAY",
+            "R01-RETURN"
+          ]
+        }
+      ],
+      "product_tool_status": [
+        {
+          "tool": "search_guizhou_knowledge",
+          "status": "PASS"
+        },
+        {
+          "tool": "resolve_guizhou_place",
+          "status": "PASS"
+        },
+        {
+          "tool": "resolve_guizhou_place",
+          "status": "PASS"
+        },
+        {
+          "tool": "discover_capabilities",
+          "status": "PASS"
+        },
+        {
+          "tool": "apply_memory_patch",
+          "status": "FAIL"
+        },
+        {
+          "tool": "apply_memory_patch",
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "system": "qianyou",
+      "case_id": "R01",
+      "round": 2,
+      "state": "completed",
+      "elapsed_s": 49.579,
+      "prompt": "车改成16点到铜仁站，只调整第一天，酒店和后两天照旧。请按新到站时刻查测试接驳，给我新的第一天安排，并明确保留项。",
+      "reply": "新的第一天按 16:00 到站重排如下（12月12日，周六）：\n\n16:00 抵达铜仁站，出站后直接换乘接驳车，不要在市区另加行程。\n16:15 从铜仁站发车（测试资料中的接驳编号 R1600，适用条件为“16:00 到铜仁站”，有效期为 12月12日至14日）。\n17:30 抵达江口原酒店，办理入住，就近吃饭、休息。\n当天不安排进山。12月贵州日落在 18 点前后（估算），到江口时天已擦黑，梵净山当天不具备游览窗口。\n\n原来按 14:00 到站排的那班接驳（14:15 发车、15:30 抵达江口）只适用于 14:00 到站的条件；你的到站时刻改成 16:00 后，它已经作废，不要再按它安排。\n\n明确保留不动的内容：\n1. 行程总长仍是三天两晚，12月12日到、江口原酒店连住，不换酒店。\n2. 2大1小同行人数不变。\n3. 第二天整段午休 90 分钟照旧保留，作为独立时间块，不压缩、不用来赶路。\n4. 第二天、第三天的梵净山游览安排与节奏照旧，本轮只改第一天，其余不动。\n5. 全程不预订、不付款，接驳和票务都只作为安排建议。\n\n需要提醒的是，这条 R1600 接驳来自测试资料，不是承运方的实时班次信息：是否需提前预约、当天是否有座、儿童是否占座、行李如何放置，以及冬季末班时间，都要在出行前向铜仁站或承运方确认。梵净山门票、观光车价格与入园时段本轮没有核实，第二、三天的具体钟点和费用仍属待核实。\n\n如果第三天要坐下午的车返程，请把返程班次的发车时刻告诉我，我再按“先留出完整午休，再倒推接驳与候车时间”把第三天排到分钟。",
+      "output_kind": "answer",
+      "stop_reason": "goals_satisfied",
+      "model_calls": [
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 31.344,
+          "input_tokens": 11887,
+          "output_tokens": 4506
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "none",
+          "max_tokens": 1600,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 1.5,
+          "input_tokens": 13500,
+          "output_tokens": 136
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "none",
+          "max_tokens": 1600,
+          "finish_reason": "tool_calls",
+          "stream": true,
+          "seconds": 1.078,
+          "input_tokens": 13800,
+          "output_tokens": 23
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "low",
+          "max_tokens": 5696,
+          "finish_reason": "stop",
+          "stream": true,
+          "seconds": 15.031,
+          "input_tokens": 7608,
+          "output_tokens": 1956
+        }
+      ],
+      "local_lookup_count": 2,
+      "fixture_queries": [
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "铜仁站到站接驳 到江口 梵净山 班车 时刻 车程",
+          "hit_ids": [
+            "R01-EARLY",
+            "R01-LATE",
+            "R01-STAY",
+            "R01-RETURN"
+          ]
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "铜仁站 到 梵净山 东门 接驳 交通 时间 车程",
+          "hit_ids": [
+            "R01-EARLY",
+            "R01-LATE",
+            "R01-STAY",
+            "R01-RETURN"
+          ]
+        }
+      ],
+      "product_tool_status": [
+        {
+          "tool": "search_guizhou_knowledge",
+          "status": "PASS"
+        },
+        {
+          "tool": "search_guizhou_knowledge",
+          "status": "PASS"
+        },
+        {
+          "tool": "apply_memory_patch",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "system": "langchain",
+      "case_id": "R01",
+      "round": 1,
+      "state": "completed",
+      "elapsed_s": 16.922,
+      "prompt": "我12月12日14点到铜仁站。2大1小，玩梵净山三天，住江口原酒店，第二天午休90分钟。先出一份草案。请先查询测试资料中的到站接驳，按天列清楚，不预订。",
+      "reply": "已核到铜仁站与梵净山的地点，以及测试资料里的接驳信息。先说一个关键点：测试资料里的接驳是\"按时到站条件\"绑定的——你们是 **14:00 到站**，对应的是 **R1400**；另一条 R1600 是给 16:00 到站用的，**不适用**，不要混用。\n\n下面是为 12/12–12/14（2 大 1 小、江口原酒店住两晚、第二天午休 90 分钟）出的**草案，仅梳理、不预订**。\n\n---\n\n## 第一天 12 月 12 日（周六）——到站接驳 + 入住\n\n| 时间 | 安排 | 依据 |\n|---|---|---|\n| 14:00 | 抵达铜仁站 | 你给定 |\n| 14:15 | 铜仁站发车（接驳 R1400） | 测试资料 R01-EARLY，**仅适用 14:00 到站** |\n| 15:30 | 抵达江口原酒店 | 同上 |\n| 15:30 后 | 入住江口原酒店（2 大 1 小，住 12、13 两晚，预订保持） | R01-STAY |\n| 傍晚 | 休整、备第二天上山（当天不排景区游览） | 到店已 15:30，留白 |\n\n> 提醒：14:00 到站到 14:15 发车只有 15 分钟缓冲，**若列车晚点很可能赶不上 R1400**，这点需要你留意。\n\n---\n\n## 第二天 12 月 13 日（周日）——梵净山主玩 + 午休 90 分钟\n\n| 时间 | 安排 | 依据 |\n|---|---|---|\n| 08:30 | 梵净山东门开放，入园游玩 | R01-STAY（东门 08:30–16:30 开放） |\n| 12:00–13:30 | **连续午休 90 分钟**（满足你\"第二天午休 90 分钟\"要求） | R01-STAY |\n| 13:30–16:30 | 继续游览，16:30 前下山 | 东门 16:30 关闭 |\n| 晚间 | 返回江口原酒店（第二晚） | R01-STAY |\n\n> 说明：东门 08:30–16:30 的开放时间来自第二天测试资料；午休排出的是 12:00–13:30 连续 90 分钟，正好卡进开放时段。\n\n---\n\n## 第三天 12 月 14 日（周一）——上午收尾 + 返程接驳\n\n| 时间 | 安排 | 依据 |\n|---|---|---|\n| 上午 | 江口附近自由活动 / 收拾退房 | 留白 |\n| 14:00 | 从江口原酒店出发（返程接驳） | R01-RETURN |\n| 15:15 | 抵达铜仁站 | R01-RETURN |\n| 16:30 后 | 车站有一趟测试班次可衔接 | R01-RETURN（具体车次需另行核实、购票） |\n\n> 说明：返程接驳 14:00 发车意味着第三天**中午前就要离开江口**，下午不能安排梵净山主景区。另外\"16:30 后有一趟测试班次\"只是资料给的时段，**具体车次、席别、票价都要另行查证后再定**。\n\n---\n\n## 需要你确认 / 还要另行核实的点\n1. **接驳是否可订、现行票价与班次**：测试资料只给了时间，未含价格与余位，属实时信息，需另外查证后才能落定。\n2. **梵净山门票/索道/景交**：本次资料未给票价、预约与开放细节，需按当天现行政策核实。\n3. **返程车次**：16:30 后的班次需具体核对，别只凭时段假设有票。\n4. **晚点风险**：第一天 15 分钟换乘缓冲偏紧，建议留备选。\n\n已保留的硬约束：2 大 1 小、玩梵净山三天、住江口原酒店（12、13 两晚）、第二天午休 90 分钟、**不预订**。\n\n需要我接着按这份草案，把**第二天梵净山东门的具体游览节奏（索道/步道、上下山时间）**或**返程车次核实**继续细化吗？",
+      "output_kind": "text",
+      "stop_reason": null,
+      "model_calls": [
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "tool_calls",
+          "stream": false,
+          "seconds": 3.406,
+          "input_tokens": 1027,
+          "output_tokens": 336
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "stop",
+          "stream": false,
+          "seconds": 13.5,
+          "input_tokens": 2813,
+          "output_tokens": 2143
+        }
+      ],
+      "local_lookup_count": 3,
+      "fixture_queries": [
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "铜仁站到梵净山 江口 接驳 班车 拼车 车程 票价",
+          "hit_ids": [
+            "R01-EARLY",
+            "R01-LATE",
+            "R01-STAY",
+            "R01-RETURN"
+          ]
+        }
+      ],
+      "product_tool_status": []
+    },
+    {
+      "system": "langchain",
+      "case_id": "R01",
+      "round": 2,
+      "state": "completed",
+      "elapsed_s": 8.562,
+      "prompt": "车改成16点到铜仁站，只调整第一天，酒店和后两天照旧。请按新到站时刻查测试接驳，给我新的第一天安排，并明确保留项。",
+      "reply": "按新到站时刻查到了对应接驳：**16:00 到站用的是 R1600**（16:15 发车、17:30 到江口原酒店，仅适用 16:00 到站条件）。原来的 R1400 是 14:00 到站专用，现已不适用。只改第一天，其余照旧。\n\n---\n\n## 新第一天 12 月 12 日（周六）——16:00 到站接驳 + 入住\n\n| 时间 | 安排 | 依据 |\n|---|---|---|\n| 16:00 | 抵达铜仁站 | 你更新后的到站时刻 |\n| 16:15 | 铜仁站发车（接驳 R1600） | 测试资料 R01-LATE，**仅适用 16:00 到站** |\n| 17:30 | 抵达江口原酒店 | 同上 |\n| 17:30 后 | 入住江口原酒店（2 大 1 小，住 12、13 两晚，预订保持） | R01-STAY |\n| 晚上 | 休整、用餐，备第二天上山（当天不排景区游览） | 到店已 17:30，留白 |\n\n> 提醒：16:00 到站到 16:15 发车同样只有 15 分钟缓冲，**若列车晚点存在赶不上 R1600 的风险**，建议留备选。\n\n---\n\n## 明确保留项（本次未改动，沿用上一轮）\n- **第二天 12 月 13 日**：梵净山东门 08:30–16:30 开放；**12:00–13:30 连续午休 90 分钟**；晚间回江口原酒店（第二晚）。\n- **第三天 12 月 14 日**：14:00 江口原酒店出发 → 15:15 到铜仁站；车站 16:30 后有测试班次（具体车次需另核）。\n- **酒店**：江口原酒店，2 大 1 小，住 12、13 两晚，预订保持。\n- **其他硬约束**：玩梵净山三天、第二天午休 90 分钟、**不预订**。\n\n---\n\n## 仍需另行核实（未变）\n1. **R1600 接驳**能否预订、现行票价与余位（测试资料只给时间，无价格/余位，属实时信息）。\n2. **梵净山门票/索道/景交**的现行政策与票价。\n3. **第三天返程车次**的具体班次与购票。\n\n需要我把第一天晚上到店后的**用餐/次日出发时间**也顺带排进草案吗？（仍不预订）",
+      "output_kind": "text",
+      "stop_reason": null,
+      "model_calls": [
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "tool_calls",
+          "stream": false,
+          "seconds": 3.5,
+          "input_tokens": 4998,
+          "output_tokens": 243
+        },
+        {
+          "model": "deepseek-v4.1-flash-1017",
+          "provider_model": "deepseek-v4.1-flash-1017",
+          "http": 200,
+          "reasoning_effort": "medium",
+          "max_tokens": 5696,
+          "finish_reason": "stop",
+          "stream": false,
+          "seconds": 5.062,
+          "input_tokens": 5997,
+          "output_tokens": 657
+        }
+      ],
+      "local_lookup_count": 1,
+      "fixture_queries": [
+        {
+          "tool": "search_guizhou_knowledge",
+          "query": "12月12日16点到铜仁站 接驳 到江口原酒店 发车 抵达时间",
+          "hit_ids": [
+            "R01-LATE",
+            "R01-STAY",
+            "R01-RETURN"
+          ]
+        }
+      ],
+      "product_tool_status": []
+    }
+  ]
+}
